@@ -3,6 +3,7 @@
         xmlns:vm="using:FactoryPlanner.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:v="clr-namespace:FactoryPlanner.Views"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="FactoryPlanner.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -12,9 +13,12 @@
     <Design.DataContext>
         <!-- This only sets the DataContext for the previewer in an IDE,
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainWindowViewModel/>
+        <vm:MainWindowViewModel />
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Canvas Background="#2b2b2b" x:Name="NodeCanvas">
+        <v:Node BackgroundColor="LightBlue" Label="Node 1" Canvas.Left="100" Canvas.Top="100" />
+        <v:Node BackgroundColor="Coral" Label="Node 2" Canvas.Left="300" Canvas.Top="200" />
+    </Canvas>
 
 </Window>
