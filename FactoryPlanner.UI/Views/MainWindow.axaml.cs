@@ -17,18 +17,26 @@ public partial class MainWindow : Window {
         _nodes.Add(new Node("Node 4", new Position { X = 300, Y = 200 }));
 
         foreach (var node in _nodes) {
-            AddNode(node.Position, node.Label, "LightGreen");
+            AddNode(node, "LightGreen");
         }
     }
 
-    private void AddNode(Position position, string label, string backgroundColor) {
-        var node = new NodeView { Label = label, BackgroundColor = new SolidColorBrush(Color.Parse(backgroundColor)), };
+    private void AddNode(Node node, string backgroundColor) {
+        var nodeView = new NodeView {
+            Node = node,
+            BackgroundColor = new SolidColorBrush(Color.Parse(backgroundColor)),
+            OnDragged = (view, delta) =>
+            {
+                Canvas.SetLeft(view, Canvas.GetLeft(view) + delta.X);
+                Canvas.SetTop(view, Canvas.GetTop(view) + delta.Y);
+            }
+        };
 
         // Set the node's position on the canvas
-        Canvas.SetLeft(node, position.X);
-        Canvas.SetTop(node, position.Y);
+        Canvas.SetLeft(nodeView, node.Position.X);
+        Canvas.SetTop(nodeView, node.Position.Y);
 
         // Add the node to the canvas
-        NodeCanvas.Children.Add(node);
+        NodeCanvas.Children.Add(nodeView);
     }
 }

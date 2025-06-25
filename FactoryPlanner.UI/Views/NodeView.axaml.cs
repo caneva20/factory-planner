@@ -29,6 +29,15 @@ public partial class NodeView : UserControl {
         set => SetValue(BackgroundColorProperty, value);
     }
 
+    public static readonly StyledProperty<Action<NodeView, Point>?> OnDraggedProperty =
+        AvaloniaProperty.Register<NodeView, Action<NodeView, Point>?>(nameof(OnDragged));
+
+    public Action<NodeView, Point>? OnDragged
+    {
+        get => GetValue(OnDraggedProperty);
+        set => SetValue(OnDraggedProperty, value);
+    }
+
     public NodeView() {
         InitializeComponent();
     }
