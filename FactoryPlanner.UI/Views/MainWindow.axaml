@@ -17,9 +17,6 @@
     </Design.DataContext>
 
     <Canvas Background="#2b2b2b" x:Name="NodeCanvas">
-        <v:NodeView BackgroundColor="LightBlue" Label="Node 1" Canvas.Left="100" Canvas.Top="100" />
-        <v:NodeView BackgroundColor="Coral" Label="Node 2" Canvas.Left="300" Canvas.Top="200" />
-
         <Path Stroke="White" StrokeThickness="2">
             <Path.Data>
                 <LineGeometry StartPoint="150,150" EndPoint="300,200" />
