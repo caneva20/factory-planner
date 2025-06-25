@@ -1,7 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 
-namespace FactoryPlanner.Views;
+namespace FactoryPlanner.UI.Views;
 
 public partial class MainWindow : Window {
     public MainWindow() {
@@ -12,7 +12,7 @@ public partial class MainWindow : Window {
     }
 
     private void AddNode(double x, double y, string label, string backgroundColor) {
-        var node = new Node {
+        var node = new NodeView {
             Label = label, BackgroundColor = new SolidColorBrush(Color.Parse(backgroundColor)),
         };
 

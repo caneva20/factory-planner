@@ -1,7 +1,7 @@
-﻿using Avalonia;
-using System;
+﻿using System;
+using Avalonia;
 
-namespace FactoryPlanner;
+namespace FactoryPlanner.UI;
 
 sealed class Program {
     // Initialization code. Don't use any Avalonia, third-party APIs or any

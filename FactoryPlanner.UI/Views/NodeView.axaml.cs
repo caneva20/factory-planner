@@ -4,10 +4,10 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
-namespace FactoryPlanner.Views;
+namespace FactoryPlanner.UI.Views;
 
-public partial class Node : UserControl {
-    public static readonly StyledProperty<string> LabelProperty = AvaloniaProperty.Register<Node, string>(nameof(Label));
+public partial class NodeView : UserControl {
+    public static readonly StyledProperty<string> LabelProperty = AvaloniaProperty.Register<NodeView, string>(nameof(Label));
 
     private bool _isDragging;
     private Point _dragStartPoint;
@@ -21,7 +21,7 @@ public partial class Node : UserControl {
     }
 
     public static readonly StyledProperty<ISolidColorBrush> BackgroundColorProperty =
-        AvaloniaProperty.Register<Node, ISolidColorBrush>(nameof(BackgroundColor));
+        AvaloniaProperty.Register<NodeView, ISolidColorBrush>(nameof(BackgroundColor));
 
     public ISolidColorBrush BackgroundColor
     {
@@ -29,7 +29,7 @@ public partial class Node : UserControl {
         set => SetValue(BackgroundColorProperty, value);
     }
 
-    public Node() {
+    public NodeView() {
         InitializeComponent();
     }
 

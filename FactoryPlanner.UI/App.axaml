@@ -1,12 +1,13 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="FactoryPlanner.App"
+             x:Class="FactoryPlanner.UI.App"
              xmlns:local="using:FactoryPlanner"
+             xmlns:ui="clr-namespace:FactoryPlanner.UI"
              RequestedThemeVariant="Default">
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
 
     <Application.DataTemplates>
-        <local:ViewLocator/>
+        <ui:ViewLocator/>
     </Application.DataTemplates>
 
     <Application.Styles>

@@ -1,9 +1,9 @@
 using System;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
-using FactoryPlanner.ViewModels;
+using FactoryPlanner.UI.ViewModels;
 
-namespace FactoryPlanner;
+namespace FactoryPlanner.UI;
 
 public class ViewLocator : IDataTemplate {
     public Control? Build(object? param) {
