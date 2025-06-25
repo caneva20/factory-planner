@@ -11,14 +11,13 @@ public partial class MainWindow : Window {
     public MainWindow() {
         InitializeComponent();
 
-        _nodes.Add(new Node { Position = new Position { X = 50, Y = 50 } });
-        _nodes.Add(new Node { Position = new Position { X = 50, Y = 200 } });
-        _nodes.Add(new Node { Position = new Position { X = 300, Y = 350 } });
-        _nodes.Add(new Node { Position = new Position { X = 300, Y = 200 } });
+        _nodes.Add(new Node("Node 1", new Position { X = 50, Y = 50 }));
+        _nodes.Add(new Node("Node 2", new Position { X = 50, Y = 200 }));
+        _nodes.Add(new Node("Node 3", new Position { X = 300, Y = 350 }));
+        _nodes.Add(new Node("Node 4", new Position { X = 300, Y = 200 }));
 
-        var i = 1;
         foreach (var node in _nodes) {
-            AddNode(node.Position, $"Node {i++}", "LightGreen");
+            AddNode(node.Position, node.Label, "LightGreen");
         }
     }
 
