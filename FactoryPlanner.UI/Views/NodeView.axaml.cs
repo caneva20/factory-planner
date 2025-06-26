@@ -3,21 +3,29 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using FactoryPlanner.Models;
+using System;
+using System.Collections.Generic;
 
 namespace FactoryPlanner.UI.Views;
 
 public partial class NodeView : UserControl {
-    public static readonly StyledProperty<string> LabelProperty = AvaloniaProperty.Register<NodeView, string>(nameof(Label));
-
     private bool _isDragging;
     private Point _dragStartPoint;
 
     private Visual? _parentCanvas;
 
-    public string Label
+    public static readonly StyledProperty<Node> NodeProperty = AvaloniaProperty.Register<NodeView, Node>(nameof(Node));
+
+    public Node Node
     {
-        get => GetValue(LabelProperty);
-        set => SetValue(LabelProperty, value);
+        get => GetValue(NodeProperty);
+        set
+        {
+            SetValue(NodeProperty, value);
+            DrawPorts(InputConnectionsGrid, Node.InputPorts);
+            DrawPorts(OutputConnectionsGrid, Node.OutputPorts);
+        }
     }
 
     public static readonly StyledProperty<ISolidColorBrush> BackgroundColorProperty =
@@ -68,11 +76,23 @@ public partial class NodeView : UserControl {
         }
 
         var position = e.GetPosition(_parentCanvas);
-        var delta = position - _dragStartPoint;
 
-        Canvas.SetLeft(this, Canvas.GetLeft(this) + delta.X);
-        Canvas.SetTop(this, Canvas.GetTop(this) + delta.Y);
+        OnDragged?.Invoke(this, position - _dragStartPoint);
 
         _dragStartPoint = position;
+    }
+
+    private static void DrawPorts(Grid grid, IList<NodePort> ports) {
+        grid.RowDefinitions.Clear();
+        grid.Children.Clear();
+
+        for (var i = 0; i < ports.Count; i++) {
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
+
+            var panel = new Panel { Background = i % 2 == 0 ? Brushes.DarkCyan : Brushes.DarkSlateGray, Height = 20, Margin = new Thickness(2) };
+
+            Grid.SetRow(panel, i);
+            grid.Children.Add(panel);
+        }
     }
 }

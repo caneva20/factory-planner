@@ -1,11 +1,8 @@
 ﻿namespace FactoryPlanner.Models;
 
-public struct Node {
-    public string Label { get; set; }
-    public Position Position { get; set; }
-
-    public Node(string label, Position position) {
-        Label = label;
-        Position = position;
-    }
+public class Node(string label, Position position) {
+    public string Label { get; set; } = label;
+    public Position Position { get; set; } = position;
+    public List<NodePort> InputPorts { get; set; } = [];
+    public List<NodePort> OutputPorts { get; set; } = [];
 }
