@@ -67,8 +67,8 @@ public partial class MainWindow : Window {
     }
 
     private static void UpdateNodePosition(Node node, NodeView view) {
-        Canvas.SetLeft(view, node.Position.X);
-        Canvas.SetTop(view, node.Position.Y);
+        Canvas.SetLeft(view, Math.Round(node.Position.X / 25) * 25);
+        Canvas.SetTop(view, Math.Round(node.Position.Y / 25) * 25);
     }
 
     private void UpdatePortPosition(NodePort port, NodePortPosition position) {
