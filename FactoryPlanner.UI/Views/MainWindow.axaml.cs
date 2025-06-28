@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using FactoryPlanner.Models;
-using FactoryPlanner.UI.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,89 +15,103 @@ public partial class MainWindow : Window {
     private readonly List<NodeConnection> _connections = [];
 
     private readonly Dictionary<NodeConnection, Path> _paths = [];
+    private readonly Dictionary<NodePort, Point> _portPositions = [];
 
     public MainWindow() {
         InitializeComponent();
 
-        var nodeB = new Node("Node 2", new Position(50, 200)) {
-            InputPorts = [new NodePort(), new NodePort()], OutputPorts = [new NodePort()]
-        };
+        for (var i = 0; i < 25; i++) {
+            var node = new Node($"Node {i}", new Position(Random.Shared.Next(10, 800), Random.Shared.Next(10, 800))) {
+                InputPorts = Enumerable.Range(0, Random.Shared.Next(1, 3)).Select(_ => new NodePort()).ToList(),
+                OutputPorts = Enumerable.Range(0, Random.Shared.Next(1, 3)).Select(_ => new NodePort()).ToList()
+            };
 
-        var nodeC = new Node("Node 3", new Position(200, 50)) {
-            InputPorts = [new NodePort()], OutputPorts = [new NodePort(), new NodePort()]
-        };
+            _nodes.Add(node);
 
-        _nodes.Add(nodeB);
-        _nodes.Add(nodeC);
+            for (var j = 0; j < Random.Shared.Next(1, node.OutputPorts.Count); j++) {
+                var targetNode = _nodes[Random.Shared.Next(0, _nodes.Count - 1)];
 
-        _connections.Add(new NodeConnection(nodeB, 0, nodeC, 0));
+                var connection = new NodeConnection(node, j, targetNode, Random.Shared.Next(0, targetNode.OutputPorts.Count));
 
-        foreach (var node in _nodes) {
-            AddNode(node, "LightGreen");
+                _connections.Add(connection);
+            }
         }
+
 
         foreach (var connection in _connections) {
             var path = CreatePath();
 
             _paths.Add(connection, path);
+        }
 
-            UpdateConnection(connection, path);
+        foreach (var node in _nodes) {
+            AddNode(node, "LightGreen");
         }
     }
 
     private void AddNode(Node node, string backgroundColor) {
-        var nodeView = new NodeView {
+        var view = new NodeView {
             Node = node,
             BackgroundColor = new SolidColorBrush(Color.Parse(backgroundColor)),
-            OnDragged = (view, delta) => UpdateNodePosition(node, view, delta)
+            OnPortPositionUpdated = UpdatePortPosition,
+            OnDragged = (view, delta) =>
+            {
+                node.Position = new Position(node.Position.X + delta.X, node.Position.Y + delta.Y);
+
+                UpdateNodePosition(node, view);
+            }
         };
 
-        NodeCanvas.Children.Add(nodeView);
-        UpdateNodePosition(node, nodeView, new Point(0, 0)); //TODO: 'Invalid' path update
+        NodeCanvas.Children.Add(view);
+
+        UpdateNodePosition(node, view);
     }
 
-    private void UpdateNodePosition(Node node, NodeView view, Point delta) {
-        node.Position = new Position(node.Position.X + delta.X, node.Position.Y + delta.Y);
-
+    private static void UpdateNodePosition(Node node, NodeView view) {
         Canvas.SetLeft(view, node.Position.X);
         Canvas.SetTop(view, node.Position.Y);
+    }
 
-        UpdatePortPositions(node); //TODO: Refactor how port positions are updated
-        UpdateConnections(node); //TODO
+    private void UpdatePortPosition(NodePort port, Point position) {
+        if (!_portPositions.TryGetValue(port, out var portPosition)) {
+            _portPositions[port] = position;
+        } else if (portPosition == position) {
+            return;
+        }
+
+        _portPositions[port] = position;
+
+        UpdateConnections(port);
     }
 
     private Path CreatePath() {
-        var path = new Path { Stroke = new SolidColorBrush(Color.Parse("red")), StrokeThickness = 2 };
+        var path = new Path { Stroke = new SolidColorBrush(Color.Parse("red")), StrokeThickness = 2, ZIndex = -1 };
 
         NodeCanvas.Children.Add(path);
 
         return path;
     }
 
-    private static void UpdatePortPositions(Node node) {
-        foreach (var port in node.InputPorts.Concat(node.OutputPorts)) {
-            port.Attachment = node.Position;
-        }
-    }
-
-    private void UpdateConnections(Node node) {
-        var affectedPaths = _paths.Where(x => x.Key.InputNode == node || x.Key.OutputNode == node);
+    private void UpdateConnections(NodePort port) {
+        var affectedPaths = _paths.Where(x => x.Key.InputNode.InputPorts.Contains(port) || x.Key.OutputNode.OutputPorts.Contains(port));
 
         foreach (var (connection, path) in affectedPaths) {
             UpdateConnection(connection, path);
         }
     }
 
-    private static void UpdateConnection(NodeConnection connection, Path path) {
-        var start = connection.InputNode.InputPorts[connection.InputIndex].Attachment;
-        var end = connection.OutputNode.OutputPorts[connection.OutputIndex].Attachment;
-
-        Console.WriteLine($"Updating connection from {start} to {end}");
+    private void UpdateConnection(NodeConnection connection, Path path) {
+        var start = GetPortPosition(connection.InputNode.InputPorts[connection.InputIndex]);
+        var end = GetPortPosition(connection.OutputNode.OutputPorts[connection.OutputIndex]);
 
         if (start == null || end == null) {
             return;
         }
 
-        path.Data = new LineGeometry(start.Value.ToAvaloniaPoint(), end.Value.ToAvaloniaPoint());
+        path.Data = new LineGeometry(start.Value, end.Value);
+    }
+
+    private Point? GetPortPosition(NodePort port) {
+        return _portPositions.TryGetValue(port, out var position) ? position : null;
     }
 }

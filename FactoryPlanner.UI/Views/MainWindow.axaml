@@ -17,16 +17,16 @@
     </Design.DataContext>
 
     <Canvas Background="#2b2b2b" x:Name="NodeCanvas">
-        <Path Stroke="White" StrokeThickness="2">
-            <Path.Data>
-                <LineGeometry StartPoint="150,150" EndPoint="300,200" />
-
-                <!-- <PathGeometry> -->
-                <!--     <PathFigure StartPoint="50,150" IsClosed="False"> -->
-                <!--         <BezierSegment Point1="50,150" Point2="175,300" Point3="300,200" /> -->
-                <!--     </PathFigure> -->
-                <!-- </PathGeometry> -->
-            </Path.Data>
-        </Path>
+        <!-- <Path Stroke="White" StrokeThickness="2"> -->
+        <!--     <Path.Data> -->
+        <!--         <LineGeometry StartPoint="150,150" EndPoint="300,200" /> -->
+        <!-- -->
+        <!--         ~1~ <PathGeometry> @1@ -->
+        <!--         ~1~     <PathFigure StartPoint="50,150" IsClosed="False"> @1@ -->
+        <!--         ~1~         <BezierSegment Point1="50,150" Point2="175,300" Point3="300,200" /> @1@ -->
+        <!--         ~1~     </PathFigure> @1@ -->
+        <!--         ~1~ </PathGeometry> @1@ -->
+        <!--     </Path.Data> -->
+        <!-- </Path> -->
     </Canvas>
 </Window>

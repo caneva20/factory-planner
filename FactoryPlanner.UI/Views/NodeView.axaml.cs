@@ -13,7 +13,9 @@ public partial class NodeView : UserControl {
     private bool _isDragging;
     private Point _dragStartPoint;
 
-    private Visual? _parentCanvas;
+    private Visual _parentCanvas = null!;
+
+    private readonly Dictionary<NodePort, Visual> _portElements = [];
 
     public static readonly StyledProperty<Node> NodeProperty = AvaloniaProperty.Register<NodeView, Node>(nameof(Node));
 
@@ -46,17 +48,26 @@ public partial class NodeView : UserControl {
         set => SetValue(OnDraggedProperty, value);
     }
 
+    public static readonly StyledProperty<Action<NodePort, Point>> OnPortPositionUpdatedProperty =
+        AvaloniaProperty.Register<NodeView, Action<NodePort, Point>>(nameof(OnPortPositionUpdated));
+
+    public Action<NodePort, Point> OnPortPositionUpdated
+    {
+        get => GetValue(OnPortPositionUpdatedProperty);
+        set => SetValue(OnPortPositionUpdatedProperty, value);
+    }
+
     public NodeView() {
         InitializeComponent();
     }
 
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+        _parentCanvas = this.FindAncestorOfType<Canvas>() ?? throw new NullReferenceException("Parent canvas not found");
+
+        LayoutUpdated += (s, e) => FirePortPositionUpdate();
+    }
+
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
-        _parentCanvas = this.FindAncestorOfType<Canvas>();
-
-        if (_parentCanvas == null) {
-            return;
-        }
-
         var position = e.GetPosition(_parentCanvas);
 
         _isDragging = true;
@@ -82,17 +93,36 @@ public partial class NodeView : UserControl {
         _dragStartPoint = position;
     }
 
-    private static void DrawPorts(Grid grid, IList<NodePort> ports) {
+    private void FirePortPositionUpdate() {
+        foreach (var (port, element) in _portElements) {
+            var portPosition = element.TranslatePoint(new Point(0, 0), _parentCanvas);
+
+            if (portPosition != null) {
+                OnPortPositionUpdated(
+                    port,
+                    new Point(portPosition.Value.X + element.Bounds.Width / 2, portPosition.Value.Y + element.Bounds.Height / 2)
+                );
+            } else {
+                Console.WriteLine("Fuck");
+            }
+        }
+    }
+
+    private void DrawPorts(Grid grid, IList<NodePort> ports) {
         grid.RowDefinitions.Clear();
         grid.Children.Clear();
 
         for (var i = 0; i < ports.Count; i++) {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
 
-            var panel = new Panel { Background = i % 2 == 0 ? Brushes.DarkCyan : Brushes.DarkSlateGray, Height = 20, Margin = new Thickness(2) };
+            var panel = new Panel {
+                Background = i % 2 == 0 ? Brushes.DarkCyan : Brushes.DarkSlateGray, Height = 20, Margin = new Thickness(2)
+            };
 
             Grid.SetRow(panel, i);
             grid.Children.Add(panel);
+
+            _portElements.Add(ports[i], panel);
         }
     }
 }
