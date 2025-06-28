@@ -1,8 +1,8 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using FactoryPlanner.Models;
+using FactoryPlanner.UI.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,7 +15,7 @@ public partial class MainWindow : Window {
     private readonly List<NodeConnection> _connections = [];
 
     private readonly Dictionary<NodeConnection, Path> _paths = [];
-    private readonly Dictionary<NodePort, Point> _portPositions = [];
+    private readonly Dictionary<NodePort, NodePortPosition> _portPositions = [];
 
     public MainWindow() {
         InitializeComponent();
@@ -36,7 +36,6 @@ public partial class MainWindow : Window {
                 _connections.Add(connection);
             }
         }
-
 
         foreach (var connection in _connections) {
             var path = CreatePath();
@@ -72,9 +71,9 @@ public partial class MainWindow : Window {
         Canvas.SetTop(view, node.Position.Y);
     }
 
-    private void UpdatePortPosition(NodePort port, Point position) {
+    private void UpdatePortPosition(NodePort port, NodePortPosition position) {
         if (!_portPositions.TryGetValue(port, out var portPosition)) {
-            _portPositions[port] = position;
+            _portPositions.Add(port, position);
         } else if (portPosition == position) {
             return;
         }
@@ -108,10 +107,19 @@ public partial class MainWindow : Window {
             return;
         }
 
-        path.Data = new LineGeometry(start.Value, end.Value);
+        // path.Data = new PolylineGeometry([start.Position, start.Extension, end.Extension, end.Position], false);
+        path.Data = new PathGeometry {
+            Figures = [
+                new PathFigure {
+                    StartPoint = start.Position,
+                    IsClosed = false,
+                    Segments = [new BezierSegment { Point1 = start.Extension, Point2 = end.Extension, Point3 = end.Position }]
+                }
+            ]
+        };
     }
 
-    private Point? GetPortPosition(NodePort port) {
-        return _portPositions.TryGetValue(port, out var position) ? position : null;
+    private NodePortPosition? GetPortPosition(NodePort port) {
+        return _portPositions.GetValueOrDefault(port);
     }
 }

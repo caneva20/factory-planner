@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using FactoryPlanner.Models;
+using FactoryPlanner.UI.Models;
 using System;
 using System.Collections.Generic;
 
@@ -48,10 +49,10 @@ public partial class NodeView : UserControl {
         set => SetValue(OnDraggedProperty, value);
     }
 
-    public static readonly StyledProperty<Action<NodePort, Point>> OnPortPositionUpdatedProperty =
-        AvaloniaProperty.Register<NodeView, Action<NodePort, Point>>(nameof(OnPortPositionUpdated));
+    public static readonly StyledProperty<Action<NodePort, NodePortPosition>> OnPortPositionUpdatedProperty =
+        AvaloniaProperty.Register<NodeView, Action<NodePort, NodePortPosition>>(nameof(OnPortPositionUpdated));
 
-    public Action<NodePort, Point> OnPortPositionUpdated
+    public Action<NodePort, NodePortPosition> OnPortPositionUpdated
     {
         get => GetValue(OnPortPositionUpdatedProperty);
         set => SetValue(OnPortPositionUpdatedProperty, value);
@@ -64,7 +65,7 @@ public partial class NodeView : UserControl {
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
         _parentCanvas = this.FindAncestorOfType<Canvas>() ?? throw new NullReferenceException("Parent canvas not found");
 
-        LayoutUpdated += (s, e) => FirePortPositionUpdate();
+        LayoutUpdated += (_, _) => FirePortPositionUpdate();
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
@@ -95,15 +96,17 @@ public partial class NodeView : UserControl {
 
     private void FirePortPositionUpdate() {
         foreach (var (port, element) in _portElements) {
-            var portPosition = element.TranslatePoint(new Point(0, 0), _parentCanvas);
+            var portBasePosition = element.TranslatePoint(new Point(0, 0), _parentCanvas);
 
-            if (portPosition != null) {
-                OnPortPositionUpdated(
-                    port,
-                    new Point(portPosition.Value.X + element.Bounds.Width / 2, portPosition.Value.Y + element.Bounds.Height / 2)
+            if (portBasePosition != null) {
+                var portPosition = new Point(
+                    portBasePosition.Value.X + element.Bounds.Width / 2,
+                    portBasePosition.Value.Y + element.Bounds.Height / 2
                 );
-            } else {
-                Console.WriteLine("Fuck");
+
+                var portExtension = portPosition + new Point(75, 0) * (Node.InputPorts.Contains(port) ? -1 : 1);
+
+                OnPortPositionUpdated(port, new NodePortPosition(portPosition, portExtension));
             }
         }
     }
