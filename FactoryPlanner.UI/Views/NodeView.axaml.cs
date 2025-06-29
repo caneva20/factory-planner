@@ -98,34 +98,27 @@ public partial class NodeView : UserControl {
         foreach (var (port, element) in _portElements) {
             var portBasePosition = element.TranslatePoint(new Point(0, 0), _parentCanvas);
 
-            if (portBasePosition != null) {
-                var portPosition = new Point(
-                    portBasePosition.Value.X + element.Bounds.Width / 2,
-                    portBasePosition.Value.Y + element.Bounds.Height / 2
-                );
+            if (portBasePosition == null)
+                continue;
 
-                var portExtension = portPosition + new Point(75, 0) * (Node.InputPorts.Contains(port) ? -1 : 1);
+            var portPosition = new Point(
+                portBasePosition.Value.X + element.Bounds.Width / 2,
+                portBasePosition.Value.Y + element.Bounds.Height / 2
+            );
 
-                OnPortPositionUpdated(port, new NodePortPosition(portPosition, portExtension));
-            }
+            var portExtension = portPosition + new Point(75, 0) * (Node.InputPorts.Contains(port) ? -1 : 1);
+
+            OnPortPositionUpdated(port, new NodePortPosition(portPosition, portExtension));
         }
     }
 
-    private void DrawPorts(Grid grid, IList<NodePort> ports) {
-        grid.RowDefinitions.Clear();
-        grid.Children.Clear();
-
+    private void DrawPorts(StackPanel panel, IList<NodePort> ports) {
         for (var i = 0; i < ports.Count; i++) {
-            grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
+            var portView = new NodePortView { Background = i % 2 == 0 ? Brushes.DarkCyan : Brushes.DarkSlateGray };
 
-            var panel = new Panel {
-                Background = i % 2 == 0 ? Brushes.DarkCyan : Brushes.DarkSlateGray, Height = 20, Margin = new Thickness(2)
-            };
+            panel.Children.Add(portView);
 
-            Grid.SetRow(panel, i);
-            grid.Children.Add(panel);
-
-            _portElements.Add(ports[i], panel);
+            _portElements.Add(ports[i], portView);
         }
     }
 }

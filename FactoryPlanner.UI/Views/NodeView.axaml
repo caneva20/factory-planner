@@ -18,26 +18,14 @@
             <Grid>
                 <Grid.ColumnDefinitions>16 * 16</Grid.ColumnDefinitions>
 
-                <Grid Grid.Column="0" Name="InputConnectionsGrid">
-                    <Grid.RowDefinitions>* * *</Grid.RowDefinitions>
-
-                    <Panel Grid.Row="0" Background="Pink"></Panel>
-                    <Panel Grid.Row="1" Background="Aquamarine"></Panel>
-                    <Panel Grid.Row="2" Background="Pink"></Panel>
-                </Grid>
+                <StackPanel Grid.Column="0" Name="InputConnectionsGrid" VerticalAlignment="Center" Spacing="2" />
 
                 <TextBlock Grid.Column="1" Name="LabelText"
                            Text="{Binding Node.Label, RelativeSource={ RelativeSource AncestorType=v:NodeView }}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center" />
 
-                <Grid Grid.Column="2" Name="OutputConnectionsGrid">
-                    <Grid.RowDefinitions>* * *</Grid.RowDefinitions>
-
-                    <Panel Grid.Row="0" Background="Pink"></Panel>
-                    <Panel Grid.Row="1" Background="Aquamarine"></Panel>
-                    <Panel Grid.Row="2" Background="Pink"></Panel>
-                </Grid>
+                <StackPanel Grid.Column="2" Name="OutputConnectionsGrid" VerticalAlignment="Center" Spacing="2" />
             </Grid>
 
             <Panel Grid.Row="1" Background="Blue"></Panel>
