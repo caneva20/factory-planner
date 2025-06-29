@@ -1,3 +1,3 @@
 namespace FactoryPlanner.Models;
 
-public class NodePort;
+public record NodePort(string Name);
