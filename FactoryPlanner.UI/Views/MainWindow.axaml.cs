@@ -22,16 +22,20 @@ public partial class MainWindow : Window {
 
         for (var i = 0; i < 25; i++) {
             var node = new Node($"Node {i}", new Position(Random.Shared.Next(10, 800), Random.Shared.Next(10, 800))) {
-                InputPorts = Enumerable.Range(0, Random.Shared.Next(1, 3)).Select(_ => new NodePort()).ToList(),
-                OutputPorts = Enumerable.Range(0, Random.Shared.Next(1, 3)).Select(_ => new NodePort()).ToList()
+                InputPorts = Enumerable.Range(0, Random.Shared.Next(1, 4)).Select(_ => new NodePort()).ToList(),
+                OutputPorts = Enumerable.Range(0, Random.Shared.Next(1, 4)).Select(_ => new NodePort()).ToList()
             };
 
             _nodes.Add(node);
 
-            for (var j = 0; j < Random.Shared.Next(1, node.OutputPorts.Count); j++) {
+            if (i == 0) {
+                continue;
+            }
+
+            for (var outputIndex = 0; outputIndex < node.OutputPorts.Count; outputIndex++) {
                 var targetNode = _nodes[Random.Shared.Next(0, _nodes.Count - 1)];
 
-                var connection = new NodeConnection(node, j, targetNode, Random.Shared.Next(0, targetNode.OutputPorts.Count));
+                var connection = new NodeConnection(targetNode, Random.Shared.Next(0, targetNode.InputPorts.Count), node, outputIndex);
 
                 _connections.Add(connection);
             }
