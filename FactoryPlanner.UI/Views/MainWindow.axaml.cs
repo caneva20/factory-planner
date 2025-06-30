@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
+using Avalonia.Input;
 using Avalonia.Media;
 using FactoryPlanner.Models;
 using FactoryPlanner.UI.Models;
@@ -17,13 +19,20 @@ public partial class MainWindow : Window {
     private readonly Dictionary<NodeConnection, Path> _paths = [];
     private readonly Dictionary<NodePort, NodePortPosition> _portPositions = [];
 
+    private bool _isDrawingConnection;
+    private NodePort? _sourcePort;
+    private NodePort? _targetPort;
+    private Path? _draggingPath;
+
     public MainWindow() {
         InitializeComponent();
 
-        for (var i = 0; i < 25; i++) {
-            var node = new Node($"Node {i}", new Position(Random.Shared.Next(10, 800), Random.Shared.Next(10, 800))) {
-                InputPorts = Enumerable.Range(0, Random.Shared.Next(1, 4)).Select(_ => new NodePort()).ToList(),
-                OutputPorts = Enumerable.Range(0, Random.Shared.Next(1, 4)).Select(_ => new NodePort()).ToList()
+        var random = Random.Shared;
+
+        for (var i = 0; i < 5; i++) {
+            var node = new Node($"Node {i}", new Position(random.Next(10, 600), random.Next(10, 600))) {
+                InputPorts = Enumerable.Range(0, random.Next(1, 4)).Select(_ => new NodePort(Guid.NewGuid().ToString()[..5])).ToList(),
+                OutputPorts = Enumerable.Range(0, random.Next(1, 4)).Select(_ => new NodePort(Guid.NewGuid().ToString()[..5])).ToList()
             };
 
             _nodes.Add(node);
@@ -33,18 +42,12 @@ public partial class MainWindow : Window {
             }
 
             for (var outputIndex = 0; outputIndex < node.OutputPorts.Count; outputIndex++) {
-                var targetNode = _nodes[Random.Shared.Next(0, _nodes.Count - 1)];
+                var targetNode = _nodes[random.Next(0, _nodes.Count - 1)];
 
-                var connection = new NodeConnection(targetNode, Random.Shared.Next(0, targetNode.InputPorts.Count), node, outputIndex);
+                var connection = new NodeConnection(node, outputIndex, targetNode, random.Next(0, targetNode.InputPorts.Count));
 
-                _connections.Add(connection);
+                AddConnection(connection);
             }
-        }
-
-        foreach (var connection in _connections) {
-            var path = CreatePath();
-
-            _paths.Add(connection, path);
         }
 
         foreach (var node in _nodes) {
@@ -59,18 +62,26 @@ public partial class MainWindow : Window {
             OnPortPositionUpdated = UpdatePortPosition,
             OnDragged = (view, delta) =>
             {
-                node.Position = new Position(node.Position.X + delta.X, node.Position.Y + delta.Y);
+                var newPosition = new Position(node.Position.X + delta.X, node.Position.Y + delta.Y);
 
-                UpdateNodePosition(node, view);
-            }
+                UpdateNodePosition(node, view, newPosition);
+            },
+            OnPortPressed = StartDrawingConnection,
+            OnPortHovered = SetPortTarget
         };
 
         NodeCanvas.Children.Add(view);
 
-        UpdateNodePosition(node, view);
+        UpdateNodePosition(node, view, node.Position);
     }
 
-    private static void UpdateNodePosition(Node node, NodeView view) {
+    private void UpdateNodePosition(Node node, NodeView view, Position newPosition) {
+        if (_isDrawingConnection) {
+            return;
+        }
+
+        node.Position = newPosition;
+
         Canvas.SetLeft(view, Math.Round(node.Position.X / 25) * 25);
         Canvas.SetTop(view, Math.Round(node.Position.Y / 25) * 25);
     }
@@ -95,6 +106,18 @@ public partial class MainWindow : Window {
         return path;
     }
 
+    private void AddConnection(NodeConnection connection) {
+        if (_connections.Contains(connection)) {
+            return;
+        }
+
+        _connections.Add(connection);
+        var path = CreatePath();
+
+        _paths.Add(connection, path);
+        UpdateConnection(connection, path);
+    }
+
     private void UpdateConnections(NodePort port) {
         var affectedPaths = _paths.Where(x => x.Key.InputNode.InputPorts.Contains(port) || x.Key.OutputNode.OutputPorts.Contains(port));
 
@@ -104,8 +127,8 @@ public partial class MainWindow : Window {
     }
 
     private void UpdateConnection(NodeConnection connection, Path path) {
-        var start = GetPortPosition(connection.InputNode.InputPorts[connection.InputIndex]);
-        var end = GetPortPosition(connection.OutputNode.OutputPorts[connection.OutputIndex]);
+        var start = GetPortPosition(connection.InputPort);
+        var end = GetPortPosition(connection.OutputPort);
 
         if (start == null || end == null) {
             return;
@@ -125,5 +148,73 @@ public partial class MainWindow : Window {
 
     private NodePortPosition? GetPortPosition(NodePort port) {
         return _portPositions.GetValueOrDefault(port);
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) {
+        e.Pointer.Capture(null);
+
+        EndDrawingConnection();
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e) {
+        if (!_isDrawingConnection || _draggingPath == null || _sourcePort == null) {
+            return;
+        }
+
+        var position = e.GetPosition(this);
+
+        _draggingPath.Data = new PathGeometry {
+            Figures = [
+                new PathFigure {
+                    StartPoint = _portPositions[_sourcePort].Position,
+                    IsClosed = false,
+                    Segments = [
+                        new BezierSegment {
+                            Point1 = _portPositions[_sourcePort].Extension,
+                            Point2 = new Point(position.X - 75, position.Y),
+                            Point3 = position
+                        }
+                    ]
+                }
+            ]
+        };
+    }
+
+    private void StartDrawingConnection(NodePort inputPort) {
+        if (_isDrawingConnection) {
+            return;
+        }
+
+        _isDrawingConnection = true;
+        _sourcePort = inputPort;
+        _draggingPath = CreatePath();
+    }
+
+    private void SetPortTarget(NodePort outputPort) {
+        if (!_isDrawingConnection) {
+            return;
+        }
+
+        _targetPort = outputPort;
+    }
+
+    private void EndDrawingConnection() {
+        if (!_isDrawingConnection || _sourcePort == null || _targetPort == null) {
+            return;
+        }
+
+        if (_draggingPath != null) {
+            NodeCanvas.Children.Remove(_draggingPath);
+        }
+
+        var outputNode = _nodes.Single(x => x.OutputPorts.Contains(_sourcePort));
+        var inputNode = _nodes.Single(x => x.InputPorts.Contains(_targetPort));
+
+        AddConnection(new NodeConnection(outputNode, _sourcePort, inputNode, _targetPort));
+
+        _targetPort = null;
+        _sourcePort = null;
+        _draggingPath = null;
+        _isDrawingConnection = false;
     }
 }

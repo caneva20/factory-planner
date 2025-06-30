@@ -58,6 +58,24 @@ public partial class NodeView : UserControl {
         set => SetValue(OnPortPositionUpdatedProperty, value);
     }
 
+    public static readonly StyledProperty<Action<NodePort>> OnPortPressedProperty =
+        AvaloniaProperty.Register<NodeView, Action<NodePort>>(nameof(OnPortPressed));
+
+    public Action<NodePort> OnPortPressed
+    {
+        get => GetValue(OnPortPressedProperty);
+        set => SetValue(OnPortPressedProperty, value);
+    }
+
+    public static readonly StyledProperty<Action<NodePort>> OnPortHoveredProperty =
+        AvaloniaProperty.Register<NodeView, Action<NodePort>>(nameof(OnPortHovered));
+
+    public Action<NodePort> OnPortHovered
+    {
+        get => GetValue(OnPortHoveredProperty);
+        set => SetValue(OnPortHoveredProperty, value);
+    }
+
     public NodeView() {
         InitializeComponent();
     }
@@ -69,17 +87,23 @@ public partial class NodeView : UserControl {
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
+        if (e.Source is NodePortView) {
+            // The event can't be captured of NodePortView has 'noticed' this event
+            return;
+        }
+
+        e.Pointer.Capture(this);
+
         var position = e.GetPosition(_parentCanvas);
 
         _isDragging = true;
         _dragStartPoint = position;
-
-        e.Pointer.Capture(this);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
-        _isDragging = false;
         e.Pointer.Capture(null);
+
+        _isDragging = false;
     }
 
     protected override void OnPointerMoved(PointerEventArgs e) {
@@ -114,7 +138,13 @@ public partial class NodeView : UserControl {
 
     private void DrawPorts(StackPanel panel, IList<NodePort> ports) {
         for (var i = 0; i < ports.Count; i++) {
-            var portView = new NodePortView { Background = i % 2 == 0 ? Brushes.DarkCyan : Brushes.DarkSlateGray };
+            var port = ports[i];
+
+            var portView = new NodePortView {
+                Background = i % 2 == 0 ? Brushes.DarkCyan : Brushes.DarkSlateGray,
+                OnPressed = () => OnPortPressed(port),
+                OnHover = () => OnPortHovered(port)
+            };
 
             panel.Children.Add(portView);
 
