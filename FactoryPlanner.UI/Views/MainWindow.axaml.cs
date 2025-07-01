@@ -4,7 +4,6 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Media;
 using FactoryPlanner.Models;
-using FactoryPlanner.UI.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,7 +16,7 @@ public partial class MainWindow : Window {
     private readonly List<NodeConnection> _connections = [];
 
     private readonly Dictionary<NodeConnection, Path> _paths = [];
-    private readonly Dictionary<NodePort, NodePortPosition> _portPositions = [];
+    private readonly Dictionary<NodePort, Point> _portPositions = [];
 
     private bool _isDrawingConnection;
     private NodePort? _sourcePort;
@@ -86,7 +85,7 @@ public partial class MainWindow : Window {
         Canvas.SetTop(view, Math.Round(node.Position.Y / 25) * 25);
     }
 
-    private void UpdatePortPosition(NodePort port, NodePortPosition position) {
+    private void UpdatePortPosition(NodePort port, Point position) {
         if (!_portPositions.TryGetValue(port, out var portPosition)) {
             _portPositions.Add(port, position);
         } else if (portPosition == position) {
@@ -134,19 +133,39 @@ public partial class MainWindow : Window {
             return;
         }
 
-        // path.Data = new PolylineGeometry([start.Position, start.Extension, end.Extension, end.Position], false);
+        UpdateConnection(start.Value, end.Value, path);
+    }
+
+    private void UpdateConnection(Point start, Point end, Path path) {
+        var distance = Math.Abs(start.X - end.X);
+        var extension = distance * .33; //TODO: Use config
+
+        // path.Data = new PolylineGeometry(
+        //     [
+        //         start,
+        //         new Point(start.X - Math.Min(extension, 25), start.Y),
+        //         new Point(end.X + Math.Min(extension, 25), end.Y),
+        //         end
+        //     ],
+        //     false
+        // );
+
         path.Data = new PathGeometry {
             Figures = [
                 new PathFigure {
-                    StartPoint = start.Position,
+                    StartPoint = start,
                     IsClosed = false,
-                    Segments = [new BezierSegment { Point1 = start.Extension, Point2 = end.Extension, Point3 = end.Position }]
+                    Segments = [
+                        new BezierSegment {
+                            Point1 = new Point(start.X - extension, start.Y), Point2 = new Point(end.X + extension, end.Y), Point3 = end
+                        }
+                    ]
                 }
             ]
         };
     }
 
-    private NodePortPosition? GetPortPosition(NodePort port) {
+    private Point? GetPortPosition(NodePort port) {
         return _portPositions.GetValueOrDefault(port);
     }
 
@@ -161,18 +180,19 @@ public partial class MainWindow : Window {
             return;
         }
 
-        var position = e.GetPosition(this);
+        var start = _portPositions[_sourcePort];
+        var end = e.GetPosition(this);
+        var distance = Math.Abs(start.X - end.X);
+        var extension = distance * .33; //TODO: Use config
 
         _draggingPath.Data = new PathGeometry {
             Figures = [
                 new PathFigure {
-                    StartPoint = _portPositions[_sourcePort].Position,
+                    StartPoint = _portPositions[_sourcePort],
                     IsClosed = false,
                     Segments = [
                         new BezierSegment {
-                            Point1 = _portPositions[_sourcePort].Extension,
-                            Point2 = new Point(position.X - 75, position.Y),
-                            Point3 = position
+                            Point1 = new Point(start.X + extension, start.Y), Point2 = new Point(end.X - extension, end.Y), Point3 = end
                         }
                     ]
                 }

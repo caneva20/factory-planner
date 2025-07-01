@@ -4,7 +4,6 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using FactoryPlanner.Models;
-using FactoryPlanner.UI.Models;
 using System;
 using System.Collections.Generic;
 
@@ -49,10 +48,10 @@ public partial class NodeView : UserControl {
         set => SetValue(OnDraggedProperty, value);
     }
 
-    public static readonly StyledProperty<Action<NodePort, NodePortPosition>> OnPortPositionUpdatedProperty =
-        AvaloniaProperty.Register<NodeView, Action<NodePort, NodePortPosition>>(nameof(OnPortPositionUpdated));
+    public static readonly StyledProperty<Action<NodePort, Point>> OnPortPositionUpdatedProperty =
+        AvaloniaProperty.Register<NodeView, Action<NodePort, Point>>(nameof(OnPortPositionUpdated));
 
-    public Action<NodePort, NodePortPosition> OnPortPositionUpdated
+    public Action<NodePort, Point> OnPortPositionUpdated
     {
         get => GetValue(OnPortPositionUpdatedProperty);
         set => SetValue(OnPortPositionUpdatedProperty, value);
@@ -130,9 +129,7 @@ public partial class NodeView : UserControl {
                 portBasePosition.Value.Y + element.Bounds.Height / 2
             );
 
-            var portExtension = portPosition + new Point(75, 0) * (Node.InputPorts.Contains(port) ? -1 : 1);
-
-            OnPortPositionUpdated(port, new NodePortPosition(portPosition, portExtension));
+            OnPortPositionUpdated(port, portPosition);
         }
     }
 
