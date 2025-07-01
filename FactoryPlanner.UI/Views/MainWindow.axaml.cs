@@ -136,33 +136,8 @@ public partial class MainWindow : Window {
         UpdateConnection(start.Value, end.Value, path);
     }
 
-    private void UpdateConnection(Point start, Point end, Path path) {
-        var distance = Math.Abs(start.X - end.X);
-        var extension = distance * .33; //TODO: Use config
-
-        // path.Data = new PolylineGeometry(
-        //     [
-        //         start,
-        //         new Point(start.X - Math.Min(extension, 25), start.Y),
-        //         new Point(end.X + Math.Min(extension, 25), end.Y),
-        //         end
-        //     ],
-        //     false
-        // );
-
-        path.Data = new PathGeometry {
-            Figures = [
-                new PathFigure {
-                    StartPoint = start,
-                    IsClosed = false,
-                    Segments = [
-                        new BezierSegment {
-                            Point1 = new Point(start.X - extension, start.Y), Point2 = new Point(end.X + extension, end.Y), Point3 = end
-                        }
-                    ]
-                }
-            ]
-        };
+    private static void UpdateConnection(Point start, Point end, Path path) {
+        path.Data = CreatePathGeometry(start, end);
     }
 
     private Point? GetPortPosition(NodePort port) {
@@ -180,24 +155,38 @@ public partial class MainWindow : Window {
             return;
         }
 
-        var start = _portPositions[_sourcePort];
-        var end = e.GetPosition(this);
+        _draggingPath.Data = CreatePathGeometry(e.GetPosition(this), _portPositions[_sourcePort]);
+    }
+
+    private static Geometry CreatePathGeometry(Point start, Point end, bool smooth = true) {
         var distance = Math.Abs(start.X - end.X);
         var extension = distance * .33; //TODO: Use config
 
-        _draggingPath.Data = new PathGeometry {
-            Figures = [
-                new PathFigure {
-                    StartPoint = _portPositions[_sourcePort],
-                    IsClosed = false,
-                    Segments = [
-                        new BezierSegment {
-                            Point1 = new Point(start.X + extension, start.Y), Point2 = new Point(end.X - extension, end.Y), Point3 = end
-                        }
-                    ]
-                }
-            ]
-        };
+        if (smooth) {
+            return new PathGeometry {
+                Figures = [
+                    new PathFigure {
+                        StartPoint = start,
+                        IsClosed = false,
+                        Segments = [
+                            new BezierSegment {
+                                Point1 = new Point(start.X - extension, start.Y), Point2 = new Point(end.X + extension, end.Y), Point3 = end
+                            }
+                        ]
+                    }
+                ]
+            };
+        }
+
+        return new PolylineGeometry(
+            [
+                start,
+                new Point(start.X - Math.Min(extension, 25), start.Y), //TODO: Read '25' from config
+                new Point(end.X + Math.Min(extension, 25), end.Y),
+                end
+            ],
+            false
+        );
     }
 
     private void StartDrawingConnection(NodePort inputPort) {
