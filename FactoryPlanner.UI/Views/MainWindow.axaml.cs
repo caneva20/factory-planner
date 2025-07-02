@@ -208,7 +208,7 @@ public partial class MainWindow : Window {
     }
 
     private void EndDrawingConnection() {
-        if (!_isDrawingConnection || _sourcePort == null || _targetPort == null) {
+        if (!_isDrawingConnection) {
             return;
         }
 
@@ -216,10 +216,12 @@ public partial class MainWindow : Window {
             NodeCanvas.Children.Remove(_draggingPath);
         }
 
-        var outputNode = _nodes.Single(x => x.OutputPorts.Contains(_sourcePort));
-        var inputNode = _nodes.Single(x => x.InputPorts.Contains(_targetPort));
+        if (_sourcePort != null && _targetPort != null) {
+            var outputNode = _nodes.Single(x => x.OutputPorts.Contains(_sourcePort));
+            var inputNode = _nodes.Single(x => x.InputPorts.Contains(_targetPort));
 
-        AddConnection(new NodeConnection(outputNode, _sourcePort, inputNode, _targetPort));
+            AddConnection(new NodeConnection(outputNode, _sourcePort, inputNode, _targetPort));
+        }
 
         _targetPort = null;
         _sourcePort = null;
