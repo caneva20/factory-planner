@@ -3,7 +3,9 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
+using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
+using FactoryPlanner.Models.Ports;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using FactoryPlanner.UI.Views;
@@ -56,8 +58,8 @@ public partial class App : Application {
 
         for (var i = 0; i < 5; i++) {
             var node = new Node($"Node {i}", new Position(random.Next(10, 600), random.Next(10, 600))) {
-                InputPorts = Enumerable.Range(0, random.Next(1, 4)).Select(_ => new NodePort(Guid.NewGuid().ToString()[..5])).ToList(),
-                OutputPorts = Enumerable.Range(0, random.Next(1, 4)).Select(_ => new NodePort(Guid.NewGuid().ToString()[..5])).ToList()
+                InputPorts = Enumerable.Range(0, random.Next(1, 4)).Select(_ => new InputPort(NewId())).Cast<IInputPort>().ToList(),
+                OutputPorts = Enumerable.Range(0, random.Next(1, 4)).Select(_ => new OutputPort(NewId())).Cast<IOutputPort>().ToList()
             };
 
             nodes.Add(node);
@@ -74,5 +76,7 @@ public partial class App : Application {
         }
 
         return (nodes, connections);
+
+        string NewId() => Guid.NewGuid().ToString()[..5];
     }
 }

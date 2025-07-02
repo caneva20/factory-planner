@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FactoryPlanner.UI", "Factor
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FactoryPlanner", "FactoryPlanner\FactoryPlanner.csproj", "{19EB105C-DB9E-471B-B24A-988162F1C6A5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FactoryPlanner.Abstractions", "FactoryPlanner.Abstractions\FactoryPlanner.Abstractions.csproj", "{3744BEC1-66E6-4ABC-A6BF-C0E9A00F25BF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{19EB105C-DB9E-471B-B24A-988162F1C6A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{19EB105C-DB9E-471B-B24A-988162F1C6A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{19EB105C-DB9E-471B-B24A-988162F1C6A5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3744BEC1-66E6-4ABC-A6BF-C0E9A00F25BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3744BEC1-66E6-4ABC-A6BF-C0E9A00F25BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3744BEC1-66E6-4ABC-A6BF-C0E9A00F25BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3744BEC1-66E6-4ABC-A6BF-C0E9A00F25BF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

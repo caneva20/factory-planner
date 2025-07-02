@@ -3,12 +3,12 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Media;
+using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.UI.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Color = Avalonia.Media.Color;
 
 namespace FactoryPlanner.UI.Views;
 
@@ -18,11 +18,11 @@ public partial class MainWindow : Window {
     private readonly NodeConnectionService _nodeConnectionService;
 
     private readonly Dictionary<NodeConnection, Path> _paths = [];
-    private readonly Dictionary<NodePort, Point> _portPositions = [];
+    private readonly Dictionary<IPort, Point> _portPositions = [];
 
     private bool _isDrawingConnection;
-    private NodePort? _sourcePort;
-    private NodePort? _targetPort;
+    private IPort? _sourcePort;
+    private IPort? _targetPort;
     private Path? _draggingPath;
 
     public MainWindow(NodeService nodeService, NodeConnectionService nodeConnectionService) {
@@ -73,7 +73,7 @@ public partial class MainWindow : Window {
         Canvas.SetTop(view, Math.Round(node.Position.Y / 25) * 25);
     }
 
-    private void UpdatePortPosition(NodePort port, Point position) {
+    private void UpdatePortPosition(IPort port, Point position) {
         if (!_portPositions.TryGetValue(port, out var portPosition)) {
             _portPositions.Add(port, position);
         } else if (portPosition == position) {
@@ -99,7 +99,7 @@ public partial class MainWindow : Window {
         UpdateConnection(connection, path);
     }
 
-    private void UpdateConnections(NodePort port) {
+    private void UpdateConnections(IPort port) {
         var affectedPaths = _paths.Where(x => x.Key.InputNode.InputPorts.Contains(port) || x.Key.OutputNode.OutputPorts.Contains(port));
 
         foreach (var (connection, path) in affectedPaths) {
@@ -122,7 +122,7 @@ public partial class MainWindow : Window {
         path.Data = CreatePathGeometry(start, end);
     }
 
-    private Point? GetPortPosition(NodePort port) {
+    private Point? GetPortPosition(IPort port) {
         return _portPositions.GetValueOrDefault(port);
     }
 
@@ -171,7 +171,7 @@ public partial class MainWindow : Window {
         );
     }
 
-    private void StartDrawingConnection(NodePort inputPort) {
+    private void StartDrawingConnection(IPort inputPort) {
         if (_isDrawingConnection) {
             return;
         }
@@ -181,7 +181,7 @@ public partial class MainWindow : Window {
         _draggingPath = CreatePath();
     }
 
-    private void SetPortTarget(NodePort outputPort) {
+    private void SetPortTarget(IPort outputPort) {
         if (!_isDrawingConnection) {
             return;
         }
@@ -199,7 +199,17 @@ public partial class MainWindow : Window {
         }
 
         if (_sourcePort != null && _targetPort != null) {
-            _nodeConnectionService.CreateConnection(_sourcePort, _targetPort);
+            switch (_sourcePort) {
+                case IInputPort inputPortA when _targetPort is IOutputPort outputPortA:
+                    _nodeConnectionService.CreateConnection(outputPortA, inputPortA);
+                    break;
+                case IOutputPort outputPortB when _targetPort is IInputPort inputPortB:
+                    _nodeConnectionService.CreateConnection(outputPortB, inputPortB);
+                    break;
+                default:
+                    Console.WriteLine("Invalid port types");
+                    break;
+            }
         }
 
         _targetPort = null;

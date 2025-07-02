@@ -1,4 +1,5 @@
-﻿using FactoryPlanner.Models;
+﻿using FactoryPlanner.Abstractions;
+using FactoryPlanner.Models;
 using FactoryPlanner.UI.Utils;
 using System;
 using System.Collections.Generic;
@@ -28,9 +29,9 @@ public class NodeConnectionService(NodeService nodeService) {
         return true;
     }
 
-    public void CreateConnection(NodePort outputPort, NodePort inputPort) {
-        var outputNode = nodeService.GetNodeFromOutputPort(outputPort);
-        var inputNode = nodeService.GetNodeFromInputPort(inputPort);
+    public void CreateConnection(IOutputPort outputPort, IInputPort inputPort) {
+        var outputNode = nodeService.GetNodeFromPort(outputPort);
+        var inputNode = nodeService.GetNodeFromPort(inputPort);
 
         if (outputNode == null || inputNode == null) {
             return;

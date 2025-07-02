@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.VisualTree;
+using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using System;
 using System.Collections.Generic;
@@ -15,7 +16,7 @@ public partial class NodeView : UserControl {
 
     private Visual _parentCanvas = null!;
 
-    private readonly Dictionary<NodePort, Visual> _portElements = [];
+    private readonly Dictionary<IPort, Visual> _portElements = [];
 
     public static readonly StyledProperty<Node> NodeProperty = AvaloniaProperty.Register<NodeView, Node>(nameof(Node));
 
@@ -48,28 +49,28 @@ public partial class NodeView : UserControl {
         set => SetValue(OnDraggedProperty, value);
     }
 
-    public static readonly StyledProperty<Action<NodePort, Point>> OnPortPositionUpdatedProperty =
-        AvaloniaProperty.Register<NodeView, Action<NodePort, Point>>(nameof(OnPortPositionUpdated));
+    public static readonly StyledProperty<Action<IPort, Point>> OnPortPositionUpdatedProperty =
+        AvaloniaProperty.Register<NodeView, Action<IPort, Point>>(nameof(OnPortPositionUpdated));
 
-    public Action<NodePort, Point> OnPortPositionUpdated
+    public Action<IPort, Point> OnPortPositionUpdated
     {
         get => GetValue(OnPortPositionUpdatedProperty);
         set => SetValue(OnPortPositionUpdatedProperty, value);
     }
 
-    public static readonly StyledProperty<Action<NodePort>> OnPortPressedProperty =
-        AvaloniaProperty.Register<NodeView, Action<NodePort>>(nameof(OnPortPressed));
+    public static readonly StyledProperty<Action<IPort>> OnPortPressedProperty =
+        AvaloniaProperty.Register<NodeView, Action<IPort>>(nameof(OnPortPressed));
 
-    public Action<NodePort> OnPortPressed
+    public Action<IPort> OnPortPressed
     {
         get => GetValue(OnPortPressedProperty);
         set => SetValue(OnPortPressedProperty, value);
     }
 
-    public static readonly StyledProperty<Action<NodePort>> OnPortHoveredProperty =
-        AvaloniaProperty.Register<NodeView, Action<NodePort>>(nameof(OnPortHovered));
+    public static readonly StyledProperty<Action<IPort>> OnPortHoveredProperty =
+        AvaloniaProperty.Register<NodeView, Action<IPort>>(nameof(OnPortHovered));
 
-    public Action<NodePort> OnPortHovered
+    public Action<IPort> OnPortHovered
     {
         get => GetValue(OnPortHoveredProperty);
         set => SetValue(OnPortHoveredProperty, value);
@@ -87,7 +88,7 @@ public partial class NodeView : UserControl {
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         if (e.Source is NodePortView) {
-            // The event can't be captured of NodePortView has 'noticed' this event
+            // The event can't be captured if NodePortView has 'noticed' this event
             return;
         }
 
@@ -133,7 +134,7 @@ public partial class NodeView : UserControl {
         }
     }
 
-    private void DrawPorts(StackPanel panel, IList<NodePort> ports) {
+    private void DrawPorts<T>(StackPanel panel, List<T> ports) where T : IPort {
         for (var i = 0; i < ports.Count; i++) {
             var port = ports[i];
 

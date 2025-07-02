@@ -6,4 +6,8 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <ProjectReference Include="..\FactoryPlanner.Abstractions\FactoryPlanner.Abstractions.csproj" />
+    </ItemGroup>
+
 </Project>
