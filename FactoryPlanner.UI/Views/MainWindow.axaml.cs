@@ -4,6 +4,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Media;
 using FactoryPlanner.Models;
+using FactoryPlanner.UI.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,8 +13,9 @@ using Color = Avalonia.Media.Color;
 namespace FactoryPlanner.UI.Views;
 
 public partial class MainWindow : Window {
-    private readonly List<Node> _nodes = [];
-    private readonly List<NodeConnection> _connections = [];
+    // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
+    private readonly NodeService _nodeService;
+    private readonly NodeConnectionService _nodeConnectionService;
 
     private readonly Dictionary<NodeConnection, Path> _paths = [];
     private readonly Dictionary<NodePort, Point> _portPositions = [];
@@ -23,35 +25,21 @@ public partial class MainWindow : Window {
     private NodePort? _targetPort;
     private Path? _draggingPath;
 
-    public MainWindow() {
+    public MainWindow(NodeService nodeService, NodeConnectionService nodeConnectionService) {
+        _nodeService = nodeService;
+        _nodeConnectionService = nodeConnectionService;
+
         InitializeComponent();
 
-        var random = Random.Shared;
-
-        for (var i = 0; i < 5; i++) {
-            var node = new Node($"Node {i}", new Position(random.Next(10, 600), random.Next(10, 600))) {
-                InputPorts = Enumerable.Range(0, random.Next(1, 4)).Select(_ => new NodePort(Guid.NewGuid().ToString()[..5])).ToList(),
-                OutputPorts = Enumerable.Range(0, random.Next(1, 4)).Select(_ => new NodePort(Guid.NewGuid().ToString()[..5])).ToList()
-            };
-
-            _nodes.Add(node);
-
-            if (i == 0) {
-                continue;
-            }
-
-            for (var outputIndex = 0; outputIndex < node.OutputPorts.Count; outputIndex++) {
-                var targetNode = _nodes[random.Next(0, _nodes.Count - 1)];
-
-                var connection = new NodeConnection(node, outputIndex, targetNode, random.Next(0, targetNode.InputPorts.Count));
-
-                AddConnection(connection);
-            }
-        }
-
-        foreach (var node in _nodes) {
+        foreach (var node in _nodeService.Nodes) {
             AddNode(node, "LightGreen");
         }
+
+        foreach (var connection in _nodeConnectionService.Connections) {
+            AddConnectionPath(connection);
+        }
+
+        nodeConnectionService.OnConnectionAdded += AddConnectionPath;
     }
 
     private void AddNode(Node node, string backgroundColor) {
@@ -105,14 +93,8 @@ public partial class MainWindow : Window {
         return path;
     }
 
-    private void AddConnection(NodeConnection connection) {
-        if (_connections.Contains(connection)) {
-            return;
-        }
-
-        _connections.Add(connection);
+    private void AddConnectionPath(NodeConnection connection) {
         var path = CreatePath();
-
         _paths.Add(connection, path);
         UpdateConnection(connection, path);
     }
@@ -217,10 +199,7 @@ public partial class MainWindow : Window {
         }
 
         if (_sourcePort != null && _targetPort != null) {
-            var outputNode = _nodes.Single(x => x.OutputPorts.Contains(_sourcePort));
-            var inputNode = _nodes.Single(x => x.InputPorts.Contains(_targetPort));
-
-            AddConnection(new NodeConnection(outputNode, _sourcePort, inputNode, _targetPort));
+            _nodeConnectionService.CreateConnection(_sourcePort, _targetPort);
         }
 
         _targetPort = null;
