@@ -137,7 +137,11 @@ public partial class MainWindow : Window {
             return;
         }
 
-        _draggingPath.Data = CreatePathGeometry(e.GetPosition(this), _portPositions[_sourcePort]);
+        _draggingPath.Data = _sourcePort switch {
+            IInputPort inputPort => CreatePathGeometry(_portPositions[inputPort], e.GetPosition(this)),
+            IOutputPort outputPort => CreatePathGeometry(e.GetPosition(this), _portPositions[outputPort]),
+            _ => throw new InvalidOperationException("Invalid state")
+        };
     }
 
     private static Geometry CreatePathGeometry(Point start, Point end, bool smooth = true) {
@@ -171,22 +175,22 @@ public partial class MainWindow : Window {
         );
     }
 
-    private void StartDrawingConnection(IPort inputPort) {
+    private void StartDrawingConnection(IPort port) {
         if (_isDrawingConnection) {
             return;
         }
 
         _isDrawingConnection = true;
-        _sourcePort = inputPort;
         _draggingPath = CreatePath();
+        _sourcePort = port;
     }
 
-    private void SetPortTarget(IPort outputPort) {
+    private void SetPortTarget(IPort port) {
         if (!_isDrawingConnection) {
             return;
         }
 
-        _targetPort = outputPort;
+        _targetPort = port;
     }
 
     private void EndDrawingConnection() {
@@ -198,22 +202,20 @@ public partial class MainWindow : Window {
             NodeCanvas.Children.Remove(_draggingPath);
         }
 
-        if (_sourcePort != null && _targetPort != null) {
-            switch (_sourcePort) {
-                case IInputPort inputPortA when _targetPort is IOutputPort outputPortA:
-                    _nodeConnectionService.CreateConnection(outputPortA, inputPortA);
-                    break;
-                case IOutputPort outputPortB when _targetPort is IInputPort inputPortB:
-                    _nodeConnectionService.CreateConnection(outputPortB, inputPortB);
-                    break;
-                default:
-                    Console.WriteLine("Invalid port types");
-                    break;
-            }
+        switch (_sourcePort) {
+            case IInputPort inputPort when _targetPort is IOutputPort targetOutput:
+                _nodeConnectionService.CreateConnection(targetOutput, inputPort);
+                break;
+            case IOutputPort outputPort when _targetPort is IInputPort targetInput:
+                _nodeConnectionService.CreateConnection(outputPort, targetInput);
+                break;
+            default:
+                Console.WriteLine("Invalid connection");
+                break;
         }
 
-        _targetPort = null;
         _sourcePort = null;
+        _targetPort = null;
         _draggingPath = null;
         _isDrawingConnection = false;
     }
