@@ -31,15 +31,6 @@ public partial class NodeView : UserControl {
         }
     }
 
-    public static readonly StyledProperty<ISolidColorBrush> BackgroundColorProperty =
-        AvaloniaProperty.Register<NodeView, ISolidColorBrush>(nameof(BackgroundColor));
-
-    public ISolidColorBrush BackgroundColor
-    {
-        get => GetValue(BackgroundColorProperty);
-        set => SetValue(BackgroundColorProperty, value);
-    }
-
     public static readonly StyledProperty<Action<NodeView, Point>?> OnDraggedProperty =
         AvaloniaProperty.Register<NodeView, Action<NodeView, Point>?>(nameof(OnDragged));
 

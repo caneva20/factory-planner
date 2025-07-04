@@ -8,7 +8,7 @@
 
     <Border Width="100"
             Height="100"
-            Background="{Binding BackgroundColor, RelativeSource={ RelativeSource AncestorType=v:NodeView }}"
+            Background="LimeGreen"
             BorderBrush="#737373"
             BorderThickness="2"
             CornerRadius="4">

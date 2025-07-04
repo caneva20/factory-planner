@@ -32,7 +32,7 @@ public partial class MainWindow : Window {
         InitializeComponent();
 
         foreach (var node in _nodeService.Nodes) {
-            AddNode(node, "LightGreen");
+            AddNode(node);
         }
 
         foreach (var connection in _nodeConnectionService.Connections) {
@@ -43,10 +43,9 @@ public partial class MainWindow : Window {
         nodeConnectionService.OnConnectionRemoved += RemoveConnectionPath;
     }
 
-    private void AddNode(Node node, string backgroundColor) {
+    private void AddNode(Node node) {
         var view = new NodeView {
             Node = node,
-            BackgroundColor = new SolidColorBrush(Color.Parse(backgroundColor)),
             OnPortPositionUpdated = UpdatePortPosition,
             OnDragged = (view, delta) =>
             {
