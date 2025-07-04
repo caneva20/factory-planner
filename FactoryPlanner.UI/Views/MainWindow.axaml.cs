@@ -40,6 +40,7 @@ public partial class MainWindow : Window {
         }
 
         nodeConnectionService.OnConnectionAdded += AddConnectionPath;
+        nodeConnectionService.OnConnectionRemoved += RemoveConnectionPath;
     }
 
     private void AddNode(Node node, string backgroundColor) {
@@ -97,6 +98,12 @@ public partial class MainWindow : Window {
         var path = CreatePath();
         _paths.Add(connection, path);
         UpdateConnection(connection, path);
+    }
+
+    private void RemoveConnectionPath(NodeConnection connection) {
+        if (_paths.TryGetValue(connection, out var path)) {
+            NodeCanvas.Children.Remove(path);
+        }
     }
 
     private void UpdateConnections(IPort port) {
@@ -204,10 +211,10 @@ public partial class MainWindow : Window {
 
         switch (_sourcePort) {
             case IInputPort inputPort when _targetPort is IOutputPort targetOutput:
-                _nodeConnectionService.CreateConnection(targetOutput, inputPort);
+                UpdateConnection(targetOutput, inputPort);
                 break;
             case IOutputPort outputPort when _targetPort is IInputPort targetInput:
-                _nodeConnectionService.CreateConnection(outputPort, targetInput);
+                UpdateConnection(outputPort, targetInput);
                 break;
             default:
                 Console.WriteLine("Invalid connection");
@@ -218,5 +225,15 @@ public partial class MainWindow : Window {
         _targetPort = null;
         _draggingPath = null;
         _isDrawingConnection = false;
+    }
+
+    private void UpdateConnection(IOutputPort outputPort, IInputPort inputPort) {
+        var existingConnection = _nodeConnectionService.GetConnection(outputPort, inputPort);
+
+        if (existingConnection != null) {
+            _nodeConnectionService.RemoveConnection(existingConnection);
+        } else {
+            _nodeConnectionService.CreateConnection(outputPort, inputPort);
+        }
     }
 }
