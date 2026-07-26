@@ -10,6 +10,7 @@ using FactoryPlanner.UI.Services;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static FactoryPlanner.UI.EditorConstants;
 
 namespace FactoryPlanner.UI.Views;
 
@@ -71,8 +72,8 @@ public partial class MainWindow : Window {
     private void UpdateNodePosition(Node node, NodeView view, Position newPosition) {
         node.Position = newPosition;
 
-        Canvas.SetLeft(view, Math.Round(node.Position.X / 25) * 25);
-        Canvas.SetTop(view, Math.Round(node.Position.Y / 25) * 25);
+        Canvas.SetLeft(view, Math.Round(node.Position.X / GridSpacing) * GridSpacing);
+        Canvas.SetTop(view, Math.Round(node.Position.Y / GridSpacing) * GridSpacing);
     }
 
     private void UpdatePortPosition(IPort port, Point position) {
