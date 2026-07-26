@@ -50,8 +50,7 @@ public partial class MainWindow : Window {
         var view = new NodeView {
             Node = node,
             OnPortPositionUpdated = UpdatePortPosition,
-            OnDragged = (view, delta) =>
-            {
+            OnDragged = (view, delta) => {
                 if (_isDrawingConnection) {
                     return;
                 }
@@ -215,23 +214,39 @@ public partial class MainWindow : Window {
         switch (_sourcePort) {
             case IInputPort inputPort when _targetPort is IOutputPort targetOutput:
                 UpdateConnection(targetOutput, inputPort);
+
                 break;
             case IOutputPort outputPort when _targetPort is IInputPort targetInput:
                 UpdateConnection(outputPort, targetInput);
+
                 break;
             case IInputPort inputPort when _targetPosition != null:
-                var node = new Node("New node", new Position(_targetPosition.Value.X, _targetPosition.Value.Y)) {
+                var inputNode = new Node("New node", new Position(_targetPosition.Value.X, _targetPosition.Value.Y)) {
                     OutputPorts = [new OutputPort("New node output port")]
                 };
 
-                _nodeService.Add(node);
+                _nodeService.Add(inputNode);
+
                 _nodeConnectionService.AddConnection(
-                    new NodeConnection(node, node.OutputPorts[0], _nodeService.GetNodeFromPort(inputPort)!, inputPort)
+                    new NodeConnection(inputNode, inputNode.OutputPorts[0], _nodeService.GetNodeFromPort(inputPort)!, inputPort)
+                );
+
+                break;
+            case IOutputPort outputPort when _targetPosition != null:
+                var outputNode = new Node("New node", new Position(_targetPosition.Value.X, _targetPosition.Value.Y)) {
+                    InputPorts = [new InputPort("New node output port")]
+                };
+
+                _nodeService.Add(outputNode);
+
+                _nodeConnectionService.AddConnection(
+                    new NodeConnection(_nodeService.GetNodeFromPort(outputPort)!, outputPort, outputNode, outputNode.InputPorts[0])
                 );
 
                 break;
             default:
                 Console.WriteLine("Invalid connection");
+
                 break;
         }
 
