@@ -12,11 +12,12 @@ public sealed class SettingsService {
         Converters = { new JsonStringEnumConverter() }
     };
 
-    private readonly string _settingsPath = Path.Combine(
+    public string SettingsDirectory { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "FactoryPlanner",
-        "settings.json"
+        "FactoryPlanner"
     );
+
+    private string SettingsPath => Path.Combine(SettingsDirectory, "settings.json");
 
     private SettingsData _settings;
 
@@ -44,11 +45,11 @@ public sealed class SettingsService {
 
     private SettingsData Load() {
         try {
-            if (!File.Exists(_settingsPath)) {
+            if (!File.Exists(SettingsPath)) {
                 return new SettingsData();
             }
 
-            var settings = JsonSerializer.Deserialize<SettingsData>(File.ReadAllText(_settingsPath), SerializerOptions);
+            var settings = JsonSerializer.Deserialize<SettingsData>(File.ReadAllText(SettingsPath), SerializerOptions);
 
             return settings != null && Enum.IsDefined(settings.Appearance) ? settings : new SettingsData();
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException) {
@@ -60,8 +61,8 @@ public sealed class SettingsService {
 
     private void Save() {
         try {
-            Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
-            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(_settings, SerializerOptions));
+            Directory.CreateDirectory(SettingsDirectory);
+            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(_settings, SerializerOptions));
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
             Trace.TraceWarning("Unable to save settings: {0}", exception.Message);
         }

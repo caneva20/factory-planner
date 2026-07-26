@@ -32,7 +32,8 @@ public partial class MainWindow : Window {
     public MainWindow(
         NodeService nodeService,
         NodeConnectionService nodeConnectionService,
-        AppearanceService appearanceService
+        AppearanceService appearanceService,
+        SettingsService settingsService
     ) {
         _nodeService = nodeService;
         _nodeConnectionService = nodeConnectionService;
@@ -44,6 +45,7 @@ public partial class MainWindow : Window {
         MainMenu.ShowPositionChanged += EditorStatusBar.ShowPosition;
         MainMenu.ShowCellsChanged += EditorStatusBar.ShowCells;
         MainMenu.SetAppearanceMode(appearanceService.CurrentMode);
+        MainMenu.SetSettingsDirectory(settingsService.SettingsDirectory);
         MainMenu.AppearanceModeChanged += appearanceService.SetMode;
         EditorStatusBar.ZoomOutRequested += NodeViewport.ZoomOut;
         EditorStatusBar.ResetZoomRequested += NodeViewport.ResetZoom;

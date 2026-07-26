@@ -52,6 +52,10 @@
                           GroupName="Appearance"
                           Click="OnDarkAppearanceClick" />
             </MenuItem>
+            <Separator />
+            <MenuItem x:Name="OpenSettingsFolderMenuItem"
+                      Header="Open Settings _Folder"
+                      Click="OnOpenSettingsFolderClick" />
         </MenuItem>
         <MenuItem Header="_Help">
             <MenuItem Header="_Help" Click="OnHelpClick" />

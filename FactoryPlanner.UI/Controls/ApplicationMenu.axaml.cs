@@ -1,12 +1,17 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.Views;
 using System;
+using System.IO;
+using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Controls;
 
 public partial class ApplicationMenu : UserControl {
+    private string? _settingsDirectory;
+
     public event Action<bool>? ShowGridChanged;
     public event Action<bool>? SnapToGridChanged;
     public event Action<bool>? ShowPositionChanged;
@@ -43,6 +48,11 @@ public partial class ApplicationMenu : UserControl {
         DarkAppearanceMenuItem.IsChecked = mode == AppearanceMode.Dark;
     }
 
+    public void SetSettingsDirectory(string path) {
+        _settingsDirectory = path;
+        ToolTip.SetTip(OpenSettingsFolderMenuItem, path);
+    }
+
     private void OnAutoAppearanceClick(object? sender, RoutedEventArgs e) {
         AppearanceModeChanged?.Invoke(AppearanceMode.Auto);
     }
@@ -53,6 +63,33 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnDarkAppearanceClick(object? sender, RoutedEventArgs e) {
         AppearanceModeChanged?.Invoke(AppearanceMode.Dark);
+    }
+
+    private async void OnOpenSettingsFolderClick(object? sender, RoutedEventArgs e) {
+        var owner = GetOwner();
+
+        if (owner == null || _settingsDirectory == null) {
+            return;
+        }
+
+        try {
+            var directory = Directory.CreateDirectory(_settingsDirectory);
+
+            if (!await owner.Launcher.LaunchDirectoryInfoAsync(directory)) {
+                await ShowSettingsFolderError(owner);
+            }
+        } catch (Exception) {
+            await ShowSettingsFolderError(owner);
+        }
+    }
+
+    private async Task ShowSettingsFolderError(Window owner) {
+        var dialog = new InformationDialog(
+            "Unable to Open Settings Folder",
+            $"The settings folder could not be opened:\n{_settingsDirectory}"
+        );
+
+        await dialog.ShowDialog(owner);
     }
 
     private async void OnHelpClick(object? sender, RoutedEventArgs e) {

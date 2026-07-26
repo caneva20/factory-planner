@@ -36,7 +36,7 @@ public partial class App : Application {
 
     public override void OnFrameworkInitializationCompleted() {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
-            desktop.MainWindow = new MainWindow(_nodeService, _nodeConnectionService, _appearanceService) {
+            desktop.MainWindow = new MainWindow(_nodeService, _nodeConnectionService, _appearanceService, _settingsService) {
                 DataContext = new MainWindowViewModel(),
             };
         }
