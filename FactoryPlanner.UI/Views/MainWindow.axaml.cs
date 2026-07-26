@@ -35,6 +35,8 @@ public partial class MainWindow : Window {
         InitializeComponent();
 
         MainMenu.ShowGridChanged += showGrid => NodeViewport.IsGridVisible = showGrid;
+        MainMenu.ShowPositionChanged += EditorStatusBar.ShowPosition;
+        MainMenu.ShowCellsChanged += EditorStatusBar.ShowCells;
         EditorStatusBar.ZoomOutRequested += NodeViewport.ZoomOut;
         EditorStatusBar.ResetZoomRequested += NodeViewport.ResetZoom;
         EditorStatusBar.ZoomInRequested += NodeViewport.ZoomIn;
@@ -164,11 +166,12 @@ public partial class MainWindow : Window {
     }
 
     protected override void OnPointerMoved(PointerEventArgs e) {
+        var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
+        EditorStatusBar.UpdatePosition(pointerPosition.X, pointerPosition.Y);
+
         if (!_isDrawingConnection || _draggingPath == null || _sourcePort == null) {
             return;
         }
-
-        var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
 
         _draggingPath.Data = _sourcePort switch {
             IInputPort inputPort => CreatePathGeometry(_portPositions[inputPort], pointerPosition),

@@ -20,6 +20,21 @@ public partial class EditorStatusBar : UserControl {
         ZoomInButton.IsEnabled = zoom < MaximumZoom;
     }
 
+    public void ShowPosition(bool show) {
+        PositionItem.IsVisible = show;
+    }
+
+    public void ShowCells(bool show) {
+        CellItem.IsVisible = show;
+    }
+
+    public void UpdatePosition(double x, double y) {
+        PositionXText.Text = $"{x:0.##}";
+        PositionYText.Text = $"{y:0.##}";
+        CellXText.Text = $"{Math.Floor(x / GridSpacing):0}";
+        CellYText.Text = $"{Math.Floor(y / GridSpacing):0}";
+    }
+
     private void OnZoomOutClick(object? sender, RoutedEventArgs e) {
         ZoomOutRequested?.Invoke();
     }

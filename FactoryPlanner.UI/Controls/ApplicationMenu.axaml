@@ -14,6 +14,16 @@
                       ToggleType="CheckBox"
                       IsChecked="True"
                       Click="OnShowGridClick" />
+            <MenuItem x:Name="ShowPositionMenuItem"
+                      Header="Show _Position"
+                      ToggleType="CheckBox"
+                      IsChecked="True"
+                      Click="OnShowPositionClick" />
+            <MenuItem x:Name="ShowCellsMenuItem"
+                      Header="Show _Cells"
+                      ToggleType="CheckBox"
+                      IsChecked="True"
+                      Click="OnShowCellsClick" />
         </MenuItem>
         <MenuItem Header="_Help">
             <MenuItem Header="_Help" Click="OnHelpClick" />

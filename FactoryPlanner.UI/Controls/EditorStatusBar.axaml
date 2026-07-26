@@ -1,12 +1,37 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="FactoryPlanner.UI.Controls.EditorStatusBar">
-    <Grid Margin="12"
-          ColumnDefinitions="*,Auto">
+    <Grid Margin="12,12,12,4" ColumnDefinitions="*,Auto">
         <StackPanel x:Name="StatusItems"
                     Grid.Column="0"
                     Orientation="Horizontal"
-                    Spacing="12" />
+                    Spacing="10">
+            <StackPanel.Styles>
+                <Style Selector="TextBlock.coordinate-readout">
+                    <Setter Property="VerticalAlignment" Value="Center" />
+                    <Setter Property="FontSize" Value="11" />
+                    <Setter Property="Foreground" Value="#99FFFFFF" />
+                </Style>
+                <Style Selector="TextBlock.coordinate-value">
+                    <Setter Property="FontFamily" Value="Monospace" />
+                    <Setter Property="TextAlignment" Value="Right" />
+                </Style>
+            </StackPanel.Styles>
+
+            <Grid x:Name="PositionItem" ColumnDefinitions="Auto,54,Auto,54">
+                <TextBlock Classes="coordinate-readout" Text="Pos" />
+                <TextBlock x:Name="PositionXText" Grid.Column="1" Classes="coordinate-readout coordinate-value" />
+                <TextBlock Grid.Column="2" Classes="coordinate-readout" Margin="3,0" Text="/" />
+                <TextBlock x:Name="PositionYText" Grid.Column="3" Classes="coordinate-readout coordinate-value" />
+            </Grid>
+
+            <Grid x:Name="CellItem" ColumnDefinitions="Auto,32,Auto,32">
+                <TextBlock Classes="coordinate-readout" Text="Cell" />
+                <TextBlock x:Name="CellXText" Grid.Column="1" Classes="coordinate-readout coordinate-value" />
+                <TextBlock Grid.Column="2" Classes="coordinate-readout" Margin="3,0" Text="/" />
+                <TextBlock x:Name="CellYText" Grid.Column="3" Classes="coordinate-readout coordinate-value" />
+            </Grid>
+        </StackPanel>
 
         <StackPanel Grid.Column="1"
                     Orientation="Horizontal"
