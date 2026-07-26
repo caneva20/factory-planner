@@ -16,6 +16,8 @@
                     <SolidColorBrush x:Key="EditorControlPressedBrush" Color="#24000000" />
                     <SolidColorBrush x:Key="NodeBackgroundBrush" Color="#FFFDFC" />
                     <SolidColorBrush x:Key="NodeBorderBrush" Color="#C8CDD3" />
+                    <SolidColorBrush x:Key="NodeSelectedBorderBrush" Color="#246BCE" />
+                    <BoxShadows x:Key="NodeSelectedBoxShadow">0 0 0 2 #40246BCE, 0 3 8 0 #30000000</BoxShadows>
                     <SolidColorBrush x:Key="NodeIconForegroundBrush" Color="#334155" />
                     <SolidColorBrush x:Key="NodeTitleForegroundBrush" Color="#172033" />
                     <SolidColorBrush x:Key="NodeDetailBackgroundBrush" Color="#E2F3EA" />
@@ -28,6 +30,8 @@
                     <SolidColorBrush x:Key="NodePortValueBackgroundBrush" Color="#E9EDF2" />
                     <SolidColorBrush x:Key="NodePortValueForegroundBrush" Color="#334155" />
                     <SolidColorBrush x:Key="EditorConnectionBrush" Color="#607D99" />
+                    <SolidColorBrush x:Key="SelectionAreaBackgroundBrush" Color="#30246BCE" />
+                    <SolidColorBrush x:Key="SelectionAreaBorderBrush" Color="#246BCE" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#2B2B2B" />
@@ -37,6 +41,8 @@
                     <SolidColorBrush x:Key="EditorControlPressedBrush" Color="#30FFFFFF" />
                     <SolidColorBrush x:Key="NodeBackgroundBrush" Color="#30343B" />
                     <SolidColorBrush x:Key="NodeBorderBrush" Color="#555D68" />
+                    <SolidColorBrush x:Key="NodeSelectedBorderBrush" Color="#70AFFF" />
+                    <BoxShadows x:Key="NodeSelectedBoxShadow">0 0 0 2 #5070AFFF, 0 3 8 0 #50000000</BoxShadows>
                     <SolidColorBrush x:Key="NodeIconForegroundBrush" Color="#E3E9F0" />
                     <SolidColorBrush x:Key="NodeTitleForegroundBrush" Color="#F4F6F8" />
                     <SolidColorBrush x:Key="NodeDetailBackgroundBrush" Color="#254B39" />
@@ -49,6 +55,8 @@
                     <SolidColorBrush x:Key="NodePortValueBackgroundBrush" Color="#20242A" />
                     <SolidColorBrush x:Key="NodePortValueForegroundBrush" Color="#DCE3EA" />
                     <SolidColorBrush x:Key="EditorConnectionBrush" Color="#7993AB" />
+                    <SolidColorBrush x:Key="SelectionAreaBackgroundBrush" Color="#3070AFFF" />
+                    <SolidColorBrush x:Key="SelectionAreaBorderBrush" Color="#70AFFF" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>

@@ -7,13 +7,23 @@
              ClipToBounds="False"
              x:Class="FactoryPlanner.UI.Views.NodeView">
 
+    <UserControl.Styles>
+        <Style Selector="Border.node-card">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="0 3 8 0 #30000000" />
+        </Style>
+        <Style Selector="Border.node-card.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource NodeSelectedBoxShadow}" />
+        </Style>
+    </UserControl.Styles>
+
     <Grid x:Name="NodeRoot" ClipToBounds="False">
         <Border x:Name="NodeCard"
+                Classes="node-card"
                 Margin="50,0"
                 Background="{DynamicResource NodeBackgroundBrush}"
-                BorderBrush="{DynamicResource NodeBorderBrush}"
-                BorderThickness="1"
-                BoxShadow="0 3 8 0 #30000000"
                 CornerRadius="2">
             <Grid Margin="31,10" RowDefinitions="Auto,*,Auto" RowSpacing="4">
                 <PathIcon x:Name="MainIcon"

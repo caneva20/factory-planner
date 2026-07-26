@@ -11,6 +11,7 @@ namespace FactoryPlanner.UI.Views;
 
 public partial class NodeView : UserControl {
     private const double NodeWidth = 250d;
+    private const double NodeCardHorizontalMargin = 50d;
     private const double MinimumNodeHeight = 125d;
     private const double PortRowHeight = 25d;
     private const double PortVerticalPadding = 25d;
@@ -61,6 +62,24 @@ public partial class NodeView : UserControl {
         set => SetValue(OnDraggedProperty, value);
     }
 
+    public static readonly StyledProperty<bool> IsSelectedProperty =
+        AvaloniaProperty.Register<NodeView, bool>(nameof(IsSelected));
+
+    public bool IsSelected
+    {
+        get => GetValue(IsSelectedProperty);
+        set
+        {
+            SetValue(IsSelectedProperty, value);
+
+            if (value) {
+                NodeCard.Classes.Add("selected");
+            } else {
+                NodeCard.Classes.Remove("selected");
+            }
+        }
+    }
+
     public static readonly StyledProperty<Action<IPort, Point>> OnPortPositionUpdatedProperty =
         AvaloniaProperty.Register<NodeView, Action<IPort, Point>>(nameof(OnPortPositionUpdated));
 
@@ -94,6 +113,13 @@ public partial class NodeView : UserControl {
     }
 
     internal static Size GetNodeSize(Node node) => new(NodeWidth, GetNodeHeight(node));
+
+    internal static Rect GetNodeBodyBounds(Node node) => new(
+        NodeCardHorizontalMargin,
+        0,
+        NodeWidth - NodeCardHorizontalMargin * 2,
+        GetNodeHeight(node)
+    );
 
     internal static Point GetPortAnchorOffset(Node node, IPort port) {
         var (index, portCount, x) = port switch {

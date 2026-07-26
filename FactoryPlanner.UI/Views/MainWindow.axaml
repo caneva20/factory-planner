@@ -23,7 +23,16 @@
                                  BackgroundBrush="{DynamicResource EditorBackgroundBrush}"
                                  GridBrush="{DynamicResource EditorGridBrush}"
                                  DoubleTapped="OnNodeCanvasDoubleTapped">
-                <Canvas x:Name="NodeCanvas" Background="Transparent" />
+                <Canvas x:Name="NodeCanvas"
+                        Background="Transparent"
+                        PointerPressed="OnNodeCanvasPointerPressed">
+                    <Border x:Name="SelectionArea"
+                            IsVisible="False"
+                            IsHitTestVisible="False"
+                            Background="{DynamicResource SelectionAreaBackgroundBrush}"
+                            BorderBrush="{DynamicResource SelectionAreaBorderBrush}"
+                            BorderThickness="2" />
+                </Canvas>
             </controls:GridCanvas>
 
             <controls:EditorStatusBar x:Name="EditorStatusBar" VerticalAlignment="Bottom" />

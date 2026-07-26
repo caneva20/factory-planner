@@ -4,6 +4,7 @@ using Avalonia.Input;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
+using FactoryPlanner.Services;
 using FactoryPlanner.UI.Services;
 using System;
 using System.Collections.Generic;
@@ -16,9 +17,11 @@ public partial class MainWindow : Window {
     // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
     private readonly NodeService _nodeService;
     private readonly NodeConnectionService _nodeConnectionService;
+    private readonly DragSelectionService _dragSelectionService;
 
     private readonly Dictionary<NodeConnection, ConnectionPathView> _paths = [];
     private readonly Dictionary<IPort, Point> _portPositions = [];
+    private readonly Dictionary<Node, NodeView> _nodeViews = [];
 
     private ConnectionStyle _connectionStyle;
     private bool _snapToGrid = true;
@@ -27,15 +30,19 @@ public partial class MainWindow : Window {
     private IPort? _targetPort;
     private Point? _targetPosition;
     private ConnectionPathView? _draggingPath;
+    private bool _isSelecting;
+    private Point _selectionStart;
 
     public MainWindow(
         NodeService nodeService,
         NodeConnectionService nodeConnectionService,
+        DragSelectionService dragSelectionService,
         AppearanceService appearanceService,
         SettingsService settingsService
     ) {
         _nodeService = nodeService;
         _nodeConnectionService = nodeConnectionService;
+        _dragSelectionService = dragSelectionService;
 
         InitializeComponent();
 
@@ -55,6 +62,7 @@ public partial class MainWindow : Window {
         EditorStatusBar.UpdateZoom(NodeViewport.Zoom);
 
         _connectionStyle = settingsService.ConnectionStyle;
+        _dragSelectionService.SelectionChanged += UpdateSelectedNodes;
 
         foreach (var node in _nodeService.Nodes) {
             AddNode(node);
@@ -78,13 +86,14 @@ public partial class MainWindow : Window {
                     return;
                 }
 
-                UpdateNodePosition(node, view, new Position(position.X, position.Y));
+                MoveNode(node, view, new Position(position.X, position.Y));
             },
             OnPortPressed = StartDrawingConnection,
             OnPortHoverChanged = SetPortTarget
         };
 
-        NodeCanvas.Children.Add(view);
+        AddCanvasChild(view);
+        _nodeViews.Add(node, view);
 
         SetNodePosition(node, view, node.Position);
     }
@@ -95,25 +104,45 @@ public partial class MainWindow : Window {
         }
 
         var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
+
         var node = new Node("New node", default) {
             InputPorts = [new InputPort("New node input port")],
             OutputPorts = [new OutputPort("New node output port")]
         };
+
         var size = NodeView.GetNodeSize(node);
         node.Position = GetAnchoredNodePosition(pointerPosition, new Point(size.Width / 2, size.Height / 2));
 
         _nodeService.Add(node);
     }
 
-    private void UpdateNodePosition(Node node, NodeView view, Position newPosition) {
+    private void MoveNode(Node node, NodeView view, Position requestedPosition) {
         var position = _snapToGrid
             ? new Position(
-                Math.Round(newPosition.X / GridSpacing) * GridSpacing,
-                Math.Round(newPosition.Y / GridSpacing) * GridSpacing
+                Math.Round(requestedPosition.X / GridSpacing) * GridSpacing,
+                Math.Round(requestedPosition.Y / GridSpacing) * GridSpacing
             )
-            : newPosition;
+            : requestedPosition;
 
-        SetNodePosition(node, view, position);
+        if (!_dragSelectionService.SelectedNodes.Contains(node)) {
+            SetNodePosition(node, view, position);
+
+            return;
+        }
+
+        var offset = new Position(position.X - node.Position.X, position.Y - node.Position.Y);
+
+        foreach (var selectedNode in _dragSelectionService.SelectedNodes) {
+            if (!_nodeViews.TryGetValue(selectedNode, out var selectedView)) {
+                continue;
+            }
+
+            SetNodePosition(
+                selectedNode,
+                selectedView,
+                new Position(selectedNode.Position.X + offset.X, selectedNode.Position.Y + offset.Y)
+            );
+        }
     }
 
     private static void SetNodePosition(Node node, NodeView view, Position position) {
@@ -134,6 +163,64 @@ public partial class MainWindow : Window {
         return new Position(anchor.X - anchorOffset.X, anchor.Y - anchorOffset.Y);
     }
 
+    private void OnNodeCanvasPointerPressed(object? sender, PointerPressedEventArgs e) {
+        var pointerPoint = e.GetCurrentPoint(NodeViewport);
+
+        if (
+            _isDrawingConnection
+            || !Equals(e.Source, NodeCanvas)
+            || pointerPoint.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed
+        ) {
+            return;
+        }
+
+        _isSelecting = true;
+        _selectionStart = NodeViewport.ScreenToWorld(pointerPoint.Position);
+        SelectionArea.IsVisible = true;
+        UpdateDragSelection(_selectionStart);
+        e.Pointer.Capture(NodeCanvas);
+        e.Handled = true;
+    }
+
+    private void UpdateDragSelection(Point selectionEnd) {
+        var left = Math.Min(_selectionStart.X, selectionEnd.X);
+        var top = Math.Min(_selectionStart.Y, selectionEnd.Y);
+        var right = Math.Max(_selectionStart.X, selectionEnd.X);
+        var bottom = Math.Max(_selectionStart.Y, selectionEnd.Y);
+
+        Canvas.SetLeft(SelectionArea, left);
+        Canvas.SetTop(SelectionArea, top);
+        SelectionArea.Width = right - left;
+        SelectionArea.Height = bottom - top;
+
+        _dragSelectionService.Select(
+            new Position(_selectionStart.X, _selectionStart.Y),
+            new Position(selectionEnd.X, selectionEnd.Y),
+            _nodeViews.Select(pair => {
+                var bounds = NodeView.GetNodeBodyBounds(pair.Key);
+
+                return new NodeSelectionBounds(
+                    pair.Key,
+                    new Position(pair.Key.Position.X + bounds.X, pair.Key.Position.Y + bounds.Y),
+                    bounds.Width,
+                    bounds.Height
+                );
+            })
+        );
+    }
+
+    private void UpdateSelectedNodes(IReadOnlyList<Node> selectedNodes) {
+        var selection = selectedNodes.ToHashSet();
+
+        foreach (var (node, view) in _nodeViews) {
+            view.IsSelected = selection.Contains(node);
+        }
+    }
+
+    private void AddCanvasChild(Control child) {
+        NodeCanvas.Children.Insert(NodeCanvas.Children.IndexOf(SelectionArea), child);
+    }
+
     private void UpdatePortPosition(IPort port, Point position) {
         if (!_portPositions.TryGetValue(port, out var portPosition)) {
             _portPositions.Add(port, position);
@@ -148,7 +235,7 @@ public partial class MainWindow : Window {
 
     private ConnectionPathView CreatePath() {
         var path = new ConnectionPathView();
-        NodeCanvas.Children.Add(path);
+        AddCanvasChild(path);
 
         return path;
     }
@@ -193,6 +280,16 @@ public partial class MainWindow : Window {
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
+        if (_isSelecting) {
+            UpdateDragSelection(NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport)));
+            _isSelecting = false;
+            SelectionArea.IsVisible = false;
+            e.Pointer.Capture(null);
+            e.Handled = true;
+
+            return;
+        }
+
         e.Pointer.Capture(null);
         _targetPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
 
@@ -202,6 +299,13 @@ public partial class MainWindow : Window {
     protected override void OnPointerMoved(PointerEventArgs e) {
         var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
         EditorStatusBar.UpdatePosition(pointerPosition.X, pointerPosition.Y);
+
+        if (_isSelecting) {
+            UpdateDragSelection(pointerPosition);
+            e.Handled = true;
+
+            return;
+        }
 
         if (!_isDrawingConnection || _draggingPath == null || _sourcePort == null) {
             return;
@@ -269,6 +373,7 @@ public partial class MainWindow : Window {
                 var inputNode = new Node("New node", default) {
                     OutputPorts = [new OutputPort("New node output port")]
                 };
+
                 inputNode.Position = GetAnchoredNodePosition(
                     _targetPosition.Value,
                     NodeView.GetPortAnchorOffset(inputNode, inputNode.OutputPorts[0])
@@ -285,6 +390,7 @@ public partial class MainWindow : Window {
                 var outputNode = new Node("New node", default) {
                     InputPorts = [new InputPort("New node output port")]
                 };
+
                 outputNode.Position = GetAnchoredNodePosition(
                     _targetPosition.Value,
                     NodeView.GetPortAnchorOffset(outputNode, outputNode.InputPorts[0])

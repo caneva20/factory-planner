@@ -4,6 +4,7 @@ using Avalonia.Markup.Xaml;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
+using FactoryPlanner.Services;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using FactoryPlanner.UI.Views;
@@ -15,6 +16,7 @@ namespace FactoryPlanner.UI;
 public partial class App : Application {
     private readonly NodeService _nodeService;
     private readonly NodeConnectionService _nodeConnectionService;
+    private readonly DragSelectionService _dragSelectionService;
     private readonly SettingsService _settingsService;
     private readonly AppearanceService _appearanceService;
 
@@ -26,6 +28,7 @@ public partial class App : Application {
 
         _nodeService = new NodeService { Nodes = nodes.ToList() };
         _nodeConnectionService = new NodeConnectionService(_nodeService) { Connections = connections.ToList() };
+        _dragSelectionService = new DragSelectionService();
     }
 
     public override void Initialize() {
@@ -35,7 +38,13 @@ public partial class App : Application {
 
     public override void OnFrameworkInitializationCompleted() {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
-            desktop.MainWindow = new MainWindow(_nodeService, _nodeConnectionService, _appearanceService, _settingsService) {
+            desktop.MainWindow = new MainWindow(
+                _nodeService,
+                _nodeConnectionService,
+                _dragSelectionService,
+                _appearanceService,
+                _settingsService
+            ) {
                 DataContext = new MainWindowViewModel(),
             };
         }
