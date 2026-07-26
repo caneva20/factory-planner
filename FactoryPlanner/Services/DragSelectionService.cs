@@ -9,6 +9,10 @@ public sealed class DragSelectionService {
 
     public event Action<IReadOnlyList<Node>>? SelectionChanged;
 
+    public void Select(Node node) {
+        SetSelection([node]);
+    }
+
     public void Select(Position start, Position end, IEnumerable<NodeSelectionBounds> candidates) {
         var left = Math.Min(start.X, end.X);
         var top = Math.Min(start.Y, end.Y);

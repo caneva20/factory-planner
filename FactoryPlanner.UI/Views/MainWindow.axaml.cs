@@ -81,6 +81,7 @@ public partial class MainWindow : Window {
         var view = new NodeView {
             Node = node,
             OnPortPositionUpdated = UpdatePortPosition,
+            OnActivated = () => ActivateNode(node),
             OnDragged = (view, position) => {
                 if (_isDrawingConnection) {
                     return;
@@ -96,6 +97,12 @@ public partial class MainWindow : Window {
         _nodeViews.Add(node, view);
 
         SetNodePosition(node, view, node.Position);
+    }
+
+    private void ActivateNode(Node node) {
+        if (!_dragSelectionService.SelectedNodes.Contains(node)) {
+            _dragSelectionService.Select(node);
+        }
     }
 
     private void OnNodeCanvasDoubleTapped(object? sender, TappedEventArgs e) {

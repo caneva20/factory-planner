@@ -62,6 +62,15 @@ public partial class NodeView : UserControl {
         set => SetValue(OnDraggedProperty, value);
     }
 
+    public static readonly StyledProperty<Action?> OnActivatedProperty =
+        AvaloniaProperty.Register<NodeView, Action?>(nameof(OnActivated));
+
+    public Action? OnActivated
+    {
+        get => GetValue(OnActivatedProperty);
+        set => SetValue(OnActivatedProperty, value);
+    }
+
     public static readonly StyledProperty<bool> IsSelectedProperty =
         AvaloniaProperty.Register<NodeView, bool>(nameof(IsSelected));
 
@@ -167,6 +176,7 @@ public partial class NodeView : UserControl {
             return;
         }
 
+        OnActivated?.Invoke();
         e.Pointer.Capture(this);
 
         var position = e.GetPosition(_parentCanvas);
