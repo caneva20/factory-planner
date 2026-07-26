@@ -1,0 +1,4 @@
+interface:
+  display_name: "Todo"
+  short_description: "Review and create GitHub todo issues"
+  default_prompt: "Use $todo to clarify the main objective, check for duplicate GitHub todo issues, choose applicable engine and game context labels, draft one issue, obtain approval, and create it with gh."

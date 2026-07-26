@@ -1,0 +1,4 @@
+interface:
+  display_name: "Todo Migrate"
+  short_description: "Migrate TODO.md into GitHub Issues"
+  default_prompt: "Use $todo-migrate to migrate TODO.md into idempotently marked GitHub issues, refine active items briefly, import completed history, verify all mappings, and remove the file only after approval."

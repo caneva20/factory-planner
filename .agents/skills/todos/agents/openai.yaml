@@ -1,0 +1,4 @@
+interface:
+  display_name: "Todos"
+  short_description: "List, review, and complete GitHub todos"
+  default_prompt: "Use $todos to list or review GitHub issues labeled todo, or complete one by posting implementation evidence and closing it with reason completed."
