@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
@@ -71,6 +70,7 @@ public partial class MainWindow : Window {
 
         _connectionStyle = settingsService.ConnectionStyle;
         _dragSelectionService.SelectionChanged += UpdateSelectedNodes;
+        EditorContextMenu.CreateGroupRequested += CreateGroupFromSelection;
         _nodeGroupService.GroupAdded += AddGroup;
         _nodeGroupService.GroupChanged += UpdateGroupBounds;
         _nodeGroupService.GroupRemoved += RemoveGroup;
@@ -278,11 +278,7 @@ public partial class MainWindow : Window {
             view.IsSelected = selection.Contains(node);
         }
 
-        GroupSelectedNodesMenuItem.IsEnabled = selectedNodes.Count >= 2;
-    }
-
-    private void OnGroupSelectedNodesClick(object? sender, RoutedEventArgs e) {
-        CreateGroupFromSelection();
+        EditorContextMenu.SetCanCreateGroup(selectedNodes.Count >= 2);
     }
 
     protected override void OnKeyDown(KeyEventArgs e) {

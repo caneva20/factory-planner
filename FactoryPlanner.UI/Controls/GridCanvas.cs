@@ -146,9 +146,11 @@ internal sealed class GridCanvas : Decorator {
     private void OnViewportPointerPressed(object? sender, PointerPressedEventArgs e) {
         var pointerPoint = e.GetCurrentPoint(this);
         var isMiddleButtonPressed = pointerPoint.Properties.PointerUpdateKind == PointerUpdateKind.MiddleButtonPressed;
-        var isRightButtonPressed = pointerPoint.Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed;
+        var isModifiedRightButtonPressed =
+            pointerPoint.Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed
+            && e.KeyModifiers.HasFlag(KeyModifiers.Control);
 
-        if (!isMiddleButtonPressed && !isRightButtonPressed) {
+        if (!isMiddleButtonPressed && !isModifiedRightButtonPressed) {
             return;
         }
 
