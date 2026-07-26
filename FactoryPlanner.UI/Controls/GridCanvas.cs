@@ -8,14 +8,29 @@ using System;
 namespace FactoryPlanner.UI.Controls;
 
 internal sealed class GridCanvas : Decorator {
-    private static readonly IBrush PlainBackground = new SolidColorBrush(Color.Parse("#2b2b2b"));
-    private static readonly Pen GridPen = new(new SolidColorBrush(Color.Parse("#3a3a3a")));
+    public static readonly StyledProperty<IBrush> BackgroundBrushProperty =
+        AvaloniaProperty.Register<GridCanvas, IBrush>(nameof(BackgroundBrush), Brushes.Transparent);
+
+    public static readonly StyledProperty<IBrush> GridBrushProperty =
+        AvaloniaProperty.Register<GridCanvas, IBrush>(nameof(GridBrush), Brushes.Transparent);
 
     private bool _isPanning;
     private Point _lastPanPosition;
     private Point _panOffset;
 
     public event Action<double>? ZoomChanged;
+
+    public IBrush BackgroundBrush
+    {
+        get => GetValue(BackgroundBrushProperty);
+        set => SetValue(BackgroundBrushProperty, value);
+    }
+
+    public IBrush GridBrush
+    {
+        get => GetValue(GridBrushProperty);
+        set => SetValue(GridBrushProperty, value);
+    }
 
     public double Zoom { get; private set; } = EditorConstants.DefaultZoom;
 
@@ -32,6 +47,10 @@ internal sealed class GridCanvas : Decorator {
             InvalidateVisual();
         }
     } = true;
+
+    static GridCanvas() {
+        AffectsRender<GridCanvas>(BackgroundBrushProperty, GridBrushProperty);
+    }
 
     public GridCanvas() {
         ClipToBounds = true;
@@ -62,7 +81,7 @@ internal sealed class GridCanvas : Decorator {
     public override void Render(DrawingContext context) {
         base.Render(context);
 
-        context.FillRectangle(PlainBackground, new Rect(Bounds.Size));
+        context.FillRectangle(BackgroundBrush, new Rect(Bounds.Size));
 
         if (!IsGridVisible) {
             return;
@@ -71,13 +90,14 @@ internal sealed class GridCanvas : Decorator {
         var gridSpacing = EditorConstants.GridSpacing * Zoom;
         var firstGridX = PositiveModulo(_panOffset.X, gridSpacing);
         var firstGridY = PositiveModulo(_panOffset.Y, gridSpacing);
+        var gridPen = new Pen(GridBrush);
 
         for (var x = firstGridX; x < Bounds.Width; x += gridSpacing) {
-            context.DrawLine(GridPen, new Point(x, 0), new Point(x, Bounds.Height));
+            context.DrawLine(gridPen, new Point(x, 0), new Point(x, Bounds.Height));
         }
 
         for (var y = firstGridY; y < Bounds.Height; y += gridSpacing) {
-            context.DrawLine(GridPen, new Point(0, y), new Point(Bounds.Width, y));
+            context.DrawLine(gridPen, new Point(0, y), new Point(Bounds.Width, y));
         }
     }
 

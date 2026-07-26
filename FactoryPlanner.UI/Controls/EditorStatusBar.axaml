@@ -10,7 +10,7 @@
                 <Style Selector="TextBlock.coordinate-readout">
                     <Setter Property="VerticalAlignment" Value="Center" />
                     <Setter Property="FontSize" Value="11" />
-                    <Setter Property="Foreground" Value="#99FFFFFF" />
+                    <Setter Property="Foreground" Value="{DynamicResource EditorMutedForegroundBrush}" />
                 </Style>
                 <Style Selector="TextBlock.coordinate-value">
                     <Setter Property="FontFamily" Value="Monospace" />
@@ -48,10 +48,10 @@
                     <Setter Property="VerticalContentAlignment" Value="Center" />
                 </Style>
                 <Style Selector="Button.zoom-control:pointerover">
-                    <Setter Property="Background" Value="#20FFFFFF" />
+                    <Setter Property="Background" Value="{DynamicResource EditorControlPointerOverBrush}" />
                 </Style>
                 <Style Selector="Button.zoom-control:pressed">
-                    <Setter Property="Background" Value="#30FFFFFF" />
+                    <Setter Property="Background" Value="{DynamicResource EditorControlPressedBrush}" />
                 </Style>
             </StackPanel.Styles>
 

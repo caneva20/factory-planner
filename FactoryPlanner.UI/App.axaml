@@ -4,7 +4,27 @@
              xmlns:local="using:FactoryPlanner"
              xmlns:ui="clr-namespace:FactoryPlanner.UI"
              RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#F3F3F3" />
+                    <SolidColorBrush x:Key="EditorGridBrush" Color="#D8D8D8" />
+                    <SolidColorBrush x:Key="EditorMutedForegroundBrush" Color="#99000000" />
+                    <SolidColorBrush x:Key="EditorControlPointerOverBrush" Color="#14000000" />
+                    <SolidColorBrush x:Key="EditorControlPressedBrush" Color="#24000000" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#2B2B2B" />
+                    <SolidColorBrush x:Key="EditorGridBrush" Color="#3A3A3A" />
+                    <SolidColorBrush x:Key="EditorMutedForegroundBrush" Color="#99FFFFFF" />
+                    <SolidColorBrush x:Key="EditorControlPointerOverBrush" Color="#20FFFFFF" />
+                    <SolidColorBrush x:Key="EditorControlPressedBrush" Color="#30FFFFFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
 
     <Application.DataTemplates>
         <ui:ViewLocator/>

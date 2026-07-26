@@ -34,6 +34,25 @@
                           Click="OnShowCellsClick" />
             </MenuItem>
         </MenuItem>
+        <MenuItem Header="_Options">
+            <MenuItem Header="_Appearance">
+                <MenuItem x:Name="AutoAppearanceMenuItem"
+                          Header="_Auto"
+                          ToggleType="Radio"
+                          GroupName="Appearance"
+                          Click="OnAutoAppearanceClick" />
+                <MenuItem x:Name="LightAppearanceMenuItem"
+                          Header="_Light"
+                          ToggleType="Radio"
+                          GroupName="Appearance"
+                          Click="OnLightAppearanceClick" />
+                <MenuItem x:Name="DarkAppearanceMenuItem"
+                          Header="_Dark"
+                          ToggleType="Radio"
+                          GroupName="Appearance"
+                          Click="OnDarkAppearanceClick" />
+            </MenuItem>
+        </MenuItem>
         <MenuItem Header="_Help">
             <MenuItem Header="_Help" Click="OnHelpClick" />
             <Separator />

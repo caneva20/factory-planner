@@ -29,7 +29,11 @@ public partial class MainWindow : Window {
     private Point? _targetPosition;
     private Path? _draggingPath;
 
-    public MainWindow(NodeService nodeService, NodeConnectionService nodeConnectionService) {
+    public MainWindow(
+        NodeService nodeService,
+        NodeConnectionService nodeConnectionService,
+        AppearanceService appearanceService
+    ) {
         _nodeService = nodeService;
         _nodeConnectionService = nodeConnectionService;
 
@@ -39,6 +43,8 @@ public partial class MainWindow : Window {
         MainMenu.SnapToGridChanged += snapToGrid => _snapToGrid = snapToGrid;
         MainMenu.ShowPositionChanged += EditorStatusBar.ShowPosition;
         MainMenu.ShowCellsChanged += EditorStatusBar.ShowCells;
+        MainMenu.SetAppearanceMode(appearanceService.CurrentMode);
+        MainMenu.AppearanceModeChanged += appearanceService.SetMode;
         EditorStatusBar.ZoomOutRequested += NodeViewport.ZoomOut;
         EditorStatusBar.ResetZoomRequested += NodeViewport.ResetZoom;
         EditorStatusBar.ZoomInRequested += NodeViewport.ZoomIn;

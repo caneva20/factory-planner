@@ -16,8 +16,13 @@ namespace FactoryPlanner.UI;
 public partial class App : Application {
     private readonly NodeService _nodeService;
     private readonly NodeConnectionService _nodeConnectionService;
+    private readonly SettingsService _settingsService;
+    private readonly AppearanceService _appearanceService;
 
     public App() {
+        _settingsService = new SettingsService();
+        _appearanceService = new AppearanceService(_settingsService);
+
         var (nodes, connections) = GenerateDebugNodes();
 
         _nodeService = new NodeService { Nodes = nodes.ToList() };
@@ -26,11 +31,14 @@ public partial class App : Application {
 
     public override void Initialize() {
         AvaloniaXamlLoader.Load(this);
+        _appearanceService.ApplyCurrentMode();
     }
 
     public override void OnFrameworkInitializationCompleted() {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
-            desktop.MainWindow = new MainWindow(_nodeService, _nodeConnectionService) { DataContext = new MainWindowViewModel(), };
+            desktop.MainWindow = new MainWindow(_nodeService, _nodeConnectionService, _appearanceService) {
+                DataContext = new MainWindowViewModel(),
+            };
         }
 
         base.OnFrameworkInitializationCompleted();

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.Views;
 using System;
 
@@ -10,6 +11,7 @@ public partial class ApplicationMenu : UserControl {
     public event Action<bool>? SnapToGridChanged;
     public event Action<bool>? ShowPositionChanged;
     public event Action<bool>? ShowCellsChanged;
+    public event Action<AppearanceMode>? AppearanceModeChanged;
 
     public ApplicationMenu() {
         InitializeComponent();
@@ -33,6 +35,24 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnShowCellsClick(object? sender, RoutedEventArgs e) {
         ShowCellsChanged?.Invoke(ShowCellsMenuItem.IsChecked);
+    }
+
+    public void SetAppearanceMode(AppearanceMode mode) {
+        AutoAppearanceMenuItem.IsChecked = mode == AppearanceMode.Auto;
+        LightAppearanceMenuItem.IsChecked = mode == AppearanceMode.Light;
+        DarkAppearanceMenuItem.IsChecked = mode == AppearanceMode.Dark;
+    }
+
+    private void OnAutoAppearanceClick(object? sender, RoutedEventArgs e) {
+        AppearanceModeChanged?.Invoke(AppearanceMode.Auto);
+    }
+
+    private void OnLightAppearanceClick(object? sender, RoutedEventArgs e) {
+        AppearanceModeChanged?.Invoke(AppearanceMode.Light);
+    }
+
+    private void OnDarkAppearanceClick(object? sender, RoutedEventArgs e) {
+        AppearanceModeChanged?.Invoke(AppearanceMode.Dark);
     }
 
     private async void OnHelpClick(object? sender, RoutedEventArgs e) {
