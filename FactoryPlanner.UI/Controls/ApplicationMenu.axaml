@@ -8,6 +8,13 @@
             <Separator />
             <MenuItem Header="E_xit" Click="OnExitClick" />
         </MenuItem>
+        <MenuItem Header="_View">
+            <MenuItem x:Name="ShowGridMenuItem"
+                      Header="Show _Grid"
+                      ToggleType="CheckBox"
+                      IsChecked="True"
+                      Click="OnShowGridClick" />
+        </MenuItem>
         <MenuItem Header="_Help">
             <MenuItem Header="_Help" Click="OnHelpClick" />
             <Separator />

@@ -34,6 +34,8 @@ public partial class MainWindow : Window {
 
         InitializeComponent();
 
+        MainMenu.ShowGridChanged += showGrid => NodeCanvas.IsGridVisible = showGrid;
+
         foreach (var node in _nodeService.Nodes) {
             AddNode(node);
         }

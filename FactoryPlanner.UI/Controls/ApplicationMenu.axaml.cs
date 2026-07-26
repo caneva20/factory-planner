@@ -1,16 +1,23 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using FactoryPlanner.UI.Views;
+using System;
 
 namespace FactoryPlanner.UI.Controls;
 
 public partial class ApplicationMenu : UserControl {
+    public event Action<bool>? ShowGridChanged;
+
     public ApplicationMenu() {
         InitializeComponent();
     }
 
     private void OnExitClick(object? sender, RoutedEventArgs e) {
         GetOwner()?.Close();
+    }
+
+    private void OnShowGridClick(object? sender, RoutedEventArgs e) {
+        ShowGridChanged?.Invoke(ShowGridMenuItem.IsChecked);
     }
 
     private async void OnHelpClick(object? sender, RoutedEventArgs e) {

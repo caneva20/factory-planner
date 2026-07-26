@@ -18,7 +18,7 @@
     </Design.DataContext>
 
     <Grid RowDefinitions="Auto,*">
-        <controls:ApplicationMenu Grid.Row="0" />
+        <controls:ApplicationMenu Grid.Row="0" x:Name="MainMenu" />
         <controls:GridCanvas Grid.Row="1" x:Name="NodeCanvas" />
     </Grid>
 </Window>
