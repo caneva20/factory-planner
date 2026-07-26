@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using System;
@@ -10,15 +11,26 @@ namespace FactoryPlanner.UI.Views;
 internal sealed class ConnectionPathView : Path {
     public ConnectionPathView() {
         ZIndex = -1;
-        Classes.Add("connection");
+        StrokeThickness = 1.5;
+        StrokeLineCap = PenLineCap.Round;
+        StrokeJoin = PenLineJoin.Round;
+        Opacity = .9;
+        ActualThemeVariantChanged += (_, _) => UpdateStroke();
     }
 
     public void Draw(Point start, Point end, ConnectionStyle style) {
+        UpdateStroke();
         Data = style switch {
             ConnectionStyle.Orthogonal => CreateOrthogonalGeometry(start, end),
             ConnectionStyle.Curved => CreateCurvedGeometry(start, end),
             _ => throw new ArgumentOutOfRangeException(nameof(style), style, null)
         };
+    }
+
+    private void UpdateStroke() {
+        if (this.TryFindResource("EditorConnectionBrush", ActualThemeVariant, out var resource) && resource is IBrush brush) {
+            Stroke = brush;
+        }
     }
 
     private static Geometry CreateCurvedGeometry(Point start, Point end) {

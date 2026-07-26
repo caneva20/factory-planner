@@ -60,12 +60,5 @@
 
     <Application.Styles>
         <FluentTheme />
-        <Style Selector="Path.connection">
-            <Setter Property="Stroke" Value="{DynamicResource EditorConnectionBrush}" />
-            <Setter Property="StrokeThickness" Value="1.5" />
-            <Setter Property="StrokeLineCap" Value="Round" />
-            <Setter Property="StrokeJoin" Value="Round" />
-            <Setter Property="Opacity" Value="0.9" />
-        </Style>
     </Application.Styles>
 </Application>
