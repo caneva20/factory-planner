@@ -34,7 +34,12 @@ public partial class MainWindow : Window {
 
         InitializeComponent();
 
-        MainMenu.ShowGridChanged += showGrid => NodeCanvas.IsGridVisible = showGrid;
+        MainMenu.ShowGridChanged += showGrid => NodeViewport.IsGridVisible = showGrid;
+        EditorStatusBar.ZoomOutRequested += NodeViewport.ZoomOut;
+        EditorStatusBar.ResetZoomRequested += NodeViewport.ResetZoom;
+        EditorStatusBar.ZoomInRequested += NodeViewport.ZoomIn;
+        NodeViewport.ZoomChanged += EditorStatusBar.UpdateZoom;
+        EditorStatusBar.UpdateZoom(NodeViewport.Zoom);
 
         foreach (var node in _nodeService.Nodes) {
             AddNode(node);
@@ -76,7 +81,7 @@ public partial class MainWindow : Window {
             return;
         }
 
-        var position = e.GetPosition(NodeCanvas);
+        var position = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
         var node = new Node("New node", new Position(position.X, position.Y)) {
             InputPorts = [new InputPort("New node input port")],
             OutputPorts = [new OutputPort("New node output port")]
@@ -153,7 +158,7 @@ public partial class MainWindow : Window {
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
         e.Pointer.Capture(null);
-        _targetPosition = e.GetPosition(NodeCanvas);
+        _targetPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
 
         EndDrawingConnection();
     }
@@ -163,7 +168,7 @@ public partial class MainWindow : Window {
             return;
         }
 
-        var pointerPosition = e.GetPosition(NodeCanvas);
+        var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
 
         _draggingPath.Data = _sourcePort switch {
             IInputPort inputPort => CreatePathGeometry(_portPositions[inputPort], pointerPosition),

@@ -1,13 +1,23 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using System;
 
 namespace FactoryPlanner.UI.Controls;
 
-internal sealed class GridCanvas : Canvas {
+internal sealed class GridCanvas : Decorator {
     private static readonly IBrush PlainBackground = new SolidColorBrush(Color.Parse("#2b2b2b"));
+    private static readonly Pen GridPen = new(new SolidColorBrush(Color.Parse("#3a3a3a")));
 
-    private readonly IBrush _gridBackground;
+    private bool _isPanning;
+    private Point _lastPanPosition;
+    private Point _panOffset;
+
+    public event Action<double>? ZoomChanged;
+
+    public double Zoom { get; private set; } = EditorConstants.DefaultZoom;
 
     public bool IsGridVisible
     {
@@ -19,25 +29,159 @@ internal sealed class GridCanvas : Canvas {
             }
 
             field = value;
-            Background = value ? _gridBackground : PlainBackground;
+            InvalidateVisual();
         }
     } = true;
 
     public GridCanvas() {
-        var tileBounds = new Rect(0, 0, EditorConstants.GridSpacing, EditorConstants.GridSpacing);
+        ClipToBounds = true;
 
-        _gridBackground = new DrawingBrush {
-            Drawing = new GeometryDrawing {
-                Brush = PlainBackground,
-                Pen = new Pen(new SolidColorBrush(Color.Parse("#3a3a3a")), 1),
-                Geometry = new RectangleGeometry(tileBounds)
-            },
-            DestinationRect = new RelativeRect(tileBounds, RelativeUnit.Absolute),
-            SourceRect = new RelativeRect(tileBounds, RelativeUnit.Absolute),
-            Stretch = Stretch.None,
-            TileMode = TileMode.Tile
-        };
+        AddHandler(PointerPressedEvent, OnViewportPointerPressed, RoutingStrategies.Tunnel);
+        AddHandler(PointerWheelChangedEvent, OnViewportPointerWheelChanged, RoutingStrategies.Tunnel);
+    }
 
-        Background = _gridBackground;
+    public Point ScreenToWorld(Point point) {
+        return new Point(
+            (point.X - _panOffset.X) / Zoom,
+            (point.Y - _panOffset.Y) / Zoom
+        );
+    }
+
+    public void ZoomIn() {
+        SetZoom(Zoom * EditorConstants.ZoomFactor, GetViewportCenter());
+    }
+
+    public void ZoomOut() {
+        SetZoom(Zoom / EditorConstants.ZoomFactor, GetViewportCenter());
+    }
+
+    public void ResetZoom() {
+        SetZoom(EditorConstants.DefaultZoom, GetViewportCenter());
+    }
+
+    public override void Render(DrawingContext context) {
+        base.Render(context);
+
+        context.FillRectangle(PlainBackground, new Rect(Bounds.Size));
+
+        if (!IsGridVisible) {
+            return;
+        }
+
+        var gridSpacing = EditorConstants.GridSpacing * Zoom;
+        var firstGridX = PositiveModulo(_panOffset.X, gridSpacing);
+        var firstGridY = PositiveModulo(_panOffset.Y, gridSpacing);
+
+        for (var x = firstGridX; x < Bounds.Width; x += gridSpacing) {
+            context.DrawLine(GridPen, new Point(x, 0), new Point(x, Bounds.Height));
+        }
+
+        for (var y = firstGridY; y < Bounds.Height; y += gridSpacing) {
+            context.DrawLine(GridPen, new Point(0, y), new Point(Bounds.Width, y));
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize) {
+        Child?.Measure(new Size(EditorConstants.EditorCanvasExtent, EditorConstants.EditorCanvasExtent));
+
+        return new Size(
+            double.IsInfinity(availableSize.Width) ? 0 : availableSize.Width,
+            double.IsInfinity(availableSize.Height) ? 0 : availableSize.Height
+        );
+    }
+
+    protected override Size ArrangeOverride(Size finalSize) {
+        Child?.Arrange(new Rect(new Size(EditorConstants.EditorCanvasExtent, EditorConstants.EditorCanvasExtent)));
+
+        return finalSize;
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e) {
+        base.OnPointerMoved(e);
+
+        if (!_isPanning) {
+            return;
+        }
+
+        var position = e.GetPosition(this);
+        _panOffset += position - _lastPanPosition;
+        _lastPanPosition = position;
+
+        UpdateSceneTransform();
+        e.Handled = true;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) {
+        base.OnPointerReleased(e);
+
+        if (!_isPanning) {
+            return;
+        }
+
+        _isPanning = false;
+        e.Pointer.Capture(null);
+        e.Handled = true;
+    }
+
+    private void OnViewportPointerPressed(object? sender, PointerPressedEventArgs e) {
+        var pointerPoint = e.GetCurrentPoint(this);
+        var isMiddleButtonPressed = pointerPoint.Properties.PointerUpdateKind == PointerUpdateKind.MiddleButtonPressed;
+        var isControlLeftButtonPressed =
+            e.KeyModifiers.HasFlag(KeyModifiers.Control) &&
+            pointerPoint.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed;
+
+        if (!isMiddleButtonPressed && !isControlLeftButtonPressed) {
+            return;
+        }
+
+        _isPanning = true;
+        _lastPanPosition = pointerPoint.Position;
+        e.Pointer.Capture(this);
+        e.Handled = true;
+    }
+
+    private void OnViewportPointerWheelChanged(object? sender, PointerWheelEventArgs e) {
+        var pointerPosition = e.GetPosition(this);
+        var requestedZoom = Zoom * Math.Pow(EditorConstants.ZoomFactor, e.Delta.Y);
+
+        SetZoom(requestedZoom, pointerPosition);
+        e.Handled = true;
+    }
+
+    private void SetZoom(double requestedZoom, Point anchor) {
+        var newZoom = Math.Clamp(requestedZoom, EditorConstants.MinimumZoom, EditorConstants.MaximumZoom);
+
+        if (Math.Abs(newZoom - Zoom) < double.Epsilon) {
+            return;
+        }
+
+        var worldPosition = ScreenToWorld(anchor);
+        Zoom = newZoom;
+        _panOffset = new Point(
+            anchor.X - worldPosition.X * Zoom,
+            anchor.Y - worldPosition.Y * Zoom
+        );
+
+        UpdateSceneTransform();
+        ZoomChanged?.Invoke(Zoom);
+    }
+
+    private Point GetViewportCenter() {
+        return new Point(Bounds.Width / 2, Bounds.Height / 2);
+    }
+
+    private void UpdateSceneTransform() {
+        if (Child != null) {
+            Child.RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Relative);
+            Child.RenderTransform = new MatrixTransform(
+                new Matrix(Zoom, 0, 0, Zoom, _panOffset.X, _panOffset.Y)
+            );
+        }
+
+        InvalidateVisual();
+    }
+
+    private static double PositiveModulo(double value, double divisor) {
+        return (value % divisor + divisor) % divisor;
     }
 }

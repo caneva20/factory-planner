@@ -3,7 +3,6 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
-        xmlns:v="clr-namespace:FactoryPlanner.UI.Views"
         xmlns:vm="clr-namespace:FactoryPlanner.UI.ViewModels"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="FactoryPlanner.UI.Views.MainWindow"
@@ -19,6 +18,12 @@
 
     <Grid RowDefinitions="Auto,*">
         <controls:ApplicationMenu Grid.Row="0" x:Name="MainMenu" />
-        <controls:GridCanvas Grid.Row="1" x:Name="NodeCanvas" DoubleTapped="OnNodeCanvasDoubleTapped" />
+        <Grid Grid.Row="1">
+            <controls:GridCanvas x:Name="NodeViewport">
+                <Canvas x:Name="NodeCanvas" Background="Transparent" DoubleTapped="OnNodeCanvasDoubleTapped" />
+            </controls:GridCanvas>
+
+            <controls:EditorStatusBar x:Name="EditorStatusBar" VerticalAlignment="Bottom" />
+        </Grid>
     </Grid>
 </Window>
