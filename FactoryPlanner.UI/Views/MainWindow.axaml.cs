@@ -248,7 +248,7 @@ public partial class MainWindow : Window {
                 UpdateConnection(outputPort, targetInput);
 
                 break;
-            case IInputPort inputPort when _targetPosition != null:
+            case IInputPort inputPort when _targetPort == null && _targetPosition != null:
                 var inputNode = new Node("New node", new Position(_targetPosition.Value.X, _targetPosition.Value.Y)) {
                     OutputPorts = [new OutputPort("New node output port")]
                 };
@@ -260,7 +260,7 @@ public partial class MainWindow : Window {
                 );
 
                 break;
-            case IOutputPort outputPort when _targetPosition != null:
+            case IOutputPort outputPort when _targetPort == null && _targetPosition != null:
                 var outputNode = new Node("New node", new Position(_targetPosition.Value.X, _targetPosition.Value.Y)) {
                     InputPorts = [new InputPort("New node output port")]
                 };
