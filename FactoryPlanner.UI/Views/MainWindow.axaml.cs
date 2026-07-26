@@ -1,8 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Shapes;
 using Avalonia.Input;
-using Avalonia.Media;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
@@ -19,15 +17,16 @@ public partial class MainWindow : Window {
     private readonly NodeService _nodeService;
     private readonly NodeConnectionService _nodeConnectionService;
 
-    private readonly Dictionary<NodeConnection, Path> _paths = [];
+    private readonly Dictionary<NodeConnection, ConnectionPathView> _paths = [];
     private readonly Dictionary<IPort, Point> _portPositions = [];
 
+    private ConnectionStyle _connectionStyle;
     private bool _snapToGrid = true;
     private bool _isDrawingConnection;
     private IPort? _sourcePort;
     private IPort? _targetPort;
     private Point? _targetPosition;
-    private Path? _draggingPath;
+    private ConnectionPathView? _draggingPath;
 
     public MainWindow(
         NodeService nodeService,
@@ -45,13 +44,17 @@ public partial class MainWindow : Window {
         MainMenu.ShowPositionChanged += EditorStatusBar.ShowPosition;
         MainMenu.ShowCellsChanged += EditorStatusBar.ShowCells;
         MainMenu.SetAppearanceMode(appearanceService.CurrentMode);
+        MainMenu.SetConnectionStyle(settingsService.ConnectionStyle);
         MainMenu.SetSettingsDirectory(settingsService.SettingsDirectory);
         MainMenu.AppearanceModeChanged += appearanceService.SetMode;
+        MainMenu.ConnectionStyleChanged += style => SetConnectionStyle(style, settingsService);
         EditorStatusBar.ZoomOutRequested += NodeViewport.ZoomOut;
         EditorStatusBar.ResetZoomRequested += NodeViewport.ResetZoom;
         EditorStatusBar.ZoomInRequested += NodeViewport.ZoomIn;
         NodeViewport.ZoomChanged += EditorStatusBar.UpdateZoom;
         EditorStatusBar.UpdateZoom(NodeViewport.Zoom);
+
+        _connectionStyle = settingsService.ConnectionStyle;
 
         foreach (var node in _nodeService.Nodes) {
             AddNode(node);
@@ -126,9 +129,8 @@ public partial class MainWindow : Window {
         UpdateConnections(port);
     }
 
-    private Path CreatePath() {
-        var path = new Path { Stroke = new SolidColorBrush(Color.Parse("red")), StrokeThickness = 2, ZIndex = -1 };
-
+    private ConnectionPathView CreatePath() {
+        var path = new ConnectionPathView();
         NodeCanvas.Children.Add(path);
 
         return path;
@@ -154,9 +156,9 @@ public partial class MainWindow : Window {
         }
     }
 
-    private void UpdateConnection(NodeConnection connection, Path path) {
-        var start = GetPortPosition(connection.InputPort);
-        var end = GetPortPosition(connection.OutputPort);
+    private void UpdateConnection(NodeConnection connection, ConnectionPathView path) {
+        var start = GetPortPosition(connection.OutputPort);
+        var end = GetPortPosition(connection.InputPort);
 
         if (start == null || end == null) {
             return;
@@ -165,8 +167,8 @@ public partial class MainWindow : Window {
         UpdateConnection(start.Value, end.Value, path);
     }
 
-    private static void UpdateConnection(Point start, Point end, Path path) {
-        path.Data = CreatePathGeometry(start, end);
+    private void UpdateConnection(Point start, Point end, ConnectionPathView path) {
+        path.Draw(start, end, _connectionStyle);
     }
 
     private Point? GetPortPosition(IPort port) {
@@ -188,42 +190,22 @@ public partial class MainWindow : Window {
             return;
         }
 
-        _draggingPath.Data = _sourcePort switch {
-            IInputPort inputPort => CreatePathGeometry(_portPositions[inputPort], pointerPosition),
-            IOutputPort outputPort => CreatePathGeometry(pointerPosition, _portPositions[outputPort]),
+        var positions = _sourcePort switch {
+            IInputPort inputPort => (start: pointerPosition, end: _portPositions[inputPort]),
+            IOutputPort outputPort => (start: _portPositions[outputPort], end: pointerPosition),
             _ => throw new InvalidOperationException("Invalid state")
         };
+
+        _draggingPath.Draw(positions.start, positions.end, _connectionStyle);
     }
 
-    private static Geometry CreatePathGeometry(Point start, Point end, bool smooth = true) {
-        var distance = Math.Abs(start.X - end.X);
-        var extension = distance * ConnectionExtensionRatio;
+    private void SetConnectionStyle(ConnectionStyle style, SettingsService settingsService) {
+        _connectionStyle = style;
+        settingsService.ConnectionStyle = style;
 
-        if (smooth) {
-            return new PathGeometry {
-                Figures = [
-                    new PathFigure {
-                        StartPoint = start,
-                        IsClosed = false,
-                        Segments = [
-                            new BezierSegment {
-                                Point1 = new Point(start.X - extension, start.Y), Point2 = new Point(end.X + extension, end.Y), Point3 = end
-                            }
-                        ]
-                    }
-                ]
-            };
+        foreach (var (connection, path) in _paths) {
+            UpdateConnection(connection, path);
         }
-
-        return new PolylineGeometry(
-            [
-                start,
-                new Point(start.X - Math.Min(extension, MaximumConnectionExtension), start.Y),
-                new Point(end.X + Math.Min(extension, MaximumConnectionExtension), end.Y),
-                end
-            ],
-            false
-        );
     }
 
     private void SetPortTarget(IPort port) {

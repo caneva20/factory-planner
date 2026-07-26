@@ -1,7 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Media;
 using Avalonia.VisualTree;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
@@ -11,6 +10,10 @@ using System.Collections.Generic;
 namespace FactoryPlanner.UI.Views;
 
 public partial class NodeView : UserControl {
+    private const double MinimumNodeHeight = 125d;
+    private const double PortRowHeight = 25d;
+    private const double PortVerticalPadding = 25d;
+
     private bool _isDragging;
     private Point _dragStartPoint;
     private Point _dragStartPosition;
@@ -28,8 +31,23 @@ public partial class NodeView : UserControl {
         set
         {
             SetValue(NodeProperty, value);
-            DrawPorts(InputConnectionsGrid, Node.InputPorts);
-            DrawPorts(OutputConnectionsGrid, Node.OutputPorts);
+            MainIcon.Data = EditorIconRegistry.Resolve(value.IconId);
+            DetailText.Text = value.Detail;
+            DetailBadge.IsVisible = !string.IsNullOrWhiteSpace(value.Detail);
+
+            InputConnectionsGrid.Children.Clear();
+            OutputConnectionsGrid.Children.Clear();
+            _portElements.Clear();
+
+            DrawPorts(InputConnectionsGrid, value.InputPorts, true);
+            DrawPorts(OutputConnectionsGrid, value.OutputPorts, false);
+
+            var portRows = Math.Max(value.InputPorts.Count, value.OutputPorts.Count);
+            var nodeHeight = Math.Max(MinimumNodeHeight, portRows * PortRowHeight + PortVerticalPadding);
+            NodeRoot.Height = nodeHeight;
+
+            AlignPortsToGrid(InputConnectionsGrid, value.InputPorts.Count, nodeHeight);
+            AlignPortsToGrid(OutputConnectionsGrid, value.OutputPorts.Count, nodeHeight);
         }
     }
 
@@ -97,7 +115,7 @@ public partial class NodeView : UserControl {
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
-        if (e.Source is NodePortView) {
+        if (e.Source is Visual source && (source is NodePortView || source.FindAncestorOfType<NodePortView>() != null)) {
             // The event can't be captured if NodePortView has 'noticed' this event
             return;
         }
@@ -165,19 +183,30 @@ public partial class NodeView : UserControl {
         }
     }
 
-    private void DrawPorts<T>(StackPanel panel, List<T> ports) where T : IPort {
-        for (var i = 0; i < ports.Count; i++) {
-            var port = ports[i];
-
+    private void DrawPorts<T>(StackPanel panel, List<T> ports, bool isInput) where T : IPort {
+        foreach (var port in ports) {
             var portView = new NodePortView {
-                Background = i % 2 == 0 ? Brushes.DarkCyan : Brushes.DarkSlateGray,
+                ProductName = port.Name,
+                IconId = port.IconId,
+                ValueLabel = port.ValueLabel,
+                IsInput = isInput,
                 OnPressed = () => OnPortPressed(port),
                 OnHover = () => OnPortHovered(port)
             };
 
             panel.Children.Add(portView);
-
-            _portElements.Add(ports[i], portView);
+            _portElements.Add(port, portView.AnchorElement);
         }
+    }
+
+    private static void AlignPortsToGrid(StackPanel panel, int portCount, double nodeHeight) {
+        if (portCount == 0) {
+            panel.Margin = default;
+            return;
+        }
+
+        var centeredTop = (nodeHeight - portCount * PortRowHeight) / 2;
+        var firstAnchor = Math.Round((centeredTop + PortRowHeight / 2) / EditorConstants.GridSpacing) * EditorConstants.GridSpacing;
+        panel.Margin = new Thickness(0, firstAnchor - PortRowHeight / 2, 0, 0);
     }
 }

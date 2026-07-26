@@ -39,6 +39,24 @@ public sealed class SettingsService {
         }
     }
 
+    public ConnectionStyle ConnectionStyle
+    {
+        get => _settings.ConnectionStyle;
+        set
+        {
+            if (!Enum.IsDefined(value)) {
+                throw new ArgumentOutOfRangeException(nameof(value), value, null);
+            }
+
+            if (_settings.ConnectionStyle == value) {
+                return;
+            }
+
+            _settings = _settings with { ConnectionStyle = value };
+            Save();
+        }
+    }
+
     public SettingsService() {
         _settings = Load();
     }
@@ -51,7 +69,11 @@ public sealed class SettingsService {
 
             var settings = JsonSerializer.Deserialize<SettingsData>(File.ReadAllText(SettingsPath), SerializerOptions);
 
-            return settings != null && Enum.IsDefined(settings.Appearance) ? settings : new SettingsData();
+            return settings != null
+                && Enum.IsDefined(settings.Appearance)
+                && Enum.IsDefined(settings.ConnectionStyle)
+                    ? settings
+                    : new SettingsData();
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException) {
             Trace.TraceWarning("Unable to load settings: {0}", exception.Message);
 
@@ -68,5 +90,8 @@ public sealed class SettingsService {
         }
     }
 
-    private sealed record SettingsData(AppearanceMode Appearance = AppearanceMode.Auto);
+    private sealed record SettingsData(
+        AppearanceMode Appearance = AppearanceMode.Auto,
+        ConnectionStyle ConnectionStyle = ConnectionStyle.Orthogonal
+    );
 }

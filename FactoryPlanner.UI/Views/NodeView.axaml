@@ -1,36 +1,64 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:v="clr-namespace:FactoryPlanner.UI.Views"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d"
+             ClipToBounds="False"
              x:Class="FactoryPlanner.UI.Views.NodeView">
 
-    <Border Width="100"
-            Height="100"
-            Background="LimeGreen"
-            BorderBrush="#737373"
-            BorderThickness="2"
-            CornerRadius="4">
-        <Grid>
-            <Grid.RowDefinitions>* 16 16</Grid.RowDefinitions>
+    <Grid x:Name="NodeRoot" Width="250" ClipToBounds="False">
+        <Border x:Name="NodeCard"
+                Margin="50,0"
+                Background="{DynamicResource NodeBackgroundBrush}"
+                BorderBrush="{DynamicResource NodeBorderBrush}"
+                BorderThickness="1"
+                BoxShadow="0 3 8 0 #30000000"
+                CornerRadius="2">
+            <Grid Margin="31,10" RowDefinitions="Auto,*,Auto" RowSpacing="4">
+                <PathIcon x:Name="MainIcon"
+                          Grid.Row="1"
+                          Width="42"
+                          Height="42"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Foreground="{DynamicResource NodeIconForegroundBrush}" />
 
-            <Grid>
-                <Grid.ColumnDefinitions>16 * 16</Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" Name="InputConnectionsGrid" VerticalAlignment="Center" Spacing="2" />
-
-                <TextBlock Grid.Column="1" Name="LabelText"
-                           Text="{Binding Node.Label, RelativeSource={ RelativeSource AncestorType=v:NodeView }}"
+                <TextBlock Grid.Row="0"
+                           Text="{Binding Node.Label, RelativeSource={RelativeSource AncestorType=v:NodeView}}"
                            HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
+                           MaxWidth="88"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource NodeTitleForegroundBrush}" />
 
-                <StackPanel Grid.Column="2" Name="OutputConnectionsGrid" VerticalAlignment="Center" Spacing="2" />
+                <Border x:Name="DetailBadge"
+                        Grid.Row="2"
+                        MaxWidth="94"
+                        Height="18"
+                        Padding="7,1"
+                        CornerRadius="2"
+                        HorizontalAlignment="Center"
+                        Background="{DynamicResource NodeDetailBackgroundBrush}">
+                    <TextBlock x:Name="DetailText"
+                               FontSize="10"
+                               TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource NodeDetailForegroundBrush}" />
+                </Border>
             </Grid>
+        </Border>
 
-            <Panel Grid.Row="1" Background="Blue"></Panel>
-            <Panel Grid.Row="2" Background="Green"></Panel>
-        </Grid>
-    </Border>
+        <StackPanel x:Name="InputConnectionsGrid"
+                    Width="62"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top" />
 
+        <StackPanel x:Name="OutputConnectionsGrid"
+                    Width="62"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top" />
+    </Grid>
 </UserControl>

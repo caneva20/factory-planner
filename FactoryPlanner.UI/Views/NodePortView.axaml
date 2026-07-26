@@ -1,12 +1,62 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:v="clr-namespace:FactoryPlanner.UI.Views"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d"
+             Width="62"
+             Height="25"
+             ToolTip.Tip="{Binding ProductName, RelativeSource={RelativeSource AncestorType=v:NodePortView}}"
              x:Class="FactoryPlanner.UI.Views.NodePortView">
 
-    <Panel Background="{Binding BackgroundColor, RelativeSource={ RelativeSource AncestorType=v:NodePortView }}"
-           Height="20">
-    </Panel>
+    <UserControl.Styles>
+        <Style Selector="Polygon.port-surface">
+            <Setter Property="Fill" Value="{DynamicResource NodePortOutputBrush}" />
+            <Setter Property="Stroke" Value="{DynamicResource NodePortBorderBrush}" />
+            <Setter Property="StrokeThickness" Value="1" />
+        </Style>
+        <Style Selector="v|NodePortView.input Polygon.port-surface">
+            <Setter Property="Fill" Value="{DynamicResource NodePortInputBrush}" />
+        </Style>
+        <Style Selector="v|NodePortView:pointerover Polygon.port-surface">
+            <Setter Property="Stroke" Value="{DynamicResource NodePortPointerOverBorderBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="PortSurface"
+          Width="62"
+          Height="24"
+          VerticalAlignment="Center">
+        <Polygon Classes="port-surface"
+                 Points="0,0 4,12 0,24 57,24 62,12 57,0" />
+
+        <Border x:Name="ConnectionAnchor"
+                Width="2"
+                Height="2"
+                VerticalAlignment="Center"
+                IsHitTestVisible="False"
+                Opacity="0" />
+
+        <Grid>
+            <Grid x:Name="ValueArea" Width="38" Height="24">
+                <TextBlock x:Name="ValueText"
+                           ZIndex="1"
+                           Width="32"
+                           Padding="1,0"
+                           VerticalAlignment="Center"
+                           FontSize="9"
+                           TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Opacity="0.8"
+                           Foreground="{DynamicResource NodePortValueForegroundBrush}" />
+            </Grid>
+
+            <Grid x:Name="IconArea" Width="24" Height="24">
+                <PathIcon x:Name="ProductIcon"
+                          Width="12"
+                          Height="12"
+                          Foreground="{DynamicResource NodePortIconForegroundBrush}" />
+            </Grid>
+        </Grid>
+    </Grid>
 </UserControl>

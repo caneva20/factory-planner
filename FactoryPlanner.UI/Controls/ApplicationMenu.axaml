@@ -19,7 +19,19 @@
                           Header="_Snap to Grid"
                           ToggleType="CheckBox"
                           IsChecked="True"
-                          Click="OnSnapToGridClick" />
+                           Click="OnSnapToGridClick" />
+            </MenuItem>
+            <MenuItem Header="_Connection Style">
+                <MenuItem x:Name="OrthogonalConnectionMenuItem"
+                          Header="_Orthogonal"
+                          ToggleType="Radio"
+                          GroupName="ConnectionStyle"
+                          Click="OnOrthogonalConnectionClick" />
+                <MenuItem x:Name="CurvedConnectionMenuItem"
+                          Header="_Curved"
+                          ToggleType="Radio"
+                          GroupName="ConnectionStyle"
+                          Click="OnCurvedConnectionClick" />
             </MenuItem>
             <MenuItem Header="_Status">
                 <MenuItem x:Name="ShowPositionMenuItem"

@@ -17,6 +17,7 @@ public partial class ApplicationMenu : UserControl {
     public event Action<bool>? ShowPositionChanged;
     public event Action<bool>? ShowCellsChanged;
     public event Action<AppearanceMode>? AppearanceModeChanged;
+    public event Action<ConnectionStyle>? ConnectionStyleChanged;
 
     public ApplicationMenu() {
         InitializeComponent();
@@ -51,6 +52,19 @@ public partial class ApplicationMenu : UserControl {
     public void SetSettingsDirectory(string path) {
         _settingsDirectory = path;
         ToolTip.SetTip(OpenSettingsFolderMenuItem, path);
+    }
+
+    public void SetConnectionStyle(ConnectionStyle style) {
+        OrthogonalConnectionMenuItem.IsChecked = style == ConnectionStyle.Orthogonal;
+        CurvedConnectionMenuItem.IsChecked = style == ConnectionStyle.Curved;
+    }
+
+    private void OnOrthogonalConnectionClick(object? sender, RoutedEventArgs e) {
+        ConnectionStyleChanged?.Invoke(ConnectionStyle.Orthogonal);
+    }
+
+    private void OnCurvedConnectionClick(object? sender, RoutedEventArgs e) {
+        ConnectionStyleChanged?.Invoke(ConnectionStyle.Curved);
     }
 
     private void OnAutoAppearanceClick(object? sender, RoutedEventArgs e) {
