@@ -7,4 +7,6 @@ internal static class EditorConstants {
     public const double DefaultZoom = 1d;
     public const double ZoomFactor = 1.1d;
     public const double EditorCanvasExtent = 100_000d;
+    public const double ConnectionExtensionRatio = .33d;
+    public const double MaximumConnectionExtension = 25d;
 }

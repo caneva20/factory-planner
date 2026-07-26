@@ -182,7 +182,7 @@ public partial class MainWindow : Window {
 
     private static Geometry CreatePathGeometry(Point start, Point end, bool smooth = true) {
         var distance = Math.Abs(start.X - end.X);
-        var extension = distance * .33; //TODO: Use config
+        var extension = distance * ConnectionExtensionRatio;
 
         if (smooth) {
             return new PathGeometry {
@@ -203,8 +203,8 @@ public partial class MainWindow : Window {
         return new PolylineGeometry(
             [
                 start,
-                new Point(start.X - Math.Min(extension, 25), start.Y), //TODO: Read '25' from config
-                new Point(end.X + Math.Min(extension, 25), end.Y),
+                new Point(start.X - Math.Min(extension, MaximumConnectionExtension), start.Y),
+                new Point(end.X + Math.Min(extension, MaximumConnectionExtension), end.Y),
                 end
             ],
             false
