@@ -86,7 +86,7 @@ public partial class MainWindow : Window {
 
         NodeCanvas.Children.Add(view);
 
-        UpdateNodePosition(node, view, node.Position);
+        SetNodePosition(node, view, node.Position);
     }
 
     private void OnNodeCanvasDoubleTapped(object? sender, TappedEventArgs e) {
@@ -94,11 +94,13 @@ public partial class MainWindow : Window {
             return;
         }
 
-        var position = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
-        var node = new Node("New node", new Position(position.X, position.Y)) {
+        var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
+        var node = new Node("New node", default) {
             InputPorts = [new InputPort("New node input port")],
             OutputPorts = [new OutputPort("New node output port")]
         };
+        var size = NodeView.GetNodeSize(node);
+        node.Position = GetAnchoredNodePosition(pointerPosition, new Point(size.Width / 2, size.Height / 2));
 
         _nodeService.Add(node);
     }
@@ -111,10 +113,25 @@ public partial class MainWindow : Window {
             )
             : newPosition;
 
+        SetNodePosition(node, view, position);
+    }
+
+    private static void SetNodePosition(Node node, NodeView view, Position position) {
         node.Position = position;
 
         Canvas.SetLeft(view, position.X);
         Canvas.SetTop(view, position.Y);
+    }
+
+    private Position GetAnchoredNodePosition(Point pointerPosition, Point anchorOffset) {
+        var anchor = _snapToGrid
+            ? new Point(
+                Math.Round(pointerPosition.X / GridSpacing) * GridSpacing,
+                Math.Round(pointerPosition.Y / GridSpacing) * GridSpacing
+            )
+            : pointerPosition;
+
+        return new Position(anchor.X - anchorOffset.X, anchor.Y - anchorOffset.Y);
     }
 
     private void UpdatePortPosition(IPort port, Point position) {
@@ -249,9 +266,13 @@ public partial class MainWindow : Window {
 
                 break;
             case IInputPort inputPort when _targetPort == null && _targetPosition != null:
-                var inputNode = new Node("New node", new Position(_targetPosition.Value.X, _targetPosition.Value.Y)) {
+                var inputNode = new Node("New node", default) {
                     OutputPorts = [new OutputPort("New node output port")]
                 };
+                inputNode.Position = GetAnchoredNodePosition(
+                    _targetPosition.Value,
+                    NodeView.GetPortAnchorOffset(inputNode, inputNode.OutputPorts[0])
+                );
 
                 _nodeService.Add(inputNode);
 
@@ -261,9 +282,13 @@ public partial class MainWindow : Window {
 
                 break;
             case IOutputPort outputPort when _targetPort == null && _targetPosition != null:
-                var outputNode = new Node("New node", new Position(_targetPosition.Value.X, _targetPosition.Value.Y)) {
+                var outputNode = new Node("New node", default) {
                     InputPorts = [new InputPort("New node output port")]
                 };
+                outputNode.Position = GetAnchoredNodePosition(
+                    _targetPosition.Value,
+                    NodeView.GetPortAnchorOffset(outputNode, outputNode.InputPorts[0])
+                );
 
                 _nodeService.Add(outputNode);
 

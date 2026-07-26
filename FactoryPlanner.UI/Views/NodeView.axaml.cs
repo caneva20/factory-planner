@@ -10,9 +10,11 @@ using System.Collections.Generic;
 namespace FactoryPlanner.UI.Views;
 
 public partial class NodeView : UserControl {
+    private const double NodeWidth = 250d;
     private const double MinimumNodeHeight = 125d;
     private const double PortRowHeight = 25d;
     private const double PortVerticalPadding = 25d;
+    private const double InputPortAnchorX = 4d;
 
     private bool _isDragging;
     private Point _dragStartPoint;
@@ -42,8 +44,7 @@ public partial class NodeView : UserControl {
             DrawPorts(InputConnectionsGrid, value.InputPorts, true);
             DrawPorts(OutputConnectionsGrid, value.OutputPorts, false);
 
-            var portRows = Math.Max(value.InputPorts.Count, value.OutputPorts.Count);
-            var nodeHeight = Math.Max(MinimumNodeHeight, portRows * PortRowHeight + PortVerticalPadding);
+            var nodeHeight = GetNodeHeight(value);
             NodeRoot.Height = nodeHeight;
 
             AlignPortsToGrid(InputConnectionsGrid, value.InputPorts.Count, nodeHeight);
@@ -89,6 +90,26 @@ public partial class NodeView : UserControl {
 
     public NodeView() {
         InitializeComponent();
+        NodeRoot.Width = NodeWidth;
+    }
+
+    internal static Size GetNodeSize(Node node) => new(NodeWidth, GetNodeHeight(node));
+
+    internal static Point GetPortAnchorOffset(Node node, IPort port) {
+        var (index, portCount, x) = port switch {
+            IInputPort inputPort => (node.InputPorts.IndexOf(inputPort), node.InputPorts.Count, InputPortAnchorX),
+            IOutputPort outputPort => (node.OutputPorts.IndexOf(outputPort), node.OutputPorts.Count, NodeWidth),
+            _ => (-1, 0, 0d)
+        };
+
+        if (index < 0) {
+            throw new ArgumentException("The port does not belong to the node", nameof(port));
+        }
+
+        var nodeHeight = GetNodeHeight(node);
+        var firstAnchor = GetFirstPortAnchor(portCount, nodeHeight);
+
+        return new Point(x, firstAnchor + index * PortRowHeight);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
@@ -205,8 +226,19 @@ public partial class NodeView : UserControl {
             return;
         }
 
-        var centeredTop = (nodeHeight - portCount * PortRowHeight) / 2;
-        var firstAnchor = Math.Round((centeredTop + PortRowHeight / 2) / EditorConstants.GridSpacing) * EditorConstants.GridSpacing;
+        var firstAnchor = GetFirstPortAnchor(portCount, nodeHeight);
         panel.Margin = new Thickness(0, firstAnchor - PortRowHeight / 2, 0, 0);
+    }
+
+    private static double GetNodeHeight(Node node) {
+        var portRows = Math.Max(node.InputPorts.Count, node.OutputPorts.Count);
+
+        return Math.Max(MinimumNodeHeight, portRows * PortRowHeight + PortVerticalPadding);
+    }
+
+    private static double GetFirstPortAnchor(int portCount, double nodeHeight) {
+        var centeredTop = (nodeHeight - portCount * PortRowHeight) / 2;
+
+        return Math.Round((centeredTop + PortRowHeight / 2) / EditorConstants.GridSpacing) * EditorConstants.GridSpacing;
     }
 }
