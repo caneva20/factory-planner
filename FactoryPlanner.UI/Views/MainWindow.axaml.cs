@@ -71,6 +71,20 @@ public partial class MainWindow : Window {
         UpdateNodePosition(node, view, node.Position);
     }
 
+    private void OnNodeCanvasDoubleTapped(object? sender, TappedEventArgs e) {
+        if (!Equals(e.Source, NodeCanvas)) {
+            return;
+        }
+
+        var position = e.GetPosition(NodeCanvas);
+        var node = new Node("New node", new Position(position.X, position.Y)) {
+            InputPorts = [new InputPort("New node input port")],
+            OutputPorts = [new OutputPort("New node output port")]
+        };
+
+        _nodeService.Add(node);
+    }
+
     private void UpdateNodePosition(Node node, NodeView view, Position newPosition) {
         node.Position = newPosition;
 
