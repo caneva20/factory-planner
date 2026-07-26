@@ -13,8 +13,9 @@ namespace FactoryPlanner.UI.Views;
 public partial class NodeView : UserControl {
     private bool _isDragging;
     private Point _dragStartPoint;
+    private bool _portPositionUpdatePending;
 
-    private Visual _parentCanvas = null!;
+    private Visual? _parentCanvas;
 
     private readonly Dictionary<IPort, Visual> _portElements = [];
 
@@ -72,9 +73,26 @@ public partial class NodeView : UserControl {
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
+        base.OnAttachedToVisualTree(e);
         _parentCanvas = this.FindAncestorOfType<Canvas>() ?? throw new NullReferenceException("Parent canvas not found");
 
-        LayoutUpdated += (_, _) => FirePortPositionUpdate();
+        RequestPortPositionUpdate();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) {
+        LayoutUpdated -= OnNextLayoutUpdated;
+        _portPositionUpdatePending = false;
+        _parentCanvas = null;
+
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == Canvas.LeftProperty || change.Property == Canvas.TopProperty) {
+            RequestPortPositionUpdate();
+        }
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
@@ -109,7 +127,29 @@ public partial class NodeView : UserControl {
         _dragStartPoint = position;
     }
 
+    private void RequestPortPositionUpdate() {
+        if (_parentCanvas == null || _portPositionUpdatePending) {
+            return;
+        }
+
+        _portPositionUpdatePending = true;
+        LayoutUpdated += OnNextLayoutUpdated;
+    }
+    
+    private void OnNextLayoutUpdated(object? sender, EventArgs e) {
+        // Unsubscribe before notifying MainWindow. Updating Path.Data can
+        // cause another layout pass, which must not call this again.
+        LayoutUpdated -= OnNextLayoutUpdated;
+        _portPositionUpdatePending = false;
+
+        FirePortPositionUpdate();
+    }
+
     private void FirePortPositionUpdate() {
+        if (_parentCanvas == null) {
+            return;
+        }
+
         foreach (var (port, element) in _portElements) {
             var portBasePosition = element.TranslatePoint(new Point(0, 0), _parentCanvas);
 

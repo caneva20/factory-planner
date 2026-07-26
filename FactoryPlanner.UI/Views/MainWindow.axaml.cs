@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Media;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
+using FactoryPlanner.Models.Ports;
 using FactoryPlanner.UI.Services;
 using System;
 using System.Collections.Generic;
@@ -23,6 +24,7 @@ public partial class MainWindow : Window {
     private bool _isDrawingConnection;
     private IPort? _sourcePort;
     private IPort? _targetPort;
+    private Point? _targetPosition;
     private Path? _draggingPath;
 
     public MainWindow(NodeService nodeService, NodeConnectionService nodeConnectionService) {
@@ -39,6 +41,7 @@ public partial class MainWindow : Window {
             AddConnectionPath(connection);
         }
 
+        nodeService.OnNodeAdded += AddNode;
         nodeConnectionService.OnConnectionAdded += AddConnectionPath;
         nodeConnectionService.OnConnectionRemoved += RemoveConnectionPath;
     }
@@ -49,6 +52,10 @@ public partial class MainWindow : Window {
             OnPortPositionUpdated = UpdatePortPosition,
             OnDragged = (view, delta) =>
             {
+                if (_isDrawingConnection) {
+                    return;
+                }
+
                 var newPosition = new Position(node.Position.X + delta.X, node.Position.Y + delta.Y);
 
                 UpdateNodePosition(node, view, newPosition);
@@ -63,10 +70,6 @@ public partial class MainWindow : Window {
     }
 
     private void UpdateNodePosition(Node node, NodeView view, Position newPosition) {
-        if (_isDrawingConnection) {
-            return;
-        }
-
         node.Position = newPosition;
 
         Canvas.SetLeft(view, Math.Round(node.Position.X / 25) * 25);
@@ -134,6 +137,7 @@ public partial class MainWindow : Window {
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
         e.Pointer.Capture(null);
+        _targetPosition = e.GetPosition(NodeCanvas);
 
         EndDrawingConnection();
     }
@@ -181,6 +185,14 @@ public partial class MainWindow : Window {
         );
     }
 
+    private void SetPortTarget(IPort port) {
+        if (!_isDrawingConnection) {
+            return;
+        }
+
+        _targetPort = port;
+    }
+
     private void StartDrawingConnection(IPort port) {
         if (_isDrawingConnection) {
             return;
@@ -189,14 +201,6 @@ public partial class MainWindow : Window {
         _isDrawingConnection = true;
         _draggingPath = CreatePath();
         _sourcePort = port;
-    }
-
-    private void SetPortTarget(IPort port) {
-        if (!_isDrawingConnection) {
-            return;
-        }
-
-        _targetPort = port;
     }
 
     private void EndDrawingConnection() {
@@ -215,6 +219,17 @@ public partial class MainWindow : Window {
             case IOutputPort outputPort when _targetPort is IInputPort targetInput:
                 UpdateConnection(outputPort, targetInput);
                 break;
+            case IInputPort inputPort when _targetPosition != null:
+                var node = new Node("New node", new Position(_targetPosition.Value.X, _targetPosition.Value.Y)) {
+                    OutputPorts = [new OutputPort("New node output port")]
+                };
+
+                _nodeService.Add(node);
+                _nodeConnectionService.AddConnection(
+                    new NodeConnection(node, node.OutputPorts[0], _nodeService.GetNodeFromPort(inputPort)!, inputPort)
+                );
+
+                break;
             default:
                 Console.WriteLine("Invalid connection");
                 break;
@@ -223,6 +238,7 @@ public partial class MainWindow : Window {
         _sourcePort = null;
         _targetPort = null;
         _draggingPath = null;
+        _targetPosition = null;
         _isDrawingConnection = false;
     }
 

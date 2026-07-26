@@ -2,4 +2,6 @@ using FactoryPlanner.Abstractions;
 
 namespace FactoryPlanner.Models.Ports;
 
-public abstract record NodePort(string Name) : IPort;
+public abstract class NodePort(string name) : IPort {
+    public string Name { get; set; } = name;
+}
