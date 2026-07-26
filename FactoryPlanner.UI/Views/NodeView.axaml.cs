@@ -13,6 +13,7 @@ namespace FactoryPlanner.UI.Views;
 public partial class NodeView : UserControl {
     private bool _isDragging;
     private Point _dragStartPoint;
+    private Point _dragStartPosition;
     private bool _portPositionUpdatePending;
 
     private Visual? _parentCanvas;
@@ -107,6 +108,7 @@ public partial class NodeView : UserControl {
 
         _isDragging = true;
         _dragStartPoint = position;
+        _dragStartPosition = new Point(Canvas.GetLeft(this), Canvas.GetTop(this));
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
@@ -122,9 +124,7 @@ public partial class NodeView : UserControl {
 
         var position = e.GetPosition(_parentCanvas);
 
-        OnDragged?.Invoke(this, position - _dragStartPoint);
-
-        _dragStartPoint = position;
+        OnDragged?.Invoke(this, _dragStartPosition + (position - _dragStartPoint));
     }
 
     private void RequestPortPositionUpdate() {

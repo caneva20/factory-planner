@@ -7,6 +7,7 @@ namespace FactoryPlanner.UI.Controls;
 
 public partial class ApplicationMenu : UserControl {
     public event Action<bool>? ShowGridChanged;
+    public event Action<bool>? SnapToGridChanged;
     public event Action<bool>? ShowPositionChanged;
     public event Action<bool>? ShowCellsChanged;
 
@@ -20,6 +21,10 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnShowGridClick(object? sender, RoutedEventArgs e) {
         ShowGridChanged?.Invoke(ShowGridMenuItem.IsChecked);
+    }
+
+    private void OnSnapToGridClick(object? sender, RoutedEventArgs e) {
+        SnapToGridChanged?.Invoke(SnapToGridMenuItem.IsChecked);
     }
 
     private void OnShowPositionClick(object? sender, RoutedEventArgs e) {

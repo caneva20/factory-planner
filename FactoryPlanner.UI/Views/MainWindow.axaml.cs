@@ -22,6 +22,7 @@ public partial class MainWindow : Window {
     private readonly Dictionary<NodeConnection, Path> _paths = [];
     private readonly Dictionary<IPort, Point> _portPositions = [];
 
+    private bool _snapToGrid = true;
     private bool _isDrawingConnection;
     private IPort? _sourcePort;
     private IPort? _targetPort;
@@ -35,6 +36,7 @@ public partial class MainWindow : Window {
         InitializeComponent();
 
         MainMenu.ShowGridChanged += showGrid => NodeViewport.IsGridVisible = showGrid;
+        MainMenu.SnapToGridChanged += snapToGrid => _snapToGrid = snapToGrid;
         MainMenu.ShowPositionChanged += EditorStatusBar.ShowPosition;
         MainMenu.ShowCellsChanged += EditorStatusBar.ShowCells;
         EditorStatusBar.ZoomOutRequested += NodeViewport.ZoomOut;
@@ -60,14 +62,12 @@ public partial class MainWindow : Window {
         var view = new NodeView {
             Node = node,
             OnPortPositionUpdated = UpdatePortPosition,
-            OnDragged = (view, delta) => {
+            OnDragged = (view, position) => {
                 if (_isDrawingConnection) {
                     return;
                 }
 
-                var newPosition = new Position(node.Position.X + delta.X, node.Position.Y + delta.Y);
-
-                UpdateNodePosition(node, view, newPosition);
+                UpdateNodePosition(node, view, new Position(position.X, position.Y));
             },
             OnPortPressed = StartDrawingConnection,
             OnPortHovered = SetPortTarget
@@ -93,10 +93,17 @@ public partial class MainWindow : Window {
     }
 
     private void UpdateNodePosition(Node node, NodeView view, Position newPosition) {
-        node.Position = newPosition;
+        var position = _snapToGrid
+            ? new Position(
+                Math.Round(newPosition.X / GridSpacing) * GridSpacing,
+                Math.Round(newPosition.Y / GridSpacing) * GridSpacing
+            )
+            : newPosition;
 
-        Canvas.SetLeft(view, Math.Round(node.Position.X / GridSpacing) * GridSpacing);
-        Canvas.SetTop(view, Math.Round(node.Position.Y / GridSpacing) * GridSpacing);
+        node.Position = position;
+
+        Canvas.SetLeft(view, position.X);
+        Canvas.SetTop(view, position.Y);
     }
 
     private void UpdatePortPosition(IPort port, Point position) {
