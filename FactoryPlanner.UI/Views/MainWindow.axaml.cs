@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
@@ -14,14 +15,18 @@ using static FactoryPlanner.UI.EditorConstants;
 namespace FactoryPlanner.UI.Views;
 
 public partial class MainWindow : Window {
+    private const double GroupPadding = 20d;
+
     // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
     private readonly NodeService _nodeService;
     private readonly NodeConnectionService _nodeConnectionService;
     private readonly DragSelectionService _dragSelectionService;
+    private readonly NodeGroupService _nodeGroupService;
 
     private readonly Dictionary<NodeConnection, ConnectionPathView> _paths = [];
     private readonly Dictionary<IPort, Point> _portPositions = [];
     private readonly Dictionary<Node, NodeView> _nodeViews = [];
+    private readonly Dictionary<NodeGroup, GroupView> _groupViews = [];
 
     private ConnectionStyle _connectionStyle;
     private bool _snapToGrid = true;
@@ -38,12 +43,14 @@ public partial class MainWindow : Window {
         NodeService nodeService,
         NodeConnectionService nodeConnectionService,
         DragSelectionService dragSelectionService,
+        NodeGroupService nodeGroupService,
         AppearanceService appearanceService,
         SettingsService settingsService
     ) {
         _nodeService = nodeService;
         _nodeConnectionService = nodeConnectionService;
         _dragSelectionService = dragSelectionService;
+        _nodeGroupService = nodeGroupService;
 
         InitializeComponent();
 
@@ -64,6 +71,9 @@ public partial class MainWindow : Window {
 
         _connectionStyle = settingsService.ConnectionStyle;
         _dragSelectionService.SelectionChanged += UpdateSelectedNodes;
+        _nodeGroupService.GroupAdded += AddGroup;
+        _nodeGroupService.GroupChanged += UpdateGroupBounds;
+        _nodeGroupService.GroupRemoved += RemoveGroup;
 
         foreach (var node in _nodeService.Nodes) {
             AddNode(node);
@@ -71,6 +81,10 @@ public partial class MainWindow : Window {
 
         foreach (var connection in _nodeConnectionService.Connections) {
             AddConnectionPath(connection);
+        }
+
+        foreach (var group in _nodeGroupService.Groups) {
+            AddGroup(group);
         }
 
         nodeService.OnNodeAdded += AddNode;
@@ -140,11 +154,13 @@ public partial class MainWindow : Window {
 
         if (!_dragSelectionService.SelectedNodes.Contains(node)) {
             SetNodePosition(node, view, position);
+            UpdateGroupBounds(_nodeGroupService.GetGroup(node));
 
             return;
         }
 
         var offset = new Position(position.X - node.Position.X, position.Y - node.Position.Y);
+        var affectedGroups = new HashSet<NodeGroup>();
 
         foreach (var selectedNode in _dragSelectionService.SelectedNodes) {
             if (!_nodeViews.TryGetValue(selectedNode, out var selectedView)) {
@@ -156,7 +172,35 @@ public partial class MainWindow : Window {
                 selectedView,
                 new Position(selectedNode.Position.X + offset.X, selectedNode.Position.Y + offset.Y)
             );
+
+            if (_nodeGroupService.GetGroup(selectedNode) is { } group) {
+                affectedGroups.Add(group);
+            }
         }
+
+        foreach (var group in affectedGroups) {
+            UpdateGroupBounds(group);
+        }
+    }
+
+    private void MoveGroup(GroupView view, Point requestedPosition) {
+        var requestedOffset = requestedPosition - view.DragStartPosition;
+        var offsetFromStart = _snapToGrid
+            ? new Vector(
+                Math.Round(requestedOffset.X / GridSpacing) * GridSpacing,
+                Math.Round(requestedOffset.Y / GridSpacing) * GridSpacing
+            )
+            : requestedOffset;
+        var position = view.DragStartPosition + offsetFromStart;
+        var offset = position - new Point(Canvas.GetLeft(view), Canvas.GetTop(view));
+
+        foreach (var node in view.Group.Nodes) {
+            if (_nodeViews.TryGetValue(node, out var nodeView)) {
+                SetNodePosition(node, nodeView, new Position(node.Position.X + offset.X, node.Position.Y + offset.Y));
+            }
+        }
+
+        UpdateGroupBounds(view.Group);
     }
 
     private static void SetNodePosition(Node node, NodeView view, Position position) {
@@ -233,6 +277,60 @@ public partial class MainWindow : Window {
         foreach (var (node, view) in _nodeViews) {
             view.IsSelected = selection.Contains(node);
         }
+
+        GroupSelectedNodesMenuItem.IsEnabled = selectedNodes.Count >= 2;
+    }
+
+    private void OnGroupSelectedNodesClick(object? sender, RoutedEventArgs e) {
+        CreateGroupFromSelection();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e) {
+        base.OnKeyDown(e);
+
+        if (e.Key == Key.G && e.KeyModifiers == KeyModifiers.Control) {
+            CreateGroupFromSelection();
+            e.Handled = true;
+        }
+    }
+
+    private void CreateGroupFromSelection() {
+        _nodeGroupService.CreateGroup(_dragSelectionService.SelectedNodes);
+    }
+
+    private void AddGroup(NodeGroup group) {
+        var view = new GroupView {
+            Group = group,
+            OnDragged = MoveGroup
+        };
+
+        NodeCanvas.Children.Insert(0, view);
+        _groupViews.Add(group, view);
+        UpdateGroupBounds(group);
+    }
+
+    private void RemoveGroup(NodeGroup group) {
+        if (!_groupViews.Remove(group, out var view)) {
+            return;
+        }
+
+        NodeCanvas.Children.Remove(view);
+    }
+
+    private void UpdateGroupBounds(NodeGroup? group) {
+        if (group == null || !_groupViews.TryGetValue(group, out var view) || group.Nodes.Count == 0) {
+            return;
+        }
+
+        var left = group.Nodes.Min(node => node.Position.X);
+        var top = group.Nodes.Min(node => node.Position.Y);
+        var right = group.Nodes.Max(node => node.Position.X + NodeView.GetNodeSize(node).Width);
+        var bottom = group.Nodes.Max(node => node.Position.Y + NodeView.GetNodeSize(node).Height);
+
+        Canvas.SetLeft(view, left - GroupPadding);
+        Canvas.SetTop(view, top - GroupPadding);
+        view.Width = right - left + GroupPadding * 2;
+        view.Height = bottom - top + GroupPadding * 2;
     }
 
     private void AddCanvasChild(Control child) {

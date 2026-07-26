@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FactoryPlanner.UI.Views.GroupView">
+    <Border Background="{DynamicResource NodeGroupBackgroundBrush}"
+            BorderBrush="{DynamicResource NodeGroupBorderBrush}"
+            BorderThickness="2"
+            CornerRadius="4" />
+</UserControl>

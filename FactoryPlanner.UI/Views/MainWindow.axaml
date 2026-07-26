@@ -26,6 +26,15 @@
                 <Canvas x:Name="NodeCanvas"
                         Background="Transparent"
                         PointerPressed="OnNodeCanvasPointerPressed">
+                    <Canvas.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem x:Name="GroupSelectedNodesMenuItem"
+                                      Header="_Group selected nodes"
+                                      InputGesture="Ctrl+G"
+                                      IsEnabled="False"
+                                      Click="OnGroupSelectedNodesClick" />
+                        </ContextMenu>
+                    </Canvas.ContextMenu>
                     <Border x:Name="SelectionArea"
                             IsVisible="False"
                             IsHitTestVisible="False"

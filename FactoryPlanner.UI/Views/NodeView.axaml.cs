@@ -176,6 +176,12 @@ public partial class NodeView : UserControl {
             return;
         }
 
+        var pointerPoint = e.GetCurrentPoint(this);
+
+        if (pointerPoint.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) {
+            return;
+        }
+
         OnActivated?.Invoke(e.KeyModifiers);
         e.Pointer.Capture(this);
 

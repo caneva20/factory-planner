@@ -32,6 +32,8 @@
                     <SolidColorBrush x:Key="EditorConnectionBrush" Color="#607D99" />
                     <SolidColorBrush x:Key="SelectionAreaBackgroundBrush" Color="#30246BCE" />
                     <SolidColorBrush x:Key="SelectionAreaBorderBrush" Color="#246BCE" />
+                    <SolidColorBrush x:Key="NodeGroupBackgroundBrush" Color="#10246BCE" />
+                    <SolidColorBrush x:Key="NodeGroupBorderBrush" Color="#80246BCE" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#2B2B2B" />
@@ -57,6 +59,8 @@
                     <SolidColorBrush x:Key="EditorConnectionBrush" Color="#7993AB" />
                     <SolidColorBrush x:Key="SelectionAreaBackgroundBrush" Color="#3070AFFF" />
                     <SolidColorBrush x:Key="SelectionAreaBorderBrush" Color="#70AFFF" />
+                    <SolidColorBrush x:Key="NodeGroupBackgroundBrush" Color="#1470AFFF" />
+                    <SolidColorBrush x:Key="NodeGroupBorderBrush" Color="#A070AFFF" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
