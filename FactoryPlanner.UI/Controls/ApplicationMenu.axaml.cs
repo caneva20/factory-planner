@@ -118,6 +118,10 @@ public partial class ApplicationMenu : UserControl {
             """
             Drag nodes to move them around the grid.
 
+            Drag empty grid space to select nodes. Ctrl+click toggles a node, and Ctrl+drag adds nodes to the selection.
+
+            Right-drag or middle-drag to pan the grid. Use the mouse wheel to zoom.
+
             Drag from a port to a compatible port to create or remove a connection. Release on empty grid space to create a connected node.
             """
         );

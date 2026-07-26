@@ -62,10 +62,10 @@ public partial class NodeView : UserControl {
         set => SetValue(OnDraggedProperty, value);
     }
 
-    public static readonly StyledProperty<Action?> OnActivatedProperty =
-        AvaloniaProperty.Register<NodeView, Action?>(nameof(OnActivated));
+    public static readonly StyledProperty<Action<KeyModifiers>?> OnActivatedProperty =
+        AvaloniaProperty.Register<NodeView, Action<KeyModifiers>?>(nameof(OnActivated));
 
-    public Action? OnActivated
+    public Action<KeyModifiers>? OnActivated
     {
         get => GetValue(OnActivatedProperty);
         set => SetValue(OnActivatedProperty, value);
@@ -176,7 +176,7 @@ public partial class NodeView : UserControl {
             return;
         }
 
-        OnActivated?.Invoke();
+        OnActivated?.Invoke(e.KeyModifiers);
         e.Pointer.Capture(this);
 
         var position = e.GetPosition(_parentCanvas);

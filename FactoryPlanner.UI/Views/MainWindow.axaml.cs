@@ -32,6 +32,7 @@ public partial class MainWindow : Window {
     private ConnectionPathView? _draggingPath;
     private bool _isSelecting;
     private Point _selectionStart;
+    private IReadOnlyList<Node> _selectionBaseline = [];
 
     public MainWindow(
         NodeService nodeService,
@@ -81,7 +82,7 @@ public partial class MainWindow : Window {
         var view = new NodeView {
             Node = node,
             OnPortPositionUpdated = UpdatePortPosition,
-            OnActivated = () => ActivateNode(node),
+            OnActivated = modifiers => ActivateNode(node, modifiers),
             OnDragged = (view, position) => {
                 if (_isDrawingConnection) {
                     return;
@@ -99,7 +100,13 @@ public partial class MainWindow : Window {
         SetNodePosition(node, view, node.Position);
     }
 
-    private void ActivateNode(Node node) {
+    private void ActivateNode(Node node, KeyModifiers modifiers) {
+        if (modifiers.HasFlag(KeyModifiers.Control)) {
+            _dragSelectionService.Toggle(node);
+
+            return;
+        }
+
         if (!_dragSelectionService.SelectedNodes.Contains(node)) {
             _dragSelectionService.Select(node);
         }
@@ -183,6 +190,9 @@ public partial class MainWindow : Window {
 
         _isSelecting = true;
         _selectionStart = NodeViewport.ScreenToWorld(pointerPoint.Position);
+        _selectionBaseline = e.KeyModifiers.HasFlag(KeyModifiers.Control)
+            ? [.. _dragSelectionService.SelectedNodes]
+            : [];
         SelectionArea.IsVisible = true;
         UpdateDragSelection(_selectionStart);
         e.Pointer.Capture(NodeCanvas);
@@ -212,7 +222,8 @@ public partial class MainWindow : Window {
                     bounds.Width,
                     bounds.Height
                 );
-            })
+            }),
+            _selectionBaseline
         );
     }
 
@@ -290,6 +301,7 @@ public partial class MainWindow : Window {
         if (_isSelecting) {
             UpdateDragSelection(NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport)));
             _isSelecting = false;
+            _selectionBaseline = [];
             SelectionArea.IsVisible = false;
             e.Pointer.Capture(null);
             e.Handled = true;
