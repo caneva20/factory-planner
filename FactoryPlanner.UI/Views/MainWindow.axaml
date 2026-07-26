@@ -19,8 +19,8 @@
     <Grid RowDefinitions="Auto,*">
         <controls:ApplicationMenu Grid.Row="0" x:Name="MainMenu" />
         <Grid Grid.Row="1">
-            <controls:GridCanvas x:Name="NodeViewport">
-                <Canvas x:Name="NodeCanvas" Background="Transparent" DoubleTapped="OnNodeCanvasDoubleTapped" />
+            <controls:GridCanvas x:Name="NodeViewport" DoubleTapped="OnNodeCanvasDoubleTapped">
+                <Canvas x:Name="NodeCanvas" Background="Transparent" />
             </controls:GridCanvas>
 
             <controls:EditorStatusBar x:Name="EditorStatusBar" VerticalAlignment="Bottom" />

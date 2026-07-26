@@ -79,7 +79,7 @@ public partial class MainWindow : Window {
     }
 
     private void OnNodeCanvasDoubleTapped(object? sender, TappedEventArgs e) {
-        if (!Equals(e.Source, NodeCanvas)) {
+        if (!Equals(e.Source, NodeViewport) && !Equals(e.Source, NodeCanvas)) {
             return;
         }
 
