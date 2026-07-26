@@ -17,17 +17,8 @@
         <vm:MainWindowViewModel />
     </Design.DataContext>
 
-    <controls:GridCanvas x:Name="NodeCanvas">
-        <!-- <Path Stroke="White" StrokeThickness="2"> -->
-        <!--     <Path.Data> -->
-        <!--         <LineGeometry StartPoint="150,150" EndPoint="300,200" /> -->
-        <!-- -->
-        <!--         ~1~ <PathGeometry> @1@ -->
-        <!--         ~1~     <PathFigure StartPoint="50,150" IsClosed="False"> @1@ -->
-        <!--         ~1~         <BezierSegment Point1="50,150" Point2="175,300" Point3="300,200" /> @1@ -->
-        <!--         ~1~     </PathFigure> @1@ -->
-        <!--         ~1~ </PathGeometry> @1@ -->
-        <!--     </Path.Data> -->
-        <!-- </Path> -->
-    </controls:GridCanvas>
+    <Grid RowDefinitions="Auto,*">
+        <controls:ApplicationMenu Grid.Row="0" />
+        <controls:GridCanvas Grid.Row="1" x:Name="NodeCanvas" />
+    </Grid>
 </Window>

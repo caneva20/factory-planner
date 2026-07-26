@@ -147,9 +147,11 @@ public partial class MainWindow : Window {
             return;
         }
 
+        var pointerPosition = e.GetPosition(NodeCanvas);
+
         _draggingPath.Data = _sourcePort switch {
-            IInputPort inputPort => CreatePathGeometry(_portPositions[inputPort], e.GetPosition(this)),
-            IOutputPort outputPort => CreatePathGeometry(e.GetPosition(this), _portPositions[outputPort]),
+            IInputPort inputPort => CreatePathGeometry(_portPositions[inputPort], pointerPosition),
+            IOutputPort outputPort => CreatePathGeometry(pointerPosition, _portPositions[outputPort]),
             _ => throw new InvalidOperationException("Invalid state")
         };
     }
