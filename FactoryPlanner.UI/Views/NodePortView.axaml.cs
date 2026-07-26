@@ -72,12 +72,13 @@ public partial class NodePortView : UserControl {
         set => SetValue(OnPressedProperty, value);
     }
 
-    public static readonly StyledProperty<Action> OnHoverProperty = AvaloniaProperty.Register<NodePortView, Action>(nameof(OnHover));
+    public static readonly StyledProperty<Action<bool>> OnHoverChangedProperty =
+        AvaloniaProperty.Register<NodePortView, Action<bool>>(nameof(OnHoverChanged));
 
-    public Action OnHover
+    public Action<bool> OnHoverChanged
     {
-        get => GetValue(OnHoverProperty);
-        set => SetValue(OnHoverProperty, value);
+        get => GetValue(OnHoverChangedProperty);
+        set => SetValue(OnHoverChangedProperty, value);
     }
 
     public NodePortView() {
@@ -96,6 +97,10 @@ public partial class NodePortView : UserControl {
     protected override void OnPointerEntered(PointerEventArgs e) {
         e.Pointer.Capture(null);
 
-        OnHover();
+        OnHoverChanged(true);
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e) {
+        OnHoverChanged(false);
     }
 }

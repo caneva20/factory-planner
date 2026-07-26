@@ -81,7 +81,7 @@ public partial class MainWindow : Window {
                 UpdateNodePosition(node, view, new Position(position.X, position.Y));
             },
             OnPortPressed = StartDrawingConnection,
-            OnPortHovered = SetPortTarget
+            OnPortHoverChanged = SetPortTarget
         };
 
         NodeCanvas.Children.Add(view);
@@ -208,12 +208,16 @@ public partial class MainWindow : Window {
         }
     }
 
-    private void SetPortTarget(IPort port) {
+    private void SetPortTarget(IPort port, bool isHovered) {
         if (!_isDrawingConnection) {
             return;
         }
 
-        _targetPort = port;
+        if (isHovered) {
+            _targetPort = port;
+        } else if (_targetPort == port) {
+            _targetPort = null;
+        }
     }
 
     private void StartDrawingConnection(IPort port) {
