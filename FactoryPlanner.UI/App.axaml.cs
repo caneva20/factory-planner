@@ -16,7 +16,7 @@ namespace FactoryPlanner.UI;
 public partial class App : Application {
     private readonly NodeService _nodeService;
     private readonly NodeConnectionService _nodeConnectionService;
-    private readonly DragSelectionService _dragSelectionService;
+    private readonly EditorSelectionService _selectionService;
     private readonly NodeGroupService _nodeGroupService;
     private readonly SettingsService _settingsService;
     private readonly AppearanceService _appearanceService;
@@ -29,7 +29,7 @@ public partial class App : Application {
 
         _nodeService = new NodeService { Nodes = nodes.ToList() };
         _nodeConnectionService = new NodeConnectionService(_nodeService) { Connections = connections.ToList() };
-        _dragSelectionService = new DragSelectionService();
+        _selectionService = new EditorSelectionService();
         _nodeGroupService = new NodeGroupService();
     }
 
@@ -43,7 +43,7 @@ public partial class App : Application {
             desktop.MainWindow = new MainWindow(
                 _nodeService,
                 _nodeConnectionService,
-                _dragSelectionService,
+                _selectionService,
                 _nodeGroupService,
                 _appearanceService,
                 _settingsService

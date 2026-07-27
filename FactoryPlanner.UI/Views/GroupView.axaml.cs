@@ -14,8 +14,19 @@ public partial class GroupView : UserControl {
     private Visual? _parentCanvas;
 
     public required NodeGroup Group { get; init; }
+    public Action? OnActivated { get; init; }
     public Action<GroupView, Point>? OnDragged { get; init; }
     public Point DragStartPosition => _dragStartPosition;
+
+    public bool IsSelected
+    {
+        set => SetVisualState("selected", value);
+    }
+
+    public bool IsTargeted
+    {
+        set => SetVisualState("targeted", value);
+    }
 
     public GroupView() {
         InitializeComponent();
@@ -38,6 +49,7 @@ public partial class GroupView : UserControl {
             return;
         }
 
+        OnActivated?.Invoke();
         e.Pointer.Capture(this);
         _isDragging = true;
         _dragStartPoint = e.GetPosition(_parentCanvas);
@@ -62,5 +74,13 @@ public partial class GroupView : UserControl {
 
         OnDragged?.Invoke(this, _dragStartPosition + (e.GetPosition(_parentCanvas) - _dragStartPoint));
         e.Handled = true;
+    }
+
+    private void SetVisualState(string name, bool value) {
+        if (value) {
+            GroupBorder.Classes.Add(name);
+        } else {
+            GroupBorder.Classes.Remove(name);
+        }
     }
 }

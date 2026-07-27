@@ -33,16 +33,7 @@ public sealed class NodeGroupService {
             return existingGroups[0];
         }
 
-        foreach (var group in existingGroups) {
-            group.Remove(selectedNodes);
-
-            if (group.Nodes.Count == 0) {
-                _groups.Remove(group);
-                GroupRemoved?.Invoke(group);
-            } else {
-                GroupChanged?.Invoke(group);
-            }
-        }
+        RemoveFromCurrentGroups(selectedNodes);
 
         var newGroup = new NodeGroup(selectedNodes);
 
@@ -56,5 +47,69 @@ public sealed class NodeGroupService {
         return newGroup;
     }
 
+    public bool AddToGroup(NodeGroup group, IEnumerable<Node> nodes) {
+        if (!_groups.Contains(group)) {
+            return false;
+        }
+
+        var addedNodes = nodes
+            .Distinct()
+            .Where(node => GetGroup(node) != group)
+            .ToList();
+
+        if (addedNodes.Count == 0) {
+            return false;
+        }
+
+        RemoveFromCurrentGroups(addedNodes);
+        group.Add(addedNodes);
+
+        foreach (var node in addedNodes) {
+            _groupsByNode[node] = group;
+        }
+
+        GroupChanged?.Invoke(group);
+
+        return true;
+    }
+
+    public bool RemoveFromGroups(IEnumerable<Node> nodes) {
+        var groupedNodes = nodes
+            .Distinct()
+            .Where(node => GetGroup(node) != null)
+            .ToList();
+
+        if (groupedNodes.Count == 0) {
+            return false;
+        }
+
+        RemoveFromCurrentGroups(groupedNodes);
+
+        return true;
+    }
+
     public NodeGroup? GetGroup(Node node) => _groupsByNode.GetValueOrDefault(node);
+
+    private void RemoveFromCurrentGroups(IReadOnlyCollection<Node> nodes) {
+        var affectedGroups = nodes
+            .Select(GetGroup)
+            .OfType<NodeGroup>()
+            .Distinct()
+            .ToList();
+
+        foreach (var node in nodes) {
+            _groupsByNode.Remove(node);
+        }
+
+        foreach (var group in affectedGroups) {
+            group.Remove(nodes);
+
+            if (group.Nodes.Count == 0) {
+                _groups.Remove(group);
+                GroupRemoved?.Invoke(group);
+            } else {
+                GroupChanged?.Invoke(group);
+            }
+        }
+    }
 }

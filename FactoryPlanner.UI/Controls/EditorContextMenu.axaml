@@ -6,4 +6,13 @@
               InputGesture="Ctrl+G"
               IsEnabled="False"
               Click="OnCreateGroupClick" />
+    <MenuItem x:Name="AddToGroupMenuItem"
+              Header="_Add to group"
+              IsVisible="False"
+              IsEnabled="False"
+              Click="OnAddToGroupClick" />
+    <MenuItem x:Name="RemoveFromGroupMenuItem"
+              Header="Remove from _group"
+              IsEnabled="False"
+              Click="OnRemoveFromGroupClick" />
 </ContextMenu>

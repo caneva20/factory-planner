@@ -1,8 +1,22 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="FactoryPlanner.UI.Views.GroupView">
-    <Border Background="{DynamicResource NodeGroupBackgroundBrush}"
-            BorderBrush="{DynamicResource NodeGroupBorderBrush}"
-            BorderThickness="2"
+    <UserControl.Styles>
+        <Style Selector="Border.group">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupBorderBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Border.group.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
+            <Setter Property="BorderThickness" Value="3" />
+        </Style>
+        <Style Selector="Border.group.targeted">
+            <Setter Property="BorderBrush" Value="{DynamicResource EditorTargetBorderBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border x:Name="GroupBorder"
+            Classes="group"
+            Background="{DynamicResource NodeGroupBackgroundBrush}"
             CornerRadius="4" />
 </UserControl>

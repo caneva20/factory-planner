@@ -17,6 +17,9 @@
             <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
             <Setter Property="BoxShadow" Value="{DynamicResource NodeSelectedBoxShadow}" />
         </Style>
+        <Style Selector="Border.node-card.targeted">
+            <Setter Property="BorderBrush" Value="{DynamicResource EditorTargetBorderBrush}" />
+        </Style>
     </UserControl.Styles>
 
     <Grid x:Name="NodeRoot" ClipToBounds="False">

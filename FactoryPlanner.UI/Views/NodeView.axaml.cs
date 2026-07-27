@@ -89,6 +89,24 @@ public partial class NodeView : UserControl {
         }
     }
 
+    public static readonly StyledProperty<bool> IsTargetedProperty =
+        AvaloniaProperty.Register<NodeView, bool>(nameof(IsTargeted));
+
+    public bool IsTargeted
+    {
+        get => GetValue(IsTargetedProperty);
+        set
+        {
+            SetValue(IsTargetedProperty, value);
+
+            if (value) {
+                NodeCard.Classes.Add("targeted");
+            } else {
+                NodeCard.Classes.Remove("targeted");
+            }
+        }
+    }
+
     public static readonly StyledProperty<Action<IPort, Point>> OnPortPositionUpdatedProperty =
         AvaloniaProperty.Register<NodeView, Action<IPort, Point>>(nameof(OnPortPositionUpdated));
 
@@ -193,8 +211,11 @@ public partial class NodeView : UserControl {
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
-        e.Pointer.Capture(null);
+        if (!_isDragging) {
+            return;
+        }
 
+        e.Pointer.Capture(null);
         _isDragging = false;
     }
 

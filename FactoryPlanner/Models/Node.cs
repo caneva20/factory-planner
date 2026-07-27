@@ -2,7 +2,7 @@
 
 namespace FactoryPlanner.Models;
 
-public class Node(string label, Position position) {
+public class Node(string label, Position position) : IEditorItem {
     public string Label { get; set; } = label;
     public string? IconId { get; set; }
     public string? Detail { get; set; }

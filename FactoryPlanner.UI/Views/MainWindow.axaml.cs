@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
@@ -19,7 +21,7 @@ public partial class MainWindow : Window {
     // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
     private readonly NodeService _nodeService;
     private readonly NodeConnectionService _nodeConnectionService;
-    private readonly DragSelectionService _dragSelectionService;
+    private readonly EditorSelectionService _selectionService;
     private readonly NodeGroupService _nodeGroupService;
 
     private readonly Dictionary<NodeConnection, ConnectionPathView> _paths = [];
@@ -37,18 +39,19 @@ public partial class MainWindow : Window {
     private bool _isSelecting;
     private Point _selectionStart;
     private IReadOnlyList<Node> _selectionBaseline = [];
+    private IEditorItem? _contextMenuTarget;
 
     public MainWindow(
         NodeService nodeService,
         NodeConnectionService nodeConnectionService,
-        DragSelectionService dragSelectionService,
+        EditorSelectionService selectionService,
         NodeGroupService nodeGroupService,
         AppearanceService appearanceService,
         SettingsService settingsService
     ) {
         _nodeService = nodeService;
         _nodeConnectionService = nodeConnectionService;
-        _dragSelectionService = dragSelectionService;
+        _selectionService = selectionService;
         _nodeGroupService = nodeGroupService;
 
         InitializeComponent();
@@ -69,10 +72,27 @@ public partial class MainWindow : Window {
         EditorStatusBar.UpdateZoom(NodeViewport.Zoom);
 
         _connectionStyle = settingsService.ConnectionStyle;
-        _dragSelectionService.SelectionChanged += UpdateSelectedNodes;
+        _selectionService.SelectionChanged += UpdateSelection;
+        _selectionService.TargetChanged += _ => UpdateContextMenuActions();
         EditorContextMenu.CreateGroupRequested += CreateGroupFromSelection;
+        EditorContextMenu.AddToGroupRequested += AddSelectionToTargetGroup;
+        EditorContextMenu.RemoveFromGroupRequested += RemoveSelectionFromGroups;
+        EditorContextMenu.Opened += (_, _) => {
+            _contextMenuTarget = _selectionService.Target;
+            UpdateTargetVisual(true);
+        };
+        EditorContextMenu.Closed += (_, _) => {
+            UpdateTargetVisual(false);
+
+            if (ReferenceEquals(_selectionService.Target, _contextMenuTarget)) {
+                _selectionService.SetTarget(null);
+            }
+
+            _contextMenuTarget = null;
+        };
+        NodeCanvas.AddHandler(PointerPressedEvent, OnEditorPointerPressed, RoutingStrategies.Tunnel);
         _nodeGroupService.GroupAdded += AddGroup;
-        _nodeGroupService.GroupChanged += UpdateGroupBounds;
+        _nodeGroupService.GroupChanged += OnGroupChanged;
         _nodeGroupService.GroupRemoved += RemoveGroup;
 
         foreach (var node in _nodeService.Nodes) {
@@ -115,14 +135,16 @@ public partial class MainWindow : Window {
     }
 
     private void ActivateNode(Node node, KeyModifiers modifiers) {
-        if (modifiers.HasFlag(KeyModifiers.Control)) {
-            _dragSelectionService.Toggle(node);
+        if (modifiers.HasFlag(KeyModifiers.Control)
+            && _selectionService.Selection.All(item => item is Node)
+        ) {
+            _selectionService.Toggle(node);
 
             return;
         }
 
-        if (!_dragSelectionService.SelectedNodes.Contains(node)) {
-            _dragSelectionService.Select(node);
+        if (!_selectionService.Selection.Contains(node)) {
+            _selectionService.Select(node);
         }
     }
 
@@ -152,7 +174,7 @@ public partial class MainWindow : Window {
             )
             : requestedPosition;
 
-        if (!_dragSelectionService.SelectedNodes.Contains(node)) {
+        if (!_selectionService.SelectedNodes.Contains(node)) {
             SetNodePosition(node, view, position);
             UpdateGroupBounds(_nodeGroupService.GetGroup(node));
 
@@ -162,7 +184,7 @@ public partial class MainWindow : Window {
         var offset = new Position(position.X - node.Position.X, position.Y - node.Position.Y);
         var affectedGroups = new HashSet<NodeGroup>();
 
-        foreach (var selectedNode in _dragSelectionService.SelectedNodes) {
+        foreach (var selectedNode in _selectionService.SelectedNodes) {
             if (!_nodeViews.TryGetValue(selectedNode, out var selectedView)) {
                 continue;
             }
@@ -235,12 +257,38 @@ public partial class MainWindow : Window {
         _isSelecting = true;
         _selectionStart = NodeViewport.ScreenToWorld(pointerPoint.Position);
         _selectionBaseline = e.KeyModifiers.HasFlag(KeyModifiers.Control)
-            ? [.. _dragSelectionService.SelectedNodes]
+            ? [.. _selectionService.SelectedNodes]
             : [];
         SelectionArea.IsVisible = true;
         UpdateDragSelection(_selectionStart);
         e.Pointer.Capture(NodeCanvas);
         e.Handled = true;
+    }
+
+    private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e) {
+        var pointerPoint = e.GetCurrentPoint(NodeCanvas);
+
+        if (
+            pointerPoint.Properties.PointerUpdateKind != PointerUpdateKind.RightButtonPressed
+            || e.KeyModifiers.HasFlag(KeyModifiers.Control)
+        ) {
+            return;
+        }
+
+        if (e.Source is not Visual source) {
+            _selectionService.SetTarget(null);
+            return;
+        }
+
+        var nodeView = source as NodeView ?? source.FindAncestorOfType<NodeView>();
+
+        if (nodeView != null) {
+            _selectionService.SetTarget(nodeView.Node);
+            return;
+        }
+
+        var groupView = source as GroupView ?? source.FindAncestorOfType<GroupView>();
+        _selectionService.SetTarget(groupView?.Group);
     }
 
     private void UpdateDragSelection(Point selectionEnd) {
@@ -254,7 +302,7 @@ public partial class MainWindow : Window {
         SelectionArea.Width = right - left;
         SelectionArea.Height = bottom - top;
 
-        _dragSelectionService.Select(
+        _selectionService.Select(
             new Position(_selectionStart.X, _selectionStart.Y),
             new Position(selectionEnd.X, selectionEnd.Y),
             _nodeViews.Select(pair => {
@@ -271,14 +319,18 @@ public partial class MainWindow : Window {
         );
     }
 
-    private void UpdateSelectedNodes(IReadOnlyList<Node> selectedNodes) {
-        var selection = selectedNodes.ToHashSet();
+    private void UpdateSelection(IReadOnlyList<IEditorItem> selectedItems) {
+        var selection = selectedItems.ToHashSet();
 
         foreach (var (node, view) in _nodeViews) {
             view.IsSelected = selection.Contains(node);
         }
 
-        EditorContextMenu.SetCanCreateGroup(selectedNodes.Count >= 2);
+        foreach (var (group, view) in _groupViews) {
+            view.IsSelected = selection.Contains(group);
+        }
+
+        UpdateContextMenuActions();
     }
 
     protected override void OnKeyDown(KeyEventArgs e) {
@@ -291,26 +343,47 @@ public partial class MainWindow : Window {
     }
 
     private void CreateGroupFromSelection() {
-        _nodeGroupService.CreateGroup(_dragSelectionService.SelectedNodes);
+        _nodeGroupService.CreateGroup(_selectionService.SelectedNodes);
+    }
+
+    private void RemoveSelectionFromGroups() {
+        _nodeGroupService.RemoveFromGroups(GetContextActionNodes());
+    }
+
+    private void AddSelectionToTargetGroup() {
+        if (_selectionService.Target is NodeGroup group) {
+            _nodeGroupService.AddToGroup(group, _selectionService.SelectedNodes);
+        }
     }
 
     private void AddGroup(NodeGroup group) {
         var view = new GroupView {
             Group = group,
+            OnActivated = () => _selectionService.Select(group),
             OnDragged = MoveGroup
         };
 
         NodeCanvas.Children.Insert(0, view);
         _groupViews.Add(group, view);
+        view.IsSelected = _selectionService.Selection.Contains(group);
         UpdateGroupBounds(group);
+        UpdateContextMenuActions();
+    }
+
+    private void OnGroupChanged(NodeGroup group) {
+        UpdateGroupBounds(group);
+        UpdateContextMenuActions();
     }
 
     private void RemoveGroup(NodeGroup group) {
+        _selectionService.Forget(group);
+
         if (!_groupViews.Remove(group, out var view)) {
             return;
         }
 
         NodeCanvas.Children.Remove(view);
+        UpdateContextMenuActions();
     }
 
     private void UpdateGroupBounds(NodeGroup? group) {
@@ -318,15 +391,60 @@ public partial class MainWindow : Window {
             return;
         }
 
+        var bounds = GetGroupBounds(group);
+
+        Canvas.SetLeft(view, bounds.X);
+        Canvas.SetTop(view, bounds.Y);
+        view.Width = bounds.Width;
+        view.Height = bounds.Height;
+    }
+
+    private static Rect GetGroupBounds(NodeGroup group) {
         var left = group.Nodes.Min(node => node.Position.X);
         var top = group.Nodes.Min(node => node.Position.Y);
         var right = group.Nodes.Max(node => node.Position.X + NodeView.GetNodeSize(node).Width);
         var bottom = group.Nodes.Max(node => node.Position.Y + NodeView.GetNodeSize(node).Height);
 
-        Canvas.SetLeft(view, left - GroupPadding);
-        Canvas.SetTop(view, top - GroupPadding);
-        view.Width = right - left + GroupPadding * 2;
-        view.Height = bottom - top + GroupPadding * 2;
+        return new Rect(
+            left - GroupPadding,
+            top - GroupPadding,
+            right - left + GroupPadding * 2,
+            bottom - top + GroupPadding * 2
+        );
+    }
+
+    private void UpdateContextMenuActions() {
+        var actionNodes = GetContextActionNodes();
+
+        EditorContextMenu.SetCanCreateGroup(_selectionService.SelectedNodes.Count >= 2);
+        EditorContextMenu.SetCanRemoveFromGroup(
+            actionNodes.Any(node => _nodeGroupService.GetGroup(node) != null)
+        );
+        EditorContextMenu.SetCanAddToGroup(
+            _selectionService.Target is NodeGroup targetGroup
+            && _selectionService.SelectedNodes.Any(node => _nodeGroupService.GetGroup(node) != targetGroup)
+        );
+    }
+
+    private IReadOnlyList<Node> GetContextActionNodes() {
+        if (
+            _selectionService.Target is Node targetNode
+            && !_selectionService.SelectedNodes.Contains(targetNode)
+        ) {
+            return [targetNode];
+        }
+
+        return _selectionService.SelectedNodes;
+    }
+
+    private void UpdateTargetVisual(bool isVisible) {
+        foreach (var (node, view) in _nodeViews) {
+            view.IsTargeted = isVisible && ReferenceEquals(_selectionService.Target, node);
+        }
+
+        foreach (var (group, view) in _groupViews) {
+            view.IsTargeted = isVisible && ReferenceEquals(_selectionService.Target, group);
+        }
     }
 
     private void AddCanvasChild(Control child) {
