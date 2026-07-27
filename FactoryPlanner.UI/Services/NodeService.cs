@@ -31,10 +31,14 @@ public class NodeService {
         _nodeAddedManager.Fire(node);
     }
 
-    public void Remove(Node node) {
-        Nodes.Remove(node);
+    public bool Remove(Node node) {
+        if (!Nodes.Remove(node)) {
+            return false;
+        }
 
         _nodeRemovedManager.Fire(node);
+
+        return true;
     }
 
     public Node? GetNodeFromPort(IInputPort port) {

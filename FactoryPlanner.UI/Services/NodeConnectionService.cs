@@ -7,9 +7,10 @@ using System.Linq;
 
 namespace FactoryPlanner.UI.Services;
 
-public class NodeConnectionService(NodeService nodeService) {
+public class NodeConnectionService {
     private readonly EventManager<NodeConnection> _connectionAddedManager = new();
     private readonly EventManager<NodeConnection> _connectionRemovedManager = new();
+    private readonly NodeService _nodeService;
 
     public List<NodeConnection> Connections { get; init; } = [];
 
@@ -25,6 +26,11 @@ public class NodeConnectionService(NodeService nodeService) {
         remove => _connectionRemovedManager.Remove(value);
     }
 
+    public NodeConnectionService(NodeService nodeService) {
+        _nodeService = nodeService;
+        nodeService.OnNodeRemoved += RemoveConnections;
+    }
+
     public bool AddConnection(NodeConnection connection) {
         if (Connections.Contains(connection)) {
             return false;
@@ -38,8 +44,8 @@ public class NodeConnectionService(NodeService nodeService) {
     }
 
     public void CreateConnection(IOutputPort outputPort, IInputPort inputPort) {
-        var outputNode = nodeService.GetNodeFromPort(outputPort);
-        var inputNode = nodeService.GetNodeFromPort(inputPort);
+        var outputNode = _nodeService.GetNodeFromPort(outputPort);
+        var inputNode = _nodeService.GetNodeFromPort(inputPort);
 
         if (outputNode == null || inputNode == null) {
             return;
@@ -53,8 +59,20 @@ public class NodeConnectionService(NodeService nodeService) {
     }
 
     public void RemoveConnection(NodeConnection connection) {
-        Connections.Remove(connection);
+        if (!Connections.Remove(connection)) {
+            return;
+        }
 
         _connectionRemovedManager.Fire(connection);
+    }
+
+    private void RemoveConnections(Node node) {
+        var nodeConnections = Connections
+            .Where(connection => connection.InputNode == node || connection.OutputNode == node)
+            .ToList();
+
+        foreach (var connection in nodeConnections) {
+            RemoveConnection(connection);
+        }
     }
 }

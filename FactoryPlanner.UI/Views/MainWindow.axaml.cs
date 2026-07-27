@@ -111,6 +111,7 @@ public partial class MainWindow : Window {
         }
 
         nodeService.OnNodeAdded += AddNode;
+        nodeService.OnNodeRemoved += RemoveNode;
         nodeConnectionService.OnConnectionAdded += AddConnectionPath;
         nodeConnectionService.OnConnectionRemoved += RemoveConnectionPath;
     }
@@ -349,9 +350,37 @@ public partial class MainWindow : Window {
     protected override void OnKeyDown(KeyEventArgs e) {
         base.OnKeyDown(e);
 
+        if (e.Key == Key.Delete && RemoveNodes(_selectionService.SelectedNodes)) {
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.G && e.KeyModifiers == KeyModifiers.Control) {
             CreateGroupFromSelection();
             e.Handled = true;
+        }
+    }
+
+    private bool RemoveNodes(IEnumerable<Node> nodes) {
+        var removedAny = false;
+
+        foreach (var node in nodes.Distinct().ToList()) {
+            removedAny |= _nodeService.Remove(node);
+        }
+
+        return removedAny;
+    }
+
+    private void RemoveNode(Node node) {
+        _selectionService.Forget(node);
+        _nodeGroupService.RemoveFromGroups([node]);
+
+        foreach (var port in node.InputPorts.Cast<IPort>().Concat(node.OutputPorts)) {
+            _portPositions.Remove(port);
+        }
+
+        if (_nodeViews.Remove(node, out var view)) {
+            NodeCanvas.Children.Remove(view);
         }
     }
 
@@ -437,6 +466,15 @@ public partial class MainWindow : Window {
 
     private void RegisterContextMenuActions(EditorContextMenuService contextMenuService) {
         contextMenuService.Register(
+            new EditorContextMenuAction {
+                Header = "_Remove node",
+                InputGesture = new KeyGesture(Key.Delete),
+                IsVisible = () => _selectionService.Target is Node,
+                Execute = () => RemoveNodes(GetContextActionNodes())
+            },
+            new EditorContextMenuSeparator {
+                IsVisible = () => _selectionService.Target is Node
+            },
             new EditorContextMenuAction {
                 Header = "Create _group",
                 InputGesture = new KeyGesture(Key.G, KeyModifiers.Control),
@@ -548,7 +586,7 @@ public partial class MainWindow : Window {
     }
 
     private void RemoveConnectionPath(NodeConnection connection) {
-        if (_paths.TryGetValue(connection, out var path)) {
+        if (_paths.Remove(connection, out var path)) {
             NodeCanvas.Children.Remove(path);
         }
     }
