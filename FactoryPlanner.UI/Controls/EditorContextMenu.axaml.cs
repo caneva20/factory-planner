@@ -1,85 +1,63 @@
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using FactoryPlanner.Models;
+using FactoryPlanner.UI.Services;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace FactoryPlanner.UI.Controls;
 
-//TODO: Have this follow OCP, no hardcoding the options here, the service should provide integration points only
 public partial class EditorContextMenu : ContextMenu {
     protected override Type StyleKeyOverride => typeof(ContextMenu);
 
-    public event Action? CreateGroupRequested;
-    public event Action? AddToGroupRequested;
-    public event Action? RemoveFromGroupRequested;
-    public event Action<NodeGroupColor>? GroupColorRequested;
-
-    private readonly IReadOnlyDictionary<NodeGroupColor, MenuItem> _groupColorMenuItems;
+    private EditorContextMenuService? _service;
 
     public EditorContextMenu() {
         InitializeComponent();
-
-        _groupColorMenuItems = Enum.GetValues<NodeGroupColor>()
-            .ToDictionary(color => color, CreateGroupColorMenuItem);
-        GroupColorMenuItem.ItemsSource = _groupColorMenuItems.Values;
+        Opened += (_, _) => RefreshItems();
     }
 
-    public void SetCanCreateGroup(bool canCreateGroup) {
-        CreateGroupMenuItem.IsEnabled = canCreateGroup;
+    public void Use(EditorContextMenuService service) {
+        _service = service;
     }
 
-    public void SetCanRemoveFromGroup(bool canRemoveFromGroup) {
-        RemoveFromGroupMenuItem.IsEnabled = canRemoveFromGroup;
+    private void RefreshItems() {
+        ItemsSource = _service?.Entries
+            .Where(entry => entry.IsVisible())
+            .Select(CreateControl)
+            .ToArray();
     }
 
-    public void SetCanAddToGroup(bool canAddToGroup) {
-        AddToGroupMenuItem.IsVisible = canAddToGroup;
-        AddToGroupMenuItem.IsEnabled = canAddToGroup;
-    }
-
-    public void SetTargetGroupColor(NodeGroupColor? color) {
-        var hasTargetGroup = color != null;
-        GroupPropertiesSeparator.IsVisible = hasTargetGroup;
-        GroupColorMenuItem.IsVisible = hasTargetGroup;
-
-        foreach (var (itemColor, menuItem) in _groupColorMenuItems) {
-            menuItem.IsChecked = color == itemColor;
-        }
-    }
-
-    private void OnCreateGroupClick(object? sender, RoutedEventArgs e) {
-        CreateGroupRequested?.Invoke();
-    }
-
-    private void OnAddToGroupClick(object? sender, RoutedEventArgs e) {
-        AddToGroupRequested?.Invoke();
-    }
-
-    private void OnRemoveFromGroupClick(object? sender, RoutedEventArgs e) {
-        RemoveFromGroupRequested?.Invoke();
-    }
-
-    private MenuItem CreateGroupColorMenuItem(NodeGroupColor color) {
-        var preview = new Border {
-            Width = 14,
-            Height = 14,
-            CornerRadius = new CornerRadius(3)
+    private static Control CreateControl(EditorContextMenuEntry entry) {
+        return entry switch {
+            EditorContextMenuAction action => CreateAction(action),
+            EditorContextMenuSubmenu submenu => CreateSubmenu(submenu),
+            EditorContextMenuSeparator => new Separator(),
+            _ => throw new ArgumentOutOfRangeException(nameof(entry))
         };
-        preview.Classes.Add("node-group-color");
-        preview.Classes.Add($"color-{color.ToString().ToLowerInvariant()}");
+    }
 
+    private static MenuItem CreateAction(EditorContextMenuAction action) {
         var menuItem = new MenuItem {
-            Header = color.ToString(),
-            Icon = preview,
-            ToggleType = MenuItemToggleType.Radio,
-            GroupName = "NodeGroupColor"
+            Header = action.Header,
+            IsEnabled = action.IsEnabled(),
+            IsChecked = action.IsChecked?.Invoke() ?? false,
+            Icon = action.CreateIcon?.Invoke(),
+            InputGesture = action.InputGesture,
+            ToggleType = action.ToggleType,
+            GroupName = action.GroupName
         };
-
-        menuItem.Click += (_, _) => GroupColorRequested?.Invoke(color);
+        menuItem.Click += (_, _) => action.Execute();
 
         return menuItem;
+    }
+
+    private static MenuItem CreateSubmenu(EditorContextMenuSubmenu submenu) {
+        return new MenuItem {
+            Header = submenu.Header,
+            IsEnabled = submenu.IsEnabled(),
+            ItemsSource = submenu.Entries
+                .Where(entry => entry.IsVisible())
+                .Select(CreateControl)
+                .ToArray()
+        };
     }
 }

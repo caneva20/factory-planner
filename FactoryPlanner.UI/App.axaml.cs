@@ -18,6 +18,7 @@ public partial class App : Application {
     private readonly NodeConnectionService _nodeConnectionService;
     private readonly EditorSelectionService _selectionService;
     private readonly NodeGroupService _nodeGroupService;
+    private readonly EditorContextMenuService _editorContextMenuService;
     private readonly SettingsService _settingsService;
     private readonly AppearanceService _appearanceService;
 
@@ -31,6 +32,7 @@ public partial class App : Application {
         _nodeConnectionService = new NodeConnectionService(_nodeService) { Connections = connections.ToList() };
         _selectionService = new EditorSelectionService();
         _nodeGroupService = new NodeGroupService();
+        _editorContextMenuService = new EditorContextMenuService();
     }
 
     public override void Initialize() {
@@ -45,6 +47,7 @@ public partial class App : Application {
                 _nodeConnectionService,
                 _selectionService,
                 _nodeGroupService,
+                _editorContextMenuService,
                 _appearanceService,
                 _settingsService
             ) {
