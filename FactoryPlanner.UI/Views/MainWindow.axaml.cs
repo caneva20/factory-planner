@@ -164,18 +164,15 @@ public partial class MainWindow : Window {
         };
 
         var size = NodeView.GetNodeSize(node);
-        node.Position = GetAnchoredNodePosition(pointerPosition, new Point(size.Width / 2, size.Height / 2));
+        node.Position = ApplyGridSnapping(
+            new Position(pointerPosition.X - size.Width / 2, pointerPosition.Y - size.Height / 2)
+        );
 
         _nodeService.Add(node);
     }
 
     private void MoveNode(Node node, NodeView view, Position requestedPosition) {
-        var position = _snapToGrid
-            ? new Position(
-                Math.Round(requestedPosition.X / GridSpacing) * GridSpacing,
-                Math.Round(requestedPosition.Y / GridSpacing) * GridSpacing
-            )
-            : requestedPosition;
+        var position = ApplyGridSnapping(requestedPosition);
 
         if (!_selectionService.SelectedNodes.Contains(node)) {
             SetNodePosition(node, view, position);
@@ -206,6 +203,15 @@ public partial class MainWindow : Window {
         foreach (var group in affectedGroups) {
             UpdateGroupBounds(group);
         }
+    }
+
+    private Position ApplyGridSnapping(Position requestedPosition) {
+        return _snapToGrid
+            ? new Position(
+                Math.Round(requestedPosition.X / GridSpacing) * GridSpacing,
+                Math.Round(requestedPosition.Y / GridSpacing) * GridSpacing
+            )
+            : requestedPosition;
     }
 
     private void MoveGroup(GroupView view, Point requestedPosition) {
@@ -416,14 +422,10 @@ public partial class MainWindow : Window {
     }
 
     private static Rect GetGroupBounds(NodeGroup group) {
-        var left = Math.Floor(group.Nodes.Min(node => node.Position.X) / GridSpacing) * GridSpacing;
-        var top = Math.Floor(group.Nodes.Min(node => node.Position.Y) / GridSpacing) * GridSpacing;
-        var right = Math.Ceiling(
-            group.Nodes.Max(node => node.Position.X + NodeView.GetNodeSize(node).Width) / GridSpacing
-        ) * GridSpacing;
-        var bottom = Math.Ceiling(
-            group.Nodes.Max(node => node.Position.Y + NodeView.GetNodeSize(node).Height) / GridSpacing
-        ) * GridSpacing;
+        var left = group.Nodes.Min(node => node.Position.X);
+        var top = group.Nodes.Min(node => node.Position.Y);
+        var right = group.Nodes.Max(node => node.Position.X + NodeView.GetNodeSize(node).Width);
+        var bottom = group.Nodes.Max(node => node.Position.Y + NodeView.GetNodeSize(node).Height);
 
         return new Rect(
             left - GroupPadding,
