@@ -88,6 +88,10 @@ public partial class NodePortView : UserControl {
     public Visual AnchorElement => ConnectionAnchor;
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
+        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) {
+            return;
+        }
+
         e.Source = this;
         e.Pointer.Capture(null);
 
