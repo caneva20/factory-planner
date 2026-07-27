@@ -4,7 +4,52 @@
     <UserControl.Styles>
         <Style Selector="Border.group">
             <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupBackgroundBrush}" />
             <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="Border.group.color-indigo">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupIndigoBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupIndigoBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-purple">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupPurpleBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupPurpleBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-pink">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupPinkBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupPinkBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-red">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupRedBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupRedBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-orange">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupOrangeBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupOrangeBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-amber">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupAmberBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupAmberBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-lime">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupLimeBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupLimeBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-green">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupGreenBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupGreenBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-teal">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupTealBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupTealBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-cyan">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupCyanBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupCyanBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.group.color-gray">
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeGroupGrayBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeGroupGrayBackgroundBrush}" />
         </Style>
         <Style Selector="Border.group.selected">
             <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
@@ -15,8 +60,41 @@
         </Style>
     </UserControl.Styles>
 
-    <Border x:Name="GroupBorder"
-            Classes="group"
-            Background="{DynamicResource NodeGroupBackgroundBrush}"
-            CornerRadius="4" />
+    <Grid x:Name="GroupLayout">
+        <Grid.RowDefinitions>
+            <RowDefinition />
+            <RowDefinition />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border x:Name="GroupBorder"
+                Grid.RowSpan="3"
+                Classes="group"
+                CornerRadius="4" />
+        <Grid x:Name="GroupNameRow"
+              Grid.Row="0">
+            <Border x:Name="GroupNameBackground"
+                    Classes="node-group-color"
+                    CornerRadius="4,4,0,0"
+                    Opacity="0.28" />
+            <TextBlock x:Name="GroupNameText"
+                       Margin="6,0"
+                       VerticalAlignment="Center"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource NodeGroupNameForegroundBrush}"
+                       TextAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       PointerPressed="OnNamePointerPressed" />
+            <TextBox x:Name="GroupNameEditor"
+                     Height="22"
+                     Margin="4,0"
+                     MinHeight="0"
+                     Padding="4,0"
+                     TextAlignment="Center"
+                     VerticalContentAlignment="Center"
+                     IsVisible="False"
+                     KeyDown="OnNameEditorKeyDown"
+                     LostFocus="OnNameEditorLostFocus" />
+        </Grid>
+    </Grid>
 </UserControl>

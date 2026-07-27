@@ -16,7 +16,8 @@ using static FactoryPlanner.UI.EditorConstants;
 namespace FactoryPlanner.UI.Views;
 
 public partial class MainWindow : Window {
-    private const double GroupPadding = 20d;
+    private const double GroupPadding = GridSpacing;
+    private const double GroupHeaderHeight = GridSpacing;
 
     // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
     private readonly NodeService _nodeService;
@@ -77,6 +78,7 @@ public partial class MainWindow : Window {
         EditorContextMenu.CreateGroupRequested += CreateGroupFromSelection;
         EditorContextMenu.AddToGroupRequested += AddSelectionToTargetGroup;
         EditorContextMenu.RemoveFromGroupRequested += RemoveSelectionFromGroups;
+        EditorContextMenu.GroupColorRequested += SetTargetGroupColor;
         EditorContextMenu.Opened += (_, _) => {
             _contextMenuTarget = _selectionService.Target;
             UpdateTargetVisual(true);
@@ -343,7 +345,7 @@ public partial class MainWindow : Window {
     }
 
     private void CreateGroupFromSelection() {
-        _nodeGroupService.CreateGroup(_selectionService.SelectedNodes);
+        _nodeGroupService.CreateGroup(GetContextActionNodes());
     }
 
     private void RemoveSelectionFromGroups() {
@@ -356,21 +358,33 @@ public partial class MainWindow : Window {
         }
     }
 
+    private void SetTargetGroupColor(NodeGroupColor color) {
+        if (_selectionService.Target is NodeGroup group) {
+            _nodeGroupService.SetGroupColor(group, color);
+        }
+    }
+
     private void AddGroup(NodeGroup group) {
         var view = new GroupView {
             Group = group,
             OnActivated = () => _selectionService.Select(group),
-            OnDragged = MoveGroup
+            OnDragged = MoveGroup,
+            OnRenameRequested = name => _nodeGroupService.RenameGroup(group, name)
         };
 
         NodeCanvas.Children.Insert(0, view);
         _groupViews.Add(group, view);
+        view.Refresh();
         view.IsSelected = _selectionService.Selection.Contains(group);
         UpdateGroupBounds(group);
         UpdateContextMenuActions();
     }
 
     private void OnGroupChanged(NodeGroup group) {
+        if (_groupViews.TryGetValue(group, out var view)) {
+            view.Refresh();
+        }
+
         UpdateGroupBounds(group);
         UpdateContextMenuActions();
     }
@@ -400,29 +414,36 @@ public partial class MainWindow : Window {
     }
 
     private static Rect GetGroupBounds(NodeGroup group) {
-        var left = group.Nodes.Min(node => node.Position.X);
-        var top = group.Nodes.Min(node => node.Position.Y);
-        var right = group.Nodes.Max(node => node.Position.X + NodeView.GetNodeSize(node).Width);
-        var bottom = group.Nodes.Max(node => node.Position.Y + NodeView.GetNodeSize(node).Height);
+        var left = Math.Floor(group.Nodes.Min(node => node.Position.X) / GridSpacing) * GridSpacing;
+        var top = Math.Floor(group.Nodes.Min(node => node.Position.Y) / GridSpacing) * GridSpacing;
+        var right = Math.Ceiling(
+            group.Nodes.Max(node => node.Position.X + NodeView.GetNodeSize(node).Width) / GridSpacing
+        ) * GridSpacing;
+        var bottom = Math.Ceiling(
+            group.Nodes.Max(node => node.Position.Y + NodeView.GetNodeSize(node).Height) / GridSpacing
+        ) * GridSpacing;
 
         return new Rect(
             left - GroupPadding,
-            top - GroupPadding,
+            top - GroupPadding - GroupHeaderHeight,
             right - left + GroupPadding * 2,
-            bottom - top + GroupPadding * 2
+            bottom - top + GroupPadding * 2 + GroupHeaderHeight
         );
     }
 
     private void UpdateContextMenuActions() {
         var actionNodes = GetContextActionNodes();
 
-        EditorContextMenu.SetCanCreateGroup(_selectionService.SelectedNodes.Count >= 2);
+        EditorContextMenu.SetCanCreateGroup(actionNodes.Count > 0);
         EditorContextMenu.SetCanRemoveFromGroup(
             actionNodes.Any(node => _nodeGroupService.GetGroup(node) != null)
         );
         EditorContextMenu.SetCanAddToGroup(
             _selectionService.Target is NodeGroup targetGroup
             && _selectionService.SelectedNodes.Any(node => _nodeGroupService.GetGroup(node) != targetGroup)
+        );
+        EditorContextMenu.SetTargetGroupColor(
+            (_selectionService.Target as NodeGroup)?.Color
         );
     }
 

@@ -15,4 +15,9 @@
               Header="Remove from _group"
               IsEnabled="False"
               Click="OnRemoveFromGroupClick" />
+    <Separator x:Name="GroupPropertiesSeparator"
+               IsVisible="False" />
+    <MenuItem x:Name="GroupColorMenuItem"
+              Header="_Color"
+              IsVisible="False" />
 </ContextMenu>

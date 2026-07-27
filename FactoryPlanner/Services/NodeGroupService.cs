@@ -3,8 +3,11 @@ using FactoryPlanner.Models;
 namespace FactoryPlanner.Services;
 
 public sealed class NodeGroupService {
+    private static readonly NodeGroupColor[] GroupColors = Enum.GetValues<NodeGroupColor>();
+
     private readonly List<NodeGroup> _groups = [];
     private readonly Dictionary<Node, NodeGroup> _groupsByNode = [];
+    private int _nextGroupNumber = 1;
 
     public IReadOnlyList<NodeGroup> Groups => _groups;
 
@@ -15,7 +18,7 @@ public sealed class NodeGroupService {
     public NodeGroup? CreateGroup(IEnumerable<Node> nodes) {
         var selectedNodes = nodes.Distinct().ToList();
 
-        if (selectedNodes.Count < 2) {
+        if (selectedNodes.Count == 0) {
             return null;
         }
 
@@ -35,7 +38,11 @@ public sealed class NodeGroupService {
 
         RemoveFromCurrentGroups(selectedNodes);
 
-        var newGroup = new NodeGroup(selectedNodes);
+        var newGroup = new NodeGroup(
+            selectedNodes,
+            $"Group {_nextGroupNumber++}",
+            GroupColors[Random.Shared.Next(GroupColors.Length)]
+        );
 
         foreach (var node in selectedNodes) {
             _groupsByNode[node] = newGroup;
@@ -45,6 +52,30 @@ public sealed class NodeGroupService {
         GroupAdded?.Invoke(newGroup);
 
         return newGroup;
+    }
+
+    public bool RenameGroup(NodeGroup group, string name) {
+        var trimmedName = name.Trim();
+
+        if (!_groups.Contains(group) || trimmedName.Length == 0 || group.Name == trimmedName) {
+            return false;
+        }
+
+        group.Rename(trimmedName);
+        GroupChanged?.Invoke(group);
+
+        return true;
+    }
+
+    public bool SetGroupColor(NodeGroup group, NodeGroupColor color) {
+        if (!_groups.Contains(group) || group.Color == color) {
+            return false;
+        }
+
+        group.SetColor(color);
+        GroupChanged?.Invoke(group);
+
+        return true;
     }
 
     public bool AddToGroup(NodeGroup group, IEnumerable<Node> nodes) {

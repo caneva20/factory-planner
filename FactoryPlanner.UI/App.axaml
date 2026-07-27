@@ -34,6 +34,29 @@
                     <SolidColorBrush x:Key="SelectionAreaBorderBrush" Color="#246BCE" />
                     <SolidColorBrush x:Key="NodeGroupBackgroundBrush" Color="#10246BCE" />
                     <SolidColorBrush x:Key="NodeGroupBorderBrush" Color="#80246BCE" />
+                    <SolidColorBrush x:Key="NodeGroupIndigoBackgroundBrush" Color="#144F46E5" />
+                    <SolidColorBrush x:Key="NodeGroupIndigoBorderBrush" Color="#A04F46E5" />
+                    <SolidColorBrush x:Key="NodeGroupPurpleBackgroundBrush" Color="#147C3AED" />
+                    <SolidColorBrush x:Key="NodeGroupPurpleBorderBrush" Color="#A07C3AED" />
+                    <SolidColorBrush x:Key="NodeGroupPinkBackgroundBrush" Color="#14DB2777" />
+                    <SolidColorBrush x:Key="NodeGroupPinkBorderBrush" Color="#A0DB2777" />
+                    <SolidColorBrush x:Key="NodeGroupRedBackgroundBrush" Color="#14DC2626" />
+                    <SolidColorBrush x:Key="NodeGroupRedBorderBrush" Color="#A0DC2626" />
+                    <SolidColorBrush x:Key="NodeGroupOrangeBackgroundBrush" Color="#14EA580C" />
+                    <SolidColorBrush x:Key="NodeGroupOrangeBorderBrush" Color="#A0EA580C" />
+                    <SolidColorBrush x:Key="NodeGroupAmberBackgroundBrush" Color="#14D97706" />
+                    <SolidColorBrush x:Key="NodeGroupAmberBorderBrush" Color="#A0D97706" />
+                    <SolidColorBrush x:Key="NodeGroupLimeBackgroundBrush" Color="#1465A30D" />
+                    <SolidColorBrush x:Key="NodeGroupLimeBorderBrush" Color="#A065A30D" />
+                    <SolidColorBrush x:Key="NodeGroupGreenBackgroundBrush" Color="#1416A34A" />
+                    <SolidColorBrush x:Key="NodeGroupGreenBorderBrush" Color="#A016A34A" />
+                    <SolidColorBrush x:Key="NodeGroupTealBackgroundBrush" Color="#140D9488" />
+                    <SolidColorBrush x:Key="NodeGroupTealBorderBrush" Color="#A00D9488" />
+                    <SolidColorBrush x:Key="NodeGroupCyanBackgroundBrush" Color="#140899B2" />
+                    <SolidColorBrush x:Key="NodeGroupCyanBorderBrush" Color="#A00899B2" />
+                    <SolidColorBrush x:Key="NodeGroupGrayBackgroundBrush" Color="#146B7280" />
+                    <SolidColorBrush x:Key="NodeGroupGrayBorderBrush" Color="#A06B7280" />
+                    <SolidColorBrush x:Key="NodeGroupNameForegroundBrush" Color="#172033" />
                     <SolidColorBrush x:Key="EditorTargetBorderBrush" Color="#D97706" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
@@ -62,6 +85,29 @@
                     <SolidColorBrush x:Key="SelectionAreaBorderBrush" Color="#70AFFF" />
                     <SolidColorBrush x:Key="NodeGroupBackgroundBrush" Color="#1470AFFF" />
                     <SolidColorBrush x:Key="NodeGroupBorderBrush" Color="#A070AFFF" />
+                    <SolidColorBrush x:Key="NodeGroupIndigoBackgroundBrush" Color="#18818CF8" />
+                    <SolidColorBrush x:Key="NodeGroupIndigoBorderBrush" Color="#B0818CF8" />
+                    <SolidColorBrush x:Key="NodeGroupPurpleBackgroundBrush" Color="#18C084FC" />
+                    <SolidColorBrush x:Key="NodeGroupPurpleBorderBrush" Color="#B0C084FC" />
+                    <SolidColorBrush x:Key="NodeGroupPinkBackgroundBrush" Color="#18F472B6" />
+                    <SolidColorBrush x:Key="NodeGroupPinkBorderBrush" Color="#B0F472B6" />
+                    <SolidColorBrush x:Key="NodeGroupRedBackgroundBrush" Color="#18F87171" />
+                    <SolidColorBrush x:Key="NodeGroupRedBorderBrush" Color="#B0F87171" />
+                    <SolidColorBrush x:Key="NodeGroupOrangeBackgroundBrush" Color="#18FB923C" />
+                    <SolidColorBrush x:Key="NodeGroupOrangeBorderBrush" Color="#B0FB923C" />
+                    <SolidColorBrush x:Key="NodeGroupAmberBackgroundBrush" Color="#18FBBF24" />
+                    <SolidColorBrush x:Key="NodeGroupAmberBorderBrush" Color="#B0FBBF24" />
+                    <SolidColorBrush x:Key="NodeGroupLimeBackgroundBrush" Color="#18A3E635" />
+                    <SolidColorBrush x:Key="NodeGroupLimeBorderBrush" Color="#B0A3E635" />
+                    <SolidColorBrush x:Key="NodeGroupGreenBackgroundBrush" Color="#184ADE80" />
+                    <SolidColorBrush x:Key="NodeGroupGreenBorderBrush" Color="#B04ADE80" />
+                    <SolidColorBrush x:Key="NodeGroupTealBackgroundBrush" Color="#182DD4BF" />
+                    <SolidColorBrush x:Key="NodeGroupTealBorderBrush" Color="#B02DD4BF" />
+                    <SolidColorBrush x:Key="NodeGroupCyanBackgroundBrush" Color="#1822D3EE" />
+                    <SolidColorBrush x:Key="NodeGroupCyanBorderBrush" Color="#B022D3EE" />
+                    <SolidColorBrush x:Key="NodeGroupGrayBackgroundBrush" Color="#189CA3AF" />
+                    <SolidColorBrush x:Key="NodeGroupGrayBorderBrush" Color="#B09CA3AF" />
+                    <SolidColorBrush x:Key="NodeGroupNameForegroundBrush" Color="#F4F6F8" />
                     <SolidColorBrush x:Key="EditorTargetBorderBrush" Color="#FBBF24" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
@@ -74,5 +120,41 @@
 
     <Application.Styles>
         <FluentTheme />
+        <Style Selector="Border.node-group-color">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-indigo">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupIndigoBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-purple">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupPurpleBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-pink">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupPinkBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-red">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupRedBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-orange">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupOrangeBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-amber">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupAmberBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-lime">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupLimeBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-green">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupGreenBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-teal">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupTealBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-cyan">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupCyanBorderBrush}" />
+        </Style>
+        <Style Selector="Border.node-group-color.color-gray">
+            <Setter Property="Background" Value="{DynamicResource NodeGroupGrayBorderBrush}" />
+        </Style>
     </Application.Styles>
 </Application>
