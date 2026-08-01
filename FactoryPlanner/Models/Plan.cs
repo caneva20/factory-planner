@@ -1,0 +1,32 @@
+using System.Text.Json.Serialization;
+
+namespace FactoryPlanner.Models;
+
+public sealed class Plan {
+    public Guid Id { get; }
+    public string Name { get; private set; }
+    public GameReference Game { get; }
+
+    [JsonConstructor]
+    public Plan(Guid id, string name, GameReference game) {
+        if (id == Guid.Empty) {
+            throw new ArgumentException("A plan identity is required.", nameof(id));
+        }
+
+        Id = id;
+        Name = NormalizeName(name);
+        Game = game;
+    }
+
+    public void Rename(string name) {
+        Name = NormalizeName(name);
+    }
+
+    private static string NormalizeName(string name) {
+        var normalizedName = name.Trim();
+
+        return normalizedName.Length > 0
+            ? normalizedName
+            : throw new ArgumentException("A plan name is required.", nameof(name));
+    }
+}
