@@ -2,4 +2,10 @@
 
 namespace FactoryPlanner.Models.Ports;
 
-public class OutputPort(string name) : NodePort(name), IOutputPort;
+public class OutputPort : NodePort, IOutputPort {
+    public OutputPort(string name) : base(name) {
+    }
+
+    public OutputPort(Guid id, string name) : base(id, name) {
+    }
+}

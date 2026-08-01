@@ -6,3 +6,9 @@
 - Keep epic child issues concise. Each issue should state its objective, dependencies, and observable boundary, then reference the plan.
 - Update the plan when product decisions, boundaries, delivery order, verification, or deferred scope change.
 - Check the plan and affected issue before implementing an epic slice.
+
+## Model Contracts
+
+- Make required model state non-nullable and use `required` where callers or deserializers must supply it.
+- Reserve nullable references for values that the domain permits to be absent.
+- Default optional collections to empty instead of making them nullable.

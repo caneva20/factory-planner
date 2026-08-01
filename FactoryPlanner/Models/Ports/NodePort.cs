@@ -2,8 +2,21 @@ using FactoryPlanner.Abstractions;
 
 namespace FactoryPlanner.Models.Ports;
 
-public abstract class NodePort(string name) : IPort {
-    public string Name { get; set; } = name;
+public abstract class NodePort : IPort {
+    public Guid Id { get; }
+    public string Name { get; set; }
     public string? IconId { get; set; }
     public string? ValueLabel { get; set; }
+
+    protected NodePort(string name) : this(Guid.NewGuid(), name) {
+    }
+
+    protected NodePort(Guid id, string name) {
+        if (id == Guid.Empty) {
+            throw new ArgumentException("A port identity is required.", nameof(id));
+        }
+
+        Id = id;
+        Name = name;
+    }
 }

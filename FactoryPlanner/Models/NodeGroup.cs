@@ -1,15 +1,27 @@
 namespace FactoryPlanner.Models;
 
-public sealed class NodeGroup(
-    IEnumerable<Node> nodes,
-    string name,
-    NodeGroupColor color
-) : IEditorItem {
-    private readonly List<Node> _nodes = [.. nodes];
+public sealed class NodeGroup : IEditorItem {
+    private readonly List<Node> _nodes;
 
+    public NodeGroup(IEnumerable<Node> nodes, string name, NodeGroupColor color)
+        : this(Guid.NewGuid(), nodes, name, color) {
+    }
+
+    public Guid Id { get; }
     public IReadOnlyList<Node> Nodes => _nodes;
-    public string Name { get; private set; } = name;
-    public NodeGroupColor Color { get; private set; } = color;
+    public string Name { get; private set; }
+    public NodeGroupColor Color { get; private set; }
+
+    public NodeGroup(Guid id, IEnumerable<Node> nodes, string name, NodeGroupColor color) {
+        if (id == Guid.Empty) {
+            throw new ArgumentException("A group identity is required.", nameof(id));
+        }
+
+        Id = id;
+        _nodes = [.. nodes];
+        Name = name;
+        Color = color;
+    }
 
     internal void Rename(string name) {
         Name = name;

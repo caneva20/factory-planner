@@ -7,6 +7,15 @@ public sealed class Plan {
     public string Name { get; private set; }
     public GameReference Game { get; }
 
+    [JsonIgnore]
+    public List<Node> Nodes { get; } = [];
+
+    [JsonIgnore]
+    public List<NodeConnection> Connections { get; } = [];
+
+    [JsonIgnore]
+    public List<NodeGroup> Groups { get; } = [];
+
     [JsonConstructor]
     public Plan(Guid id, string name, GameReference game) {
         if (id == Guid.Empty) {
