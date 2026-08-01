@@ -2,16 +2,11 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using FactoryPlanner.Serialization;
 
 namespace FactoryPlanner.UI.Services;
 
 public sealed class SettingsService {
-    private static readonly JsonSerializerOptions SerializerOptions = new() {
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() }
-    };
-
     public string SettingsDirectory { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "FactoryPlanner"
@@ -67,7 +62,9 @@ public sealed class SettingsService {
                 return new SettingsData();
             }
 
-            var settings = JsonSerializer.Deserialize<SettingsData>(File.ReadAllText(SettingsPath), SerializerOptions);
+            var settings = JsonSerialization.DeserializeOrNull<SettingsData>(
+                File.ReadAllText(SettingsPath)
+            );
 
             return settings != null
                 && Enum.IsDefined(settings.Appearance)
@@ -84,7 +81,7 @@ public sealed class SettingsService {
     private void Save() {
         try {
             Directory.CreateDirectory(SettingsDirectory);
-            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(_settings, SerializerOptions));
+            File.WriteAllText(SettingsPath, JsonSerialization.Serialize(_settings));
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
             Trace.TraceWarning("Unable to save settings: {0}", exception.Message);
         }

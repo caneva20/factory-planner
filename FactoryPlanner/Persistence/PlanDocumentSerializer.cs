@@ -1,27 +1,17 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
+using FactoryPlanner.Serialization;
 
 namespace FactoryPlanner.Persistence;
 
 public static class PlanDocumentSerializer {
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web) {
-        WriteIndented = true,
-        RespectNullableAnnotations = true,
-        Converters = { new JsonStringEnumConverter(allowIntegerValues: false) }
-    };
-
     public static string Serialize(Plan plan) {
-        return JsonSerializer.Serialize(ToDocument(plan), SerializerOptions);
+        return JsonSerialization.Serialize(ToDocument(plan));
     }
 
     public static Plan Deserialize(string json) {
-        var document = JsonSerializer.Deserialize<PlanDocument>(json, SerializerOptions)
-                       ?? throw new InvalidDataException("The plan document is empty.");
-
-        return FromDocument(document);
+        return FromDocument(JsonSerialization.Deserialize<PlanDocument>(json));
     }
 
     public static PlanDocument ToDocument(Plan plan) {
