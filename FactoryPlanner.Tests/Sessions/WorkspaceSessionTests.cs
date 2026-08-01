@@ -1,0 +1,352 @@
+using FactoryPlanner.Models;
+using FactoryPlanner.Persistence;
+using FactoryPlanner.Services;
+using FactoryPlanner.Sessions;
+
+namespace FactoryPlanner.Tests.Sessions;
+
+public sealed class WorkspaceSessionTests : IDisposable {
+    private static readonly GameReference FactoryGame = new("sample-game", "1.0", "standard");
+    private readonly List<string> _temporaryPaths = [];
+
+    [Fact]
+    public void SwitchingPlansPreservesWorkingContentAndPersistsSelectionAndViewport() {
+        var first = CreatePlan("First", "Original");
+        var second = CreatePlan("Second", "Second node");
+        var (repository, session) = CreateSession(first, second);
+        var firstSession = GetSession(session, first.Id);
+        var secondSession = GetSession(session, second.Id);
+
+        firstSession.Plan.Nodes[0].Label = "Working change";
+        session.MarkPlanDirty(first.Id);
+        session.UpdateViewport(first.Id, 120, -45, 1.5);
+        session.SelectPlan(second.Id);
+        session.SelectPlan(first.Id);
+
+        Assert.Same(firstSession, session.SelectedPlan);
+        Assert.Equal("Working change", firstSession.Plan.Nodes[0].Label);
+        Assert.Equal(PlanSessionState.Dirty, firstSession.State);
+        Assert.Equal(120, firstSession.Viewport.PanX);
+        Assert.NotSame(firstSession.SelectionService, secondSession.SelectionService);
+        Assert.NotSame(firstSession.GroupService, secondSession.GroupService);
+
+        var reopened = WorkspaceSession.Open(repository);
+        Assert.Equal(first.Id, reopened.SelectedPlanId);
+        Assert.Equal("Original", GetSession(reopened, first.Id).Plan.Nodes[0].Label);
+        Assert.Equal(120, GetSession(reopened, first.Id).Viewport.PanX);
+        Assert.Equal(-45, GetSession(reopened, first.Id).Viewport.PanY);
+        Assert.Equal(1.5, GetSession(reopened, first.Id).Viewport.Zoom);
+    }
+
+    [Fact]
+    public void SaveSelectedAndSaveAllPersistDraftsAndDirtyPlans() {
+        var first = CreatePlan("First", "First node");
+        var second = CreatePlan("Second", "Second node");
+        var (repository, session) = CreateSession(first, second);
+
+        GetSession(session, first.Id).Plan.Nodes[0].Label = "First changed";
+        session.MarkPlanDirty(first.Id);
+        GetSession(session, second.Id).Plan.Nodes[0].Label = "Second changed";
+        session.MarkPlanDirty(second.Id);
+
+        var draft = session.CreateDraft("Draft");
+        draft.Plan.Nodes.Add(new Node("Draft node", new Position(5, 10)));
+
+        var beforeFirstSave = repository.Load();
+        Assert.DoesNotContain(draft.Plan.Id, beforeFirstSave.ActivePlans.Select(result => result.PlanId));
+        Assert.Equal(first.Id, beforeFirstSave.SelectedPlanId);
+
+        Assert.True(session.SaveSelectedPlan());
+        Assert.Equal(PlanSessionState.Saved, draft.State);
+
+        session.SaveAll();
+
+        Assert.All(
+            session.PlanEntries.OfType<AvailablePlanEntry>(),
+            entry => Assert.Equal(PlanSessionState.Saved, entry.Session.State)
+        );
+
+        var reopened = WorkspaceSession.Open(repository);
+        Assert.Equal(draft.Plan.Id, reopened.SelectedPlanId);
+        Assert.Equal("First changed", GetSession(reopened, first.Id).Plan.Nodes[0].Label);
+        Assert.Equal("Second changed", GetSession(reopened, second.Id).Plan.Nodes[0].Label);
+        Assert.Equal("Draft node", GetSession(reopened, draft.Plan.Id).Plan.Nodes[0].Label);
+    }
+
+    [Fact]
+    public void AutosaveUsesDefaultsAndSkipsDrafts() {
+        var saved = CreatePlan("Saved", "Original");
+        var (repository, session) = CreateSession(saved);
+        var savedSession = GetSession(session, saved.Id);
+
+        savedSession.Plan.Nodes[0].Label = "Autosaved";
+        session.MarkPlanDirty(saved.Id);
+        var draft = session.CreateDraft("Draft");
+        draft.Plan.Nodes.Add(new Node("Unsaved", default));
+
+        var options = new AutosaveOptions();
+
+        Assert.True(options.Enabled);
+        Assert.Equal(2, options.IntervalMinutes);
+        Assert.Equal(1, session.Autosave(options));
+        Assert.Equal(PlanSessionState.Saved, savedSession.State);
+        Assert.Equal(PlanSessionState.Draft, draft.State);
+        Assert.Equal(0, session.Autosave(new AutosaveOptions(false, 5)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new AutosaveOptions(true, 0));
+
+        var reopened = WorkspaceSession.Open(repository);
+        Assert.Equal("Autosaved", GetSession(reopened, saved.Id).Plan.Nodes[0].Label);
+        Assert.DoesNotContain(draft.Plan.Id, reopened.PlanEntries.Select(entry => entry.PlanId));
+    }
+
+    [Fact]
+    public void RenamingDirtyPlanPersistsOnlyItsSavedContent() {
+        var plan = CreatePlan("Original name", "Saved content");
+        var (repository, session) = CreateSession(plan);
+        var planSession = GetSession(session, plan.Id);
+
+        planSession.Plan.Nodes[0].Label = "Working content";
+        session.MarkPlanDirty(plan.Id);
+        session.RenamePlan(plan.Id, "Renamed");
+
+        var stored = Assert.IsType<LoadedPlanResult>(repository.LoadPlan(plan.Id, FactoryGame)).Plan;
+        Assert.Equal("Renamed", stored.Name);
+        Assert.Equal("Saved content", stored.Nodes[0].Label);
+        Assert.Equal("Renamed", planSession.Plan.Name);
+        Assert.Equal("Working content", planSession.Plan.Nodes[0].Label);
+        Assert.Equal(PlanSessionState.Dirty, planSession.State);
+
+        session.DiscardPlan(plan.Id);
+
+        Assert.Equal("Renamed", planSession.Plan.Name);
+        Assert.Equal("Saved content", planSession.Plan.Nodes[0].Label);
+        Assert.Equal(PlanSessionState.Saved, planSession.State);
+    }
+
+    [Fact]
+    public void DraftDiscardRemovesItWithoutChangingTheManifest() {
+        var saved = CreatePlan("Saved", "Saved node");
+        var (repository, session) = CreateSession(saved);
+        var draft = session.CreateDraft("Draft");
+
+        session.DiscardPlan(draft.Plan.Id);
+
+        Assert.DoesNotContain(draft.Plan.Id, session.PlanEntries.Select(entry => entry.PlanId));
+        Assert.Equal(saved.Id, session.SelectedPlanId);
+        Assert.Equal([saved.Id], repository.Load().ActivePlans.Select(result => result.PlanId));
+    }
+
+    [Fact]
+    public void DirtyTrashSupportsCancelDiscardAndRestore() {
+        var plan = CreatePlan("Plan", "Saved content");
+        var (repository, session) = CreateSession(plan);
+        var planSession = GetSession(session, plan.Id);
+
+        planSession.Plan.Nodes[0].Label = "Working content";
+        session.MarkPlanDirty(plan.Id);
+
+        Assert.False(session.TrashPlan(plan.Id, UnsavedChangesChoice.Cancel));
+        Assert.Contains(plan.Id, session.PlanEntries.Select(entry => entry.PlanId));
+        Assert.Empty(session.TrashedPlans);
+
+        Assert.True(session.TrashPlan(plan.Id, UnsavedChangesChoice.Discard));
+        Assert.DoesNotContain(plan.Id, session.PlanEntries.Select(entry => entry.PlanId));
+        Assert.Contains(plan.Id, session.TrashedPlans.Select(result => result.PlanId));
+        Assert.Empty(repository.Load().ActivePlans);
+
+        session.RestoreTrashedPlan(plan.Id);
+
+        Assert.Contains(plan.Id, session.PlanEntries.Select(entry => entry.PlanId));
+        Assert.Empty(session.TrashedPlans);
+        Assert.Equal("Saved content", GetSession(session, plan.Id).Plan.Nodes[0].Label);
+        Assert.Contains(plan.Id, repository.Load().ActivePlans.Select(result => result.PlanId));
+    }
+
+    [Fact]
+    public void DraftTrashCanDiscardOrSaveBeforeMoving() {
+        var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
+        var repository = CreateRepository(workspace);
+        var session = WorkspaceSession.Open(repository);
+        var discarded = session.CreateDraft("Discarded");
+
+        Assert.True(session.TrashPlan(discarded.Plan.Id, UnsavedChangesChoice.Discard));
+        Assert.Empty(session.PlanEntries);
+        Assert.Empty(session.TrashedPlans);
+
+        var saved = session.CreateDraft("Saved");
+        saved.Plan.Nodes.Add(new Node("Content", default));
+
+        Assert.True(session.TrashPlan(saved.Plan.Id, UnsavedChangesChoice.Save));
+        Assert.Empty(session.PlanEntries);
+        Assert.Contains(saved.Plan.Id, session.TrashedPlans.Select(result => result.PlanId));
+
+        var reopened = WorkspaceSession.Open(repository);
+        var trashed = Assert.IsType<LoadedPlanResult>(Assert.Single(reopened.TrashedPlans));
+        Assert.Equal(saved.Plan.Id, trashed.Plan.Id);
+        Assert.Equal("Content", trashed.Plan.Nodes[0].Label);
+    }
+
+    [Fact]
+    public void DirtyTrashCanSaveWorkingContentBeforeMoving() {
+        var plan = CreatePlan("Plan", "Saved content");
+        var (repository, session) = CreateSession(plan);
+        var planSession = GetSession(session, plan.Id);
+
+        planSession.Plan.Nodes[0].Label = "Working content";
+        session.MarkPlanDirty(plan.Id);
+
+        Assert.True(session.TrashPlan(plan.Id, UnsavedChangesChoice.Save));
+
+        var reopened = WorkspaceSession.Open(repository);
+        var trashed = Assert.IsType<LoadedPlanResult>(Assert.Single(reopened.TrashedPlans));
+        Assert.Equal("Working content", trashed.Plan.Nodes[0].Label);
+    }
+
+    [Fact]
+    public void TrashRejectsUndefinedUnsavedChangeChoices() {
+        var plan = CreatePlan("Plan", "Content");
+        var (_, session) = CreateSession(plan);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            session.TrashPlan(plan.Id, (UnsavedChangesChoice)99)
+        );
+
+        Assert.Contains(plan.Id, session.PlanEntries.Select(entry => entry.PlanId));
+    }
+
+    [Fact]
+    public void UnavailablePlansCanRetryOrRemoveTheirReference() {
+        var availableLater = CreatePlan("Available later", "Content");
+        var removed = CreatePlan("Removed", "Content");
+        var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
+        workspace.AddPlan(availableLater);
+        workspace.AddPlan(removed);
+        var repository = CreateRepository(workspace, savePlans: false);
+        var session = WorkspaceSession.Open(repository);
+
+        Assert.All(session.PlanEntries, entry => Assert.IsType<UnavailablePlanEntry>(entry));
+
+        repository.SavePlan(availableLater);
+        var retried = session.RetryUnavailablePlan(availableLater.Id);
+
+        Assert.IsType<LoadedPlanResult>(retried);
+        Assert.IsType<AvailablePlanEntry>(session.PlanEntries[0]);
+
+        session.RemoveUnavailableReference(removed.Id);
+
+        Assert.DoesNotContain(removed.Id, session.PlanEntries.Select(entry => entry.PlanId));
+        Assert.Equal([availableLater.Id], repository.Load().ActivePlans.Select(result => result.PlanId));
+    }
+
+    [Fact]
+    public void FailedPlanSavePreservesDirtyOrDraftStateAndManifestReferences() {
+        var saved = CreatePlan("Saved", "Content");
+        var (repository, session) = CreateSession(saved);
+        var savedSession = GetSession(session, saved.Id);
+
+        savedSession.Plan.Nodes[0].Position = new Position(double.NaN, 0);
+        session.MarkPlanDirty(saved.Id);
+
+        Assert.Throws<InvalidDataException>(() => session.SavePlan(saved.Id));
+        Assert.Equal(PlanSessionState.Dirty, savedSession.State);
+
+        var draft = session.CreateDraft("Draft");
+        draft.Plan.Nodes.Add(new Node("Invalid", new Position(0, double.PositiveInfinity)));
+
+        Assert.Throws<InvalidDataException>(() => session.SavePlan(draft.Plan.Id));
+        Assert.Equal(PlanSessionState.Draft, draft.State);
+        Assert.DoesNotContain(draft.Plan.Id, repository.Load().ActivePlans.Select(result => result.PlanId));
+    }
+
+    [Fact]
+    public void FactoryRenamePersistsImmediately() {
+        var plan = CreatePlan("Plan", "Content");
+        var (repository, session) = CreateSession(plan);
+
+        session.RenameFactory("Renamed factory");
+
+        Assert.Equal("Renamed factory", repository.Load().Workspace.Name);
+    }
+
+    [Fact]
+    public void GroupChangesMarkSavedPlansDirty() {
+        var plan = CreatePlan("Plan", "Content");
+        var (_, session) = CreateSession(plan);
+        var planSession = GetSession(session, plan.Id);
+
+        planSession.GroupService.CreateGroup(planSession.Plan.Nodes);
+
+        Assert.Equal(PlanSessionState.Dirty, planSession.State);
+        Assert.Single(planSession.Plan.Groups);
+    }
+
+    [Fact]
+    public void FailedTrashMoveLeavesSessionAndManifestUnchanged() {
+        var plan = CreatePlan("Plan", "Content");
+        var (repository, session) = CreateSession(plan);
+
+        var planPath = Path.Combine(
+            repository.RootPath,
+            WorkspaceRepository.PlansDirectoryName,
+            $"{plan.Id:D}.json"
+        );
+
+        File.Delete(planPath);
+
+        Assert.Throws<FileNotFoundException>(() => session.TrashPlan(plan.Id));
+        Assert.Contains(plan.Id, session.PlanEntries.Select(entry => entry.PlanId));
+        Assert.Contains(plan.Id, repository.Load().ActivePlans.Select(result => result.PlanId));
+        Assert.Empty(session.TrashedPlans);
+    }
+
+    public void Dispose() {
+        foreach (var path in _temporaryPaths) {
+            if (Directory.Exists(path)) {
+                Directory.Delete(path, true);
+            }
+        }
+    }
+
+    private (WorkspaceRepository Repository, WorkspaceSession Session) CreateSession(params Plan[] plans) {
+        var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
+
+        foreach (var plan in plans) {
+            workspace.AddPlan(plan);
+        }
+
+        var repository = CreateRepository(workspace);
+        repository.SaveManifest(workspace, plans.FirstOrDefault()?.Id, []);
+
+        return (repository, WorkspaceSession.Open(repository));
+    }
+
+    private WorkspaceRepository CreateRepository(FactoryWorkspace workspace, bool savePlans = true) {
+        var path = Path.Combine(Path.GetTempPath(), $"factory-planner-session-tests-{Guid.NewGuid():N}");
+        _temporaryPaths.Add(path);
+        var repository = new WorkspaceRepository(path, GameCatalog.Default);
+
+        if (savePlans) {
+            foreach (var plan in workspace.Plans) {
+                repository.SavePlan(plan);
+            }
+        }
+
+        repository.SaveManifest(workspace, null, []);
+
+        return repository;
+    }
+
+    private static Plan CreatePlan(string name, string nodeLabel) {
+        var plan = new Plan(Guid.NewGuid(), name, FactoryGame);
+        plan.Nodes.Add(new Node(nodeLabel, default));
+
+        return plan;
+    }
+
+    private static PlanSession GetSession(WorkspaceSession workspaceSession, Guid planId) {
+        return workspaceSession.PlanEntries
+            .OfType<AvailablePlanEntry>()
+            .Single(entry => entry.PlanId == planId)
+            .Session;
+    }
+}

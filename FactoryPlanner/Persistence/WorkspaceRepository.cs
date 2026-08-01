@@ -54,6 +54,10 @@ public sealed class WorkspaceRepository {
         return LoadPlanFile(GetPlanPath(PlansDirectoryName, planId), planId, factoryGame);
     }
 
+    public PlanLoadResult LoadTrashedPlan(Guid planId, GameReference factoryGame) {
+        return LoadPlanFile(GetPlanPath(TrashDirectoryName, planId), planId, factoryGame);
+    }
+
     public IReadOnlyList<PlanLoadResult> LoadTrash(GameReference factoryGame) {
         var trashPath = Path.Combine(RootPath, TrashDirectoryName);
 
@@ -98,6 +102,14 @@ public sealed class WorkspaceRepository {
         WriteSafely(GetPlanPath(TrashDirectoryName, plan.Id), json);
     }
 
+    public void MovePlanToTrash(Guid planId) {
+        MovePlanFile(PlansDirectoryName, TrashDirectoryName, planId);
+    }
+
+    public void RestorePlanFromTrash(Guid planId) {
+        MovePlanFile(TrashDirectoryName, PlansDirectoryName, planId);
+    }
+
     private PlanLoadResult LoadPlanFile(string path, Guid expectedPlanId, GameReference factoryGame) {
         try {
             var plan = PlanDocumentSerializer.Deserialize(File.ReadAllText(path));
@@ -126,6 +138,14 @@ public sealed class WorkspaceRepository {
 
     private string GetPlanPath(string directoryName, Guid planId) {
         return Path.Combine(RootPath, directoryName, $"{planId:D}.json");
+    }
+
+    private void MovePlanFile(string sourceDirectoryName, string destinationDirectoryName, Guid planId) {
+        var sourcePath = GetPlanPath(sourceDirectoryName, planId);
+        var destinationPath = GetPlanPath(destinationDirectoryName, planId);
+
+        Directory.CreateDirectory(Path.Combine(RootPath, destinationDirectoryName));
+        File.Move(sourcePath, destinationPath);
     }
 
     private static bool IsPlanLoadFailure(Exception exception) {

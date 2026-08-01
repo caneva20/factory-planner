@@ -5,7 +5,7 @@ namespace FactoryPlanner.Services;
 public sealed class NodeGroupService {
     private static readonly NodeGroupColor[] GroupColors = Enum.GetValues<NodeGroupColor>();
 
-    private readonly List<NodeGroup> _groups = [];
+    private readonly List<NodeGroup> _groups;
     private readonly Dictionary<Node, NodeGroup> _groupsByNode = [];
     private int _nextGroupNumber = 1;
 
@@ -14,6 +14,27 @@ public sealed class NodeGroupService {
     public event Action<NodeGroup>? GroupAdded;
     public event Action<NodeGroup>? GroupChanged;
     public event Action<NodeGroup>? GroupRemoved;
+
+    public NodeGroupService() : this([]) {
+    }
+
+    public NodeGroupService(List<NodeGroup> groups) {
+        _groups = groups;
+
+        foreach (var group in groups) {
+            foreach (var node in group.Nodes) {
+                if (!_groupsByNode.TryAdd(node, group)) {
+                    throw new ArgumentException("A node cannot belong to more than one group.", nameof(groups));
+                }
+            }
+        }
+
+        var existingNames = groups.Select(group => group.Name).ToHashSet(StringComparer.Ordinal);
+
+        while (existingNames.Contains($"Group {_nextGroupNumber}")) {
+            _nextGroupNumber++;
+        }
+    }
 
     public NodeGroup? CreateGroup(IEnumerable<Node> nodes) {
         var selectedNodes = nodes.Distinct().ToList();

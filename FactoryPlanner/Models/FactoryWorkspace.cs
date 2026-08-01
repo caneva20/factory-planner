@@ -76,6 +76,39 @@ public sealed class FactoryWorkspace {
         }
     }
 
+    internal int RemovePlanReference(Guid planId) {
+        var referenceIndex = _referencedPlanIds.IndexOf(planId);
+
+        if (referenceIndex < 0) {
+            throw new InvalidOperationException($"Plan '{planId}' is not referenced by this factory.");
+        }
+
+        _referencedPlanIds.RemoveAt(referenceIndex);
+        _plans.RemoveAll(plan => plan.Id == planId);
+
+        return referenceIndex;
+    }
+
+    internal void RestorePlanReference(Guid planId, int index, Plan? plan = null) {
+        if (planId == Guid.Empty) {
+            throw new ArgumentException("A referenced plan identity cannot be empty.", nameof(planId));
+        }
+
+        if (index < 0 || index > _referencedPlanIds.Count) {
+            throw new ArgumentOutOfRangeException(nameof(index));
+        }
+
+        if (_referencedPlanIds.Contains(planId)) {
+            throw new InvalidOperationException($"Plan '{planId}' is already referenced by this factory.");
+        }
+
+        _referencedPlanIds.Insert(index, planId);
+
+        if (plan != null) {
+            AddPlan(plan);
+        }
+    }
+
     private static string NormalizeName(string name) {
         var normalizedName = name.Trim();
 
