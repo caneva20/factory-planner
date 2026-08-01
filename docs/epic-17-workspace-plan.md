@@ -6,6 +6,13 @@ Status: shared planning source for epic #17. Update it when confirmed decisions 
 
 Turn the single global editor into a folder-based application that manages one active factory and multiple persistent plans. The Plans sidebar is the only plan navigator; there are no editor tabs.
 
+## Delivery Principle
+
+- The plan document and workspace repository are completed foundations.
+- Every remaining delivery slice must expose its behavior through the Avalonia application before its issue closes.
+- Backend operations, application state, commands, dialogs, and visible success or failure states ship together when they form one user workflow.
+- Do not add temporary developer-only screens or bootstrap paths solely to exercise backend code.
+
 ## Confirmed Product Behavior
 
 ### Startup and factory lifecycle
@@ -120,40 +127,40 @@ Write each file through a valid same-directory temporary file, then replace the 
 - Extend editor entities with stable persisted identities where references require them.
 - Give each loaded plan a plan session containing working content, last-saved content, dirty/draft state, editor services, and viewport state.
 - Give the active factory one workspace session containing the repository path, workspace model, ordered plan sessions, unavailable entries, trash inventory, and selected plan ID.
-- Extract the editor portion of `MainWindow` into a reusable plan editor bound to the selected plan session.
+- In the first workspace UI slice, extract the editor portion of `MainWindow` into a reusable plan editor bound to the selected plan session.
 - Remove application-global debug nodes and editor services from `App`.
 - Keep the shell responsible for Home versus active-workspace presentation, the activity bar, menus, prompts, and selected editor.
 - Store recents and autosave options in application settings. A settings write failure must not prevent startup.
 
 ## Delivery Order
 
-### 1. Complete plan documents
+### 1. Complete plan documents (#55, foundation)
 
 Define stable editor identities and a versioned plan document. Round-trip nodes, ports, connections, positions, and groups without UI dependencies.
 
-### 2. Workspace storage
+### 2. Workspace storage (#48, foundation)
 
 Implement the folder layout, manifest, plan and trash repositories, schema validation, partial plan load results, unsupported-context rejection, safe writes, and moved-folder tests.
 
-### 3. Workspace sessions and saving
+### 3. Open, edit, and save a workspace (#47)
 
-Implement selected-plan sessions, draft/dirty state, structural persistence, Save, Save All, autosave rules, discard behavior, trash transitions, and unavailable-plan retry/removal.
+Ship the first end-to-end workspace workflow. Add the application shell and minimal Home Create/Open actions, extract the reusable plan editor, and bind it to the selected plan session. Remove global debug editor state. Editor changes mark the plan dirty; Save, Save All, autosave settings and scheduling, viewport restoration, and close/exit prompts operate on the active session. Keep the session support for drafts, trash, and unavailable plans ready for the plan-management slice that exposes those actions.
 
-### 4. Home and factory lifecycle
+### 4. Complete Home and factory lifecycle (#49)
 
-Implement the always-first Home screen, exact-folder creation, opening, recents, Forget, one-active-factory transitions, and save prompts.
+Complete the always-first Home experience with persistent recents, unavailable reasons, Forget, opening another factory, and all one-active-factory transition and failure handling. Reuse the workspace shell and save prompts from #47.
 
-### 5. Sidebar and selected-plan editor
+### 5. Manage plans in the sidebar (#50)
 
-Extract the reusable plan editor. Add Plans, Trash, Factory Settings, and Plan Settings activities; plan status markers; mismatch surfaces; app autosave options; and minimum-size behavior. Preserve existing editor interactions.
+Add Plans, Trash, Factory Settings, and Plan Settings activities. Expose plan creation, switching, rename, draft state, trash and restore, unavailable Retry and Remove Reference, status markers, mismatch surfaces, and minimum-size behavior. The selected plan continues to drive the reusable editor, and all existing editor interactions remain available.
 
-### 6. Plan transfer
+### 6. Transfer plans (#51)
 
-Implement saved-plan export, individual import, and multi-plan Import From with compatibility checks, new plan IDs, and all-or-nothing destination changes.
+Implement saved-plan export, individual import, and multi-plan Import From with their file pickers, plan selection, compatibility confirmations, visible results, new plan IDs, and all-or-nothing destination changes. Successful imports appear in Plans without reopening the factory.
 
-### 7. Workspace copy and metadata retargeting
+### 7. Copy and retarget workspaces (#53)
 
-Implement one staged clone pipeline for Save Factory As and same-game metadata retargeting, including identity rules, trash policy, save prerequisites, failure cleanup, and stay-or-switch prompts.
+Implement one staged clone pipeline for Save Factory As and same-game metadata retargeting. Include destination selection, save prerequisites, identity rules, trash policy, failure presentation and cleanup, and stay-or-switch prompts. Switching opens the resulting workspace in the existing shell.
 
 ## Verification
 
@@ -162,12 +169,13 @@ Implement one staged clone pipeline for Save Factory As and same-game metadata r
 - Test workspace session transitions for draft, dirty, save, save-all, autosave, discard, trash, and unavailable references.
 - Test source and destination state for every transfer failure path.
 - Test Home and selected-plan behavior through view models or application services where possible.
+- For each non-foundation slice, test the UI-facing command or view-model path that invokes the backend operation and updates visible state.
 - Manually verify create/open/close/exit prompts, invalid recents, sidebar collapse, status markers, mismatch warnings, and supported minimum window size.
 - Run the complete solution test suite after every delivery slice.
 
 ## Tracker Plan
 
-Keep #18 closed as the completed domain-model foundation. Replace #19 through #26 with seven short implementation stories matching the delivery order above. Each replacement is a subissue of #17 and uses project Priority P2.
+Keep #18 closed as the completed domain-model foundation. #55 and #48 are completed persistence foundations. The remaining stories #47, #49, #50, #51, and #53 are vertical application slices matching the delivery order above. Each story is a subissue of #17 and uses project Priority P2.
 
 Update #17 to remove tabs, startup auto-load, true migration, and persisted migration failures. Its acceptance criteria should summarize the user-visible outcome and point local work to this file.
 
