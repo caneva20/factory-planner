@@ -19,6 +19,7 @@ internal sealed class GridCanvas : Decorator {
     private Point _panOffset;
 
     public event Action<double>? ZoomChanged;
+    public event Action<Point, double>? ViewportChanged;
 
     public IBrush BackgroundBrush
     {
@@ -33,6 +34,7 @@ internal sealed class GridCanvas : Decorator {
     }
 
     public double Zoom { get; private set; } = EditorConstants.DefaultZoom;
+    public Point PanOffset => _panOffset;
 
     public bool IsGridVisible
     {
@@ -76,6 +78,13 @@ internal sealed class GridCanvas : Decorator {
 
     public void ResetZoom() {
         SetZoom(EditorConstants.DefaultZoom, GetViewportCenter());
+    }
+
+    public void SetViewport(double panX, double panY, double zoom) {
+        _panOffset = new Point(panX, panY);
+        Zoom = Math.Clamp(zoom, EditorConstants.MinimumZoom, EditorConstants.MaximumZoom);
+        UpdateSceneTransform();
+        ZoomChanged?.Invoke(Zoom);
     }
 
     public override void Render(DrawingContext context) {
@@ -141,6 +150,7 @@ internal sealed class GridCanvas : Decorator {
         _isPanning = false;
         e.Pointer.Capture(null);
         e.Handled = true;
+        ViewportChanged?.Invoke(_panOffset, Zoom);
     }
 
     private void OnViewportPointerPressed(object? sender, PointerPressedEventArgs e) {
@@ -184,6 +194,7 @@ internal sealed class GridCanvas : Decorator {
 
         UpdateSceneTransform();
         ZoomChanged?.Invoke(Zoom);
+        ViewportChanged?.Invoke(_panOffset, Zoom);
     }
 
     private Point GetViewportCenter() {

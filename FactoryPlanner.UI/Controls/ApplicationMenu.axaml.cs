@@ -18,6 +18,10 @@ public partial class ApplicationMenu : UserControl {
     public event Action<bool>? ShowCellsChanged;
     public event Action<AppearanceMode>? AppearanceModeChanged;
     public event Action<ConnectionStyle>? ConnectionStyleChanged;
+    public event Action? SaveRequested;
+    public event Action? SaveAllRequested;
+    public event Action<bool>? AutosaveEnabledChanged;
+    public event Action? AutosaveIntervalRequested;
 
     public ApplicationMenu() {
         InitializeComponent();
@@ -25,6 +29,22 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnExitClick(object? sender, RoutedEventArgs e) {
         GetOwner()?.Close();
+    }
+
+    private void OnSaveClick(object? sender, RoutedEventArgs e) {
+        SaveRequested?.Invoke();
+    }
+
+    private void OnSaveAllClick(object? sender, RoutedEventArgs e) {
+        SaveAllRequested?.Invoke();
+    }
+
+    private void OnAutosaveEnabledClick(object? sender, RoutedEventArgs e) {
+        AutosaveEnabledChanged?.Invoke(AutosaveEnabledMenuItem.IsChecked);
+    }
+
+    private void OnAutosaveIntervalClick(object? sender, RoutedEventArgs e) {
+        AutosaveIntervalRequested?.Invoke();
     }
 
     private void OnShowGridClick(object? sender, RoutedEventArgs e) {
@@ -57,6 +77,15 @@ public partial class ApplicationMenu : UserControl {
     public void SetConnectionStyle(ConnectionStyle style) {
         OrthogonalConnectionMenuItem.IsChecked = style == ConnectionStyle.Orthogonal;
         CurvedConnectionMenuItem.IsChecked = style == ConnectionStyle.Curved;
+    }
+
+    public void SetAutosaveEnabled(bool enabled) {
+        AutosaveEnabledMenuItem.IsChecked = enabled;
+    }
+
+    public void SetSaveState(bool canSave, bool canSaveAll) {
+        SaveMenuItem.IsEnabled = canSave;
+        SaveAllMenuItem.IsEnabled = canSaveAll;
     }
 
     private void OnOrthogonalConnectionClick(object? sender, RoutedEventArgs e) {

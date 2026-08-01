@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using FactoryPlanner.Serialization;
+using FactoryPlanner.Sessions;
 
 namespace FactoryPlanner.UI.Services;
 
@@ -52,6 +53,38 @@ public sealed class SettingsService {
         }
     }
 
+    public bool AutosaveEnabled
+    {
+        get => _settings.AutosaveEnabled;
+        set
+        {
+            if (_settings.AutosaveEnabled == value) {
+                return;
+            }
+
+            _settings = _settings with { AutosaveEnabled = value };
+            Save();
+        }
+    }
+
+    public int AutosaveIntervalMinutes
+    {
+        get => _settings.AutosaveIntervalMinutes;
+        set
+        {
+            _ = new AutosaveOptions(true, value);
+
+            if (_settings.AutosaveIntervalMinutes == value) {
+                return;
+            }
+
+            _settings = _settings with { AutosaveIntervalMinutes = value };
+            Save();
+        }
+    }
+
+    public AutosaveOptions AutosaveOptions => new(AutosaveEnabled, AutosaveIntervalMinutes);
+
     public SettingsService() {
         _settings = Load();
     }
@@ -69,6 +102,7 @@ public sealed class SettingsService {
             return settings != null
                 && Enum.IsDefined(settings.Appearance)
                 && Enum.IsDefined(settings.ConnectionStyle)
+                && settings.AutosaveIntervalMinutes > 0
                     ? settings
                     : new SettingsData();
         } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException) {
@@ -89,6 +123,8 @@ public sealed class SettingsService {
 
     private sealed record SettingsData(
         AppearanceMode Appearance = AppearanceMode.Auto,
-        ConnectionStyle ConnectionStyle = ConnectionStyle.Orthogonal
+        ConnectionStyle ConnectionStyle = ConnectionStyle.Orthogonal,
+        bool AutosaveEnabled = true,
+        int AutosaveIntervalMinutes = AutosaveOptions.DefaultIntervalMinutes
     );
 }

@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FactoryPlanner.UI.Controls.CreateFactoryPanel">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+        <TextBlock Text="Create Factory"
+                   FontSize="24"
+                   FontWeight="SemiBold" />
+
+        <TextBlock Grid.Row="1" Margin="0,8,0,0" Text="Factory folder" FontWeight="SemiBold" />
+        <TextBlock x:Name="FolderPathText"
+                   Grid.Row="2"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource EditorMutedForegroundBrush}" />
+
+        <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="Factory name" FontWeight="SemiBold" />
+        <TextBox x:Name="FactoryNameInput" Grid.Row="4" />
+
+        <StackPanel Grid.Row="5" Margin="0,8,0,0" Spacing="8">
+            <TextBlock Text="Game" FontWeight="SemiBold" />
+            <ComboBox x:Name="GameInput"
+                      HorizontalAlignment="Stretch"
+                      SelectionChanged="OnGameSelectionChanged" />
+
+            <TextBlock Text="Version" FontWeight="SemiBold" />
+            <ComboBox x:Name="VersionInput"
+                      HorizontalAlignment="Stretch"
+                      IsEnabled="False"
+                      SelectionChanged="OnVersionSelectionChanged" />
+
+            <TextBlock Text="Variant" FontWeight="SemiBold" />
+            <ComboBox x:Name="VariantInput"
+                      HorizontalAlignment="Stretch"
+                      IsEnabled="False" />
+
+            <TextBlock x:Name="ValidationText"
+                       IsVisible="False"
+                       Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="6"
+                    Margin="0,16,0,0"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Spacing="8">
+            <Button Content="Cancel" Click="OnCancelClick" />
+            <Button Content="Create" IsDefault="True" Click="OnCreateClick" />
+        </StackPanel>
+    </Grid>
+</UserControl>

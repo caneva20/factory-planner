@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FactoryPlanner.UI.Views.UnsavedChangesDialog"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Title="Unsaved Factory Changes">
+    <StackPanel Margin="24" Spacing="16">
+        <TextBlock Text="Save changed plans and drafts before closing?"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap" />
+        <TextBlock Text="Discard removes drafts and restores saved plan content."
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource EditorMutedForegroundBrush}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <Button Content="Discard All" Click="OnDiscardClick" />
+            <Button Content="Save All" IsDefault="True" Click="OnSaveClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

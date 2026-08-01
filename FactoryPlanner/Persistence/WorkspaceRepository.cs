@@ -50,6 +50,18 @@ public sealed class WorkspaceRepository {
         };
     }
 
+    public void Create(FactoryWorkspace workspace) {
+        ValidateCreateLocation();
+
+        SaveManifest(workspace, null, []);
+    }
+
+    public void ValidateCreateLocation() {
+        if (Directory.Exists(RootPath) && Directory.EnumerateFileSystemEntries(RootPath).Any()) {
+            throw new InvalidOperationException("A factory can only be created in a new or empty folder.");
+        }
+    }
+
     public PlanLoadResult LoadPlan(Guid planId, GameReference factoryGame) {
         return LoadPlanFile(GetPlanPath(PlansDirectoryName, planId), planId, factoryGame);
     }

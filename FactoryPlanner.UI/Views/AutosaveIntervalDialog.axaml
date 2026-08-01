@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FactoryPlanner.UI.Views.AutosaveIntervalDialog"
+        Width="360"
+        SizeToContent="Height"
+        CanResize="False"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        Title="Autosave Interval">
+    <StackPanel Margin="24" Spacing="12">
+        <TextBlock Text="Save changed plans every this many minutes:" TextWrapping="Wrap" />
+        <NumericUpDown x:Name="IntervalInput"
+                       Minimum="1"
+                       Maximum="1440"
+                       Increment="1"
+                       FormatString="0" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Cancel" Click="OnCancelClick" />
+            <Button Content="Apply" IsDefault="True" Click="OnApplyClick" />
+        </StackPanel>
+    </StackPanel>
+</Window>

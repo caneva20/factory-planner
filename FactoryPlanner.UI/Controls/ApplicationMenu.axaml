@@ -3,7 +3,16 @@
              x:Class="FactoryPlanner.UI.Controls.ApplicationMenu">
     <Menu>
         <MenuItem Header="_File">
-            <MenuItem Header="_Save" IsEnabled="False" />
+            <MenuItem x:Name="SaveMenuItem"
+                      Header="_Save"
+                      InputGesture="Ctrl+S"
+                      IsEnabled="False"
+                      Click="OnSaveClick" />
+            <MenuItem x:Name="SaveAllMenuItem"
+                      Header="Save _All"
+                      InputGesture="Ctrl+Shift+S"
+                      IsEnabled="False"
+                      Click="OnSaveAllClick" />
             <MenuItem Header="Save _As" IsEnabled="False" />
             <Separator />
             <MenuItem Header="E_xit" Click="OnExitClick" />
@@ -47,6 +56,13 @@
             </MenuItem>
         </MenuItem>
         <MenuItem Header="_Options">
+            <MenuItem x:Name="AutosaveEnabledMenuItem"
+                      Header="_Autosave"
+                      ToggleType="CheckBox"
+                      Click="OnAutosaveEnabledClick" />
+            <MenuItem Header="Autosave _Interval..."
+                      Click="OnAutosaveIntervalClick" />
+            <Separator />
             <MenuItem Header="_Appearance">
                 <MenuItem x:Name="AutoAppearanceMenuItem"
                           Header="_Auto"

@@ -1,44 +1,20 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
-        xmlns:vm="clr-namespace:FactoryPlanner.UI.ViewModels"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:views="clr-namespace:FactoryPlanner.UI.Views"
         x:Class="FactoryPlanner.UI.Views.MainWindow"
-        x:DataType="vm:MainWindowViewModel"
+        Width="1100"
+        Height="720"
+        MinWidth="720"
+        MinHeight="480"
         Icon="/Assets/avalonia-logo.ico"
         Title="Factory Planner">
-
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainWindowViewModel />
-    </Design.DataContext>
-
     <Grid RowDefinitions="Auto,*">
-        <controls:ApplicationMenu Grid.Row="0" x:Name="MainMenu" />
-        <Grid Grid.Row="1">
-            <controls:GridCanvas x:Name="NodeViewport"
-                                 BackgroundBrush="{DynamicResource EditorBackgroundBrush}"
-                                 GridBrush="{DynamicResource EditorGridBrush}"
-                                 DoubleTapped="OnNodeCanvasDoubleTapped">
-                <Canvas x:Name="NodeCanvas"
-                        Background="Transparent"
-                        PointerPressed="OnNodeCanvasPointerPressed">
-                    <Canvas.ContextMenu>
-                        <controls:EditorContextMenu x:Name="EditorContextMenu" />
-                    </Canvas.ContextMenu>
-                    <Border x:Name="SelectionArea"
-                            IsVisible="False"
-                            IsHitTestVisible="False"
-                            Background="{DynamicResource SelectionAreaBackgroundBrush}"
-                            BorderBrush="{DynamicResource SelectionAreaBorderBrush}"
-                            BorderThickness="2" />
-                </Canvas>
-            </controls:GridCanvas>
+        <controls:ApplicationMenu x:Name="MainMenu" />
 
-            <controls:EditorStatusBar x:Name="EditorStatusBar" VerticalAlignment="Bottom" />
+        <Grid Grid.Row="1">
+            <views:HomeView x:Name="HomeScreen" />
+            <views:WorkspaceView x:Name="WorkspaceScreen" IsVisible="False" />
         </Grid>
     </Grid>
 </Window>

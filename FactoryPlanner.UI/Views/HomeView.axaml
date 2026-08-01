@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FactoryPlanner.UI.Views.HomeView">
+    <Border Padding="32">
+        <Grid Width="420"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+            <StackPanel x:Name="HomeActions" Spacing="16">
+                <TextBlock Text="Factory Planner"
+                           FontSize="32"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Create a factory workspace or open an existing folder."
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           Foreground="{DynamicResource EditorMutedForegroundBrush}" />
+                <Button Content="Create Factory"
+                        HorizontalContentAlignment="Center"
+                        Click="OnCreateFactoryClick" />
+                <Button Content="Open Folder"
+                        HorizontalContentAlignment="Center"
+                        Click="OnOpenFactoryClick" />
+            </StackPanel>
+
+            <ContentControl x:Name="CreateFactoryHost" IsVisible="False" />
+        </Grid>
+    </Border>
+</UserControl>

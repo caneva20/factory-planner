@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.PlanEditor">
+    <Grid>
+        <controls:GridCanvas x:Name="NodeViewport"
+                             BackgroundBrush="{DynamicResource EditorBackgroundBrush}"
+                             GridBrush="{DynamicResource EditorGridBrush}"
+                             DoubleTapped="OnNodeCanvasDoubleTapped">
+            <Canvas x:Name="NodeCanvas"
+                    Background="Transparent"
+                    PointerPressed="OnNodeCanvasPointerPressed">
+                <Canvas.ContextMenu>
+                    <controls:EditorContextMenu x:Name="EditorContextMenu" />
+                </Canvas.ContextMenu>
+                <Border x:Name="SelectionArea"
+                        IsVisible="False"
+                        IsHitTestVisible="False"
+                        Background="{DynamicResource SelectionAreaBackgroundBrush}"
+                        BorderBrush="{DynamicResource SelectionAreaBorderBrush}"
+                        BorderThickness="2" />
+            </Canvas>
+        </controls:GridCanvas>
+
+        <controls:EditorStatusBar x:Name="EditorStatusBar" VerticalAlignment="Bottom" />
+    </Grid>
+</UserControl>
