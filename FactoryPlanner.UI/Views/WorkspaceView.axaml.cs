@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
@@ -17,6 +18,7 @@ public partial class WorkspaceView : UserControl {
     private PlanEditor? _planEditor;
 
     public event Action<bool, bool>? SaveStateChanged;
+    public event Action? HomeRequested;
 
     public WorkspaceView() {
         InitializeComponent();
@@ -43,7 +45,20 @@ public partial class WorkspaceView : UserControl {
             EditorHost.Content = _planEditor;
         }
 
+        RestartAutosave();
         Refresh();
+    }
+
+    public void UnloadWorkspace() {
+        _autosaveTimer.Stop();
+        _workspace = null;
+        _planEditor = null;
+        EditorHost.Content = null;
+        SaveStateChanged?.Invoke(false, false);
+    }
+
+    private void OnHomeClick(object? sender, RoutedEventArgs e) {
+        HomeRequested?.Invoke();
     }
 
     public async void SaveSelectedPlan() {

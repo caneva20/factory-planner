@@ -18,6 +18,8 @@ public partial class ApplicationMenu : UserControl {
     public event Action<bool>? ShowCellsChanged;
     public event Action<AppearanceMode>? AppearanceModeChanged;
     public event Action<ConnectionStyle>? ConnectionStyleChanged;
+    public event Action? OpenFactoryRequested;
+    public event Action? CloseFactoryRequested;
     public event Action? SaveRequested;
     public event Action? SaveAllRequested;
     public event Action<bool>? AutosaveEnabledChanged;
@@ -29,6 +31,14 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnExitClick(object? sender, RoutedEventArgs e) {
         GetOwner()?.Close();
+    }
+
+    private void OnOpenFactoryClick(object? sender, RoutedEventArgs e) {
+        OpenFactoryRequested?.Invoke();
+    }
+
+    private void OnCloseFactoryClick(object? sender, RoutedEventArgs e) {
+        CloseFactoryRequested?.Invoke();
     }
 
     private void OnSaveClick(object? sender, RoutedEventArgs e) {
@@ -86,6 +96,10 @@ public partial class ApplicationMenu : UserControl {
     public void SetSaveState(bool canSave, bool canSaveAll) {
         SaveMenuItem.IsEnabled = canSave;
         SaveAllMenuItem.IsEnabled = canSaveAll;
+    }
+
+    public void SetWorkspaceOpen(bool isOpen) {
+        CloseFactoryMenuItem.IsEnabled = isOpen;
     }
 
     private void OnOrthogonalConnectionClick(object? sender, RoutedEventArgs e) {

@@ -144,6 +144,117 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
+    public void SwitchFactoryLoadsTheDestinationBeforeDiscardingTheCurrentWorkspace() {
+        var activePath = CreateTemporaryPath();
+        var invalidPath = CreateTemporaryPath();
+        var application = new WorkspaceApplication(GameCatalog.Default);
+        var active = application.CreateFactory(activePath, "Active", FactoryGame);
+        var draft = active.CreateDraft("Draft");
+
+        Assert.Throws<FileNotFoundException>(() =>
+            application.SwitchFactory(invalidPath, UnsavedChangesChoice.Discard)
+        );
+
+        Assert.Same(active, application.ActiveWorkspace);
+        Assert.Same(draft, active.SelectedPlan);
+        Assert.True(active.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public void SwitchFactoryAppliesSaveDiscardAndCancelChoices() {
+        var saveSourcePath = CreateTemporaryPath();
+        var saveDestinationPath = CreateStoredFactory("Save Destination");
+        var saveApplication = new WorkspaceApplication(GameCatalog.Default);
+        var saveSource = saveApplication.CreateFactory(saveSourcePath, "Save Source", FactoryGame);
+        var savedDraft = saveSource.CreateDraft("Saved Draft");
+
+        Assert.Null(saveApplication.SwitchFactory(saveDestinationPath, UnsavedChangesChoice.Cancel));
+        Assert.Same(saveSource, saveApplication.ActiveWorkspace);
+
+        var saveDestination = saveApplication.SwitchFactory(
+            saveDestinationPath,
+            UnsavedChangesChoice.Save
+        );
+
+        Assert.Same(saveDestination, saveApplication.ActiveWorkspace);
+        Assert.Equal("Save Destination", saveDestination!.Workspace.Name);
+        Assert.IsType<LoadedPlanResult>(
+            new WorkspaceRepository(saveSourcePath, GameCatalog.Default).LoadPlan(
+                savedDraft.Plan.Id,
+                FactoryGame
+            )
+        );
+
+        var discardSourcePath = CreateTemporaryPath();
+        var discardDestinationPath = CreateStoredFactory("Discard Destination");
+        var discardApplication = new WorkspaceApplication(GameCatalog.Default);
+        var discardSource = discardApplication.CreateFactory(
+            discardSourcePath,
+            "Discard Source",
+            FactoryGame
+        );
+        discardSource.CreateDraft("Discarded Draft");
+
+        var discardDestination = discardApplication.SwitchFactory(
+            discardDestinationPath,
+            UnsavedChangesChoice.Discard
+        );
+
+        Assert.Same(discardDestination, discardApplication.ActiveWorkspace);
+        Assert.Equal("Discard Destination", discardDestination!.Workspace.Name);
+        Assert.False(discardSource.HasUnsavedChanges);
+        Assert.Empty(discardSource.PlanEntries);
+    }
+
+    [Fact]
+    public void SwitchFactoryKeepsTheCurrentWorkspaceWhenSavingFails() {
+        var activePath = CreateTemporaryPath();
+        var destinationPath = CreateStoredFactory("Destination");
+        var application = new WorkspaceApplication(GameCatalog.Default);
+        var active = application.CreateFactory(activePath, "Active", FactoryGame);
+        active.CreateDraft("Draft");
+
+        Directory.Delete(activePath, true);
+        File.WriteAllText(activePath, "blocks workspace writes");
+
+        Assert.ThrowsAny<IOException>(() =>
+            application.SwitchFactory(destinationPath, UnsavedChangesChoice.Save)
+        );
+
+        Assert.Same(active, application.ActiveWorkspace);
+        Assert.True(active.HasUnsavedChanges);
+    }
+
+    [Fact]
+    public void SwitchFactoryReusesTheCurrentSessionForTheSameFolder() {
+        var path = CreateTemporaryPath();
+        var application = new WorkspaceApplication(GameCatalog.Default);
+        var active = application.CreateFactory(path, "Factory", FactoryGame);
+        var draft = active.CreateDraft("Draft");
+
+        var switched = application.SwitchFactory(path, UnsavedChangesChoice.Save);
+
+        Assert.Same(active, switched);
+        Assert.Same(active, application.ActiveWorkspace);
+        Assert.False(active.HasUnsavedChanges);
+        Assert.IsType<LoadedPlanResult>(
+            new WorkspaceRepository(path, GameCatalog.Default).LoadPlan(draft.Plan.Id, FactoryGame)
+        );
+    }
+
+    [Fact]
+    public void OpenFactoryCannotBypassSwitchingWhileAFactoryIsActive() {
+        var activePath = CreateTemporaryPath();
+        var destinationPath = CreateStoredFactory("Destination");
+        var application = new WorkspaceApplication(GameCatalog.Default);
+        var active = application.CreateFactory(activePath, "Active", FactoryGame);
+
+        Assert.Throws<InvalidOperationException>(() => application.OpenFactory(destinationPath));
+
+        Assert.Same(active, application.ActiveWorkspace);
+    }
+
+    [Fact]
     public void CloseFactoryAppliesTheUnsavedChoice() {
         var path = CreateTemporaryPath();
         var application = new WorkspaceApplication(GameCatalog.Default);
@@ -169,8 +280,20 @@ public sealed class WorkspaceApplicationTests : IDisposable {
 
     public void Dispose() {
         foreach (var path in _temporaryPaths) {
-            Directory.Delete(path, true);
+            if (Directory.Exists(path)) {
+                Directory.Delete(path, true);
+            } else if (File.Exists(path)) {
+                File.Delete(path);
+            }
         }
+    }
+
+    private string CreateStoredFactory(string name) {
+        var path = CreateTemporaryPath();
+        var workspace = new FactoryWorkspace(Guid.NewGuid(), name, FactoryGame);
+        new WorkspaceRepository(path, GameCatalog.Default).SaveManifest(workspace, null, []);
+
+        return path;
     }
 
     private string CreateTemporaryPath() {

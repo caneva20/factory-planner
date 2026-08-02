@@ -18,6 +18,7 @@ public sealed class WorkspaceSession {
     private Guid? _persistedSelectedPlanId;
 
     public FactoryWorkspace Workspace { get; }
+    public string RootPath => _repository.RootPath;
     public IReadOnlyList<WorkspacePlanEntry> PlanEntries => _planEntries;
     public IReadOnlyList<PlanLoadResult> TrashedPlans => _trashedPlans;
     public Guid? SelectedPlanId { get; private set; }

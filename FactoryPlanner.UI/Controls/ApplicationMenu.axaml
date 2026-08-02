@@ -3,6 +3,14 @@
              x:Class="FactoryPlanner.UI.Controls.ApplicationMenu">
     <Menu Background="Transparent">
         <MenuItem Header="_File">
+            <MenuItem Header="_Open Factory..."
+                      InputGesture="Ctrl+O"
+                      Click="OnOpenFactoryClick" />
+            <MenuItem x:Name="CloseFactoryMenuItem"
+                      Header="_Close Factory"
+                      IsEnabled="False"
+                      Click="OnCloseFactoryClick" />
+            <Separator />
             <MenuItem x:Name="SaveMenuItem"
                       Header="_Save"
                       InputGesture="Ctrl+S"

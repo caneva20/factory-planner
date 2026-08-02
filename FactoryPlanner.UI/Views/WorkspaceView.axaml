@@ -5,8 +5,13 @@
         <Border Padding="16,10"
                 BorderBrush="{DynamicResource NodeBorderBrush}"
                 BorderThickness="0,0,0,1">
-            <Grid ColumnDefinitions="*,Auto">
-                <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Padding="10,5"
+                        Margin="0,0,12,0"
+                        VerticalAlignment="Center"
+                        Content="Home"
+                        Click="OnHomeClick" />
+                <StackPanel Grid.Column="1" Spacing="2">
                     <TextBlock x:Name="FactoryNameText"
                                FontSize="16"
                                FontWeight="SemiBold" />
@@ -15,7 +20,7 @@
                                Foreground="{DynamicResource EditorMutedForegroundBrush}" />
                 </StackPanel>
                 <TextBlock x:Name="PlanStateText"
-                           Grid.Column="1"
+                           Grid.Column="2"
                            VerticalAlignment="Center"
                            Foreground="{DynamicResource EditorMutedForegroundBrush}" />
             </Grid>

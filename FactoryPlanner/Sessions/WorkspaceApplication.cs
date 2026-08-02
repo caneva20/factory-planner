@@ -47,15 +47,54 @@ public sealed class WorkspaceApplication {
         }
 
         var repository = new WorkspaceRepository(path, _gameCatalog);
+        repository.ValidateCreateLocation();
+
+        if (ActiveWorkspace != null) {
+            throw new InvalidOperationException("Close the active factory before creating another one.");
+        }
+
         repository.Create(new FactoryWorkspace(Guid.NewGuid(), name, game));
 
         return ActiveWorkspace = WorkspaceSession.Open(repository);
     }
 
     public WorkspaceSession OpenFactory(string path) {
+        var workspace = OpenWorkspace(path);
+
+        if (ActiveWorkspace != null) {
+            throw new InvalidOperationException("Use Switch Factory while another factory is active.");
+        }
+
+        return ActiveWorkspace = workspace;
+    }
+
+    public WorkspaceSession? SwitchFactory(string path, UnsavedChangesChoice choice) {
+        if (!Enum.IsDefined(choice)) {
+            throw new ArgumentOutOfRangeException(nameof(choice), choice, null);
+        }
+
+        if (choice == UnsavedChangesChoice.Cancel) {
+            return null;
+        }
+
         var repository = new WorkspaceRepository(path, _gameCatalog);
 
-        return ActiveWorkspace = WorkspaceSession.Open(repository);
+        if (ActiveWorkspace != null && PathsEqual(ActiveWorkspace.RootPath, repository.RootPath)) {
+            ApplyUnsavedChoice(ActiveWorkspace, choice);
+
+            return ActiveWorkspace;
+        }
+
+        var replacement = WorkspaceSession.Open(repository);
+        ApplyUnsavedChoice(ActiveWorkspace, choice);
+
+        return ActiveWorkspace = replacement;
+    }
+
+    private WorkspaceSession OpenWorkspace(string path) {
+        var repository = new WorkspaceRepository(path, _gameCatalog);
+
+        return WorkspaceSession.Open(repository);
     }
 
     public void CloseFactory(UnsavedChangesChoice choice) {
@@ -71,20 +110,32 @@ public sealed class WorkspaceApplication {
             return;
         }
 
-        if (ActiveWorkspace.HasUnsavedChanges) {
-            switch (choice) {
-                case UnsavedChangesChoice.Save:
-                    ActiveWorkspace.SaveAll();
-
-                    break;
-                case UnsavedChangesChoice.Discard:
-                    ActiveWorkspace.DiscardAll();
-
-                    break;
-            }
-        }
+        ApplyUnsavedChoice(ActiveWorkspace, choice);
 
         ActiveWorkspace = null;
+    }
+
+    private static void ApplyUnsavedChoice(
+        WorkspaceSession? workspace,
+        UnsavedChangesChoice choice
+    ) {
+        if (workspace?.HasUnsavedChanges != true) {
+            return;
+        }
+
+        switch (choice) {
+            case UnsavedChangesChoice.Save:
+                workspace.SaveAll();
+                break;
+            case UnsavedChangesChoice.Discard:
+                workspace.DiscardAll();
+                break;
+        }
+    }
+
+    private static bool PathsEqual(string left, string right) {
+        return (OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
+            .Equals(left, right);
     }
 
     private static bool IsInspectionFailure(Exception exception) {

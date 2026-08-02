@@ -31,6 +31,11 @@ public partial class HomeView : UserControl {
         RefreshRecents();
     }
 
+    public void Activate() {
+        ShowActions();
+        RefreshRecents();
+    }
+
     private void ShowCreateFactory(string path) {
         var panel = new CreateFactoryPanel(path, GameCatalog.Default.SupportedGames);
         panel.CreateRequested += OnCreateFactoryRequested;

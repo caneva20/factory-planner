@@ -2,10 +2,12 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
 using System;
+using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Views;
 
@@ -39,6 +41,7 @@ public partial class MainWindow : Window {
         HomeScreen.WorkspaceOpened += ShowActiveWorkspace;
         WorkspaceScreen.Configure(_settingsService);
         WorkspaceScreen.SaveStateChanged += MainMenu.SetSaveState;
+        WorkspaceScreen.HomeRequested += OnCloseFactoryRequested;
     }
 
     private void ConfigureMenu() {
@@ -47,6 +50,7 @@ public partial class MainWindow : Window {
         MainMenu.SetSettingsDirectory(_settingsService.SettingsDirectory);
         MainMenu.SetAutosaveEnabled(_settingsService.AutosaveEnabled);
         MainMenu.SetSaveState(false, false);
+        MainMenu.SetWorkspaceOpen(false);
 
         MainMenu.AppearanceModeChanged += _appearanceService.SetMode;
         MainMenu.ConnectionStyleChanged += style => {
@@ -59,6 +63,8 @@ public partial class MainWindow : Window {
         MainMenu.ShowCellsChanged += WorkspaceScreen.ShowCells;
         MainMenu.SaveRequested += WorkspaceScreen.SaveSelectedPlan;
         MainMenu.SaveAllRequested += WorkspaceScreen.SaveAll;
+        MainMenu.OpenFactoryRequested += OnOpenFactoryRequested;
+        MainMenu.CloseFactoryRequested += OnCloseFactoryRequested;
         MainMenu.AutosaveEnabledChanged += WorkspaceScreen.SetAutosaveEnabled;
         MainMenu.AutosaveIntervalRequested += WorkspaceScreen.ChangeAutosaveInterval;
     }
@@ -67,6 +73,81 @@ public partial class MainWindow : Window {
         HomeScreen.IsVisible = false;
         WorkspaceScreen.IsVisible = true;
         WorkspaceScreen.LoadWorkspace(workspace);
+        MainMenu.SetWorkspaceOpen(true);
+    }
+
+    private void ShowHome() {
+        WorkspaceScreen.UnloadWorkspace();
+        WorkspaceScreen.IsVisible = false;
+        HomeScreen.Activate();
+        HomeScreen.IsVisible = true;
+        MainMenu.SetWorkspaceOpen(false);
+    }
+
+    private async void OnOpenFactoryRequested() {
+        if (_workspaceApplication.ActiveWorkspace == null) {
+            await HomeScreen.BeginOpenFactory();
+            return;
+        }
+
+        var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions {
+            Title = "Open Factory Folder",
+            AllowMultiple = false
+        });
+        var path = folders.Count == 0 ? null : folders[0].TryGetLocalPath();
+
+        if (path == null) {
+            return;
+        }
+
+        var choice = await GetTransitionChoice();
+
+        if (choice == null || choice == UnsavedChangesChoice.Cancel) {
+            return;
+        }
+
+        try {
+            var workspace = _workspaceApplication.SwitchFactory(path, choice.Value);
+
+            if (workspace == null) {
+                return;
+            }
+
+            _settingsService.RecordRecentFactory(path, workspace.Workspace.Name);
+            ShowActiveWorkspace(workspace);
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await WorkspaceOperationErrors.Show(this, "Unable to Open Factory", exception.Message);
+        }
+    }
+
+    private async void OnCloseFactoryRequested() {
+        if (_workspaceApplication.ActiveWorkspace == null) {
+            ShowHome();
+            return;
+        }
+
+        var choice = await GetTransitionChoice();
+
+        if (choice == null || choice == UnsavedChangesChoice.Cancel) {
+            return;
+        }
+
+        try {
+            _workspaceApplication.CloseFactory(choice.Value);
+            ShowHome();
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await WorkspaceOperationErrors.Show(this, "Unable to Close Factory", exception.Message);
+        }
+    }
+
+    private async Task<UnsavedChangesChoice?> GetTransitionChoice() {
+        if (_workspaceApplication.ActiveWorkspace?.HasUnsavedChanges != true) {
+            return UnsavedChangesChoice.Discard;
+        }
+
+        var dialog = new UnsavedChangesDialog();
+
+        return await dialog.ShowDialog<UnsavedChangesChoice?>(this);
     }
 
     private async void OnKeyDown(object? sender, KeyEventArgs e) {
@@ -78,10 +159,6 @@ public partial class MainWindow : Window {
             case Key.N:
                 e.Handled = true;
                 await HomeScreen.BeginCreateFactory();
-                break;
-            case Key.O:
-                e.Handled = true;
-                await HomeScreen.BeginOpenFactory();
                 break;
         }
     }
