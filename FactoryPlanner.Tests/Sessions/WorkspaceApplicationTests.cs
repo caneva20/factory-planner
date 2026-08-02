@@ -52,6 +52,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         Assert.Throws<InvalidOperationException>(() =>
             application.ValidateFactoryLocation(nonEmptyPath)
         );
+
         Assert.Null(application.ActiveWorkspace);
     }
 
@@ -93,6 +94,53 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         Assert.Equal(80, session.SelectedPlan!.Viewport.PanX);
         Assert.Equal(-30, session.SelectedPlan.Viewport.PanY);
         Assert.Equal(1.5, session.SelectedPlan.Viewport.Zoom);
+    }
+
+    [Fact]
+    public void InspectFactoryReadsTheManifestWithoutOpeningIt() {
+        var path = CreateTemporaryPath();
+        var workspace = new FactoryWorkspace(Guid.NewGuid(), "Inspected", FactoryGame);
+        new WorkspaceRepository(path, GameCatalog.Default).SaveManifest(workspace, null, []);
+        var application = new WorkspaceApplication(GameCatalog.Default);
+
+        var inspection = Assert.IsType<AvailableFactoryLocation>(
+            application.InspectFactory(path)
+        );
+
+        Assert.Equal("Inspected", inspection.Name);
+        Assert.Null(application.ActiveWorkspace);
+    }
+
+    [Fact]
+    public void InspectFactoryReportsMissingAndUnsupportedLocations() {
+        var missingPath = Path.Combine(Path.GetTempPath(), $"FactoryPlanner-{Guid.NewGuid():N}");
+        var unsupportedPath = CreateTemporaryPath();
+
+        var unsupportedWorkspace = new FactoryWorkspace(
+            Guid.NewGuid(),
+            "Unsupported",
+            new GameReference("sample-game", "9.9", "standard")
+        );
+
+        new WorkspaceRepository(unsupportedPath, GameCatalog.Default).SaveManifest(
+            unsupportedWorkspace,
+            null,
+            []
+        );
+
+        var application = new WorkspaceApplication(GameCatalog.Default);
+
+        var missing = Assert.IsType<UnavailableFactoryLocation>(
+            application.InspectFactory(missingPath)
+        );
+
+        var unsupported = Assert.IsType<UnavailableFactoryLocation>(
+            application.InspectFactory(unsupportedPath)
+        );
+
+        Assert.Contains("missing", missing.Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Game sample-game/9.9/standard is not supported.", unsupported.Reason);
+        Assert.Null(application.ActiveWorkspace);
     }
 
     [Fact]

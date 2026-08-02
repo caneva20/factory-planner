@@ -1,28 +1,304 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="FactoryPlanner.UI.Views.HomeView">
-    <Border Padding="32">
-        <Grid Width="420"
+             xmlns:views="clr-namespace:FactoryPlanner.UI.Views"
+             x:Class="FactoryPlanner.UI.Views.HomeView"
+             Background="{DynamicResource HomeBackgroundBrush}">
+    <UserControl.Styles>
+        <Style Selector="Button.home-action">
+            <Setter Property="Height" Value="66" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="{DynamicResource HomeSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="Button.home-action.secondary:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="Button.home-action.primary">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
+        </Style>
+        <Style Selector="Button.home-action.primary:pointerover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="Button.home-action.primary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
+        </Style>
+        <Style Selector="Button.home-action.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
+        </Style>
+        <Style Selector="Button.home-action.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
+        </Style>
+        <Style Selector="Button.recent-row">
+            <Setter Property="MinHeight" Value="54" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="7" />
+        </Style>
+        <Style Selector="Grid.recent-item.hovered Button.recent-row">
+            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="Grid.recent-item.hovered PathIcon.recent-folder-icon">
+            <Setter Property="Foreground" Value="{DynamicResource HomeAccentBrush}" />
+        </Style>
+        <Style Selector="Grid.recent-item.hovered TextBlock.recent-time">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Button.forget-recent">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.recent-item.hovered Button.forget-recent">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+        <Style Selector="Button.forget-recent:pointerover">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid DragDrop.AllowDrop="True"
+          DragDrop.DragOver="OnDragOver"
+          DragDrop.Drop="OnDrop">
+        <Grid x:Name="HomeActions"
+              Width="760"
+              Margin="32"
               HorizontalAlignment="Center"
-              VerticalAlignment="Center">
-            <StackPanel x:Name="HomeActions" Spacing="16">
-                <TextBlock Text="Factory Planner"
-                           FontSize="32"
-                           FontWeight="SemiBold"
-                           HorizontalAlignment="Center" />
-                <TextBlock Text="Create a factory workspace or open an existing folder."
-                           TextWrapping="Wrap"
+              VerticalAlignment="Center"
+              ColumnDefinitions="344,40,1,40,*">
+            <StackPanel Spacing="10">
+                <Grid Margin="0,0,0,12" ColumnDefinitions="44,*">
+                    <Border Width="44"
+                            Height="44"
+                            CornerRadius="11"
+                            Background="{DynamicResource HomeAccentSoftBrush}"
+                            BorderBrush="{DynamicResource HomeAccentBorderBrush}"
+                            BorderThickness="1">
+                        <Ellipse Width="22"
+                                 Height="22"
+                                 Stroke="{DynamicResource HomeAccentBrush}"
+                                 StrokeThickness="2" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="12,2,0,0" Spacing="1">
+                        <TextBlock Text="Factory Planner"
+                                   FontSize="20"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                        <TextBlock Text="Plan production chains and balance throughput."
+                                   FontSize="12"
+                                   Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                    </StackPanel>
+                </Grid>
+
+                <Button Classes="home-action primary"
+                        HorizontalAlignment="Stretch"
+                        Background="{DynamicResource HomeAccentBrush}"
+                        BorderBrush="{DynamicResource HomeAccentBrush}"
+                        Click="OnCreateFactoryClick">
+                    <Grid ColumnDefinitions="36,*,Auto">
+                        <Border Width="36"
+                                Height="36"
+                                CornerRadius="6"
+                                Background="#25FFFFFF">
+                            <PathIcon Width="19"
+                                      Height="19"
+                                      Foreground="White"
+                                      Data="M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M7,3 L13,3 L15,6 L7,6 Z M11,11 L13,11 L13,14 L16,14 L16,16 L13,16 L13,19 L11,19 L11,16 L8,16 L8,14 L11,14 Z" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Create Factory"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="White" />
+                            <TextBlock Text="Start a fresh workspace"
+                                       FontSize="12"
+                                       Foreground="#C9FFFFFF" />
+                        </StackPanel>
+                        <Border Grid.Column="2"
+                                MinWidth="42"
+                                Height="24"
+                                Padding="6,0"
+                                VerticalAlignment="Center"
+                                CornerRadius="4"
+                                BorderBrush="#47FFFFFF"
+                                BorderThickness="1">
+                            <TextBlock Text="Ctrl+N"
+                                       FontSize="10"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center"
+                                       Foreground="#D9FFFFFF" />
+                        </Border>
+                    </Grid>
+                </Button>
+
+                <Button Classes="home-action secondary"
+                        HorizontalAlignment="Stretch"
+                        Click="OnOpenFactoryClick">
+                    <Grid ColumnDefinitions="36,*,Auto">
+                        <Border Width="36"
+                                Height="36"
+                                CornerRadius="6"
+                                Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                            <PathIcon Width="19"
+                                      Height="19"
+                                      Foreground="{DynamicResource HomeMutedForegroundBrush}"
+                                      Data="M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M5,10 L19,10 L17,17 L5,17 Z" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Open Folder"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                            <TextBlock Text="Load an existing factory folder"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        </StackPanel>
+                        <Border Grid.Column="2"
+                                MinWidth="42"
+                                Height="24"
+                                Padding="6,0"
+                                VerticalAlignment="Center"
+                                CornerRadius="4"
+                                BorderBrush="{DynamicResource HomeBorderBrush}"
+                                BorderThickness="1">
+                            <TextBlock Text="Ctrl+O"
+                                       FontSize="10"
+                                       VerticalAlignment="Center"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        </Border>
+                    </Grid>
+                </Button>
+
+                <TextBlock Margin="0,10,0,0"
+                           Text="or drop a folder anywhere to open it"
+                           FontSize="12"
                            TextAlignment="Center"
-                           Foreground="{DynamicResource EditorMutedForegroundBrush}" />
-                <Button Content="Create Factory"
-                        HorizontalContentAlignment="Center"
-                        Click="OnCreateFactoryClick" />
-                <Button Content="Open Folder"
-                        HorizontalContentAlignment="Center"
-                        Click="OnOpenFactoryClick" />
+                           Foreground="{DynamicResource HomeMutedForegroundBrush}" />
             </StackPanel>
 
-            <ContentControl x:Name="CreateFactoryHost" IsVisible="False" />
+            <Border Grid.Column="2"
+                    Background="{DynamicResource HomeBorderBrush}" />
+
+            <StackPanel Grid.Column="4" Spacing="8">
+                <StackPanel Margin="0,2,0,8" Orientation="Horizontal" Spacing="8">
+                    <Grid Width="15" Height="15">
+                        <Ellipse Width="13"
+                                 Height="13"
+                                 Stroke="{DynamicResource HomeMutedForegroundBrush}"
+                                 StrokeThickness="1.3" />
+                        <Path Data="M7.5,3.5 L7.5,7.5 L10.5,9"
+                              Stroke="{DynamicResource HomeMutedForegroundBrush}"
+                              StrokeThickness="1.3" />
+                    </Grid>
+                    <TextBlock Text="RECENT"
+                               FontSize="12"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                </StackPanel>
+
+                <TextBlock x:Name="EmptyRecentsText"
+                           Margin="8,20,0,0"
+                           Text="No recent factories"
+                           Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+
+                <ScrollViewer MaxHeight="300"
+                              HorizontalContentAlignment="Stretch"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="RecentFactoriesList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="views:RecentFactoryItem">
+                            <Grid Width="335"
+                                  Classes="recent-item"
+                                  PointerEntered="OnRecentItemPointerEntered"
+                                  PointerExited="OnRecentItemPointerExited"
+                                  ColumnDefinitions="*">
+                                <Button Classes="recent-row"
+                                        HorizontalAlignment="Stretch"
+                                        Tag="{Binding}"
+                                        IsEnabled="{Binding IsAvailable}"
+                                        ToolTip.Tip="{Binding UnavailableReason}"
+                                        Click="OnRecentFactoryClick">
+                                    <Grid ColumnDefinitions="36,*,Auto">
+                                        <Border Width="32"
+                                                 Height="32"
+                                                 Classes="recent-icon"
+                                                 CornerRadius="6"
+                                                 Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                                            <PathIcon Width="17"
+                                                      Height="17"
+                                                      Classes="recent-folder-icon"
+                                                      Foreground="{DynamicResource HomeMutedForegroundBrush}"
+                                                      Data="M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M5,10 L19,10 L17,17 L5,17 Z" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="8,0,8,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                                            <TextBlock Text="{Binding Path}"
+                                                       FontSize="11"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                            <TextBlock Text="{Binding UnavailableReason}"
+                                                       IsVisible="{Binding IsUnavailable}"
+                                                       FontSize="11"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="2"
+                                                   Classes="recent-time"
+                                                   Text="{Binding LastOpened}"
+                                                   FontSize="11"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                    </Grid>
+                                </Button>
+                                <Button Classes="forget-recent"
+                                         Tag="{Binding}"
+                                         HorizontalAlignment="Right"
+                                         VerticalAlignment="Center"
+                                         Margin="0,0,8,0"
+                                         Click="OnForgetRecentFactoryClick">
+                                    <Path Width="10"
+                                          Height="10"
+                                          Data="M1,1 L9,9 M9,1 L1,9"
+                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                          StrokeThickness="1.3" />
+                                </Button>
+                            </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </StackPanel>
         </Grid>
-    </Border>
+
+        <ScrollViewer x:Name="CreateFactoryHost"
+                      Margin="24"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center"
+                      IsVisible="False" />
+    </Grid>
 </UserControl>

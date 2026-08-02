@@ -1,49 +1,181 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="FactoryPlanner.UI.Controls.CreateFactoryPanel">
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
-        <TextBlock Text="Create Factory"
-                   FontSize="24"
-                   FontWeight="SemiBold" />
+    <UserControl.Styles>
+        <Style Selector="TextBox.factory-field, ComboBox.factory-field">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Background" Value="{DynamicResource HomeFieldBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="Button.factory-button">
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Padding" Value="14,0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.factory-button.secondary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.factory-button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.factory-button.secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeSurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.factory-button.primary">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.factory-button.primary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.factory-button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.factory-button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
 
-        <TextBlock Grid.Row="1" Margin="0,8,0,0" Text="Factory folder" FontWeight="SemiBold" />
-        <TextBlock x:Name="FolderPathText"
-                   Grid.Row="2"
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource EditorMutedForegroundBrush}" />
+    <Grid Width="448" RowDefinitions="Auto,Auto" RowSpacing="22">
+        <Grid ColumnDefinitions="42,*">
+            <Border Width="42"
+                    Height="42"
+                    CornerRadius="10"
+                    Background="{DynamicResource HomeAccentSoftBrush}"
+                    BorderBrush="{DynamicResource HomeAccentBorderBrush}"
+                    BorderThickness="1">
+                <PathIcon Width="21"
+                          Height="21"
+                          Foreground="{DynamicResource HomeAccentBrush}"
+                          Data="M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M7,3 L13,3 L15,6 L7,6 Z M11,11 L13,11 L13,14 L16,14 L16,16 L13,16 L13,19 L11,19 L11,16 L8,16 L8,14 L11,14 Z" />
+            </Border>
+            <TextBlock Grid.Column="1"
+                       Margin="12,0,0,0"
+                       Text="Create Factory"
+                       FontSize="24"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"
+                       Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+        </Grid>
 
-        <TextBlock Grid.Row="3" Margin="0,8,0,0" Text="Factory name" FontWeight="SemiBold" />
-        <TextBox x:Name="FactoryNameInput" Grid.Row="4" />
+        <Border Grid.Row="1"
+                Padding="24"
+                CornerRadius="10"
+                Background="{DynamicResource HomeSurfaceBrush}"
+                BorderBrush="{DynamicResource HomeBorderBrush}"
+                BorderThickness="1">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Text="Factory folder"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                <Border Grid.Row="1"
+                        MinHeight="36"
+                        Padding="12,8"
+                        CornerRadius="6"
+                        Background="{DynamicResource HomeFieldBackgroundBrush}"
+                        BorderBrush="{DynamicResource HomeBorderBrush}"
+                        BorderThickness="1">
+                    <TextBlock x:Name="FolderPathText"
+                               FontFamily="monospace"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                </Border>
 
-        <StackPanel Grid.Row="5" Margin="0,8,0,0" Spacing="8">
-            <TextBlock Text="Game" FontWeight="SemiBold" />
-            <ComboBox x:Name="GameInput"
-                      HorizontalAlignment="Stretch"
-                      SelectionChanged="OnGameSelectionChanged" />
+                <TextBlock Grid.Row="2"
+                           Margin="0,10,0,0"
+                           Text="Factory name"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                <TextBox x:Name="FactoryNameInput"
+                         Grid.Row="3"
+                         Classes="factory-field"
+                         PlaceholderText="My New Factory" />
 
-            <TextBlock Text="Version" FontWeight="SemiBold" />
-            <ComboBox x:Name="VersionInput"
-                      HorizontalAlignment="Stretch"
-                      IsEnabled="False"
-                      SelectionChanged="OnVersionSelectionChanged" />
+                <Grid Grid.Row="4" Margin="0,10,0,0" ColumnDefinitions="*,*" ColumnSpacing="14">
+                    <TextBlock Text="Game"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                    <TextBlock Grid.Column="1"
+                               Text="Version"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                </Grid>
+                <Grid Grid.Row="5" ColumnDefinitions="*,*" ColumnSpacing="14">
+                    <ComboBox x:Name="GameInput"
+                              Classes="factory-field"
+                              PlaceholderText="Select game"
+                              HorizontalAlignment="Stretch"
+                              SelectionChanged="OnGameSelectionChanged" />
+                    <ComboBox x:Name="VersionInput"
+                              Grid.Column="1"
+                              Classes="factory-field"
+                              PlaceholderText="Select version"
+                              HorizontalAlignment="Stretch"
+                              IsEnabled="False"
+                              SelectionChanged="OnVersionSelectionChanged" />
+                </Grid>
 
-            <TextBlock Text="Variant" FontWeight="SemiBold" />
-            <ComboBox x:Name="VariantInput"
-                      HorizontalAlignment="Stretch"
-                      IsEnabled="False" />
+                <StackPanel Grid.Row="6" Margin="0,10,0,0" Spacing="8">
+                    <TextBlock Text="Variant"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                    <ComboBox x:Name="VariantInput"
+                              Classes="factory-field"
+                              PlaceholderText="Select a version first"
+                              HorizontalAlignment="Stretch"
+                              IsEnabled="False" />
+                    <TextBlock x:Name="ValidationText"
+                               IsVisible="False"
+                               FontSize="12"
+                               Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
+                </StackPanel>
 
-            <TextBlock x:Name="ValidationText"
-                       IsVisible="False"
-                       Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}" />
-        </StackPanel>
-
-        <StackPanel Grid.Row="6"
-                    Margin="0,16,0,0"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Spacing="8">
-            <Button Content="Cancel" Click="OnCancelClick" />
-            <Button Content="Create" IsDefault="True" Click="OnCreateClick" />
-        </StackPanel>
+                <StackPanel Grid.Row="7"
+                            Margin="0,18,0,0"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            Spacing="8">
+                    <Button Classes="factory-button secondary"
+                            MinWidth="78"
+                            Content="Cancel"
+                            Click="OnCancelClick" />
+                    <Button Classes="factory-button primary"
+                            MinWidth="132"
+                            IsDefault="True"
+                            Click="OnCreateClick">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <PathIcon Width="15"
+                                      Height="15"
+                                      Foreground="White"
+                                      Data="M4,3 L11,3 L13,5 L20,5 L20,18 L4,18 Z M11,8 L13,8 L13,11 L16,11 L16,13 L13,13 L13,16 L11,16 L11,13 L8,13 L8,11 L11,11 Z" />
+                            <TextBlock Text="Create Factory" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

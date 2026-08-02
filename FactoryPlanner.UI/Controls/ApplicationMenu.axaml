@@ -1,7 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="FactoryPlanner.UI.Controls.ApplicationMenu">
-    <Menu>
+    <Menu Background="Transparent">
         <MenuItem Header="_File">
             <MenuItem x:Name="SaveMenuItem"
                       Header="_Save"

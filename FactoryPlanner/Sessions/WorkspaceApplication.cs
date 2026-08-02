@@ -4,6 +4,12 @@ using FactoryPlanner.Services;
 
 namespace FactoryPlanner.Sessions;
 
+public abstract record FactoryLocationInspection;
+
+public sealed record AvailableFactoryLocation(string Name) : FactoryLocationInspection;
+
+public sealed record UnavailableFactoryLocation(string Reason) : FactoryLocationInspection;
+
 public sealed class WorkspaceApplication {
     private readonly GameCatalog _gameCatalog;
 
@@ -17,9 +23,27 @@ public sealed class WorkspaceApplication {
         new WorkspaceRepository(path, _gameCatalog).ValidateCreateLocation();
     }
 
+    public FactoryLocationInspection InspectFactory(string path) {
+        if (!Directory.Exists(path)) {
+            return new UnavailableFactoryLocation("The factory folder is missing.");
+        }
+
+        try {
+            var manifest = new WorkspaceRepository(path, _gameCatalog).LoadManifest();
+
+            return new AvailableFactoryLocation(manifest.Workspace.Name);
+        } catch (FileNotFoundException) {
+            return new UnavailableFactoryLocation("The factory manifest is missing.");
+        } catch (Exception exception) when (IsInspectionFailure(exception)) {
+            return new UnavailableFactoryLocation(exception.Message);
+        }
+    }
+
     public WorkspaceSession CreateFactory(string path, string name, GameReference game) {
         if (!_gameCatalog.Supports(game)) {
-            throw new NotSupportedException("The selected game context is not supported.");
+            throw new NotSupportedException(
+                $"Game {game.GameId}/{game.VersionId}/{game.VariantId} is not supported."
+            );
         }
 
         var repository = new WorkspaceRepository(path, _gameCatalog);
@@ -61,5 +85,14 @@ public sealed class WorkspaceApplication {
         }
 
         ActiveWorkspace = null;
+    }
+
+    private static bool IsInspectionFailure(Exception exception) {
+        return exception is IOException
+            or UnauthorizedAccessException
+            or System.Text.Json.JsonException
+            or InvalidDataException
+            or NotSupportedException
+            or ArgumentException;
     }
 }

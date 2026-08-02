@@ -58,6 +58,20 @@
                     <SolidColorBrush x:Key="NodeGroupGrayBorderBrush" Color="#A06B7280" />
                     <SolidColorBrush x:Key="NodeGroupNameForegroundBrush" Color="#172033" />
                     <SolidColorBrush x:Key="EditorTargetBorderBrush" Color="#D97706" />
+                    <SolidColorBrush x:Key="HomeBackgroundBrush" Color="#F6F7F9" />
+                    <SolidColorBrush x:Key="HomeSurfaceBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="HomeSurfaceRaisedBrush" Color="#EDF0F4" />
+                    <SolidColorBrush x:Key="HomeSurfaceHoverBrush" Color="#E9EDF3" />
+                    <SolidColorBrush x:Key="HomeFieldBackgroundBrush" Color="#FAFBFC" />
+                    <SolidColorBrush x:Key="HomeBorderBrush" Color="#D7DCE4" />
+                    <SolidColorBrush x:Key="HomeStrongForegroundBrush" Color="#181B21" />
+                    <SolidColorBrush x:Key="HomeMutedForegroundBrush" Color="#687180" />
+                    <SolidColorBrush x:Key="HomeUnavailableForegroundBrush" Color="#B42318" />
+                    <SolidColorBrush x:Key="HomeAccentBrush" Color="#087BFF" />
+                    <SolidColorBrush x:Key="HomeAccentHoverBrush" Color="#0A76F0" />
+                    <SolidColorBrush x:Key="HomeAccentSoftBrush" Color="#E2F0FF" />
+                    <SolidColorBrush x:Key="HomeAccentBorderBrush" Color="#8FC4FF" />
+                    <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#F4F5F7" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#2B2B2B" />
@@ -109,6 +123,20 @@
                     <SolidColorBrush x:Key="NodeGroupGrayBorderBrush" Color="#B09CA3AF" />
                     <SolidColorBrush x:Key="NodeGroupNameForegroundBrush" Color="#F4F6F8" />
                     <SolidColorBrush x:Key="EditorTargetBorderBrush" Color="#FBBF24" />
+                    <SolidColorBrush x:Key="HomeBackgroundBrush" Color="#161719" />
+                    <SolidColorBrush x:Key="HomeSurfaceBrush" Color="#1C1D20" />
+                    <SolidColorBrush x:Key="HomeSurfaceRaisedBrush" Color="#26272B" />
+                    <SolidColorBrush x:Key="HomeSurfaceHoverBrush" Color="#24262A" />
+                    <SolidColorBrush x:Key="HomeFieldBackgroundBrush" Color="#202125" />
+                    <SolidColorBrush x:Key="HomeBorderBrush" Color="#32343A" />
+                    <SolidColorBrush x:Key="HomeStrongForegroundBrush" Color="#F4F4F5" />
+                    <SolidColorBrush x:Key="HomeMutedForegroundBrush" Color="#92959D" />
+                    <SolidColorBrush x:Key="HomeUnavailableForegroundBrush" Color="#FF9C94" />
+                    <SolidColorBrush x:Key="HomeAccentBrush" Color="#087BFF" />
+                    <SolidColorBrush x:Key="HomeAccentHoverBrush" Color="#1181FF" />
+                    <SolidColorBrush x:Key="HomeAccentSoftBrush" Color="#172D47" />
+                    <SolidColorBrush x:Key="HomeAccentBorderBrush" Color="#245A91" />
+                    <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#121315" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>

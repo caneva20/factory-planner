@@ -24,14 +24,7 @@ public sealed class WorkspaceRepository {
     }
 
     public WorkspaceLoadResult Load() {
-        var manifestJson = File.ReadAllText(Path.Combine(RootPath, ManifestFileName));
-        var manifest = WorkspaceManifestSerializer.Deserialize(manifestJson);
-
-        if (!_gameCatalog.Supports(manifest.Workspace.Game)) {
-            throw new NotSupportedException(
-                $"Factory game context '{FormatGame(manifest.Workspace.Game)}' is not supported."
-            );
-        }
+        var manifest = LoadManifest();
 
         var activePlans = manifest.Workspace.ReferencedPlanIds
             .Select(planId => LoadPlan(planId, manifest.Workspace.Game))
@@ -48,6 +41,19 @@ public sealed class WorkspaceRepository {
             ActivePlans = activePlans,
             TrashedPlans = LoadTrash(manifest.Workspace.Game)
         };
+    }
+
+    public WorkspaceManifestState LoadManifest() {
+        var manifestJson = File.ReadAllText(Path.Combine(RootPath, ManifestFileName));
+        var manifest = WorkspaceManifestSerializer.Deserialize(manifestJson);
+
+        if (!_gameCatalog.Supports(manifest.Workspace.Game)) {
+            throw new NotSupportedException(
+                $"Game {FormatGame(manifest.Workspace.Game)} is not supported."
+            );
+        }
+
+        return manifest;
     }
 
     public void Create(FactoryWorkspace workspace) {
@@ -138,7 +144,7 @@ public sealed class WorkspaceRepository {
 
             if (!_gameCatalog.Supports(plan.Game)) {
                 throw new NotSupportedException(
-                    $"Plan game context '{FormatGame(plan.Game)}' is not supported."
+                    $"Game {FormatGame(plan.Game)} is not supported."
                 );
             }
 

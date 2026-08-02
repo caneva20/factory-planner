@@ -7,12 +7,90 @@
         Height="720"
         MinWidth="720"
         MinHeight="480"
+        WindowDecorations="BorderOnly"
         Icon="/Assets/avalonia-logo.ico"
         Title="Factory Planner">
-    <Grid RowDefinitions="Auto,*">
-        <controls:ApplicationMenu x:Name="MainMenu" />
+    <Grid RowDefinitions="32,36,*" Background="{DynamicResource HomeBackgroundBrush}">
+        <Border Grid.Row="0"
+                Background="{DynamicResource ChromeBackgroundBrush}"
+                PointerPressed="OnTitleBarPointerPressed"
+                DoubleTapped="OnTitleBarDoubleTapped">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Width="18"
+                        Height="18"
+                        Margin="8,0,0,0"
+                        CornerRadius="5"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource HomeAccentSoftBrush}"
+                        BorderBrush="{DynamicResource HomeAccentBorderBrush}"
+                        BorderThickness="1">
+                    <Ellipse Width="9"
+                             Height="9"
+                             Stroke="{DynamicResource HomeAccentBrush}"
+                             StrokeThickness="1.5" />
+                </Border>
 
-        <Grid Grid.Row="1">
+                <TextBlock Grid.Column="1"
+                           Text="Factory Planner"
+                           FontSize="12"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Width="46"
+                            Height="32"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip.Tip="Minimize"
+                            Click="OnMinimizeClick">
+                        <Border Width="10"
+                                Height="1"
+                                Background="{DynamicResource HomeMutedForegroundBrush}" />
+                    </Button>
+                    <Button Width="46"
+                            Height="32"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip.Tip="Maximize"
+                            Click="OnMaximizeClick">
+                        <Border Width="10"
+                                Height="10"
+                                BorderBrush="{DynamicResource HomeMutedForegroundBrush}"
+                                BorderThickness="1" />
+                    </Button>
+                    <Button Width="46"
+                            Height="32"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            ToolTip.Tip="Close"
+                            Click="OnCloseClick">
+                        <Grid Width="12" Height="12">
+                            <Border Width="12"
+                                    Height="1"
+                                    Background="{DynamicResource HomeMutedForegroundBrush}"
+                                    RenderTransform="rotate(45deg)" />
+                            <Border Width="12"
+                                    Height="1"
+                                    Background="{DynamicResource HomeMutedForegroundBrush}"
+                                    RenderTransform="rotate(-45deg)" />
+                        </Grid>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource ChromeBackgroundBrush}"
+                BorderBrush="{DynamicResource HomeBorderBrush}"
+                BorderThickness="0,0,0,1">
+            <controls:ApplicationMenu x:Name="MainMenu" />
+        </Border>
+
+        <Grid Grid.Row="2">
             <views:HomeView x:Name="HomeScreen" />
             <views:WorkspaceView x:Name="WorkspaceScreen" IsVisible="False" />
         </Grid>

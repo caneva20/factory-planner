@@ -1,4 +1,8 @@
+using Avalonia;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
 using System;
@@ -27,10 +31,11 @@ public partial class MainWindow : Window {
         ConfigureMenu();
 
         Closing += OnWindowClosing;
+        KeyDown += OnKeyDown;
     }
 
     private void ConfigureScreens() {
-        HomeScreen.Configure(_workspaceApplication);
+        HomeScreen.Configure(_workspaceApplication, _settingsService);
         HomeScreen.WorkspaceOpened += ShowActiveWorkspace;
         WorkspaceScreen.Configure(_settingsService);
         WorkspaceScreen.SaveStateChanged += MainMenu.SetSaveState;
@@ -62,6 +67,58 @@ public partial class MainWindow : Window {
         HomeScreen.IsVisible = false;
         WorkspaceScreen.IsVisible = true;
         WorkspaceScreen.LoadWorkspace(workspace);
+    }
+
+    private async void OnKeyDown(object? sender, KeyEventArgs e) {
+        if (!HomeScreen.IsVisible || e.KeyModifiers != KeyModifiers.Control) {
+            return;
+        }
+
+        switch (e.Key) {
+            case Key.N:
+                e.Handled = true;
+                await HomeScreen.BeginCreateFactory();
+                break;
+            case Key.O:
+                e.Handled = true;
+                await HomeScreen.BeginOpenFactory();
+                break;
+        }
+    }
+
+    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e) {
+        if (!IsWindowButton(e.Source) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) {
+            BeginMoveDrag(e);
+        }
+    }
+
+    private void OnTitleBarDoubleTapped(object? sender, TappedEventArgs e) {
+        if (!IsWindowButton(e.Source)) {
+            ToggleMaximized();
+        }
+    }
+
+    private void OnMinimizeClick(object? sender, RoutedEventArgs e) {
+        WindowState = WindowState.Minimized;
+    }
+
+    private void OnMaximizeClick(object? sender, RoutedEventArgs e) {
+        ToggleMaximized();
+    }
+
+    private void OnCloseClick(object? sender, RoutedEventArgs e) {
+        Close();
+    }
+
+    private void ToggleMaximized() {
+        WindowState = WindowState == WindowState.Maximized
+            ? WindowState.Normal
+            : WindowState.Maximized;
+    }
+
+    private static bool IsWindowButton(object? source) {
+        return source is Visual visual
+            && (visual is Button || visual.FindAncestorOfType<Button>() != null);
     }
 
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e) {

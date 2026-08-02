@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
@@ -85,8 +86,31 @@ public sealed class SettingsService {
 
     public AutosaveOptions AutosaveOptions => new(AutosaveEnabled, AutosaveIntervalMinutes);
 
+    public IReadOnlyList<RecentFactory> RecentFactories => _settings.RecentFactories;
+
     public SettingsService() {
         _settings = Load();
+    }
+
+    public void RecordRecentFactory(string path, string name) {
+        _settings = _settings with {
+            RecentFactories = RecentFactoryHistory.Record(
+                _settings.RecentFactories,
+                path,
+                name,
+                DateTimeOffset.UtcNow
+            )
+        };
+
+        Save();
+    }
+
+    public void ForgetRecentFactory(string path) {
+        _settings = _settings with {
+            RecentFactories = RecentFactoryHistory.Forget(_settings.RecentFactories, path)
+        };
+
+        Save();
     }
 
     private SettingsData Load() {
@@ -99,13 +123,21 @@ public sealed class SettingsService {
                 File.ReadAllText(SettingsPath)
             );
 
-            return settings != null
-                && Enum.IsDefined(settings.Appearance)
-                && Enum.IsDefined(settings.ConnectionStyle)
-                && settings.AutosaveIntervalMinutes > 0
-                    ? settings
-                    : new SettingsData();
-        } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException) {
+            if (settings == null
+                || !Enum.IsDefined(settings.Appearance)
+                || !Enum.IsDefined(settings.ConnectionStyle)
+                || settings.AutosaveIntervalMinutes <= 0
+               ) {
+                return new SettingsData();
+            }
+
+            return settings with {
+                RecentFactories = RecentFactoryHistory.Normalize(settings.RecentFactories)
+            };
+        } catch (Exception exception) when (exception is IOException
+                                                or UnauthorizedAccessException
+                                                or JsonException
+                                                or ArgumentException) {
             Trace.TraceWarning("Unable to load settings: {0}", exception.Message);
 
             return new SettingsData();
@@ -121,10 +153,11 @@ public sealed class SettingsService {
         }
     }
 
-    private sealed record SettingsData(
-        AppearanceMode Appearance = AppearanceMode.Auto,
-        ConnectionStyle ConnectionStyle = ConnectionStyle.Orthogonal,
-        bool AutosaveEnabled = true,
-        int AutosaveIntervalMinutes = AutosaveOptions.DefaultIntervalMinutes
-    );
+    private sealed record SettingsData {
+        public AppearanceMode Appearance { get; init; } = AppearanceMode.Auto;
+        public ConnectionStyle ConnectionStyle { get; init; } = ConnectionStyle.Orthogonal;
+        public bool AutosaveEnabled { get; init; } = true;
+        public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
+        public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];
+    }
 }
