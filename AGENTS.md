@@ -12,3 +12,8 @@
 - Make required model state non-nullable and use `required` where callers or deserializers must supply it.
 - Reserve nullable references for values that the domain permits to be absent.
 - Default optional collections to empty instead of making them nullable.
+
+## UI Architecture
+
+- Prefer CommunityToolkit.Mvvm for presentation state and commands when it reduces code-behind.
+- Keep Avalonia styled or direct properties for reusable control APIs. Do not add view models that only mirror static control content.
