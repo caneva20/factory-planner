@@ -1,29 +1,23 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
+             x:DataType="viewModels:WorkspaceViewModel"
              x:Class="FactoryPlanner.UI.Views.WorkspaceView">
     <Grid ColumnDefinitions="Auto,*">
         <controls:WorkspaceSidebar x:Name="Sidebar" />
 
         <Grid Grid.Column="1" RowDefinitions="Auto,*">
-            <Border x:Name="MismatchBanner"
-                    IsVisible="False"
-                    Padding="12,7"
-                    Background="{DynamicResource WorkspaceWarningBackgroundBrush}"
-                    BorderBrush="{DynamicResource HomeBorderBrush}"
-                    BorderThickness="0,0,0,1">
-                <TextBlock x:Name="MismatchBannerText"
-                           FontSize="11"
-                           Foreground="{DynamicResource WorkspaceWarningForegroundBrush}"
-                           TextWrapping="Wrap" />
-            </Border>
+            <controls:InlineNotice Classes="banner"
+                                   IsVisible="{Binding IsMismatch}"
+                                   Message="{Binding MismatchMessage}" />
 
             <Grid Grid.Row="1" Background="{DynamicResource EditorBackgroundBrush}">
                 <ContentControl x:Name="EditorHost" />
-                <controls:EmptyState x:Name="EmptyPlanPanel"
-                                     Width="320"
+                <controls:EmptyState Width="320"
                                      HorizontalAlignment="Center"
                                      VerticalAlignment="Center"
+                                     IsVisible="{Binding IsPlanEmpty}"
                                      Title="No plan selected"
                                      Description="Create or select a plan from the sidebar." />
             </Grid>

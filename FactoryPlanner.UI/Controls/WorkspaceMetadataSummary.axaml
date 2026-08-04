@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
              x:DataType="viewModels:WorkspaceMetadataSummaryViewModel"
              x:Class="FactoryPlanner.UI.Controls.WorkspaceMetadataSummary">
@@ -36,16 +37,7 @@
         <TextBlock FontSize="12"
                    Text="{Binding VariantName}"
                    TextWrapping="Wrap" />
-        <Border IsVisible="{Binding ShowMismatch}"
-                Padding="9"
-                CornerRadius="5"
-                Background="{DynamicResource WorkspaceWarningBackgroundBrush}"
-                BorderBrush="{DynamicResource HomeBorderBrush}"
-                BorderThickness="1">
-            <TextBlock Text="This plan uses a different factory version or variant."
-                       FontSize="10"
-                       TextWrapping="Wrap"
-                       Foreground="{DynamicResource WorkspaceWarningForegroundBrush}" />
-        </Border>
+        <controls:InlineNotice IsVisible="{Binding ShowMismatch}"
+                               Message="This plan uses a different factory version or variant." />
     </StackPanel>
 </UserControl>

@@ -6,6 +6,7 @@ using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.ViewModels;
 using System;
 using System.Threading.Tasks;
 
@@ -19,6 +20,7 @@ public sealed record WorkspaceHeaderState(
 
 public partial class WorkspaceView : UserControl {
     private readonly DispatcherTimer _autosaveTimer = new();
+    private readonly WorkspaceViewModel _viewModel = new();
 
     private SettingsService? _settingsService;
     private WorkspaceSession? _workspace;
@@ -34,6 +36,7 @@ public partial class WorkspaceView : UserControl {
 
     public WorkspaceView() {
         InitializeComponent();
+        DataContext = _viewModel;
         _autosaveTimer.Tick += OnAutosaveTick;
         Sidebar.WorkspaceChanged += OnSidebarWorkspaceChanged;
     }
@@ -116,20 +119,21 @@ public partial class WorkspaceView : UserControl {
         Sidebar.Refresh();
 
         var selectedPlan = workspace.SelectedPlan;
-        EmptyPlanPanel.IsVisible = selectedPlan == null;
+        _viewModel.IsPlanEmpty = selectedPlan == null;
 
         var isMismatch = selectedPlan != null && workspace.IsPlanMismatched(selectedPlan.Plan);
-        MismatchBanner.IsVisible = isMismatch;
+        _viewModel.IsMismatch = isMismatch;
 
         if (isMismatch && selectedPlan != null) {
-            MismatchBannerText.Text = $"Plan uses {FormatGame(selectedPlan.Plan.Game)}. "
-                                      + $"Factory uses {FormatGame(workspace.Workspace.Game)}.";
+            _viewModel.MismatchMessage = $"Plan uses {FormatGame(selectedPlan.Plan.Game)}. "
+                + $"Factory uses {FormatGame(workspace.Workspace.Game)}.";
         }
 
         SaveStateChanged?.Invoke(
             selectedPlan is { State: not PlanSessionState.Saved },
             workspace.HasUnsavedChanges
         );
+
         HeaderStateChanged?.Invoke(new WorkspaceHeaderState(
             workspace.Workspace.Name,
             GetGameName(workspace.Workspace.Game),
@@ -197,6 +201,7 @@ public partial class WorkspaceView : UserControl {
             Refresh();
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             _autosaveTimer.Stop();
+
             await WorkspaceOperationErrors.Show(
                 this,
                 "Autosave Failed",
@@ -260,12 +265,12 @@ public partial class WorkspaceView : UserControl {
 
     private static string GetGameName(GameReference game) {
         return GameCatalog.Default.Find(game)?.GameName
-               ?? throw new InvalidOperationException("The active factory game is not supported.");
+            ?? throw new InvalidOperationException("The active factory game is not supported.");
     }
 
     private Window GetOwner() {
         return TopLevel.GetTopLevel(this) as Window
-               ?? throw new InvalidOperationException("Workspace has no owner window.");
+            ?? throw new InvalidOperationException("Workspace has no owner window.");
     }
 
     private SettingsService SettingsService => _settingsService

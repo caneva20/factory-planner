@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.InlineNotice">
+    <UserControl.Styles>
+        <Style Selector="Border.notice-surface">
+            <Setter Property="Padding" Value="9" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Background" Value="{DynamicResource WorkspaceWarningBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="TextBlock.notice-message">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource WorkspaceWarningForegroundBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice.banner Border.notice-surface">
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="controls|InlineNotice.banner TextBlock.notice-message">
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Classes="notice-surface">
+        <TextBlock Classes="notice-message"
+                   Text="{Binding Message, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
+    </Border>
+</UserControl>
