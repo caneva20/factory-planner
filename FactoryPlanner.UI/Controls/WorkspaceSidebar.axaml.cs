@@ -4,6 +4,7 @@ using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.ViewModels;
 using FactoryPlanner.UI.Views;
 using System;
 using System.Linq;
@@ -42,11 +43,17 @@ public partial class WorkspaceSidebar : UserControl {
 
     private WorkspaceSession? _workspace;
     private Activity _activity = Activity.Plans;
+    private readonly WorkspaceMetadataSummaryViewModel _factorySettings;
+    private readonly WorkspaceMetadataSummaryViewModel _planSettings;
 
     public event Action? WorkspaceChanged;
 
     public WorkspaceSidebar() {
+        _factorySettings = new WorkspaceMetadataSummaryViewModel("Rename Factory", RenameFactory);
+        _planSettings = new WorkspaceMetadataSummaryViewModel("Rename Plan", RenameSelectedPlan);
         InitializeComponent();
+        FactorySettingsSummary.DataContext = _factorySettings;
+        PlanSettingsSummary.DataContext = _planSettings;
     }
 
     public void LoadWorkspace(WorkspaceSession workspace) {
@@ -78,25 +85,25 @@ public partial class WorkspaceSidebar : UserControl {
         var factoryMetadata = GameCatalog.Default.Find(_workspace.Workspace.Game)
                               ?? throw new InvalidOperationException("The active factory game is not supported.");
 
-        FactorySettingsNameText.Text = _workspace.Workspace.Name;
-        FactorySettingsGameText.Text = factoryMetadata.GameName;
-        FactorySettingsVersionText.Text = factoryMetadata.VersionName;
-        FactorySettingsVariantText.Text = factoryMetadata.VariantName;
+        _factorySettings.DisplayName = _workspace.Workspace.Name;
+        _factorySettings.GameName = factoryMetadata.GameName;
+        _factorySettings.VersionName = factoryMetadata.VersionName;
+        _factorySettings.VariantName = factoryMetadata.VariantName;
 
         var selectedPlan = _workspace.SelectedPlan;
         EmptyPlanSettingsText.IsVisible = selectedPlan == null;
-        SelectedPlanSettings.IsVisible = selectedPlan != null;
+        PlanSettingsSummary.IsVisible = selectedPlan != null;
 
         if (selectedPlan == null) {
             return;
         }
 
         var planMetadata = GameCatalog.Default.Find(selectedPlan.Plan.Game);
-        PlanSettingsNameText.Text = selectedPlan.Plan.Name;
-        PlanSettingsGameText.Text = planMetadata?.GameName ?? selectedPlan.Plan.Game.GameId;
-        PlanSettingsVersionText.Text = planMetadata?.VersionName ?? selectedPlan.Plan.Game.VersionId;
-        PlanSettingsVariantText.Text = planMetadata?.VariantName ?? selectedPlan.Plan.Game.VariantId;
-        PlanMismatchNotice.IsVisible = Workspace.IsPlanMismatched(selectedPlan.Plan);
+        _planSettings.DisplayName = selectedPlan.Plan.Name;
+        _planSettings.GameName = planMetadata?.GameName ?? selectedPlan.Plan.Game.GameId;
+        _planSettings.VersionName = planMetadata?.VersionName ?? selectedPlan.Plan.Game.VersionId;
+        _planSettings.VariantName = planMetadata?.VariantName ?? selectedPlan.Plan.Game.VariantId;
+        _planSettings.ShowMismatch = Workspace.IsPlanMismatched(selectedPlan.Plan);
     }
 
     private PlanSidebarItem CreatePlanItem(WorkspacePlanEntry entry) {
@@ -172,6 +179,7 @@ public partial class WorkspaceSidebar : UserControl {
     private void ShowActivity(Activity activity, bool toggle = true) {
         if (toggle && _activity == activity) {
             ActivityPanel.IsVisible = !ActivityPanel.IsVisible;
+
             return;
         }
 
@@ -220,7 +228,7 @@ public partial class WorkspaceSidebar : UserControl {
         await RenamePlan(item.PlanId, item.DisplayName);
     }
 
-    private async void OnRenameSelectedPlanClick(object? sender, RoutedEventArgs e) {
+    private async Task RenameSelectedPlan() {
         if (Workspace.SelectedPlan is not { } selectedPlan) {
             return;
         }
@@ -251,6 +259,7 @@ public partial class WorkspaceSidebar : UserControl {
 
         if (plan.State is PlanSessionState.Dirty or PlanSessionState.Draft) {
             var isDraft = plan.IsDraft;
+
             var dialog = new UnsavedChangesDialog(
                 isDraft ? "Discard Draft?" : "Save Plan Before Trashing?",
                 isDraft
@@ -268,6 +277,7 @@ public partial class WorkspaceSidebar : UserControl {
 
             if (choice == null || choice == UnsavedChangesChoice.Cancel) {
                 Refresh();
+
                 return;
             }
         } else {
@@ -279,6 +289,7 @@ public partial class WorkspaceSidebar : UserControl {
 
             if (!await dialog.ShowDialog<bool>(GetOwner())) {
                 Refresh();
+
                 return;
             }
         }
@@ -320,7 +331,7 @@ public partial class WorkspaceSidebar : UserControl {
         await RunOperation("Unable to Restore Plan", () => Workspace.RestoreTrashedPlan(item.PlanId));
     }
 
-    private async void OnRenameFactoryClick(object? sender, RoutedEventArgs e) {
+    private async Task RenameFactory() {
         var currentName = Workspace.Workspace.Name;
         var dialog = new TextInputDialog("Rename Factory", "Factory name", "Rename", currentName);
         var name = await dialog.ShowDialog<string?>(GetOwner());
@@ -363,5 +374,5 @@ public partial class WorkspaceSidebar : UserControl {
     }
 
     private WorkspaceSession Workspace => _workspace
-        ?? throw new InvalidOperationException("Workspace sidebar has not been loaded.");
+                                          ?? throw new InvalidOperationException("Workspace sidebar has not been loaded.");
 }

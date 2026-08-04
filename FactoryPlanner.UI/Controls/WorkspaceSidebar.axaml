@@ -89,11 +89,6 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
         </Style>
-        <Style Selector="TextBlock.field-label">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
-        </Style>
     </UserControl.Styles>
 
     <Grid ColumnDefinitions="44,Auto">
@@ -252,16 +247,7 @@
                 <ScrollViewer x:Name="FactorySettingsPanel" IsVisible="False" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14" Spacing="10">
                         <TextBlock Margin="0,1,0,8" Text="Factory Settings" FontSize="15" FontWeight="SemiBold" />
-                        <TextBlock Classes="field-label" Text="NAME" />
-                        <TextBlock x:Name="FactorySettingsNameText" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" />
-                        <Button HorizontalAlignment="Left" Classes="compact-action" Content="Rename Factory" Click="OnRenameFactoryClick" />
-                        <Border Height="1" Margin="0,5" Background="{DynamicResource HomeBorderBrush}" />
-                        <TextBlock Classes="field-label" Text="GAME" />
-                        <TextBlock x:Name="FactorySettingsGameText" FontSize="12" TextWrapping="Wrap" />
-                        <TextBlock Classes="field-label" Text="VERSION" />
-                        <TextBlock x:Name="FactorySettingsVersionText" FontSize="12" TextWrapping="Wrap" />
-                        <TextBlock Classes="field-label" Text="VARIANT" />
-                        <TextBlock x:Name="FactorySettingsVariantText" FontSize="12" TextWrapping="Wrap" />
+                        <controls:WorkspaceMetadataSummary x:Name="FactorySettingsSummary" />
                     </StackPanel>
                 </ScrollViewer>
 
@@ -269,21 +255,8 @@
                     <StackPanel Margin="14" Spacing="10">
                         <TextBlock Margin="0,1,0,8" Text="Plan Settings" FontSize="15" FontWeight="SemiBold" />
                         <TextBlock x:Name="EmptyPlanSettingsText" Text="Select an available plan to view its settings." FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource HomeMutedForegroundBrush}" />
-                        <StackPanel x:Name="SelectedPlanSettings" IsVisible="False" Spacing="10">
-                            <TextBlock Classes="field-label" Text="NAME" />
-                            <TextBlock x:Name="PlanSettingsNameText" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" />
-                            <Button HorizontalAlignment="Left" Classes="compact-action" Content="Rename Plan" Click="OnRenameSelectedPlanClick" />
-                            <Border Height="1" Margin="0,5" Background="{DynamicResource HomeBorderBrush}" />
-                            <TextBlock Classes="field-label" Text="GAME" />
-                            <TextBlock x:Name="PlanSettingsGameText" FontSize="12" TextWrapping="Wrap" />
-                            <TextBlock Classes="field-label" Text="VERSION" />
-                            <TextBlock x:Name="PlanSettingsVersionText" FontSize="12" TextWrapping="Wrap" />
-                            <TextBlock Classes="field-label" Text="VARIANT" />
-                            <TextBlock x:Name="PlanSettingsVariantText" FontSize="12" TextWrapping="Wrap" />
-                            <Border x:Name="PlanMismatchNotice" IsVisible="False" Padding="9" CornerRadius="5" Background="{DynamicResource WorkspaceWarningBackgroundBrush}" BorderBrush="{DynamicResource HomeBorderBrush}" BorderThickness="1">
-                                <TextBlock Text="This plan uses a different factory version or variant." FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource WorkspaceWarningForegroundBrush}" />
-                            </Border>
-                        </StackPanel>
+                        <controls:WorkspaceMetadataSummary x:Name="PlanSettingsSummary"
+                                                           IsVisible="False" />
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
