@@ -39,6 +39,20 @@ public sealed class WorkspaceSessionTests : IDisposable {
     }
 
     [Fact]
+    public void PlanMismatchComparesVersionAndVariantAgainstTheFactory() {
+        var matching = CreatePlan("Matching", "Content");
+        var mismatched = new Plan(
+            Guid.NewGuid(),
+            "Mismatched",
+            new GameReference("sample-game", "2.0", "standard")
+        );
+        var (_, session) = CreateSession(matching, mismatched);
+
+        Assert.False(session.IsPlanMismatched(matching));
+        Assert.True(session.IsPlanMismatched(mismatched));
+    }
+
+    [Fact]
     public void SaveSelectedAndSaveAllPersistDraftsAndDirtyPlans() {
         var first = CreatePlan("First", "First node");
         var second = CreatePlan("Second", "Second node");

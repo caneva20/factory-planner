@@ -1,7 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
-             x:Class="FactoryPlanner.UI.Controls.PlanEditor">
+             x:Class="FactoryPlanner.UI.Controls.PlanEditor"
+             Focusable="True">
     <Grid>
         <controls:GridCanvas x:Name="NodeViewport"
                              BackgroundBrush="{DynamicResource EditorBackgroundBrush}"

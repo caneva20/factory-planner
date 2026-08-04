@@ -1,47 +1,41 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              x:Class="FactoryPlanner.UI.Views.WorkspaceView">
-    <Grid RowDefinitions="Auto,*">
-        <Border Padding="16,10"
-                BorderBrush="{DynamicResource NodeBorderBrush}"
-                BorderThickness="0,0,0,1">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <Button Padding="10,5"
-                        Margin="0,0,12,0"
-                        VerticalAlignment="Center"
-                        Content="Home"
-                        Click="OnHomeClick" />
-                <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock x:Name="FactoryNameText"
-                               FontSize="16"
-                               FontWeight="SemiBold" />
-                    <TextBlock x:Name="FactoryContextText"
+    <Grid ColumnDefinitions="Auto,*">
+        <controls:WorkspaceSidebar x:Name="Sidebar" />
+
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+            <Border x:Name="MismatchBanner"
+                    IsVisible="False"
+                    Padding="12,7"
+                    Background="{DynamicResource WorkspaceWarningBackgroundBrush}"
+                    BorderBrush="{DynamicResource HomeBorderBrush}"
+                    BorderThickness="0,0,0,1">
+                <TextBlock x:Name="MismatchBannerText"
+                           FontSize="11"
+                           Foreground="{DynamicResource WorkspaceWarningForegroundBrush}"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <Grid Grid.Row="1" Background="{DynamicResource EditorBackgroundBrush}">
+                <ContentControl x:Name="EditorHost" />
+                <StackPanel x:Name="EmptyPlanPanel"
+                            Width="320"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="7">
+                    <TextBlock Text="No plan selected"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               TextAlignment="Center" />
+                    <TextBlock Text="Create or select a plan from the sidebar."
                                FontSize="12"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
                                Foreground="{DynamicResource EditorMutedForegroundBrush}" />
                 </StackPanel>
-                <TextBlock x:Name="PlanStateText"
-                           Grid.Column="2"
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource EditorMutedForegroundBrush}" />
             </Grid>
-        </Border>
-
-        <Grid Grid.Row="1">
-            <ContentControl x:Name="EditorHost" />
-            <StackPanel x:Name="EmptyPlanPanel"
-                        Width="360"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="8">
-                <TextBlock Text="No plan selected"
-                           FontSize="22"
-                           FontWeight="SemiBold"
-                           TextAlignment="Center" />
-                <TextBlock Text="This factory does not contain a selected plan."
-                           TextWrapping="Wrap"
-                           TextAlignment="Center"
-                           Foreground="{DynamicResource EditorMutedForegroundBrush}" />
-            </StackPanel>
         </Grid>
     </Grid>
 </UserControl>

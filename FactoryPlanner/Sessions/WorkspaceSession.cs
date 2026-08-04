@@ -24,6 +24,14 @@ public sealed class WorkspaceSession {
     public Guid? SelectedPlanId { get; private set; }
     public PlanSession? SelectedPlan => FindAvailable(SelectedPlanId)?.Session;
 
+    public bool IsPlanMismatched(Guid planId) {
+        return IsPlanMismatched(GetAvailable(planId).Session.Plan);
+    }
+
+    public bool IsPlanMismatched(Plan plan) {
+        return plan.Game != Workspace.Game;
+    }
+
     public bool HasUnsavedChanges => _planEntries
         .OfType<AvailablePlanEntry>()
         .Any(entry => entry.Session.State is PlanSessionState.Dirty or PlanSessionState.Draft);

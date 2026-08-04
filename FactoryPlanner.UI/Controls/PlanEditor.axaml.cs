@@ -17,7 +17,7 @@ using static FactoryPlanner.UI.EditorConstants;
 
 namespace FactoryPlanner.UI.Controls;
 
-public partial class PlanEditor : UserControl {
+public partial class PlanEditor : UserControl, IDisposable {
     private const double GroupPadding = GridSpacing;
     private const double GroupHeaderHeight = GridSpacing;
 
@@ -133,6 +133,20 @@ public partial class PlanEditor : UserControl {
 
     public void SetViewport(FactoryPlanner.Persistence.PlanViewportState viewport) {
         NodeViewport.SetViewport(viewport.PanX, viewport.PanY, viewport.Zoom);
+    }
+
+    public void Dispose() {
+        _selectionService.SelectionChanged -= UpdateSelection;
+        _nodeGroupService.GroupAdded -= AddGroup;
+        _nodeGroupService.GroupChanged -= OnGroupChanged;
+        _nodeGroupService.GroupRemoved -= RemoveGroup;
+        _nodeService.OnNodeAdded -= OnNodeAdded;
+        _nodeService.OnNodeRemoved -= OnNodeRemoved;
+        _nodeConnectionService.OnConnectionAdded -= OnConnectionAdded;
+        _nodeConnectionService.OnConnectionRemoved -= OnConnectionRemoved;
+
+        ContentChanged = null;
+        ViewportChanged = null;
     }
 
     private void OnNodeAdded(Node node) {
@@ -341,6 +355,8 @@ public partial class PlanEditor : UserControl {
     }
 
     private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e) {
+        Focus();
+
         var pointerPoint = e.GetCurrentPoint(NodeCanvas);
 
         if (

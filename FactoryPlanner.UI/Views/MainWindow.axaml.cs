@@ -41,7 +41,7 @@ public partial class MainWindow : Window {
         HomeScreen.WorkspaceOpened += ShowActiveWorkspace;
         WorkspaceScreen.Configure(_settingsService);
         WorkspaceScreen.SaveStateChanged += MainMenu.SetSaveState;
-        WorkspaceScreen.HomeRequested += OnCloseFactoryRequested;
+        WorkspaceScreen.HeaderStateChanged += OnWorkspaceHeaderStateChanged;
     }
 
     private void ConfigureMenu() {
@@ -53,10 +53,12 @@ public partial class MainWindow : Window {
         MainMenu.SetWorkspaceOpen(false);
 
         MainMenu.AppearanceModeChanged += _appearanceService.SetMode;
+
         MainMenu.ConnectionStyleChanged += style => {
             _settingsService.ConnectionStyle = style;
             WorkspaceScreen.SetConnectionStyle(style);
         };
+
         MainMenu.ShowGridChanged += WorkspaceScreen.SetGridVisible;
         MainMenu.SnapToGridChanged += WorkspaceScreen.SetSnapToGrid;
         MainMenu.ShowPositionChanged += WorkspaceScreen.ShowPosition;
@@ -74,6 +76,8 @@ public partial class MainWindow : Window {
         WorkspaceScreen.IsVisible = true;
         WorkspaceScreen.LoadWorkspace(workspace);
         MainMenu.SetWorkspaceOpen(true);
+        HomeNavigationButton.IsEnabled = true;
+        WorkspaceContextPanel.IsVisible = true;
     }
 
     private void ShowHome() {
@@ -82,11 +86,14 @@ public partial class MainWindow : Window {
         HomeScreen.Activate();
         HomeScreen.IsVisible = true;
         MainMenu.SetWorkspaceOpen(false);
+        HomeNavigationButton.IsEnabled = false;
+        WorkspaceContextPanel.IsVisible = false;
     }
 
     private async void OnOpenFactoryRequested() {
         if (_workspaceApplication.ActiveWorkspace == null) {
             await HomeScreen.BeginOpenFactory();
+
             return;
         }
 
@@ -94,6 +101,7 @@ public partial class MainWindow : Window {
             Title = "Open Factory Folder",
             AllowMultiple = false
         });
+
         var path = folders.Count == 0 ? null : folders[0].TryGetLocalPath();
 
         if (path == null) {
@@ -123,6 +131,7 @@ public partial class MainWindow : Window {
     private async void OnCloseFactoryRequested() {
         if (_workspaceApplication.ActiveWorkspace == null) {
             ShowHome();
+
             return;
         }
 
@@ -151,26 +160,70 @@ public partial class MainWindow : Window {
     }
 
     private async void OnKeyDown(object? sender, KeyEventArgs e) {
-        if (!HomeScreen.IsVisible || e.KeyModifiers != KeyModifiers.Control) {
-            return;
-        }
-
-        switch (e.Key) {
-            case Key.N:
+        //TODO: We should add a better way to handle shortcuts
+        switch (e.Key, e.KeyModifiers) {
+            case (Key.N, KeyModifiers.Control):
                 e.Handled = true;
-                await HomeScreen.BeginCreateFactory();
+
+                if (HomeScreen.IsVisible) {
+                    await HomeScreen.BeginCreateFactory();
+                } else {
+                    await WorkspaceScreen.CreatePlan();
+                }
+
+                break;
+            case (Key.O, KeyModifiers.Control):
+                e.Handled = true;
+                OnOpenFactoryRequested();
+
+                break;
+            case (Key.S, KeyModifiers.Control):
+                e.Handled = true;
+
+                if (_workspaceApplication.ActiveWorkspace?.SelectedPlan is {
+                        State: not PlanSessionState.Saved
+                    }) {
+                    WorkspaceScreen.SaveSelectedPlan();
+                }
+
+                break;
+            case (Key.S, KeyModifiers.Control | KeyModifiers.Shift):
+                e.Handled = true;
+
+                if (_workspaceApplication.ActiveWorkspace?.HasUnsavedChanges == true) {
+                    WorkspaceScreen.SaveAll();
+                }
+
                 break;
         }
     }
 
+    private void OnHomeNavigationClick(object? sender, RoutedEventArgs e) {
+        OnCloseFactoryRequested();
+    }
+
+    private void OnWorkspaceHeaderStateChanged(WorkspaceHeaderState state) {
+        ContextBreadcrumbText.Text = $"{state.FactoryName} \u00B7 {state.GameName}";
+
+        var hasPlan = state.PlanName != null;
+        PlanBreadcrumbSeparator.IsVisible = hasPlan;
+        PlanBreadcrumbText.IsVisible = hasPlan;
+
+        if (!hasPlan) {
+            return;
+        }
+
+        PlanBreadcrumbText.Text = state.PlanName;
+    }
+
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e) {
-        if (!IsWindowButton(e.Source) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) {
+        if (!IsTitleBarInteractive(e.Source) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) {
             BeginMoveDrag(e);
         }
     }
 
     private void OnTitleBarDoubleTapped(object? sender, TappedEventArgs e) {
-        if (!IsWindowButton(e.Source)) {
+        if (!IsTitleBarInteractive(e.Source)) {
             ToggleMaximized();
         }
     }
@@ -193,9 +246,14 @@ public partial class MainWindow : Window {
             : WindowState.Maximized;
     }
 
-    private static bool IsWindowButton(object? source) {
+    private static bool IsTitleBarInteractive(object? source) {
         return source is Visual visual
-            && (visual is Button || visual.FindAncestorOfType<Button>() != null);
+               && (
+                   visual is Button or Menu or MenuItem
+                   || visual.FindAncestorOfType<Button>() != null
+                   || visual.FindAncestorOfType<Menu>() != null
+                   || visual.FindAncestorOfType<MenuItem>() != null
+               );
     }
 
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e) {
@@ -225,6 +283,7 @@ public partial class MainWindow : Window {
                 _workspaceApplication.CloseFactory(choice.Value);
             } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
                 await WorkspaceOperationErrors.Show(this, "Unable to Close Factory", exception.Message);
+
                 return;
             }
 
@@ -234,5 +293,4 @@ public partial class MainWindow : Window {
             _closePromptOpen = false;
         }
     }
-
 }

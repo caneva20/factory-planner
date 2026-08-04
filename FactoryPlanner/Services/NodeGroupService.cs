@@ -8,6 +8,7 @@ public sealed class NodeGroupService {
     private readonly List<NodeGroup> _groups;
     private readonly Dictionary<Node, NodeGroup> _groupsByNode = [];
     private int _nextGroupNumber = 1;
+    private NodeGroupColor? _lastAssignedColor;
 
     public IReadOnlyList<NodeGroup> Groups => _groups;
 
@@ -33,6 +34,10 @@ public sealed class NodeGroupService {
 
         while (existingNames.Contains($"Group {_nextGroupNumber}")) {
             _nextGroupNumber++;
+        }
+
+        if (groups.Count > 0) {
+            _lastAssignedColor = groups[^1].Color;
         }
     }
 
@@ -62,7 +67,7 @@ public sealed class NodeGroupService {
         var newGroup = new NodeGroup(
             selectedNodes,
             $"Group {_nextGroupNumber++}",
-            GroupColors[Random.Shared.Next(GroupColors.Length)]
+            NextGroupColor()
         );
 
         foreach (var node in selectedNodes) {
@@ -141,6 +146,21 @@ public sealed class NodeGroupService {
     }
 
     public NodeGroup? GetGroup(Node node) => _groupsByNode.GetValueOrDefault(node);
+
+    private NodeGroupColor NextGroupColor() {
+        var colorIndex = Random.Shared.Next(
+            GroupColors.Length - (_lastAssignedColor == null ? 0 : 1)
+        );
+
+        if (_lastAssignedColor is { } previousColor && colorIndex >= Array.IndexOf(GroupColors, previousColor)) {
+            colorIndex++;
+        }
+
+        var color = GroupColors[colorIndex];
+        _lastAssignedColor = color;
+
+        return color;
+    }
 
     private void RemoveFromCurrentGroups(IReadOnlyCollection<Node> nodes) {
         var affectedGroups = nodes

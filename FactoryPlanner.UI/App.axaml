@@ -72,6 +72,13 @@
                     <SolidColorBrush x:Key="HomeAccentSoftBrush" Color="#E2F0FF" />
                     <SolidColorBrush x:Key="HomeAccentBorderBrush" Color="#8FC4FF" />
                     <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#F4F5F7" />
+                    <SolidColorBrush x:Key="WorkspaceRailBrush" Color="#ECEEF2" />
+                    <SolidColorBrush x:Key="WorkspaceSidebarBrush" Color="#F7F8FA" />
+                    <SolidColorBrush x:Key="WorkspaceSelectedRowBrush" Color="#E8F1FF" />
+                    <SolidColorBrush x:Key="WorkspaceSelectedBorderBrush" Color="#74AAFF" />
+                    <SolidColorBrush x:Key="WorkspaceSuccessForegroundBrush" Color="#277A4A" />
+                    <SolidColorBrush x:Key="WorkspaceWarningForegroundBrush" Color="#9A5B08" />
+                    <SolidColorBrush x:Key="WorkspaceWarningBackgroundBrush" Color="#FFF0D5" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#2B2B2B" />
@@ -137,6 +144,13 @@
                     <SolidColorBrush x:Key="HomeAccentSoftBrush" Color="#172D47" />
                     <SolidColorBrush x:Key="HomeAccentBorderBrush" Color="#245A91" />
                     <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#121315" />
+                    <SolidColorBrush x:Key="WorkspaceRailBrush" Color="#202124" />
+                    <SolidColorBrush x:Key="WorkspaceSidebarBrush" Color="#252629" />
+                    <SolidColorBrush x:Key="WorkspaceSelectedRowBrush" Color="#313744" />
+                    <SolidColorBrush x:Key="WorkspaceSelectedBorderBrush" Color="#486FAD" />
+                    <SolidColorBrush x:Key="WorkspaceSuccessForegroundBrush" Color="#73D296" />
+                    <SolidColorBrush x:Key="WorkspaceWarningForegroundBrush" Color="#F2C66D" />
+                    <SolidColorBrush x:Key="WorkspaceWarningBackgroundBrush" Color="#493615" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>

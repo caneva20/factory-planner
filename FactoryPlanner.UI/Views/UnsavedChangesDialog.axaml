@@ -8,17 +8,22 @@
         WindowStartupLocation="CenterOwner"
         Title="Unsaved Factory Changes">
     <StackPanel Margin="24" Spacing="16">
-        <TextBlock Text="Save changed plans and drafts before closing?"
+        <TextBlock x:Name="PromptText"
+                   Text="Save changed plans and drafts before closing?"
                    FontSize="16"
                    FontWeight="SemiBold"
                    TextWrapping="Wrap" />
-        <TextBlock Text="Discard removes drafts and restores saved plan content."
+        <TextBlock x:Name="DetailText"
+                   Text="Discard removes drafts and restores saved plan content."
                    TextWrapping="Wrap"
                    Foreground="{DynamicResource EditorMutedForegroundBrush}" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-            <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
-            <Button Content="Discard All" Click="OnDiscardClick" />
-            <Button Content="Save All" IsDefault="True" Click="OnSaveClick" />
+            <Button x:Name="CancelButton"
+                    Content="Cancel"
+                    IsCancel="True"
+                    Click="OnCancelClick" />
+            <Button x:Name="DiscardButton" Content="Discard All" Click="OnDiscardClick" />
+            <Button x:Name="SaveButton" Content="Save All" IsDefault="True" Click="OnSaveClick" />
         </StackPanel>
     </StackPanel>
 </Window>

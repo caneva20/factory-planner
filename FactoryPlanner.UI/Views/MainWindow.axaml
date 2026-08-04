@@ -10,36 +10,84 @@
         WindowDecorations="BorderOnly"
         Icon="/Assets/avalonia-logo.ico"
         Title="Factory Planner">
-    <Grid RowDefinitions="32,36,*" Background="{DynamicResource HomeBackgroundBrush}">
-        <Border Grid.Row="0"
-                Background="{DynamicResource ChromeBackgroundBrush}"
+    <Grid RowDefinitions="44,*" Background="{DynamicResource HomeBackgroundBrush}">
+        <Border Background="{DynamicResource ChromeBackgroundBrush}"
+                BorderBrush="{DynamicResource HomeBorderBrush}"
+                BorderThickness="0,0,0,1"
                 PointerPressed="OnTitleBarPointerPressed"
                 DoubleTapped="OnTitleBarDoubleTapped">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                <Border Width="18"
-                        Height="18"
-                        Margin="8,0,0,0"
-                        CornerRadius="5"
-                        VerticalAlignment="Center"
-                        Background="{DynamicResource HomeAccentSoftBrush}"
-                        BorderBrush="{DynamicResource HomeAccentBorderBrush}"
-                        BorderThickness="1">
-                    <Ellipse Width="9"
-                             Height="9"
-                             Stroke="{DynamicResource HomeAccentBrush}"
-                             StrokeThickness="1.5" />
-                </Border>
+            <Grid ColumnDefinitions="44,156,Auto,*,Auto">
+                <Button x:Name="HomeNavigationButton"
+                        Width="44"
+                        Height="43"
+                        Padding="0"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        IsEnabled="False"
+                        ToolTip.Tip="Home"
+                        Click="OnHomeNavigationClick">
+                    <PathIcon Width="16"
+                              Height="16"
+                              Foreground="{DynamicResource HomeMutedForegroundBrush}"
+                              Data="M3,10 L12,3 L21,10 L19,10 L19,20 L14,20 L14,14 L10,14 L10,20 L5,20 L5,10 Z" />
+                </Button>
 
-                <TextBlock Grid.Column="1"
-                           Text="Factory Planner"
-                           FontSize="12"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                <StackPanel Grid.Column="1"
+                            Margin="10,0,14,0"
+                            Orientation="Horizontal"
+                            Spacing="9"
+                            VerticalAlignment="Center">
+                    <Border Width="22"
+                            Height="22"
+                            CornerRadius="11"
+                            Background="{DynamicResource HomeAccentBrush}">
+                        <Ellipse Width="8"
+                                 Height="8"
+                                 Stroke="White"
+                                 StrokeThickness="1.5" />
+                    </Border>
+                    <TextBlock Text="Factory Planner"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                </StackPanel>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal">
-                    <Button Width="46"
-                            Height="32"
+                <controls:ApplicationMenu x:Name="MainMenu"
+                                          Grid.Column="2"
+                                          VerticalAlignment="Center" />
+
+                <Grid x:Name="WorkspaceContextPanel"
+                      Grid.Column="3"
+                      Margin="18,0,12,0"
+                      ColumnDefinitions="*,Auto,Auto"
+                      IsVisible="False"
+                      VerticalAlignment="Center">
+                    <TextBlock x:Name="ContextBreadcrumbText"
+                               FontSize="11"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                    <TextBlock x:Name="PlanBreadcrumbSeparator"
+                               Grid.Column="1"
+                               Margin="8,0"
+                               Text="/"
+                               FontSize="12"
+                               IsVisible="False"
+                               Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                    <TextBlock x:Name="PlanBreadcrumbText"
+                               Grid.Column="2"
+                               MaxWidth="180"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               IsVisible="False"
+                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                </Grid>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal">
+                    <Button Width="42"
+                            Height="43"
                             Padding="0"
                             Background="Transparent"
                             BorderThickness="0"
@@ -49,8 +97,8 @@
                                 Height="1"
                                 Background="{DynamicResource HomeMutedForegroundBrush}" />
                     </Button>
-                    <Button Width="46"
-                            Height="32"
+                    <Button Width="42"
+                            Height="43"
                             Padding="0"
                             Background="Transparent"
                             BorderThickness="0"
@@ -61,8 +109,8 @@
                                 BorderBrush="{DynamicResource HomeMutedForegroundBrush}"
                                 BorderThickness="1" />
                     </Button>
-                    <Button Width="46"
-                            Height="32"
+                    <Button Width="42"
+                            Height="43"
                             Padding="0"
                             Background="Transparent"
                             BorderThickness="0"
@@ -83,14 +131,7 @@
             </Grid>
         </Border>
 
-        <Border Grid.Row="1"
-                Background="{DynamicResource ChromeBackgroundBrush}"
-                BorderBrush="{DynamicResource HomeBorderBrush}"
-                BorderThickness="0,0,0,1">
-            <controls:ApplicationMenu x:Name="MainMenu" />
-        </Border>
-
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="1">
             <views:HomeView x:Name="HomeScreen" />
             <views:WorkspaceView x:Name="WorkspaceScreen" IsVisible="False" />
         </Grid>

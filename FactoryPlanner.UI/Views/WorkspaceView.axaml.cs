@@ -1,14 +1,21 @@
 using Avalonia.Controls;
-using Avalonia.Interactivity;
 using Avalonia.Threading;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
+using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
 using System;
+using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Views;
+
+public sealed record WorkspaceHeaderState(
+    string FactoryName,
+    string GameName,
+    string? PlanName
+);
 
 public partial class WorkspaceView : UserControl {
     private readonly DispatcherTimer _autosaveTimer = new();
@@ -16,13 +23,19 @@ public partial class WorkspaceView : UserControl {
     private SettingsService? _settingsService;
     private WorkspaceSession? _workspace;
     private PlanEditor? _planEditor;
+    private PlanSession? _boundPlanSession;
+    private bool _isGridVisible = true;
+    private bool _isSnapToGrid = true;
+    private bool _showPosition = true;
+    private bool _showCells = true;
 
     public event Action<bool, bool>? SaveStateChanged;
-    public event Action? HomeRequested;
+    public event Action<WorkspaceHeaderState>? HeaderStateChanged;
 
     public WorkspaceView() {
         InitializeComponent();
         _autosaveTimer.Tick += OnAutosaveTick;
+        Sidebar.WorkspaceChanged += OnSidebarWorkspaceChanged;
     }
 
     public void Configure(SettingsService settingsService) {
@@ -31,19 +44,10 @@ public partial class WorkspaceView : UserControl {
     }
 
     public void LoadWorkspace(WorkspaceSession workspace) {
+        ReleasePlanEditor();
         _workspace = workspace;
-        FactoryNameText.Text = workspace.Workspace.Name;
-        FactoryContextText.Text = FormatGame(workspace.Workspace.Game);
-
-        EditorHost.Content = null;
-        _planEditor = null;
-
-        if (workspace.SelectedPlan is { } selectedPlan) {
-            _planEditor = new PlanEditor(selectedPlan, SettingsService);
-            _planEditor.ContentChanged += OnContentChanged;
-            _planEditor.ViewportChanged += OnViewportChanged;
-            EditorHost.Content = _planEditor;
-        }
+        _boundPlanSession = null;
+        Sidebar.LoadWorkspace(workspace);
 
         RestartAutosave();
         Refresh();
@@ -51,14 +55,11 @@ public partial class WorkspaceView : UserControl {
 
     public void UnloadWorkspace() {
         _autosaveTimer.Stop();
+        ReleasePlanEditor();
         _workspace = null;
-        _planEditor = null;
-        EditorHost.Content = null;
+        _boundPlanSession = null;
+        Sidebar.UnloadWorkspace();
         SaveStateChanged?.Invoke(false, false);
-    }
-
-    private void OnHomeClick(object? sender, RoutedEventArgs e) {
-        HomeRequested?.Invoke();
     }
 
     public async void SaveSelectedPlan() {
@@ -105,25 +106,58 @@ public partial class WorkspaceView : UserControl {
     }
 
     private void Refresh() {
-        var selectedPlan = _workspace?.SelectedPlan;
+        var workspace = _workspace;
+
+        if (workspace == null) {
+            return;
+        }
+
+        BindSelectedPlan();
+        Sidebar.Refresh();
+
+        var selectedPlan = workspace.SelectedPlan;
         EmptyPlanPanel.IsVisible = selectedPlan == null;
-        PlanStateText.Text = selectedPlan == null
-            ? "No selected plan"
-            : $"{selectedPlan.Plan.Name} - {selectedPlan.State}";
+
+        var isMismatch = selectedPlan != null && workspace.IsPlanMismatched(selectedPlan.Plan);
+        MismatchBanner.IsVisible = isMismatch;
+
+        if (isMismatch && selectedPlan != null) {
+            MismatchBannerText.Text = $"Plan uses {FormatGame(selectedPlan.Plan.Game)}. "
+                                      + $"Factory uses {FormatGame(workspace.Workspace.Game)}.";
+        }
 
         SaveStateChanged?.Invoke(
             selectedPlan is { State: not PlanSessionState.Saved },
-            _workspace?.HasUnsavedChanges == true
+            workspace.HasUnsavedChanges
         );
+        HeaderStateChanged?.Invoke(new WorkspaceHeaderState(
+            workspace.Workspace.Name,
+            GetGameName(workspace.Workspace.Game),
+            selectedPlan?.Plan.Name
+        ));
     }
 
-    public void SetGridVisible(bool value) => _planEditor?.SetGridVisible(value);
+    public Task CreatePlan() => Sidebar.CreatePlan();
 
-    public void SetSnapToGrid(bool value) => _planEditor?.SetSnapToGrid(value);
+    public void SetGridVisible(bool value) {
+        _isGridVisible = value;
+        _planEditor?.SetGridVisible(value);
+    }
 
-    public void ShowPosition(bool value) => _planEditor?.ShowPosition(value);
+    public void SetSnapToGrid(bool value) {
+        _isSnapToGrid = value;
+        _planEditor?.SetSnapToGrid(value);
+    }
 
-    public void ShowCells(bool value) => _planEditor?.ShowCells(value);
+    public void ShowPosition(bool value) {
+        _showPosition = value;
+        _planEditor?.ShowPosition(value);
+    }
+
+    public void ShowCells(bool value) {
+        _showCells = value;
+        _planEditor?.ShowCells(value);
+    }
 
     public void SetConnectionStyle(ConnectionStyle style) => _planEditor?.SetConnectionStyle(style);
 
@@ -131,6 +165,11 @@ public partial class WorkspaceView : UserControl {
 
     private void OnContentChanged() {
         Refresh();
+    }
+
+    private void OnSidebarWorkspaceChanged() {
+        Refresh();
+        _planEditor?.Focus();
     }
 
     private async void OnViewportChanged(double panX, double panY, double zoom) {
@@ -175,8 +214,53 @@ public partial class WorkspaceView : UserControl {
         }
     }
 
+    private void BindSelectedPlan() {
+        var selectedPlan = _workspace?.SelectedPlan;
+
+        if (ReferenceEquals(selectedPlan, _boundPlanSession)) {
+            return;
+        }
+
+        ReleasePlanEditor();
+        _boundPlanSession = selectedPlan;
+
+        if (selectedPlan == null) {
+            return;
+        }
+
+        var editor = new PlanEditor(selectedPlan, SettingsService);
+        _planEditor = editor;
+        editor.ContentChanged += OnContentChanged;
+        editor.ViewportChanged += OnViewportChanged;
+        editor.SetGridVisible(_isGridVisible);
+        editor.SetSnapToGrid(_isSnapToGrid);
+        editor.ShowPosition(_showPosition);
+        editor.ShowCells(_showCells);
+        EditorHost.Content = editor;
+        Dispatcher.UIThread.Post(() => editor.Focus());
+    }
+
+    private void ReleasePlanEditor() {
+        var editor = _planEditor;
+
+        if (editor == null) {
+            return;
+        }
+
+        editor.ContentChanged -= OnContentChanged;
+        editor.ViewportChanged -= OnViewportChanged;
+        EditorHost.Content = null;
+        editor.Dispose();
+        _planEditor = null;
+    }
+
     private static string FormatGame(GameReference game) {
         return $"{game.GameId} / {game.VersionId} / {game.VariantId}";
+    }
+
+    private static string GetGameName(GameReference game) {
+        return GameCatalog.Default.Find(game)?.GameName
+               ?? throw new InvalidOperationException("The active factory game is not supported.");
     }
 
     private Window GetOwner() {

@@ -9,6 +9,22 @@ public partial class UnsavedChangesDialog : Window {
         InitializeComponent();
     }
 
+    public UnsavedChangesDialog(
+        string title,
+        string prompt,
+        string detail,
+        string saveText,
+        string discardText,
+        bool showCancel
+    ) : this() {
+        Title = title;
+        PromptText.Text = prompt;
+        DetailText.Text = detail;
+        SaveButton.Content = saveText;
+        DiscardButton.Content = discardText;
+        CancelButton.IsVisible = showCancel;
+    }
+
     private void OnSaveClick(object? sender, RoutedEventArgs e) {
         Close(UnsavedChangesChoice.Save);
     }

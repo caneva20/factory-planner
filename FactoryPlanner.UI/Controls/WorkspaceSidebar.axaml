@@ -1,0 +1,292 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.WorkspaceSidebar">
+    <UserControl.Styles>
+        <Style Selector="Button.activity-button">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.activity-button:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.activity-button.active">
+            <Setter Property="Background" Value="{DynamicResource WorkspaceSelectedRowBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeAccentBrush}" />
+        </Style>
+        <Style Selector="Button.activity-button.active Border.activity-marker">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Button.activity-button PathIcon.activity-icon">
+            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.activity-button:pointerover PathIcon.activity-icon">
+            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.activity-button.active PathIcon.activity-icon">
+            <Setter Property="Foreground" Value="{DynamicResource HomeAccentBrush}" />
+        </Style>
+        <Style Selector="Button.new-plan">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.new-plan /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
+        </Style>
+        <Style Selector="Button.new-plan:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.plan-row">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="5" />
+        </Style>
+        <Style Selector="ToggleButton.plan-row /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.plan-row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.plan-row:checked /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource WorkspaceSelectedRowBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource WorkspaceSelectedBorderBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.plan-row:checked Border.plan-icon-well">
+            <Setter Property="Background" Value="{DynamicResource HomeAccentSoftBrush}" />
+        </Style>
+        <Style Selector="ToggleButton.plan-row:checked PathIcon.plan-icon">
+            <Setter Property="Foreground" Value="{DynamicResource HomeAccentBrush}" />
+        </Style>
+        <Style Selector="ItemsControl#PlansList > ContentPresenter">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Button.compact-action">
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="TextBlock.section-label">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="TextBlock.field-label">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="44,Auto">
+        <Border Background="{DynamicResource WorkspaceRailBrush}"
+                BorderBrush="{DynamicResource HomeBorderBrush}"
+                BorderThickness="0,0,1,0">
+            <StackPanel Margin="0,6,0,0">
+                <Button x:Name="PlansActivityButton"
+                        Classes="activity-button active"
+                        AutomationProperties.Name="Plans"
+                        ToolTip.Tip="Plans"
+                        Click="OnPlansActivityClick">
+                    <Grid Width="44" Height="44">
+                        <Border Classes="activity-marker"
+                                Width="2"
+                                Height="24"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                IsVisible="False"
+                                Background="{DynamicResource HomeAccentBrush}" />
+                        <PathIcon Classes="activity-icon"
+                                  Width="18"
+                                  Height="18"
+                                  Data="M3,4 L9,2 L15,4 L21,2 L21,19 L15,21 L9,19 L3,21 Z M8,4 L10,4 L10,18 L8,18 Z M14,5 L16,5 L16,20 L14,20 Z" />
+                    </Grid>
+                </Button>
+                <Button x:Name="TrashActivityButton"
+                        Classes="activity-button"
+                        AutomationProperties.Name="Trash"
+                        ToolTip.Tip="Trash"
+                        Click="OnTrashActivityClick">
+                    <Grid Width="44" Height="44">
+                        <Border Classes="activity-marker" Width="2" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="False" Background="{DynamicResource HomeAccentBrush}" />
+                        <PathIcon Classes="activity-icon" Width="17" Height="17" Data="M7,3 L17,3 L18,6 L22,6 L22,8 L2,8 L2,6 L6,6 Z M5,9 L19,9 L18,21 L6,21 Z M9,11 L11,11 L11,18 L9,18 Z M13,11 L15,11 L15,18 L13,18 Z" />
+                    </Grid>
+                </Button>
+                <Button x:Name="FactorySettingsActivityButton"
+                        Classes="activity-button"
+                        AutomationProperties.Name="Factory Settings"
+                        ToolTip.Tip="Factory Settings"
+                        Click="OnFactorySettingsActivityClick">
+                    <Grid Width="44" Height="44">
+                        <Border Classes="activity-marker" Width="2" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="False" Background="{DynamicResource HomeAccentBrush}" />
+                        <PathIcon Classes="activity-icon" Width="18" Height="18" Data="M3,5 L10,5 L10,3 L14,3 L14,5 L21,5 L21,7 L14,7 L14,9 L10,9 L10,7 L3,7 Z M3,11 L6,11 L6,9 L10,9 L10,11 L21,11 L21,13 L10,13 L10,15 L6,15 L6,13 L3,13 Z M3,17 L14,17 L14,15 L18,15 L18,17 L21,17 L21,19 L18,19 L18,21 L14,21 L14,19 L3,19 Z" />
+                    </Grid>
+                </Button>
+                <Button x:Name="PlanSettingsActivityButton"
+                        Classes="activity-button"
+                        AutomationProperties.Name="Plan Settings"
+                        ToolTip.Tip="Plan Settings"
+                        Click="OnPlanSettingsActivityClick">
+                    <Grid Width="44" Height="44">
+                        <Border Classes="activity-marker" Width="2" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="False" Background="{DynamicResource HomeAccentBrush}" />
+                        <PathIcon Classes="activity-icon" Width="18" Height="18" Data="M4,3 L17,3 L21,7 L21,21 L4,21 Z M16,4 L16,8 L20,8 Z M8,11 L17,11 L17,13 L8,13 Z M8,16 L17,16 L17,18 L8,18 Z" />
+                    </Grid>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="ActivityPanel"
+                 Grid.Column="1"
+                 Width="216"
+                Background="{DynamicResource WorkspaceSidebarBrush}"
+                BorderBrush="{DynamicResource HomeBorderBrush}"
+                BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid x:Name="PlansPanel" RowDefinitions="Auto,*">
+                    <Grid Margin="12,9,8,7" ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="section-label" Text="PLANS" VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Classes="new-plan"
+                                ToolTip.Tip="New plan (Ctrl+N)"
+                                Click="OnCreatePlanClick">
+                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                <TextBlock Text="+" FontSize="14" VerticalAlignment="Center" />
+                                <TextBlock Text="New Plan" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <Grid Grid.Row="1">
+                        <TextBlock x:Name="EmptyPlansText"
+                                   Margin="14,16"
+                                   Text="No plans yet"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="PlansList" Margin="6,0,6,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="controls:PlanSidebarItem">
+                                        <Grid Margin="0,1">
+                                            <ToggleButton IsVisible="{Binding IsAvailable}"
+                                                              Classes="plan-row"
+                                                              IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                              Click="OnSelectPlanClick">
+                                                    <ToggleButton.ContextMenu>
+                                                        <ContextMenu>
+                                                            <MenuItem Header="Rename" Click="OnRenamePlanClick" />
+                                                            <MenuItem Header="Move to Trash" Click="OnTrashPlanClick" />
+                                                        </ContextMenu>
+                                                    </ToggleButton.ContextMenu>
+                                                    <Grid ColumnDefinitions="24,*,Auto,Auto">
+                                                        <Border Classes="plan-icon-well" Width="22" Height="22" CornerRadius="4" Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                                                            <PathIcon Classes="plan-icon" Width="12" Height="12" Foreground="{DynamicResource HomeMutedForegroundBrush}" Data="M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z" />
+                                                        </Border>
+                                                        <TextBlock Grid.Column="1" Margin="6,0" Text="{Binding DisplayName}" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                        <Border Grid.Column="2" Width="6" Height="6" Margin="4,0" CornerRadius="3" VerticalAlignment="Center" IsVisible="{Binding IsSaved}" Background="{DynamicResource WorkspaceSuccessForegroundBrush}" ToolTip.Tip="Saved" />
+                                                        <Border Grid.Column="2" Width="6" Height="6" Margin="4,0" CornerRadius="3" VerticalAlignment="Center" IsVisible="{Binding IsDirty}" Background="{DynamicResource WorkspaceWarningForegroundBrush}" ToolTip.Tip="Dirty" />
+                                                        <Border Grid.Column="2" Width="6" Height="6" Margin="4,0" CornerRadius="3" VerticalAlignment="Center" IsVisible="{Binding IsDraft}" Background="{DynamicResource HomeAccentBrush}" ToolTip.Tip="Draft" />
+                                                        <TextBlock Grid.Column="3" Margin="3,0,0,0" Text="!" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" IsVisible="{Binding IsMismatch}" Foreground="{DynamicResource WorkspaceWarningForegroundBrush}" ToolTip.Tip="Plan game version or variant differs from the factory" />
+                                                    </Grid>
+                                                </ToggleButton>
+
+                                            <Border IsVisible="{Binding IsUnavailable}" Padding="9" CornerRadius="5" Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                                                <StackPanel Spacing="6">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <Button Classes="compact-action" Content="Retry" Click="OnRetryPlanClick" />
+                                                        <Button Classes="compact-action" Content="Remove" Click="OnRemoveReferenceClick" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+
+                <Grid x:Name="TrashPanel" IsVisible="False" RowDefinitions="Auto,*">
+                    <TextBlock Margin="14,15,14,10" Text="Trash" FontSize="15" FontWeight="SemiBold" />
+                    <Grid Grid.Row="1">
+                        <TextBlock x:Name="EmptyTrashText" Margin="14,16" Text="Trash is empty" FontSize="11" Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="TrashList" Margin="8,0,8,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="controls:TrashSidebarItem">
+                                        <Border Margin="0,1" Padding="7,6" CornerRadius="4" Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1" Classes="compact-action" MinHeight="24" Padding="7,2" Content="Restore" IsVisible="{Binding CanRestore}" Click="OnRestorePlanClick" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+
+                <ScrollViewer x:Name="FactorySettingsPanel" IsVisible="False" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="14" Spacing="10">
+                        <TextBlock Margin="0,1,0,8" Text="Factory Settings" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Classes="field-label" Text="NAME" />
+                        <TextBlock x:Name="FactorySettingsNameText" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" />
+                        <Button HorizontalAlignment="Left" Classes="compact-action" Content="Rename Factory" Click="OnRenameFactoryClick" />
+                        <Border Height="1" Margin="0,5" Background="{DynamicResource HomeBorderBrush}" />
+                        <TextBlock Classes="field-label" Text="GAME" />
+                        <TextBlock x:Name="FactorySettingsGameText" FontSize="12" TextWrapping="Wrap" />
+                        <TextBlock Classes="field-label" Text="VERSION" />
+                        <TextBlock x:Name="FactorySettingsVersionText" FontSize="12" TextWrapping="Wrap" />
+                        <TextBlock Classes="field-label" Text="VARIANT" />
+                        <TextBlock x:Name="FactorySettingsVariantText" FontSize="12" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="PlanSettingsPanel" IsVisible="False" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="14" Spacing="10">
+                        <TextBlock Margin="0,1,0,8" Text="Plan Settings" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="EmptyPlanSettingsText" Text="Select an available plan to view its settings." FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        <StackPanel x:Name="SelectedPlanSettings" IsVisible="False" Spacing="10">
+                            <TextBlock Classes="field-label" Text="NAME" />
+                            <TextBlock x:Name="PlanSettingsNameText" FontSize="13" FontWeight="Medium" TextWrapping="Wrap" />
+                            <Button HorizontalAlignment="Left" Classes="compact-action" Content="Rename Plan" Click="OnRenameSelectedPlanClick" />
+                            <Border Height="1" Margin="0,5" Background="{DynamicResource HomeBorderBrush}" />
+                            <TextBlock Classes="field-label" Text="GAME" />
+                            <TextBlock x:Name="PlanSettingsGameText" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock Classes="field-label" Text="VERSION" />
+                            <TextBlock x:Name="PlanSettingsVersionText" FontSize="12" TextWrapping="Wrap" />
+                            <TextBlock Classes="field-label" Text="VARIANT" />
+                            <TextBlock x:Name="PlanSettingsVariantText" FontSize="12" TextWrapping="Wrap" />
+                            <Border x:Name="PlanMismatchNotice" IsVisible="False" Padding="9" CornerRadius="5" Background="{DynamicResource WorkspaceWarningBackgroundBrush}" BorderBrush="{DynamicResource HomeBorderBrush}" BorderThickness="1">
+                                <TextBlock Text="This plan uses a different factory version or variant." FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource WorkspaceWarningForegroundBrush}" />
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
