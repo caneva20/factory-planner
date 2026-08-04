@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              xmlns:views="clr-namespace:FactoryPlanner.UI.Views"
              x:Class="FactoryPlanner.UI.Views.HomeView"
              Background="{DynamicResource HomeBackgroundBrush}">
@@ -214,10 +215,10 @@
                                Foreground="{DynamicResource HomeMutedForegroundBrush}" />
                 </StackPanel>
 
-                <TextBlock x:Name="EmptyRecentsText"
-                           Margin="8,20,0,0"
-                           Text="No recent factories"
-                           Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                <controls:EmptyState x:Name="EmptyRecentsText"
+                                     Classes="compact"
+                                     Margin="8,20,0,0"
+                                     Title="No recent factories" />
 
                 <ScrollViewer MaxHeight="300"
                               HorizontalContentAlignment="Stretch"

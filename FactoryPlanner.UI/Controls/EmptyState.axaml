@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.EmptyState">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.empty-state-title">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.empty-state-description">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource EditorMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="controls|EmptyState.compact StackPanel.empty-state-content">
+            <Setter Property="Spacing" Value="0" />
+        </Style>
+        <Style Selector="controls|EmptyState.compact TextBlock.empty-state-title">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="TextAlignment" Value="Left" />
+            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="controls|EmptyState.compact TextBlock.empty-state-description">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Classes="empty-state-content"
+                HorizontalAlignment="Stretch"
+                Spacing="7">
+        <TextBlock Classes="empty-state-title"
+                   Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:EmptyState}}" />
+        <TextBlock Classes="empty-state-description"
+                   Text="{Binding Description, RelativeSource={RelativeSource AncestorType=controls:EmptyState}}" />
+    </StackPanel>
+</UserControl>

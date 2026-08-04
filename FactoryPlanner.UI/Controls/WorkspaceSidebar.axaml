@@ -170,11 +170,10 @@
                     </Grid>
 
                     <Grid Grid.Row="1">
-                        <TextBlock x:Name="EmptyPlansText"
-                                   Margin="14,16"
-                                   Text="No plans yet"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        <controls:EmptyState x:Name="EmptyPlansText"
+                                             Classes="compact"
+                                             Margin="14,16"
+                                             Title="No plans yet" />
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                             <ItemsControl x:Name="PlansList" Margin="6,0,6,10">
                                 <ItemsControl.ItemTemplate>
@@ -223,7 +222,10 @@
                 <Grid x:Name="TrashPanel" IsVisible="False" RowDefinitions="Auto,*">
                     <TextBlock Margin="14,15,14,10" Text="Trash" FontSize="15" FontWeight="SemiBold" />
                     <Grid Grid.Row="1">
-                        <TextBlock x:Name="EmptyTrashText" Margin="14,16" Text="Trash is empty" FontSize="11" Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        <controls:EmptyState x:Name="EmptyTrashText"
+                                             Classes="compact"
+                                             Margin="14,16"
+                                             Title="Trash is empty" />
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                             <ItemsControl x:Name="TrashList" Margin="8,0,8,10">
                                 <ItemsControl.ItemTemplate>
@@ -254,7 +256,9 @@
                 <ScrollViewer x:Name="PlanSettingsPanel" IsVisible="False" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14" Spacing="10">
                         <TextBlock Margin="0,1,0,8" Text="Plan Settings" FontSize="15" FontWeight="SemiBold" />
-                        <TextBlock x:Name="EmptyPlanSettingsText" Text="Select an available plan to view its settings." FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        <controls:EmptyState x:Name="EmptyPlanSettingsText"
+                                             Classes="compact"
+                                             Title="Select an available plan to view its settings." />
                         <controls:WorkspaceMetadataSummary x:Name="PlanSettingsSummary"
                                                            IsVisible="False" />
                     </StackPanel>
