@@ -16,10 +16,15 @@ public enum AppIconName {
     Trash,
     FactorySettings,
     PlanSettings,
-    Plan
+    Plan,
+    Add
 }
 
 public class AppIcon : PathIcon {
+    private static readonly Geometry AddGeometry = StreamGeometry.Parse(
+        "M11,4 L13,4 L13,11 L20,11 L20,13 L13,13 L13,20 L11,20 L11,13 L4,13 L4,11 L11,11 Z"
+    );
+
     private static readonly Geometry CreateFolderGeometry = StreamGeometry.Parse(
         "M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M7,3 L13,3 L15,6 L7,6 Z M11,11 L13,11 L13,14 L16,14 L16,16 L13,16 L13,19 L11,19 L11,16 L8,16 L8,14 L11,14 Z"
     );
@@ -75,6 +80,7 @@ public class AppIcon : PathIcon {
 
         if (change.Property == IconProperty) {
             Data = Icon switch {
+                AppIconName.Add => AddGeometry,
                 AppIconName.CreateFolder => CreateFolderGeometry,
                 AppIconName.OpenFolder => OpenFolderGeometry,
                 AppIconName.Home => HomeGeometry,
