@@ -1,0 +1,67 @@
+using System.Runtime.CompilerServices;
+using Avalonia;
+using Avalonia.Headless.XUnit;
+using Avalonia.Styling;
+using FactoryPlanner.Services;
+using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.Views;
+using VerifyTests;
+
+namespace FactoryPlanner.UI.Tests.VisualTests;
+
+public sealed class MainWindowVisualTests {
+    [AvaloniaFact]
+    public Task Home_Default_Light() => VerifyHome(1100, 720, ThemeVariant.Light);
+
+    [AvaloniaFact]
+    public Task Home_Default_Dark() => VerifyHome(1100, 720, ThemeVariant.Dark);
+
+    [AvaloniaFact]
+    public Task Home_Minimum_Light() => VerifyHome(720, 480, ThemeVariant.Light);
+
+    [AvaloniaFact]
+    public Task Home_Minimum_Dark() => VerifyHome(720, 480, ThemeVariant.Dark);
+
+    private static async Task VerifyHome(
+        double width,
+        double height,
+        ThemeVariant theme,
+        [CallerMemberName] string testName = ""
+    ) {
+        var application = Application.Current
+                          ?? throw new InvalidOperationException("Avalonia application is not initialized.");
+        application.RequestedThemeVariant = theme;
+
+        var settingsDirectory = Path.Combine("visual-test-settings", testName);
+        ResetDirectory(settingsDirectory);
+
+        try {
+            var settingsService = new SettingsService(settingsDirectory);
+            var window = new MainWindow(
+                new WorkspaceApplication(GameCatalog.Default),
+                new AppearanceService(settingsService),
+                settingsService
+            ) {
+                Width = width,
+                Height = height
+            };
+
+            await Verify(window)
+                .UseDirectory("Snapshots")
+                .UseMethodName(testName);
+        } finally {
+            if (Directory.Exists(settingsDirectory)) {
+                Directory.Delete(settingsDirectory, true);
+            }
+        }
+    }
+
+    private static void ResetDirectory(string path) {
+        if (Directory.Exists(path)) {
+            Directory.Delete(path, true);
+        }
+
+        Directory.CreateDirectory(path);
+    }
+}

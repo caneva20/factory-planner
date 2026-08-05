@@ -9,10 +9,7 @@ using FactoryPlanner.Sessions;
 namespace FactoryPlanner.UI.Services;
 
 public sealed class SettingsService {
-    public string SettingsDirectory { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "FactoryPlanner"
-    );
+    public string SettingsDirectory { get; }
 
     private string SettingsPath => Path.Combine(SettingsDirectory, "settings.json");
 
@@ -88,7 +85,13 @@ public sealed class SettingsService {
 
     public IReadOnlyList<RecentFactory> RecentFactories => _settings.RecentFactories;
 
-    public SettingsService() {
+    public SettingsService() : this(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "FactoryPlanner"
+    )) { }
+
+    public SettingsService(string settingsDirectory) {
+        SettingsDirectory = settingsDirectory;
         _settings = Load();
     }
 
