@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using FactoryPlanner.UI.Views;
 using System;
 using System.IO;
 using System.Text.Json;
@@ -19,10 +18,6 @@ internal static class WorkspaceOperationErrors {
     }
 
     public static async Task Show(Control source, string title, string message) {
-        if (TopLevel.GetTopLevel(source) is not Window owner) {
-            throw new InvalidOperationException("The workspace error has no owner window.");
-        }
-
-        await new InformationDialog(title, message).ShowDialog(owner);
+        await DialogService.ShowInformation(source, title, message);
     }
 }

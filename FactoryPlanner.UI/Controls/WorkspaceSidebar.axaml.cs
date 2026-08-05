@@ -157,8 +157,7 @@ public partial class WorkspaceSidebar : UserControl {
     }
 
     public async Task CreatePlan() {
-        var dialog = new TextInputDialog("New Plan", "Plan name", "Create");
-        var name = await dialog.ShowDialog<string?>(GetOwner());
+        var name = await DialogService.Prompt(this, "New Plan", "Plan name", "Create");
 
         if (name == null) {
             return;
@@ -193,8 +192,7 @@ public partial class WorkspaceSidebar : UserControl {
     }
 
     private async Task RenamePlan(Guid planId, string currentName) {
-        var dialog = new TextInputDialog("Rename Plan", "Plan name", "Rename", currentName);
-        var name = await dialog.ShowDialog<string?>(GetOwner());
+        var name = await DialogService.Prompt(this, "Rename Plan", "Plan name", "Rename", currentName);
 
         if (name != null && name != currentName) {
             await RunOperation("Unable to Rename Plan", () => Workspace.RenamePlan(planId, name));
@@ -229,7 +227,7 @@ public partial class WorkspaceSidebar : UserControl {
                 !isDraft
             );
 
-            choice = await dialog.ShowDialog<UnsavedChangesChoice?>(GetOwner());
+            choice = await DialogService.Show<UnsavedChangesChoice?>(this, dialog);
 
             if (choice == null || choice == UnsavedChangesChoice.Cancel) {
                 Refresh();
@@ -237,13 +235,14 @@ public partial class WorkspaceSidebar : UserControl {
                 return;
             }
         } else {
-            var dialog = new ConfirmationDialog(
+            var confirmed = await DialogService.Confirm(
+                this,
                 "Move Plan to Trash?",
                 $"Move '{plan.Plan.Name}' to Trash?",
                 "Move to Trash"
             );
 
-            if (!await dialog.ShowDialog<bool>(GetOwner())) {
+            if (!confirmed) {
                 Refresh();
 
                 return;
@@ -266,13 +265,14 @@ public partial class WorkspaceSidebar : UserControl {
             return;
         }
 
-        var dialog = new ConfirmationDialog(
+        var confirmed = await DialogService.Confirm(
+            this,
             "Remove Plan Reference?",
             "Remove this unavailable plan from the factory manifest? The plan file will not be deleted.",
             "Remove Reference"
         );
 
-        if (!await dialog.ShowDialog<bool>(GetOwner())) {
+        if (!confirmed) {
             return;
         }
 
@@ -289,8 +289,7 @@ public partial class WorkspaceSidebar : UserControl {
 
     private async Task RenameFactory() {
         var currentName = Workspace.Workspace.Name;
-        var dialog = new TextInputDialog("Rename Factory", "Factory name", "Rename", currentName);
-        var name = await dialog.ShowDialog<string?>(GetOwner());
+        var name = await DialogService.Prompt(this, "Rename Factory", "Factory name", "Rename", currentName);
 
         if (name != null && name != currentName) {
             await RunOperation("Unable to Rename Factory", () => Workspace.RenameFactory(name));
@@ -313,11 +312,6 @@ public partial class WorkspaceSidebar : UserControl {
     }
 
     private static string ShortId(Guid id) => id.ToString("N")[..8];
-
-    private Window GetOwner() {
-        return TopLevel.GetTopLevel(this) as Window
-               ?? throw new InvalidOperationException("Workspace sidebar has no owner window.");
-    }
 
     private WorkspaceSession Workspace => _workspace
                                           ?? throw new InvalidOperationException("Workspace sidebar has not been loaded.");

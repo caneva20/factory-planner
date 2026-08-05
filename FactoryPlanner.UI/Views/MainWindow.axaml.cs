@@ -154,9 +154,7 @@ public partial class MainWindow : Window {
             return UnsavedChangesChoice.Discard;
         }
 
-        var dialog = new UnsavedChangesDialog();
-
-        return await dialog.ShowDialog<UnsavedChangesChoice?>(this);
+        return await DialogService.Show<UnsavedChangesChoice?>(this, new UnsavedChangesDialog());
     }
 
     private async void OnKeyDown(object? sender, KeyEventArgs e) {
@@ -272,8 +270,7 @@ public partial class MainWindow : Window {
         _closePromptOpen = true;
 
         try {
-            var dialog = new UnsavedChangesDialog();
-            var choice = await dialog.ShowDialog<UnsavedChangesChoice?>(this);
+            var choice = await DialogService.Show<UnsavedChangesChoice?>(this, new UnsavedChangesDialog());
 
             if (choice == null || choice == UnsavedChangesChoice.Cancel) {
                 return;

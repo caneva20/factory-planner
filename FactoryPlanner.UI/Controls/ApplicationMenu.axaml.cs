@@ -2,7 +2,6 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using FactoryPlanner.UI.Services;
-using FactoryPlanner.UI.Views;
 using System;
 using System.IO;
 using System.Threading.Tasks;
@@ -141,12 +140,11 @@ public partial class ApplicationMenu : UserControl {
     }
 
     private async Task ShowSettingsFolderError(Window owner) {
-        var dialog = new InformationDialog(
+        await DialogService.ShowInformation(
+            owner,
             "Unable to Open Settings Folder",
             $"The settings folder could not be opened:\n{_settingsDirectory}"
         );
-
-        await dialog.ShowDialog(owner);
     }
 
     private async void OnHelpClick(object? sender, RoutedEventArgs e) {
@@ -156,7 +154,8 @@ public partial class ApplicationMenu : UserControl {
             return;
         }
 
-        var dialog = new InformationDialog(
+        await DialogService.ShowInformation(
+            owner,
             "Factory Planner Help",
             """
             Drag nodes to move them around the grid.
@@ -168,8 +167,6 @@ public partial class ApplicationMenu : UserControl {
             Drag from a port to a compatible port to create or remove a connection. Release on empty grid space to create a connected node.
             """
         );
-
-        await dialog.ShowDialog(owner);
     }
 
     private async void OnAboutClick(object? sender, RoutedEventArgs e) {
@@ -180,9 +177,7 @@ public partial class ApplicationMenu : UserControl {
         }
 
         var version = typeof(ApplicationMenu).Assembly.GetName().Version?.ToString(3) ?? "Unknown";
-        var dialog = new InformationDialog("About Factory Planner", $"Factory Planner\nVersion {version}");
-
-        await dialog.ShowDialog(owner);
+        await DialogService.ShowInformation(owner, "About Factory Planner", $"Factory Planner\nVersion {version}");
     }
 
     private Window? GetOwner() => TopLevel.GetTopLevel(this) as Window;

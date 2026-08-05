@@ -98,7 +98,7 @@ public partial class WorkspaceView : UserControl {
 
     public async void ChangeAutosaveInterval() {
         var dialog = new AutosaveIntervalDialog(SettingsService.AutosaveIntervalMinutes);
-        var interval = await dialog.ShowDialog<int?>(GetOwner());
+        var interval = await DialogService.Show<int?>(this, dialog);
 
         if (interval == null) {
             return;
@@ -266,11 +266,6 @@ public partial class WorkspaceView : UserControl {
     private static string GetGameName(GameReference game) {
         return GameCatalog.Default.Find(game)?.GameName
             ?? throw new InvalidOperationException("The active factory game is not supported.");
-    }
-
-    private Window GetOwner() {
-        return TopLevel.GetTopLevel(this) as Window
-            ?? throw new InvalidOperationException("Workspace has no owner window.");
     }
 
     private SettingsService SettingsService => _settingsService
