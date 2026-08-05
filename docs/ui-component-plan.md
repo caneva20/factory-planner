@@ -36,12 +36,16 @@ Styles, control themes, colors, and typography resources support these controls.
 
 Retain these shared primitives and composites:
 
+- `AppButton`
+- `AppText`
 - `IconButton`
 - `AppIcon`
+- `ValidationMessage`
 - `EmptyState`
 - `InlineNotice`
 - `FormField`
 - `MetadataField`
+- `SectionHeader`
 - `WorkspaceMetadataSummary`
 - `NavigationRailItem`
 - `DialogWindow`
@@ -51,24 +55,27 @@ Retain these shared primitives and composites:
 
 Retain these focused domain components:
 
+- `PlanStatusIndicator`
+- `PlanSidebarRow`
+- `TrashSidebarRow`
 - `RecentFactoryRow`
 - `HomeActionContent`
 
 `HomeActionContent` is reusable within Home actions, not an application-wide button primitive.
 
-Revisit `StatusDot`. The three current instances represent one mutually exclusive plan state and should become one semantic `PlanStatusIndicator`.
-
 Existing `Colors.axaml`, `Buttons.axaml`, `Forms.axaml`, `IconButton.axaml`, and `Typography.axaml` remain implementation resources. Further work should focus on component APIs rather than moving styles between files.
 
-## Current Duplication
+## Initial Findings
 
-- Ordinary actions use native `Button`, class combinations, inline dimensions, and dialog defaults.
-- Application text mixes semantic classes with inline font sizes, weights, and colors.
-- Section headings and optional actions are assembled separately in Home and the workspace sidebar.
-- Form validation is assembled separately in `CreateFactoryPanel` and `TextInputDialog`.
-- `WorkspaceSidebar` embeds available-plan, unavailable-plan, and trash item templates alongside their event routing.
-- Plan state uses three overlapping status dots plus a separate mismatch marker.
-- Application-level SVG geometry remains inline in the title bar, workspace navigation, plan rows, Home, and form actions.
+The initial audit found:
+
+- Ordinary actions using native `Button`, class combinations, inline dimensions, and dialog defaults.
+- Application text mixing semantic classes with inline font sizes, weights, and colors.
+- Section headings and optional actions assembled separately in Home and the workspace sidebar.
+- Form validation assembled separately in `CreateFactoryPanel` and `TextInputDialog`.
+- Available-plan, unavailable-plan, and trash item templates embedded in `WorkspaceSidebar` alongside event routing.
+- Plan state represented by three overlapping status dots plus a separate mismatch marker.
+- Application-level SVG geometry embedded in the title bar, workspace navigation, plan rows, Home, and form actions.
 
 ## Delivery Order
 
@@ -194,6 +201,17 @@ Require a documented reason for each remaining:
 - Presentation-only event handler that could be an MVVM command
 
 Do not extract editor-specific controls unless the audit finds a repeated concept with the same behavior and intent.
+
+Audit result:
+
+- All ordinary actions use `AppButton`. Four direct `Button` controls remain because they own structural interaction: the two Home action cards, the `RecentFactoryRow` row surface, and the `EditorStatusBar` zoom-reset surface.
+- All application-level semantic text uses `AppText`. Native `TextBlock` remains inside `HomeActionContent`, `EmptyState`, `InlineNotice`, and `PlanStatusIndicator` because those controls own state-dependent or component-specific text presentation. Button-content labels remain native so they inherit button foreground. Editor node, port, group, and coordinate text remains specialized.
+- Application icons use `AppIcon`, including the New Plan add icon. Native title-bar shapes implement operating-system chrome, `PlanStatusIndicator` owns its mismatch glyph, zoom controls own their glyphs, and editor product icons remain in `EditorIconRegistry`.
+- Form labels and field validation use `FormField` and `ValidationMessage`. Dialog prompts are instructions rather than field labels.
+- Home recents, plans, and trash use `RecentFactoryRow`, `PlanSidebarRow`, and `TrashSidebarRow`. Remaining repeated visual collections belong to the specialized editor surface.
+- Row, navigation, metadata, and trash actions use MVVM commands. Dialog handlers close typed window results; title-bar and menu handlers integrate native window controls; Home, factory creation, and plan creation handlers own platform or domain workflows; editor handlers implement direct-manipulation behavior. Moving these handlers to presentation view models would add forwarding layers without relocating presentation state.
+
+The audit found no further reusable component boundary. It replaced the remaining application add glyph with `AppIcon` and the `ViewLocator` diagnostic text with `AppText`.
 
 ### 10. Usage Guide
 

@@ -48,11 +48,14 @@
                     <controls:SectionHeader Margin="12,9,8,7" Title="Plans">
                         <controls:SectionHeader.ActionContent>
                             <controls:AppButton Variant="Primary"
-                                                Size="Compact"
-                                                ToolTip.Tip="New plan (Ctrl+N)"
-                                                Click="OnCreatePlanClick">
+                                                 Size="Compact"
+                                                 ToolTip.Tip="New plan (Ctrl+N)"
+                                                 Click="OnCreatePlanClick">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <TextBlock Text="+" FontSize="14" VerticalAlignment="Center" />
+                                    <controls:AppIcon Width="12"
+                                                      Height="12"
+                                                      Icon="Add"
+                                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                                     <TextBlock Text="New Plan" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </StackPanel>
                             </controls:AppButton>
