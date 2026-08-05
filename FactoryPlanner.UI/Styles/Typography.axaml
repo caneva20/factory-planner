@@ -16,4 +16,18 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
     </Style>
+
+    <Style Selector="TextBlock.type-body-muted">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.type-caption">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.type-error">
+        <Setter Property="Foreground" Value="{DynamicResource AppUnavailableForegroundBrush}" />
+    </Style>
 </Styles>

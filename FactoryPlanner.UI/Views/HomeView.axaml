@@ -83,9 +83,8 @@
                                    FontSize="20"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource AppStrongForegroundBrush}" />
-                        <TextBlock Text="Plan production chains and balance throughput."
-                                   FontSize="12"
-                                   Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                        <TextBlock Classes="type-body-muted"
+                                   Text="Plan production chains and balance throughput." />
                     </StackPanel>
                 </Grid>
 
@@ -148,9 +147,8 @@
                                        FontSize="14"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource AppStrongForegroundBrush}" />
-                            <TextBlock Text="Load an existing factory folder"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                            <TextBlock Classes="type-body-muted"
+                                       Text="Load an existing factory folder" />
                         </StackPanel>
                         <Border Grid.Column="2"
                                 MinWidth="42"
@@ -169,11 +167,10 @@
                     </Grid>
                 </Button>
 
-                <TextBlock Margin="0,10,0,0"
+                <TextBlock Classes="type-body-muted"
+                           Margin="0,10,0,0"
                            Text="or drop a folder anywhere to open it"
-                           FontSize="12"
-                           TextAlignment="Center"
-                           Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                           TextAlignment="Center" />
             </StackPanel>
 
             <Border Grid.Column="2"
@@ -190,10 +187,9 @@
                               Stroke="{DynamicResource AppMutedForegroundBrush}"
                               StrokeThickness="1.3" />
                     </Grid>
-                    <TextBlock Text="RECENT"
-                               FontSize="12"
-                               FontWeight="Medium"
-                               Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                    <TextBlock Classes="type-body-muted"
+                               Text="RECENT"
+                               FontWeight="Medium" />
                 </StackPanel>
 
                 <controls:EmptyState x:Name="EmptyRecentsText"
@@ -237,22 +233,18 @@
                                                        FontWeight="SemiBold"
                                                        TextTrimming="CharacterEllipsis"
                                                        Foreground="{DynamicResource AppStrongForegroundBrush}" />
-                                            <TextBlock Text="{Binding Path}"
-                                                       FontSize="11"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       Foreground="{DynamicResource AppMutedForegroundBrush}" />
-                                            <TextBlock Text="{Binding UnavailableReason}"
+                                            <TextBlock Classes="type-caption"
+                                                       Text="{Binding Path}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Classes="type-caption type-error"
+                                                       Text="{Binding UnavailableReason}"
                                                        IsVisible="{Binding IsUnavailable}"
-                                                       FontSize="11"
-                                                       TextTrimming="CharacterEllipsis"
-                                                       Foreground="{DynamicResource AppUnavailableForegroundBrush}" />
+                                                       TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="2"
-                                                   Classes="recent-time"
-                                                   Text="{Binding LastOpened}"
-                                                   FontSize="11"
-                                                   VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                                                    Classes="recent-time type-caption"
+                                                    Text="{Binding LastOpened}"
+                                                    VerticalAlignment="Center" />
                                     </Grid>
                                 </Button>
                                 <controls:IconButton

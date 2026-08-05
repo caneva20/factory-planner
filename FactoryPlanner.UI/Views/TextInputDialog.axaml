@@ -9,8 +9,8 @@
                    TextWrapping="Wrap" />
         <TextBox x:Name="ValueInput" />
         <TextBlock x:Name="ValidationText"
-                   IsVisible="False"
-                   Foreground="{DynamicResource AppUnavailableForegroundBrush}" />
+                   Classes="type-error"
+                   IsVisible="False" />
         <controls:DialogActions>
             <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
             <Button x:Name="ConfirmButton" IsDefault="True" Click="OnConfirmClick" />

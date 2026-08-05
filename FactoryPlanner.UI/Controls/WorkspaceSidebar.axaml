@@ -121,7 +121,7 @@
                                             <Border IsVisible="{Binding IsUnavailable}" Padding="9" CornerRadius="5" Background="{DynamicResource AppSurfaceRaisedBrush}">
                                                 <StackPanel Spacing="6">
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource AppUnavailableForegroundBrush}" />
+                                                    <TextBlock Classes="type-error" Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" />
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <Button Classes="action-compact" Content="Retry" Click="OnRetryPlanClick" />
                                                         <Button Classes="action-compact" Content="Remove" Click="OnRemoveReferenceClick" />
@@ -151,7 +151,7 @@
                                             <Grid ColumnDefinitions="*,Auto">
                                                 <StackPanel Spacing="2">
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource AppUnavailableForegroundBrush}" />
+                                                    <TextBlock Classes="type-error" Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" />
                                                 </StackPanel>
                                                 <Button Grid.Column="1" Classes="action-compact" MinHeight="24" Padding="7,2" Content="Restore" IsVisible="{Binding CanRestore}" Click="OnRestorePlanClick" />
                                             </Grid>

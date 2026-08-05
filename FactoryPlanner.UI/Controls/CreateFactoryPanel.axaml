@@ -96,9 +96,9 @@
                                       HorizontalAlignment="Stretch"
                                       IsEnabled="False" />
                             <TextBlock x:Name="ValidationText"
+                                       Classes="type-error"
                                        IsVisible="False"
-                                       FontSize="12"
-                                       Foreground="{DynamicResource AppUnavailableForegroundBrush}" />
+                                       FontSize="12" />
                         </StackPanel>
                     </controls:FormField.FieldContent>
                 </controls:FormField>
