@@ -136,8 +136,8 @@ Write each file through a valid same-directory temporary file, then replace the 
 
 Current status:
 
-- Completed: plan documents (#55), workspace storage (#48), open/edit/save (#47), Home and factory lifecycle (#49), plan sidebar management (#50), and plan transfer workflows (#51).
-- Next: workspace copy and metadata retargeting (#53).
+- Completed: plan documents (#55), workspace storage (#48), open/edit/save (#47), Home and factory lifecycle (#49), plan sidebar management (#50), plan transfer workflows (#51), and workspace copy and metadata retargeting (#53).
+- Epic #17 is complete.
 
 ### 1. Complete plan documents (#55, foundation)
 
@@ -180,7 +180,7 @@ Implement one staged clone pipeline for Save Factory As and same-game metadata r
 
 ## Tracker Plan
 
-Keep #18 closed as the completed domain-model foundation. #55 and #48 are completed persistence foundations. #47, #49, #50, and #51 are completed vertical application slices. The remaining story #53 matches the delivery order above. Each story is a subissue of #17 and uses project Priority P2.
+Keep #18 closed as the completed domain-model foundation. #55 and #48 are completed persistence foundations. #47, #49, #50, #51, and #53 are completed vertical application slices. Each story is a subissue of #17 and uses project Priority P2.
 
 Update #17 to remove tabs, startup auto-load, true migration, and persisted migration failures. Its acceptance criteria should summarize the user-visible outcome and point local work to this file.
 

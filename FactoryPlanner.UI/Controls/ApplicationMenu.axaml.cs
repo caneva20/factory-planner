@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Controls;
 
+//TODO: Make this whole menu composable the same way as the right click menu
 public partial class ApplicationMenu : UserControl {
     private string? _settingsDirectory;
 
@@ -21,6 +22,8 @@ public partial class ApplicationMenu : UserControl {
     public event Action? CloseFactoryRequested;
     public event Action? SaveRequested;
     public event Action? SaveAllRequested;
+    public event Action? SaveFactoryAsRequested;
+    public event Action? RetargetFactoryRequested;
     public event Action? ImportPlanRequested;
     public event Action? ImportFromFactoryRequested;
     public event Action<bool>? AutosaveEnabledChanged;
@@ -48,6 +51,14 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnSaveAllClick(object? sender, RoutedEventArgs e) {
         SaveAllRequested?.Invoke();
+    }
+
+    private void OnSaveFactoryAsClick(object? sender, RoutedEventArgs e) {
+        SaveFactoryAsRequested?.Invoke();
+    }
+
+    private void OnRetargetFactoryClick(object? sender, RoutedEventArgs e) {
+        RetargetFactoryRequested?.Invoke();
     }
 
     private void OnImportPlanClick(object? sender, RoutedEventArgs e) {
@@ -109,6 +120,8 @@ public partial class ApplicationMenu : UserControl {
 
     public void SetWorkspaceOpen(bool isOpen) {
         CloseFactoryMenuItem.IsEnabled = isOpen;
+        SaveFactoryAsMenuItem.IsEnabled = isOpen;
+        RetargetFactoryMenuItem.IsEnabled = isOpen;
         ImportPlanMenuItem.IsEnabled = isOpen;
         ImportFromFactoryMenuItem.IsEnabled = isOpen;
     }

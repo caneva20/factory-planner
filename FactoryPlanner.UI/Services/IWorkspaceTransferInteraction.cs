@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,8 @@ public interface IWorkspaceTransferInteraction {
     Task<string?> SelectPlanToImport(Control source);
     Task<string?> SelectPlanExportDestination(Control source, string suggestedFileName);
     Task<string?> SelectSourceFactory(Control source);
+    Task<string?> SelectFactoryDestination(Control source, string title);
+    Task<GameReference?> SelectRetargetGame(Control source, GameReference currentGame);
 
     Task<IReadOnlyList<Guid>?> SelectSourcePlans(
         Control source,
@@ -20,7 +23,8 @@ public interface IWorkspaceTransferInteraction {
         Control source,
         string title,
         string message,
-        string confirmText
+        string confirmText,
+        string cancelText = "Cancel"
     );
 
     Task ShowInformation(Control source, string title, string message);

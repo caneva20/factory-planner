@@ -5,6 +5,11 @@ using FactoryPlanner.Services;
 
 namespace FactoryPlanner.Persistence;
 
+internal enum WorkspaceCloneMode {
+    Copy,
+    Retarget
+}
+
 public sealed class WorkspaceRepository {
     public const string ManifestFileName = "factory.json";
     public const string PlansDirectoryName = "plans";
@@ -145,6 +150,52 @@ public sealed class WorkspaceRepository {
         File.Delete(GetPlanPath(PlansDirectoryName, planId));
     }
 
+    internal void CloneWorkspace(
+        string destinationPath,
+        GameReference targetGame,
+        WorkspaceCloneMode mode
+    ) {
+        var sourceManifest = LoadManifest();
+        ValidateClone(sourceManifest.Workspace.Game, targetGame, mode);
+
+        var destinationRepository = new WorkspaceRepository(destinationPath, _gameCatalog);
+        destinationRepository.ValidateCreateLocation();
+
+        if (PathsEqual(RootPath, destinationRepository.RootPath)) {
+            throw new InvalidOperationException("Choose a destination outside the active factory.");
+        }
+
+        var stagingPath = CreateStagingPath(destinationRepository.RootPath);
+
+        try {
+            var stagingRepository = new WorkspaceRepository(stagingPath, _gameCatalog);
+            var clonedWorkspace = new FactoryWorkspace(
+                Guid.NewGuid(),
+                sourceManifest.Workspace.Name,
+                targetGame,
+                sourceManifest.Workspace.ReferencedPlanIds
+            );
+
+            stagingRepository.SaveManifest(
+                clonedWorkspace,
+                sourceManifest.SelectedPlanId,
+                sourceManifest.PlanViewports
+            );
+
+            if (mode == WorkspaceCloneMode.Copy) {
+                CopyActivePlanFiles(stagingRepository, sourceManifest.Workspace.ReferencedPlanIds);
+                CopyTrashFiles(stagingRepository);
+            } else {
+                RetargetActivePlans(stagingRepository, sourceManifest.Workspace, targetGame);
+            }
+
+            stagingRepository.Load();
+            PublishStaging(stagingPath, destinationRepository);
+        } finally {
+            TryDeleteDirectory(stagingPath);
+        }
+    }
+
     public void MovePlanToTrash(Guid planId) {
         MovePlanFile(PlansDirectoryName, TrashDirectoryName, planId);
     }
@@ -189,6 +240,136 @@ public sealed class WorkspaceRepository {
 
         Directory.CreateDirectory(Path.Combine(RootPath, destinationDirectoryName));
         File.Move(sourcePath, destinationPath);
+    }
+
+    private void CopyActivePlanFiles(
+        WorkspaceRepository destination,
+        IReadOnlyList<Guid> planIds
+    ) {
+        foreach (var planId in planIds) {
+            var sourcePath = GetPlanPath(PlansDirectoryName, planId);
+
+            if (File.Exists(sourcePath)) {
+                File.Copy(sourcePath, destination.GetPlanPath(PlansDirectoryName, planId));
+            }
+        }
+    }
+
+    private void CopyTrashFiles(WorkspaceRepository destination) {
+        var sourceTrashPath = Path.Combine(RootPath, TrashDirectoryName);
+
+        if (!Directory.Exists(sourceTrashPath)) {
+            return;
+        }
+
+        var destinationTrashPath = Path.Combine(destination.RootPath, TrashDirectoryName);
+
+        foreach (var sourcePath in Directory.EnumerateFiles(sourceTrashPath, "*", SearchOption.TopDirectoryOnly)) {
+            File.Copy(sourcePath, Path.Combine(destinationTrashPath, Path.GetFileName(sourcePath)));
+        }
+    }
+
+    private void RetargetActivePlans(
+        WorkspaceRepository destination,
+        FactoryWorkspace sourceWorkspace,
+        GameReference targetGame
+    ) {
+        foreach (var planId in sourceWorkspace.ReferencedPlanIds) {
+            var result = LoadPlan(planId, sourceWorkspace.Game);
+
+            if (result is UnavailablePlanResult unavailable) {
+                throw new InvalidDataException(
+                    $"Plan '{planId}' is unavailable and cannot be retargeted: {unavailable.Reason}"
+                );
+            }
+
+            var sourcePlan = ((LoadedPlanResult)result).Plan;
+            var document = PlanDocumentSerializer.ToDocument(sourcePlan) with {
+                Game = new GameReferenceDocument {
+                    GameId = targetGame.GameId,
+                    VersionId = targetGame.VersionId,
+                    VariantId = targetGame.VariantId
+                }
+            };
+
+            destination.SavePlan(PlanDocumentSerializer.FromDocument(document));
+        }
+    }
+
+    private void ValidateClone(
+        GameReference sourceGame,
+        GameReference targetGame,
+        WorkspaceCloneMode mode
+    ) {
+        if (!_gameCatalog.Supports(targetGame)) {
+            throw new NotSupportedException($"Game {FormatGame(targetGame)} is not supported.");
+        }
+
+        if (targetGame.GameId != sourceGame.GameId) {
+            throw new InvalidOperationException("A factory can only be retargeted within the same game.");
+        }
+
+        if (mode == WorkspaceCloneMode.Copy && targetGame != sourceGame) {
+            throw new InvalidOperationException("A factory copy must keep the source game context.");
+        }
+
+        if (mode == WorkspaceCloneMode.Retarget && targetGame == sourceGame) {
+            throw new InvalidOperationException("Choose a different version or variant.");
+        }
+    }
+
+    private static string CreateStagingPath(string destinationPath) {
+        var parentPath = Path.GetDirectoryName(destinationPath)
+                         ?? throw new InvalidOperationException("The destination has no parent directory.");
+        var destinationName = Path.GetFileName(destinationPath);
+        Directory.CreateDirectory(parentPath);
+
+        return Path.Combine(parentPath, $".{destinationName}.{Guid.NewGuid():N}.staging");
+    }
+
+    private static void PublishStaging(
+        string stagingPath,
+        WorkspaceRepository destination
+    ) {
+        destination.ValidateCreateLocation();
+        var destinationExisted = Directory.Exists(destination.RootPath);
+
+        if (destinationExisted) {
+            Directory.Delete(destination.RootPath);
+        }
+
+        try {
+            Directory.Move(stagingPath, destination.RootPath);
+        } catch (Exception exception) {
+            if (destinationExisted && !Directory.Exists(destination.RootPath)) {
+                try {
+                    Directory.CreateDirectory(destination.RootPath);
+                } catch (Exception restoreException) when (restoreException is IOException or UnauthorizedAccessException) {
+                    throw new AggregateException(
+                        "Unable to restore the empty destination after publishing failed.",
+                        exception,
+                        restoreException
+                    );
+                }
+            }
+
+            throw;
+        }
+    }
+
+    private static void TryDeleteDirectory(string path) {
+        try {
+            if (Directory.Exists(path)) {
+                Directory.Delete(path, true);
+            }
+        } catch (IOException) {
+        } catch (UnauthorizedAccessException) {
+        }
+    }
+
+    private static bool PathsEqual(string left, string right) {
+        return (OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
+            .Equals(left, right);
     }
 
     private static bool IsPlanLoadFailure(Exception exception) {

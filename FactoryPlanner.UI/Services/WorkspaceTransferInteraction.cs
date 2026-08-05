@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using FactoryPlanner.Models;
+using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Views;
 using System;
@@ -45,6 +47,27 @@ internal sealed class WorkspaceTransferInteraction : IWorkspaceTransferInteracti
         return folders.Count == 0 ? null : GetLocalPath(folders[0], "source factory");
     }
 
+    public async Task<string?> SelectFactoryDestination(Control source, string title) {
+        var folders = await GetStorageProvider(source).OpenFolderPickerAsync(new FolderPickerOpenOptions {
+            Title = title,
+            AllowMultiple = false
+        });
+
+        return folders.Count == 0 ? null : GetLocalPath(folders[0], "factory destination");
+    }
+
+    public Task<GameReference?> SelectRetargetGame(Control source, GameReference currentGame) {
+        var choices = GameCatalog.Default.SupportedGames
+            .Where(metadata => metadata.Game.GameId == currentGame.GameId && metadata.Game != currentGame)
+            .ToArray();
+
+        if (choices.Length == 0) {
+            throw new InvalidOperationException("No other supported version or variant is available for this game.");
+        }
+
+        return DialogService.Show<GameReference?>(source, new RetargetFactoryDialog(currentGame, choices));
+    }
+
     public Task<IReadOnlyList<Guid>?> SelectSourcePlans(
         Control source,
         FactoryPlanImportPreview preview
@@ -56,9 +79,10 @@ internal sealed class WorkspaceTransferInteraction : IWorkspaceTransferInteracti
         Control source,
         string title,
         string message,
-        string confirmText
+        string confirmText,
+        string cancelText = "Cancel"
     ) {
-        return DialogService.Confirm(source, title, message, confirmText);
+        return DialogService.Confirm(source, title, message, confirmText, cancelText);
     }
 
     public Task ShowInformation(Control source, string title, string message) {

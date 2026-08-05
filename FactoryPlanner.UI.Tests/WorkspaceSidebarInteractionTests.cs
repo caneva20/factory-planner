@@ -282,6 +282,14 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
 
         public Task<string?> SelectSourceFactory(Control source) => Task.FromResult(SourceFactoryPath);
 
+        public Task<string?> SelectFactoryDestination(Control source, string title) {
+            return Task.FromResult<string?>(null);
+        }
+
+        public Task<GameReference?> SelectRetargetGame(Control source, GameReference currentGame) {
+            return Task.FromResult<GameReference?>(null);
+        }
+
         public Task<IReadOnlyList<Guid>?> SelectSourcePlans(
             Control source,
             FactoryPlanImportPreview preview
@@ -293,7 +301,8 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             Control source,
             string title,
             string message,
-            string confirmText
+            string confirmText,
+            string cancelText = "Cancel"
         ) {
             Confirmations.Add((title, message));
 

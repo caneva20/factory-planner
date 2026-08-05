@@ -11,11 +11,13 @@ public partial class ConfirmationDialog : DialogWindow {
     public ConfirmationDialog(
         string title,
         string message,
-        string confirmText
+        string confirmText,
+        string cancelText = "Cancel"
     ) : this() {
         Title = title;
         MessageText.Text = message;
         ConfirmButton.Content = confirmText;
+        CancelButton.Content = cancelText;
     }
 
     private void OnConfirmClick(object? sender, RoutedEventArgs e) {
