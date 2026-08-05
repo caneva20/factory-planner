@@ -1,43 +1,44 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="FactoryPlanner.UI.Controls.NavigationRailItem"
-             x:Name="Root">
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+    x:Class="FactoryPlanner.UI.Controls.NavigationRailItem"
+    x:Name="Root">
     <UserControl.Styles>
-        <Style Selector="Button.rail-item">
+        <Style Selector="Button.icon-button.rail-item">
             <Setter Property="Width" Value="44" />
             <Setter Property="Height" Value="44" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="0" />
             <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
         </Style>
-        <Style Selector="Button.rail-item:pointerover">
+        <Style Selector="Button.icon-button.rail-item:pointerover">
             <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
         </Style>
-        <Style Selector="Button.rail-item.active">
+        <Style Selector="Button.icon-button.rail-item.active">
             <Setter Property="Background" Value="{DynamicResource WorkspaceSelectedRowBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource HomeAccentBrush}" />
         </Style>
     </UserControl.Styles>
 
-    <Button Classes="rail-item"
-            Classes.active="{Binding IsActive, ElementName=Root}"
-            AutomationProperties.Name="{Binding Label, ElementName=Root}"
-            ToolTip.Tip="{Binding Label, ElementName=Root}"
-            Command="{Binding Command, ElementName=Root}">
+    <controls:IconButton
+        Classes="rail-item"
+        Classes.active="{Binding IsActive, ElementName=Root}"
+        Label="{Binding Label, ElementName=Root}"
+        Command="{Binding Command, ElementName=Root}">
         <Grid Width="44" Height="44">
-            <Border Width="2"
-                    Height="24"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Center"
-                    IsVisible="{Binding IsActive, ElementName=Root}"
-                    Background="{DynamicResource HomeAccentBrush}" />
-            <PathIcon Width="18"
-                      Height="18"
-                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                      Data="{Binding IconData, ElementName=Root}" />
+            <Border
+                Width="2"
+                Height="24"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                IsVisible="{Binding IsActive, ElementName=Root}"
+                Background="{DynamicResource HomeAccentBrush}" />
+            <PathIcon
+                Width="18"
+                Height="18"
+                Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                Data="{Binding IconData, ElementName=Root}" />
         </Grid>
-    </Button>
+    </controls:IconButton>
 </UserControl>

@@ -17,20 +17,18 @@
                 PointerPressed="OnTitleBarPointerPressed"
                 DoubleTapped="OnTitleBarDoubleTapped">
             <Grid ColumnDefinitions="44,156,Auto,*,Auto">
-                <Button x:Name="HomeNavigationButton"
-                        Width="44"
-                        Height="43"
-                        Padding="0"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        IsEnabled="False"
-                        ToolTip.Tip="Home"
-                        Click="OnHomeNavigationClick">
+                <controls:IconButton
+                    x:Name="HomeNavigationButton"
+                    Width="44"
+                    Height="43"
+                    Label="Home"
+                    IsEnabled="False"
+                    Click="OnHomeNavigationClick">
                     <PathIcon Width="16"
                               Height="16"
                               Foreground="{DynamicResource HomeMutedForegroundBrush}"
                               Data="M3,10 L12,3 L21,10 L19,10 L19,20 L14,20 L14,14 L10,14 L10,20 L5,20 L5,10 Z" />
-                </Button>
+                </controls:IconButton>
 
                 <StackPanel Grid.Column="1"
                             Margin="10,0,14,0"
@@ -86,36 +84,27 @@
                 </Grid>
 
                 <StackPanel Grid.Column="4" Orientation="Horizontal">
-                    <Button Width="42"
-                            Height="43"
-                            Padding="0"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            ToolTip.Tip="Minimize"
-                            Click="OnMinimizeClick">
+                    <controls:IconButton Width="42"
+                                         Height="43"
+                                         Label="Minimize"
+                                         Click="OnMinimizeClick">
                         <Border Width="10"
                                 Height="1"
                                 Background="{DynamicResource HomeMutedForegroundBrush}" />
-                    </Button>
-                    <Button Width="42"
-                            Height="43"
-                            Padding="0"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            ToolTip.Tip="Maximize"
-                            Click="OnMaximizeClick">
+                    </controls:IconButton>
+                    <controls:IconButton Width="42"
+                                         Height="43"
+                                         Label="Maximize"
+                                         Click="OnMaximizeClick">
                         <Border Width="10"
                                 Height="10"
                                 BorderBrush="{DynamicResource HomeMutedForegroundBrush}"
                                 BorderThickness="1" />
-                    </Button>
-                    <Button Width="42"
-                            Height="43"
-                            Padding="0"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            ToolTip.Tip="Close"
-                            Click="OnCloseClick">
+                    </controls:IconButton>
+                    <controls:IconButton Width="42"
+                                         Height="43"
+                                         Label="Close"
+                                         Click="OnCloseClick">
                         <Grid Width="12" Height="12">
                             <Border Width="12"
                                     Height="1"
@@ -126,7 +115,7 @@
                                     Background="{DynamicResource HomeMutedForegroundBrush}"
                                     RenderTransform="rotate(-45deg)" />
                         </Grid>
-                    </Button>
+                    </controls:IconButton>
                 </StackPanel>
             </Grid>
         </Border>

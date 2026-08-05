@@ -274,18 +274,21 @@
                                                    Foreground="{DynamicResource HomeMutedForegroundBrush}" />
                                     </Grid>
                                 </Button>
-                                <Button Classes="forget-recent"
-                                         Tag="{Binding}"
-                                         HorizontalAlignment="Right"
-                                         VerticalAlignment="Center"
-                                         Margin="0,0,8,0"
-                                         Click="OnForgetRecentFactoryClick">
-                                    <Path Width="10"
-                                          Height="10"
-                                          Data="M1,1 L9,9 M9,1 L1,9"
-                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                          StrokeThickness="1.3" />
-                                </Button>
+                                <controls:IconButton
+                                    Classes="forget-recent"
+                                    Label="Forget recent factory"
+                                    Tag="{Binding}"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,8,0"
+                                    Click="OnForgetRecentFactoryClick">
+                                    <Path
+                                        Width="10"
+                                        Height="10"
+                                        Data="M1,1 L9,9 M9,1 L1,9"
+                                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                        StrokeThickness="1.3" />
+                                </controls:IconButton>
                             </Grid>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>

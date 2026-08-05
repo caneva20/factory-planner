@@ -1,11 +1,14 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="FactoryPlanner.UI.Controls.EditorStatusBar">
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+    x:Class="FactoryPlanner.UI.Controls.EditorStatusBar">
     <Grid Margin="12,12,12,4" ColumnDefinitions="*,Auto">
-        <StackPanel x:Name="StatusItems"
-                    Grid.Column="0"
-                    Orientation="Horizontal"
-                    Spacing="10">
+        <StackPanel
+            x:Name="StatusItems"
+            Grid.Column="0"
+            Orientation="Horizontal"
+            Spacing="10">
             <StackPanel.Styles>
                 <Style Selector="TextBlock.coordinate-readout">
                     <Setter Property="VerticalAlignment" Value="Center" />
@@ -33,9 +36,10 @@
             </Grid>
         </StackPanel>
 
-        <StackPanel Grid.Column="1"
-                    Orientation="Horizontal"
-                    Spacing="2">
+        <StackPanel
+            Grid.Column="1"
+            Orientation="Horizontal"
+            Spacing="2">
             <StackPanel.Styles>
                 <Style Selector="Button.zoom-control">
                     <Setter Property="Height" Value="32" />
@@ -55,23 +59,28 @@
                 </Style>
             </StackPanel.Styles>
 
-            <Button x:Name="ZoomOutButton"
-                    Classes="zoom-control"
-                    Width="32"
-                    FontSize="18"
-                    Content="−"
-                    Click="OnZoomOutClick" />
-            <Button x:Name="ZoomLevelButton"
-                    Classes="zoom-control"
-                    Width="56"
-                    Content="100%"
-                    Click="OnResetZoomClick" />
-            <Button x:Name="ZoomInButton"
-                    Classes="zoom-control"
-                    Width="32"
-                    FontSize="18"
-                    Content="+"
-                    Click="OnZoomInClick" />
+            <controls:IconButton
+                x:Name="ZoomOutButton"
+                Classes="zoom-control"
+                Width="32"
+                Label="Zoom out"
+                FontSize="18"
+                Content="−"
+                Click="OnZoomOutClick" />
+            <Button
+                x:Name="ZoomLevelButton"
+                Classes="zoom-control"
+                Width="56"
+                Content="100%"
+                Click="OnResetZoomClick" />
+            <controls:IconButton
+                x:Name="ZoomInButton"
+                Classes="zoom-control"
+                Width="32"
+                Label="Zoom in"
+                FontSize="18"
+                Content="+"
+                Click="OnZoomInClick" />
         </StackPanel>
     </Grid>
 </UserControl>

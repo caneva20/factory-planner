@@ -162,6 +162,7 @@
 
     <Application.Styles>
         <FluentTheme />
+        <StyleInclude Source="avares://FactoryPlanner.UI/Styles/IconButton.axaml" />
         <Style Selector="Border.node-group-color">
             <Setter Property="Background" Value="{DynamicResource NodeGroupBorderBrush}" />
         </Style>
