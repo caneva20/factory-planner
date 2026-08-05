@@ -4,39 +4,20 @@
              xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
              x:DataType="viewModels:WorkspaceMetadataSummaryViewModel"
              x:Class="FactoryPlanner.UI.Controls.WorkspaceMetadataSummary">
-    <UserControl.Styles>
-        <Style Selector="TextBlock.field-label">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
-        </Style>
-    </UserControl.Styles>
-
     <StackPanel Spacing="10">
-        <TextBlock Classes="field-label" Text="NAME" />
-        <TextBlock FontSize="13"
-                   FontWeight="Medium"
-                   Text="{Binding DisplayName}"
-                   TextWrapping="Wrap" />
+        <controls:MetadataField Label="NAME"
+                                Value="{Binding DisplayName}"
+                                IsPrimary="True" />
         <Button MinHeight="28"
                 Padding="9,4"
                 HorizontalAlignment="Left"
                 Content="{Binding RenameLabel}"
                 FontSize="11"
-                Command="{Binding RenameCommand}" />
+                 Command="{Binding RenameCommand}" />
         <Border Height="1" Margin="0,5" Background="{DynamicResource HomeBorderBrush}" />
-        <TextBlock Classes="field-label" Text="GAME" />
-        <TextBlock FontSize="12"
-                   Text="{Binding GameName}"
-                   TextWrapping="Wrap" />
-        <TextBlock Classes="field-label" Text="VERSION" />
-        <TextBlock FontSize="12"
-                   Text="{Binding VersionName}"
-                   TextWrapping="Wrap" />
-        <TextBlock Classes="field-label" Text="VARIANT" />
-        <TextBlock FontSize="12"
-                   Text="{Binding VariantName}"
-                   TextWrapping="Wrap" />
+        <controls:MetadataField Label="GAME" Value="{Binding GameName}" />
+        <controls:MetadataField Label="VERSION" Value="{Binding VersionName}" />
+        <controls:MetadataField Label="VARIANT" Value="{Binding VariantName}" />
         <controls:InlineNotice IsVisible="{Binding ShowMismatch}"
                                Message="This plan uses a different factory version or variant." />
     </StackPanel>
