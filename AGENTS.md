@@ -17,3 +17,8 @@
 
 - Prefer CommunityToolkit.Mvvm for presentation state and commands when it reduces code-behind.
 - Keep Avalonia styled or direct properties for reusable control APIs. Do not add view models that only mirror static control content.
+
+## Visual Verification
+
+- Use the headless visual tests before desktop automation or screenshot workarounds.
+- Follow `docs/visual-regression-testing.md` to run, inspect, and approve snapshots.
