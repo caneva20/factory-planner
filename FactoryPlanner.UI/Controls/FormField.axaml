@@ -3,10 +3,8 @@
              x:Class="FactoryPlanner.UI.Controls.FormField"
              x:Name="Root">
     <StackPanel Spacing="8">
-        <TextBlock Text="{Binding Label, ElementName=Root}"
-                   FontSize="12"
-                   FontWeight="SemiBold"
-                   Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+        <TextBlock Classes="type-field-label"
+                   Text="{Binding Label, ElementName=Root}" />
         <ContentPresenter Content="{Binding FieldContent, ElementName=Root}"
                           HorizontalContentAlignment="Stretch" />
     </StackPanel>

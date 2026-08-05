@@ -5,8 +5,7 @@
                        Width="420">
     <controls:DialogBody Spacing="14">
         <TextBlock x:Name="PromptText"
-                   FontSize="15"
-                   FontWeight="SemiBold"
+                   Classes="type-heading"
                    TextWrapping="Wrap" />
         <TextBox x:Name="ValueInput" />
         <TextBlock x:Name="ValidationText"

@@ -57,11 +57,6 @@
             <Setter Property="Padding" Value="9,4" />
             <Setter Property="FontSize" Value="11" />
         </Style>
-        <Style Selector="TextBlock.section-label">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
-        </Style>
     </UserControl.Styles>
 
     <Grid ColumnDefinitions="44,Auto">
@@ -97,7 +92,7 @@
             <Grid>
                 <Grid IsVisible="{Binding IsPlansActive}" RowDefinitions="Auto,*">
                     <Grid Margin="12,9,8,7" ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="section-label" Text="PLANS" VerticalAlignment="Center" />
+                        <TextBlock Classes="type-overline" Text="PLANS" VerticalAlignment="Center" />
                         <Button Grid.Column="1"
                                 Classes="new-plan"
                                 ToolTip.Tip="New plan (Ctrl+N)"
@@ -160,7 +155,7 @@
                 </Grid>
 
                 <Grid IsVisible="{Binding IsTrashActive}" RowDefinitions="Auto,*">
-                    <TextBlock Margin="14,15,14,10" Text="Trash" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Classes="type-heading" Margin="14,15,14,10" Text="Trash" />
                     <Grid Grid.Row="1">
                         <controls:EmptyState x:Name="EmptyTrashText"
                                              Classes="compact"
@@ -188,14 +183,14 @@
 
                 <ScrollViewer IsVisible="{Binding IsFactorySettingsActive}" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14" Spacing="10">
-                        <TextBlock Margin="0,1,0,8" Text="Factory Settings" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Classes="type-heading" Margin="0,1,0,8" Text="Factory Settings" />
                         <controls:WorkspaceMetadataSummary x:Name="FactorySettingsSummary" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <ScrollViewer IsVisible="{Binding IsPlanSettingsActive}" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14" Spacing="10">
-                        <TextBlock Margin="0,1,0,8" Text="Plan Settings" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock Classes="type-heading" Margin="0,1,0,8" Text="Plan Settings" />
                         <controls:EmptyState x:Name="EmptyPlanSettingsText"
                                              Classes="compact"
                                              Title="Select an available plan to view its settings." />

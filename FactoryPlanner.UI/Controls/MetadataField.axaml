@@ -3,11 +3,6 @@
              x:Class="FactoryPlanner.UI.Controls.MetadataField"
              x:Name="Root">
     <UserControl.Styles>
-        <Style Selector="TextBlock.label">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
-        </Style>
         <Style Selector="TextBlock.value">
             <Setter Property="FontSize" Value="12" />
         </Style>
@@ -18,7 +13,7 @@
     </UserControl.Styles>
 
     <StackPanel Spacing="10">
-        <TextBlock Classes="label"
+        <TextBlock Classes="type-overline"
                    Text="{Binding Label, ElementName=Root}" />
         <TextBlock Classes="value"
                    Classes.primary="{Binding IsPrimary, ElementName=Root}"
