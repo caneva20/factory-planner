@@ -12,17 +12,6 @@ using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Controls;
 
-public sealed record PlanSidebarItem {
-    public required Guid PlanId { get; init; }
-    public required string DisplayName { get; init; }
-    public required bool IsAvailable { get; init; }
-    public required bool IsUnavailable { get; init; }
-    public required bool IsSelected { get; init; }
-    public required PlanSessionState? State { get; init; }
-    public required bool IsMismatch { get; init; }
-    public string? Reason { get; init; }
-}
-
 public sealed record TrashSidebarItem {
     public required Guid PlanId { get; init; }
     public required string DisplayName { get; init; }
@@ -96,35 +85,32 @@ public partial class WorkspaceSidebar : UserControl {
         _planSettings.ShowMismatch = Workspace.IsPlanMismatched(selectedPlan.Plan);
     }
 
-    private PlanSidebarItem CreatePlanItem(WorkspacePlanEntry entry) {
+    private PlanSidebarItemViewModel CreatePlanItem(WorkspacePlanEntry entry) {
         var isSelected = entry.PlanId == Workspace.SelectedPlanId;
 
         if (entry is AvailablePlanEntry available) {
             var state = available.Session.State;
+            var displayName = available.Session.Plan.Name;
 
-            return new PlanSidebarItem {
-                PlanId = entry.PlanId,
-                DisplayName = available.Session.Plan.Name,
-                IsAvailable = true,
-                IsUnavailable = false,
-                IsSelected = isSelected,
-                State = state,
-                IsMismatch = Workspace.IsPlanMismatched(entry.PlanId)
-            };
+            return new PlanSidebarItemViewModel(
+                displayName,
+                isSelected,
+                state,
+                Workspace.IsPlanMismatched(entry.PlanId),
+                () => SelectPlan(entry.PlanId),
+                () => RenamePlan(entry.PlanId, displayName),
+                () => TrashPlan(entry.PlanId)
+            );
         }
 
         var unavailable = (UnavailablePlanEntry)entry;
 
-        return new PlanSidebarItem {
-            PlanId = entry.PlanId,
-            DisplayName = $"Unavailable {ShortId(entry.PlanId)}",
-            IsAvailable = false,
-            IsUnavailable = true,
-            IsSelected = isSelected,
-            State = null,
-            IsMismatch = false,
-            Reason = unavailable.Reason
-        };
+        return new PlanSidebarItemViewModel(
+            $"Unavailable {ShortId(entry.PlanId)}",
+            unavailable.Reason,
+            () => RetryPlan(entry.PlanId),
+            () => RemovePlanReference(entry.PlanId)
+        );
     }
 
     private static TrashSidebarItem CreateTrashItem(PlanLoadResult result) {
@@ -161,21 +147,8 @@ public partial class WorkspaceSidebar : UserControl {
         RefreshAndNotify();
     }
 
-    private async void OnSelectPlanClick(object? sender, RoutedEventArgs e) {
-        if ((sender as Control)?.DataContext is not PlanSidebarItem item || !item.IsAvailable) {
-            return;
-        }
-
-        await RunOperation("Unable to Select Plan", () => Workspace.SelectPlan(item.PlanId));
-    }
-
-    private async void OnRenamePlanClick(object? sender, RoutedEventArgs e) {
-        if ((sender as Control)?.DataContext is not PlanSidebarItem item) {
-            return;
-        }
-
-        await RenamePlan(item.PlanId, item.DisplayName);
-    }
+    private Task SelectPlan(Guid planId) =>
+        RunOperation("Unable to Select Plan", () => Workspace.SelectPlan(planId));
 
     private async Task RenameSelectedPlan() {
         if (Workspace.SelectedPlan is not { } selectedPlan) {
@@ -193,14 +166,10 @@ public partial class WorkspaceSidebar : UserControl {
         }
     }
 
-    private async void OnTrashPlanClick(object? sender, RoutedEventArgs e) {
-        if ((sender as Control)?.DataContext is not PlanSidebarItem item) {
-            return;
-        }
-
+    private async Task TrashPlan(Guid planId) {
         var plan = Workspace.PlanEntries
             .OfType<AvailablePlanEntry>()
-            .Single(entry => entry.PlanId == item.PlanId)
+            .Single(entry => entry.PlanId == planId)
             .Session;
 
         UnsavedChangesChoice? choice = null;
@@ -243,22 +212,13 @@ public partial class WorkspaceSidebar : UserControl {
             }
         }
 
-        await RunOperation("Unable to Move Plan to Trash", () => Workspace.TrashPlan(item.PlanId, choice));
+        await RunOperation("Unable to Move Plan to Trash", () => Workspace.TrashPlan(planId, choice));
     }
 
-    private async void OnRetryPlanClick(object? sender, RoutedEventArgs e) {
-        if ((sender as Control)?.DataContext is not PlanSidebarItem item) {
-            return;
-        }
+    private Task RetryPlan(Guid planId) =>
+        RunOperation("Unable to Retry Plan", () => Workspace.RetryUnavailablePlan(planId));
 
-        await RunOperation("Unable to Retry Plan", () => Workspace.RetryUnavailablePlan(item.PlanId));
-    }
-
-    private async void OnRemoveReferenceClick(object? sender, RoutedEventArgs e) {
-        if ((sender as Control)?.DataContext is not PlanSidebarItem item) {
-            return;
-        }
-
+    private async Task RemovePlanReference(Guid planId) {
         var confirmed = await DialogService.Confirm(
             this,
             "Remove Plan Reference?",
@@ -270,7 +230,7 @@ public partial class WorkspaceSidebar : UserControl {
             return;
         }
 
-        await RunOperation("Unable to Remove Plan Reference", () => Workspace.RemoveUnavailableReference(item.PlanId));
+        await RunOperation("Unable to Remove Plan Reference", () => Workspace.RemoveUnavailableReference(planId));
     }
 
     private async void OnRestorePlanClick(object? sender, RoutedEventArgs e) {

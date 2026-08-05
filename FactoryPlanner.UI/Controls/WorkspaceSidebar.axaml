@@ -5,34 +5,6 @@
               x:Class="FactoryPlanner.UI.Controls.WorkspaceSidebar"
               x:DataType="viewModels:WorkspaceSidebarViewModel">
     <UserControl.Styles>
-        <Style Selector="ToggleButton.plan-row">
-            <Setter Property="MinHeight" Value="38" />
-            <Setter Property="Padding" Value="7,5" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="5" />
-        </Style>
-        <Style Selector="ToggleButton.plan-row /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
-        </Style>
-        <Style Selector="ToggleButton.plan-row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
-        </Style>
-        <Style Selector="ToggleButton.plan-row:checked /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource WorkspaceSelectedRowBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource WorkspaceSelectedBorderBrush}" />
-        </Style>
-        <Style Selector="ToggleButton.plan-row:checked Border.plan-icon-well">
-            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
-        </Style>
-        <Style Selector="ToggleButton.plan-row:checked PathIcon.plan-icon">
-            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
-        </Style>
         <Style Selector="ItemsControl#PlansList > ContentPresenter">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
@@ -92,38 +64,8 @@
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                             <ItemsControl x:Name="PlansList" Margin="6,0,6,10">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="controls:PlanSidebarItem">
-                                        <Grid Margin="0,1">
-                                            <ToggleButton IsVisible="{Binding IsAvailable}"
-                                                              Classes="plan-row"
-                                                              IsChecked="{Binding IsSelected, Mode=OneWay}"
-                                                              Click="OnSelectPlanClick">
-                                                    <ToggleButton.ContextMenu>
-                                                        <ContextMenu>
-                                                            <MenuItem Header="Rename" Click="OnRenamePlanClick" />
-                                                            <MenuItem Header="Move to Trash" Click="OnTrashPlanClick" />
-                                                        </ContextMenu>
-                                                    </ToggleButton.ContextMenu>
-                                                    <Grid ColumnDefinitions="24,*,Auto">
-                                                        <Border Classes="plan-icon-well" Width="22" Height="22" CornerRadius="4" Background="{DynamicResource AppSurfaceRaisedBrush}">
-                                                            <PathIcon Classes="plan-icon" Width="12" Height="12" Foreground="{DynamicResource AppMutedForegroundBrush}" Data="M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z" />
-                                                        </Border>
-                                                        <controls:AppText Grid.Column="1" Role="Caption" Margin="6,0" Text="{Binding DisplayName}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                        <controls:PlanStatusIndicator Grid.Column="2" State="{Binding State}" IsMismatch="{Binding IsMismatch}" />
-                                                    </Grid>
-                                                </ToggleButton>
-
-                                            <Border IsVisible="{Binding IsUnavailable}" Padding="9" CornerRadius="5" Background="{DynamicResource AppSurfaceRaisedBrush}">
-                                                <StackPanel Spacing="6">
-                                                    <controls:AppText Text="{Binding DisplayName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                                    <controls:AppText Tone="Error" Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" />
-                                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <controls:AppButton Variant="Secondary" Size="Compact" Content="Retry" Click="OnRetryPlanClick" />
-                                                        <controls:AppButton Variant="Danger" Size="Compact" Content="Remove" Click="OnRemoveReferenceClick" />
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </Border>
-                                        </Grid>
+                                    <DataTemplate x:DataType="viewModels:PlanSidebarItemViewModel">
+                                        <controls:PlanSidebarRow />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
