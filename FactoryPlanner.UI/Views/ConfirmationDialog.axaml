@@ -6,8 +6,14 @@
     <controls:DialogBody Spacing="18">
         <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
         <controls:DialogActions>
-            <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
-            <Button x:Name="ConfirmButton" IsDefault="True" Click="OnConfirmClick" />
+            <controls:AppButton Variant="Secondary"
+                                Content="Cancel"
+                                IsCancel="True"
+                                Click="OnCancelClick" />
+            <controls:AppButton x:Name="ConfirmButton"
+                                Variant="Primary"
+                                IsDefault="True"
+                                Click="OnConfirmClick" />
         </controls:DialogActions>
     </controls:DialogBody>
 </controls:DialogWindow>

@@ -64,6 +64,8 @@
             <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#0A76F0" />
             <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#E2F0FF" />
             <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#8FC4FF" />
+            <SolidColorBrush x:Key="AppDangerBrush" Color="#B42318" />
+            <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#941D14" />
             <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#F4F5F7" />
             <SolidColorBrush x:Key="WorkspaceRailBrush" Color="#ECEEF2" />
             <SolidColorBrush x:Key="WorkspaceSidebarBrush" Color="#F7F8FA" />
@@ -136,6 +138,8 @@
             <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#1181FF" />
             <SolidColorBrush x:Key="AppAccentSoftBrush" Color="#172D47" />
             <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#245A91" />
+            <SolidColorBrush x:Key="AppDangerBrush" Color="#C53D35" />
+            <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#D94D44" />
             <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#121315" />
             <SolidColorBrush x:Key="WorkspaceRailBrush" Color="#202124" />
             <SolidColorBrush x:Key="WorkspaceSidebarBrush" Color="#252629" />

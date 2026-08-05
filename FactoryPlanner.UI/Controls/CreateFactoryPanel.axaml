@@ -97,14 +97,16 @@
                             Orientation="Horizontal"
                             HorizontalAlignment="Right"
                             Spacing="8">
-                    <Button Classes="action-form action-secondary"
-                            MinWidth="78"
-                            Content="Cancel"
-                            Click="OnCancelClick" />
-                    <Button Classes="action-form action-primary"
-                            MinWidth="132"
-                            IsDefault="True"
-                            Click="OnCreateClick">
+                    <controls:AppButton Variant="Secondary"
+                                        Size="Large"
+                                        MinWidth="78"
+                                        Content="Cancel"
+                                        Click="OnCancelClick" />
+                    <controls:AppButton Variant="Primary"
+                                        Size="Large"
+                                        MinWidth="132"
+                                        IsDefault="True"
+                                        Click="OnCreateClick">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <PathIcon Width="15"
                                       Height="15"
@@ -112,7 +114,7 @@
                                       Data="M4,3 L11,3 L13,5 L20,5 L20,18 L4,18 Z M11,8 L13,8 L13,11 L16,11 L16,13 L13,13 L13,16 L11,16 L11,13 L8,13 L8,11 L11,11 Z" />
                             <TextBlock Text="Create Factory" />
                         </StackPanel>
-                    </Button>
+                    </controls:AppButton>
                 </StackPanel>
             </StackPanel>
         </Border>

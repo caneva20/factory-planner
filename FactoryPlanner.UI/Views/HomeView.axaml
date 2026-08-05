@@ -17,6 +17,18 @@
         <Style Selector="Button.home-action.secondary:pointerover">
             <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
         </Style>
+        <Style Selector="Button.home-action.primary /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+        <Style Selector="Button.home-action.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
+        </Style>
+        <Style Selector="Button.home-action.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
+        </Style>
     </UserControl.Styles>
 
     <Grid DragDrop.AllowDrop="True"
@@ -51,7 +63,7 @@
                     </StackPanel>
                 </Grid>
 
-                <Button Classes="home-action action-primary"
+                <Button Classes="home-action primary"
                         HorizontalAlignment="Stretch"
                         Background="{DynamicResource AppAccentBrush}"
                         BorderBrush="{DynamicResource AppAccentBrush}"

@@ -8,7 +8,7 @@
         <TextBlock x:Name="MessageText"
                    TextWrapping="Wrap" />
         <controls:DialogActions HorizontalAlignment="Center">
-            <Button Content="Close" Click="OnCloseClick" />
+            <controls:AppButton Variant="Primary" Content="Close" Click="OnCloseClick" />
         </controls:DialogActions>
     </controls:DialogBody>
 </controls:DialogWindow>

@@ -1,54 +1,88 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Style Selector="Button.action-primary">
-        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
-        <Setter Property="Foreground" Value="White" />
-    </Style>
-    <Style Selector="Button.action-primary /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
-        <Setter Property="Foreground" Value="White" />
-    </Style>
-    <Style Selector="Button.action-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
-        <Setter Property="Foreground" Value="White" />
-    </Style>
-    <Style Selector="Button.action-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
-        <Setter Property="Foreground" Value="White" />
-    </Style>
-
-    <Style Selector="Button.action-secondary /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
-    </Style>
-    <Style Selector="Button.action-secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
-    </Style>
-    <Style Selector="Button.action-secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-        <Setter Property="Background" Value="{DynamicResource AppSurfaceRaisedBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
-        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
-    </Style>
-
-    <Style Selector="Button.action-form">
-        <Setter Property="Height" Value="38" />
-        <Setter Property="Padding" Value="14,0" />
-        <Setter Property="CornerRadius" Value="6" />
+    <Style Selector="Button.app-button">
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
-    <Style Selector="Button.action-compact">
+    <Style Selector="Button.app-button:compact">
         <Setter Property="MinHeight" Value="28" />
         <Setter Property="Padding" Value="9,4" />
+        <Setter Property="CornerRadius" Value="4" />
         <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="Button.app-button:standard">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.app-button:large">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+
+    <Style Selector="Button.app-button:primary">
+        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.app-button:primary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.app-button:primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.app-button:primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.app-button:secondary">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.app-button:secondary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.app-button:secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.app-button:secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppSurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+    </Style>
+
+    <Style Selector="Button.app-button:danger">
+        <Setter Property="Background" Value="{DynamicResource AppDangerBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.app-button:danger /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppDangerBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.app-button:danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppDangerHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppDangerHoverBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.app-button:danger:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppDangerHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppDangerHoverBrush}" />
+        <Setter Property="Foreground" Value="White" />
     </Style>
 </Styles>

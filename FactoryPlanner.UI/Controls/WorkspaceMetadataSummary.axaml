@@ -8,12 +8,11 @@
         <controls:MetadataField Label="NAME"
                                 Value="{Binding DisplayName}"
                                 IsPrimary="True" />
-        <Button MinHeight="28"
-                Padding="9,4"
-                HorizontalAlignment="Left"
-                Content="{Binding RenameLabel}"
-                FontSize="11"
-                 Command="{Binding RenameCommand}" />
+        <controls:AppButton Variant="Secondary"
+                            Size="Compact"
+                            HorizontalAlignment="Left"
+                            Content="{Binding RenameLabel}"
+                            Command="{Binding RenameCommand}" />
         <Border Height="1" Margin="0,5" Background="{DynamicResource AppBorderBrush}" />
         <controls:MetadataField Label="GAME" Value="{Binding GameName}" />
         <controls:MetadataField Label="VERSION" Value="{Binding VersionName}" />

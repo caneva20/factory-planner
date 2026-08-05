@@ -72,18 +72,16 @@
                 <Grid IsVisible="{Binding IsPlansActive}" RowDefinitions="Auto,*">
                     <Grid Margin="12,9,8,7" ColumnDefinitions="*,Auto">
                         <TextBlock Classes="type-overline" Text="PLANS" VerticalAlignment="Center" />
-                        <Button Grid.Column="1"
-                                Classes="action-primary"
-                                Height="28"
-                                Padding="8,0"
-                                CornerRadius="4"
-                                ToolTip.Tip="New plan (Ctrl+N)"
-                                Click="OnCreatePlanClick">
+                        <controls:AppButton Grid.Column="1"
+                                            Variant="Primary"
+                                            Size="Compact"
+                                            ToolTip.Tip="New plan (Ctrl+N)"
+                                            Click="OnCreatePlanClick">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <TextBlock Text="+" FontSize="14" VerticalAlignment="Center" />
                                 <TextBlock Text="New Plan" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </StackPanel>
-                        </Button>
+                        </controls:AppButton>
                     </Grid>
 
                     <Grid Grid.Row="1">
@@ -123,8 +121,8 @@
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Classes="type-error" Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" />
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <Button Classes="action-compact" Content="Retry" Click="OnRetryPlanClick" />
-                                                        <Button Classes="action-compact" Content="Remove" Click="OnRemoveReferenceClick" />
+                                                        <controls:AppButton Variant="Secondary" Size="Compact" Content="Retry" Click="OnRetryPlanClick" />
+                                                        <controls:AppButton Variant="Danger" Size="Compact" Content="Remove" Click="OnRemoveReferenceClick" />
                                                     </StackPanel>
                                                 </StackPanel>
                                             </Border>
@@ -153,7 +151,12 @@
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Classes="type-error" Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" />
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Classes="action-compact" MinHeight="24" Padding="7,2" Content="Restore" IsVisible="{Binding CanRestore}" Click="OnRestorePlanClick" />
+                                                <controls:AppButton Grid.Column="1"
+                                                                    Variant="Secondary"
+                                                                    Size="Compact"
+                                                                    Content="Restore"
+                                                                    IsVisible="{Binding CanRestore}"
+                                                                    Click="OnRestorePlanClick" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

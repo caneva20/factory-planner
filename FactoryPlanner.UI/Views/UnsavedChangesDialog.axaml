@@ -15,12 +15,20 @@
                    TextWrapping="Wrap"
                    Foreground="{DynamicResource EditorMutedForegroundBrush}" />
         <controls:DialogActions>
-            <Button x:Name="CancelButton"
-                    Content="Cancel"
-                    IsCancel="True"
-                    Click="OnCancelClick" />
-            <Button x:Name="DiscardButton" Content="Discard All" Click="OnDiscardClick" />
-            <Button x:Name="SaveButton" Content="Save All" IsDefault="True" Click="OnSaveClick" />
+            <controls:AppButton x:Name="CancelButton"
+                                Variant="Secondary"
+                                Content="Cancel"
+                                IsCancel="True"
+                                Click="OnCancelClick" />
+            <controls:AppButton x:Name="DiscardButton"
+                                Variant="Danger"
+                                Content="Discard All"
+                                Click="OnDiscardClick" />
+            <controls:AppButton x:Name="SaveButton"
+                                Variant="Primary"
+                                Content="Save All"
+                                IsDefault="True"
+                                Click="OnSaveClick" />
         </controls:DialogActions>
     </controls:DialogBody>
 </controls:DialogWindow>

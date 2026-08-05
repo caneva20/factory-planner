@@ -13,8 +13,8 @@
                        Increment="1"
                        FormatString="0" />
         <controls:DialogActions>
-            <Button Content="Cancel" Click="OnCancelClick" />
-            <Button Content="Apply" IsDefault="True" Click="OnApplyClick" />
+            <controls:AppButton Variant="Secondary" Content="Cancel" Click="OnCancelClick" />
+            <controls:AppButton Variant="Primary" Content="Apply" IsDefault="True" Click="OnApplyClick" />
         </controls:DialogActions>
     </controls:DialogBody>
 </controls:DialogWindow>
