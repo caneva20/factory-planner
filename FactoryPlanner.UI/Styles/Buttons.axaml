@@ -1,0 +1,54 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="Button.action-primary">
+        <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.action-primary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.action-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.action-primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.action-secondary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.action-secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.action-secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HomeSurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+    </Style>
+
+    <Style Selector="Button.action-form">
+        <Setter Property="Height" Value="38" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Button.action-compact">
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="9,4" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+</Styles>

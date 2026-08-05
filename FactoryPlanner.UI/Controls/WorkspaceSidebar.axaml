@@ -5,22 +5,6 @@
               x:Class="FactoryPlanner.UI.Controls.WorkspaceSidebar"
               x:DataType="viewModels:WorkspaceSidebarViewModel">
     <UserControl.Styles>
-        <Style Selector="Button.new-plan">
-            <Setter Property="Height" Value="28" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="CornerRadius" Value="4" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
-        <Style Selector="Button.new-plan /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
-        </Style>
-        <Style Selector="Button.new-plan:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
-        </Style>
         <Style Selector="ToggleButton.plan-row">
             <Setter Property="MinHeight" Value="38" />
             <Setter Property="Padding" Value="7,5" />
@@ -51,11 +35,6 @@
         </Style>
         <Style Selector="ItemsControl#PlansList > ContentPresenter">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        </Style>
-        <Style Selector="Button.compact-action">
-            <Setter Property="MinHeight" Value="28" />
-            <Setter Property="Padding" Value="9,4" />
-            <Setter Property="FontSize" Value="11" />
         </Style>
     </UserControl.Styles>
 
@@ -94,7 +73,10 @@
                     <Grid Margin="12,9,8,7" ColumnDefinitions="*,Auto">
                         <TextBlock Classes="type-overline" Text="PLANS" VerticalAlignment="Center" />
                         <Button Grid.Column="1"
-                                Classes="new-plan"
+                                Classes="action-primary"
+                                Height="28"
+                                Padding="8,0"
+                                CornerRadius="4"
                                 ToolTip.Tip="New plan (Ctrl+N)"
                                 Click="OnCreatePlanClick">
                             <StackPanel Orientation="Horizontal" Spacing="5">
@@ -141,8 +123,8 @@
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <Button Classes="compact-action" Content="Retry" Click="OnRetryPlanClick" />
-                                                        <Button Classes="compact-action" Content="Remove" Click="OnRemoveReferenceClick" />
+                                                        <Button Classes="action-compact" Content="Retry" Click="OnRetryPlanClick" />
+                                                        <Button Classes="action-compact" Content="Remove" Click="OnRemoveReferenceClick" />
                                                     </StackPanel>
                                                 </StackPanel>
                                             </Border>
@@ -171,7 +153,7 @@
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
                                                     <TextBlock Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
                                                 </StackPanel>
-                                                <Button Grid.Column="1" Classes="compact-action" MinHeight="24" Padding="7,2" Content="Restore" IsVisible="{Binding CanRestore}" Click="OnRestorePlanClick" />
+                                                <Button Grid.Column="1" Classes="action-compact" MinHeight="24" Padding="7,2" Content="Restore" IsVisible="{Binding CanRestore}" Click="OnRestorePlanClick" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

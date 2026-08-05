@@ -10,49 +10,6 @@
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="6" />
         </Style>
-        <Style Selector="Button.factory-button">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="Padding" Value="14,0" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Button.factory-button.secondary /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
-        </Style>
-        <Style Selector="Button.factory-button.secondary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
-        </Style>
-        <Style Selector="Button.factory-button.secondary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeSurfaceRaisedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
-        </Style>
-        <Style Selector="Button.factory-button.primary">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
-        <Style Selector="Button.factory-button.primary /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
-        <Style Selector="Button.factory-button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
-        <Style Selector="Button.factory-button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
-            <Setter Property="Foreground" Value="White" />
-        </Style>
     </UserControl.Styles>
 
     <Grid Width="448" RowDefinitions="Auto,Auto" RowSpacing="22">
@@ -150,11 +107,11 @@
                             Orientation="Horizontal"
                             HorizontalAlignment="Right"
                             Spacing="8">
-                    <Button Classes="factory-button secondary"
+                    <Button Classes="action-form action-secondary"
                             MinWidth="78"
                             Content="Cancel"
                             Click="OnCancelClick" />
-                    <Button Classes="factory-button primary"
+                    <Button Classes="action-form action-primary"
                             MinWidth="132"
                             IsDefault="True"
                             Click="OnCreateClick">

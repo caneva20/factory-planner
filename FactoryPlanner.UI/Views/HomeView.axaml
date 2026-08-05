@@ -17,25 +17,6 @@
         <Style Selector="Button.home-action.secondary:pointerover">
             <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
         </Style>
-        <Style Selector="Button.home-action.primary">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
-        </Style>
-        <Style Selector="Button.home-action.primary:pointerover">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="Button.home-action.primary /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentBrush}" />
-        </Style>
-        <Style Selector="Button.home-action.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
-        </Style>
-        <Style Selector="Button.home-action.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeAccentHoverBrush}" />
-        </Style>
         <Style Selector="Button.recent-row">
             <Setter Property="MinHeight" Value="54" />
             <Setter Property="Padding" Value="8" />
@@ -108,7 +89,7 @@
                     </StackPanel>
                 </Grid>
 
-                <Button Classes="home-action primary"
+                <Button Classes="home-action action-primary"
                         HorizontalAlignment="Stretch"
                         Background="{DynamicResource HomeAccentBrush}"
                         BorderBrush="{DynamicResource HomeAccentBrush}"
