@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.HomeActionContent"
+             x:Name="Root">
+    <UserControl.Styles>
+        <Style Selector="Border.action-icon-well">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceRaisedBrush}" />
+        </Style>
+        <Style Selector="controls|AppIcon.action-icon">
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="TextBlock.action-title">
+            <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+        </Style>
+        <Style Selector="TextBlock.action-subtitle">
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="Border.action-shortcut-well">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        </Style>
+        <Style Selector="TextBlock.action-shortcut">
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="Grid.action-content.primary Border.action-icon-well">
+            <Setter Property="Background" Value="#25FFFFFF" />
+        </Style>
+        <Style Selector="Grid.action-content.primary controls|AppIcon.action-icon">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Grid.action-content.primary TextBlock.action-title">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Grid.action-content.primary TextBlock.action-subtitle">
+            <Setter Property="Foreground" Value="#C9FFFFFF" />
+        </Style>
+        <Style Selector="Grid.action-content.primary Border.action-shortcut-well">
+            <Setter Property="BorderBrush" Value="#47FFFFFF" />
+        </Style>
+        <Style Selector="Grid.action-content.primary TextBlock.action-shortcut">
+            <Setter Property="Foreground" Value="#D9FFFFFF" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Classes="action-content"
+          Classes.primary="{Binding IsPrimary, ElementName=Root}"
+          ColumnDefinitions="36,*,Auto">
+        <Border Classes="action-icon-well"
+                Width="36"
+                Height="36"
+                CornerRadius="6">
+            <controls:AppIcon Classes="action-icon"
+                              Width="19"
+                              Height="19"
+                              Icon="{Binding Icon, ElementName=Root}" />
+        </Border>
+        <StackPanel Grid.Column="1"
+                    Margin="14,0,0,0"
+                    VerticalAlignment="Center">
+            <TextBlock Classes="action-title"
+                       Text="{Binding Title, ElementName=Root}"
+                       FontSize="14"
+                       FontWeight="SemiBold" />
+            <TextBlock Classes="action-subtitle"
+                       Text="{Binding Subtitle, ElementName=Root}"
+                       FontSize="12" />
+        </StackPanel>
+        <Border Grid.Column="2"
+                Classes="action-shortcut-well"
+                MinWidth="42"
+                Height="24"
+                Padding="6,0"
+                VerticalAlignment="Center"
+                CornerRadius="4"
+                BorderThickness="1">
+            <TextBlock Classes="action-shortcut"
+                       Text="{Binding Shortcut, ElementName=Root}"
+                       FontSize="10"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center" />
+        </Border>
+    </Grid>
+</UserControl>

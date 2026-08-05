@@ -93,78 +93,20 @@
                         Background="{DynamicResource AppAccentBrush}"
                         BorderBrush="{DynamicResource AppAccentBrush}"
                         Click="OnCreateFactoryClick">
-                    <Grid ColumnDefinitions="36,*,Auto">
-                        <Border Width="36"
-                                Height="36"
-                                CornerRadius="6"
-                                Background="#25FFFFFF">
-                            <controls:AppIcon Width="19"
-                                              Height="19"
-                                              Icon="CreateFolder"
-                                              Foreground="White" />
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Create Factory"
-                                       FontSize="14"
-                                       FontWeight="SemiBold"
-                                       Foreground="White" />
-                            <TextBlock Text="Start a fresh workspace"
-                                       FontSize="12"
-                                       Foreground="#C9FFFFFF" />
-                        </StackPanel>
-                        <Border Grid.Column="2"
-                                MinWidth="42"
-                                Height="24"
-                                Padding="6,0"
-                                VerticalAlignment="Center"
-                                CornerRadius="4"
-                                BorderBrush="#47FFFFFF"
-                                BorderThickness="1">
-                            <TextBlock Text="Ctrl+N"
-                                       FontSize="10"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Center"
-                                       Foreground="#D9FFFFFF" />
-                        </Border>
-                    </Grid>
+                    <controls:HomeActionContent Icon="CreateFolder"
+                                                Title="Create Factory"
+                                                Subtitle="Start a fresh workspace"
+                                                Shortcut="Ctrl+N"
+                                                IsPrimary="True" />
                 </Button>
 
                 <Button Classes="home-action secondary"
                         HorizontalAlignment="Stretch"
                         Click="OnOpenFactoryClick">
-                    <Grid ColumnDefinitions="36,*,Auto">
-                        <Border Width="36"
-                                Height="36"
-                                CornerRadius="6"
-                                Background="{DynamicResource AppSurfaceRaisedBrush}">
-                            <controls:AppIcon Width="19"
-                                              Height="19"
-                                              Icon="OpenFolder"
-                                              Foreground="{DynamicResource AppMutedForegroundBrush}" />
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Open Folder"
-                                       FontSize="14"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource AppStrongForegroundBrush}" />
-                            <TextBlock Classes="type-body-muted"
-                                       Text="Load an existing factory folder" />
-                        </StackPanel>
-                        <Border Grid.Column="2"
-                                MinWidth="42"
-                                Height="24"
-                                Padding="6,0"
-                                VerticalAlignment="Center"
-                                CornerRadius="4"
-                                BorderBrush="{DynamicResource AppBorderBrush}"
-                                BorderThickness="1">
-                            <TextBlock Text="Ctrl+O"
-                                       FontSize="10"
-                                       VerticalAlignment="Center"
-                                       HorizontalAlignment="Center"
-                                       Foreground="{DynamicResource AppMutedForegroundBrush}" />
-                        </Border>
-                    </Grid>
+                    <controls:HomeActionContent Icon="OpenFolder"
+                                                Title="Open Folder"
+                                                Subtitle="Load an existing factory folder"
+                                                Shortcut="Ctrl+O" />
                 </Button>
 
                 <TextBlock Classes="type-body-muted"
