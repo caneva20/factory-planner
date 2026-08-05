@@ -12,11 +12,9 @@
         <TextBlock x:Name="ValidationText"
                    IsVisible="False"
                    Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
-        <StackPanel Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Spacing="8">
+        <controls:DialogActions>
             <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
             <Button x:Name="ConfirmButton" IsDefault="True" Click="OnConfirmClick" />
-        </StackPanel>
+        </controls:DialogActions>
     </StackPanel>
 </controls:DialogWindow>

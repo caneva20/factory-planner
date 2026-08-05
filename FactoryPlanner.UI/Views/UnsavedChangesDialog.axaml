@@ -14,13 +14,13 @@
                    Text="Discard removes drafts and restores saved plan content."
                    TextWrapping="Wrap"
                    Foreground="{DynamicResource EditorMutedForegroundBrush}" />
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <controls:DialogActions>
             <Button x:Name="CancelButton"
                     Content="Cancel"
                     IsCancel="True"
                     Click="OnCancelClick" />
             <Button x:Name="DiscardButton" Content="Discard All" Click="OnDiscardClick" />
             <Button x:Name="SaveButton" Content="Save All" IsDefault="True" Click="OnSaveClick" />
-        </StackPanel>
+        </controls:DialogActions>
     </StackPanel>
 </controls:DialogWindow>

@@ -8,8 +8,8 @@
                 MaxWidth="420">
         <TextBlock x:Name="MessageText"
                    TextWrapping="Wrap" />
-        <Button HorizontalAlignment="Center"
-                Content="Close"
-                Click="OnCloseClick" />
+        <controls:DialogActions HorizontalAlignment="Center">
+            <Button Content="Close" Click="OnCloseClick" />
+        </controls:DialogActions>
     </StackPanel>
 </controls:DialogWindow>

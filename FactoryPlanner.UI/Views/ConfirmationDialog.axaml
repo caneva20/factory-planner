@@ -5,11 +5,9 @@
                        Width="440">
     <StackPanel Margin="24" Spacing="18">
         <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
-        <StackPanel Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Spacing="8">
+        <controls:DialogActions>
             <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
             <Button x:Name="ConfirmButton" IsDefault="True" Click="OnConfirmClick" />
-        </StackPanel>
+        </controls:DialogActions>
     </StackPanel>
 </controls:DialogWindow>
