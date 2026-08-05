@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
+             x:Class="FactoryPlanner.UI.Controls.RecentFactoryRow"
+             x:DataType="viewModels:RecentFactoryItemViewModel"
+             Width="335">
+    <UserControl.Styles>
+        <Style Selector="Button.recent-row">
+            <Setter Property="MinHeight" Value="54" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="7" />
+        </Style>
+        <Style Selector="controls|RecentFactoryRow:pointerover Button.recent-row">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="controls|RecentFactoryRow:pointerover controls|AppIcon.recent-folder-icon">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+        <Style Selector="controls|RecentFactoryRow:pointerover TextBlock.recent-time">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Button.forget-recent">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <Style Selector="controls|RecentFactoryRow:pointerover Button.forget-recent">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+        <Style Selector="Button.forget-recent:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*">
+        <Button Classes="recent-row"
+                HorizontalAlignment="Stretch"
+                IsEnabled="{Binding IsAvailable}"
+                ToolTip.Tip="{Binding UnavailableReason}"
+                Command="{Binding OpenCommand}">
+            <Grid ColumnDefinitions="36,*,Auto">
+                <Border Width="32"
+                        Height="32"
+                        CornerRadius="6"
+                        Background="{DynamicResource AppSurfaceRaisedBrush}">
+                    <controls:AppIcon Classes="recent-folder-icon"
+                                      Width="17"
+                                      Height="17"
+                                      Icon="OpenFolder"
+                                      Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                </Border>
+                <StackPanel Grid.Column="1"
+                            Margin="8,0"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource AppStrongForegroundBrush}" />
+                    <TextBlock Classes="type-caption"
+                               Text="{Binding Path}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="type-caption type-error"
+                               Text="{Binding UnavailableReason}"
+                               IsVisible="{Binding IsUnavailable}"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Grid.Column="2"
+                           Classes="recent-time type-caption"
+                           Text="{Binding LastOpened}"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Button>
+        <controls:IconButton Classes="forget-recent"
+                             Label="Forget recent factory"
+                             HorizontalAlignment="Right"
+                             VerticalAlignment="Center"
+                             Margin="0,0,8,0"
+                             Command="{Binding ForgetCommand}">
+            <Path Width="10"
+                  Height="10"
+                  Data="M1,1 L9,9 M9,1 L1,9"
+                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                  StrokeThickness="1.3" />
+        </controls:IconButton>
+    </Grid>
+</UserControl>

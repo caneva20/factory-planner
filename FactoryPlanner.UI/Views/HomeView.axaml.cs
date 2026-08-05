@@ -6,6 +6,7 @@ using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.ViewModels;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -96,37 +97,17 @@ public partial class HomeView : UserControl {
         await BeginOpenFactory();
     }
 
-    private async void OnRecentFactoryClick(object? sender, RoutedEventArgs e) {
-        if (sender is not Button { Tag: RecentFactoryItem item }) {
-            return;
-        }
-
+    private async Task OpenRecentFactory(string path) {
         try {
-            OpenFactory(item.Path);
+            OpenFactory(path);
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             RefreshRecents();
             await WorkspaceOperationErrors.Show(this, "Unable to Open Factory", exception.Message);
         }
     }
 
-    private static void OnRecentItemPointerEntered(object? sender, PointerEventArgs e) {
-        if (sender is Grid item && !item.Classes.Contains("hovered")) {
-            item.Classes.Add("hovered");
-        }
-    }
-
-    private static void OnRecentItemPointerExited(object? sender, PointerEventArgs e) {
-        if (sender is Grid item) {
-            item.Classes.Remove("hovered");
-        }
-    }
-
-    private void OnForgetRecentFactoryClick(object? sender, RoutedEventArgs e) {
-        if (sender is not Button { Tag: RecentFactoryItem item }) {
-            return;
-        }
-
-        SettingsService.ForgetRecentFactory(item.Path);
+    private void ForgetRecentFactory(string path) {
+        SettingsService.ForgetRecentFactory(path);
         RefreshRecents();
     }
 
@@ -167,19 +148,22 @@ public partial class HomeView : UserControl {
             var inspection = WorkspaceApplication.InspectFactory(recent.Path);
 
             return inspection switch {
-                AvailableFactoryLocation available => new RecentFactoryItem {
-                    Path = recent.Path,
-                    Name = available.Name,
-                    LastOpened = FormatElapsed(now - recent.OpenedAtUtc),
-                    IsAvailable = true
-                },
-                UnavailableFactoryLocation unavailable => new RecentFactoryItem {
-                    Path = recent.Path,
-                    Name = recent.Name,
-                    LastOpened = FormatElapsed(now - recent.OpenedAtUtc),
-                    UnavailableReason = unavailable.Reason,
-                    IsAvailable = false
-                },
+                AvailableFactoryLocation available => new RecentFactoryItemViewModel(
+                    recent.Path,
+                    available.Name,
+                    FormatElapsed(now - recent.OpenedAtUtc),
+                    null,
+                    OpenRecentFactory,
+                    ForgetRecentFactory
+                ),
+                UnavailableFactoryLocation unavailable => new RecentFactoryItemViewModel(
+                    recent.Path,
+                    recent.Name,
+                    FormatElapsed(now - recent.OpenedAtUtc),
+                    unavailable.Reason,
+                    OpenRecentFactory,
+                    ForgetRecentFactory
+                ),
                 _ => throw new InvalidOperationException("Unknown factory location inspection.")
             };
         }).ToArray();
@@ -230,13 +214,4 @@ public partial class HomeView : UserControl {
 
     private SettingsService SettingsService => _settingsService
                                                ?? throw new InvalidOperationException("Home has not been configured.");
-}
-
-public sealed record RecentFactoryItem {
-    public required string Path { get; init; }
-    public required string Name { get; init; }
-    public required string LastOpened { get; init; }
-    public string? UnavailableReason { get; init; }
-    public required bool IsAvailable { get; init; }
-    public bool IsUnavailable => !IsAvailable;
 }
