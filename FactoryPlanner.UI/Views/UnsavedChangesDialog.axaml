@@ -5,15 +5,15 @@
                        Width="460"
                        Title="Unsaved Factory Changes">
     <controls:DialogBody Spacing="16">
-        <TextBlock x:Name="PromptText"
-                   Text="Save changed plans and drafts before closing?"
-                   FontSize="16"
-                   FontWeight="SemiBold"
-                   TextWrapping="Wrap" />
-        <TextBlock x:Name="DetailText"
-                   Text="Discard removes drafts and restores saved plan content."
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource EditorMutedForegroundBrush}" />
+        <controls:AppText x:Name="PromptText"
+                          Role="Heading"
+                          Text="Save changed plans and drafts before closing?"
+                          FontSize="16"
+                          TextWrapping="Wrap" />
+        <controls:AppText x:Name="DetailText"
+                          Tone="Muted"
+                          Text="Discard removes drafts and restores saved plan content."
+                          TextWrapping="Wrap" />
         <controls:DialogActions>
             <controls:AppButton x:Name="CancelButton"
                                 Variant="Secondary"

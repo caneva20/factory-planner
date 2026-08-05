@@ -5,7 +5,7 @@
                        Width="360"
                        Title="Autosave Interval">
     <controls:DialogBody Spacing="12">
-        <TextBlock Text="Save changed plans every this many minutes:" TextWrapping="Wrap" />
+        <controls:AppText Text="Save changed plans every this many minutes:" TextWrapping="Wrap" />
         <NumericUpDown x:Name="IntervalInput"
                        Classes="field-control"
                        Minimum="1"

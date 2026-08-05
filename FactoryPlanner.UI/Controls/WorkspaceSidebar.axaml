@@ -71,7 +71,7 @@
             <Grid>
                 <Grid IsVisible="{Binding IsPlansActive}" RowDefinitions="Auto,*">
                     <Grid Margin="12,9,8,7" ColumnDefinitions="*,Auto">
-                        <TextBlock Classes="type-overline" Text="PLANS" VerticalAlignment="Center" />
+                        <controls:AppText Role="Overline" Tone="Muted" Text="PLANS" VerticalAlignment="Center" />
                         <controls:AppButton Grid.Column="1"
                                             Variant="Primary"
                                             Size="Compact"
@@ -108,7 +108,7 @@
                                                         <Border Classes="plan-icon-well" Width="22" Height="22" CornerRadius="4" Background="{DynamicResource AppSurfaceRaisedBrush}">
                                                             <PathIcon Classes="plan-icon" Width="12" Height="12" Foreground="{DynamicResource AppMutedForegroundBrush}" Data="M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z" />
                                                         </Border>
-                                                        <TextBlock Grid.Column="1" Margin="6,0" Text="{Binding DisplayName}" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                        <controls:AppText Grid.Column="1" Role="Caption" Margin="6,0" Text="{Binding DisplayName}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                                         <controls:StatusDot Grid.Column="2" Label="Saved" IsVisible="{Binding IsSaved}" Background="{DynamicResource WorkspaceSuccessForegroundBrush}" />
                                                         <controls:StatusDot Grid.Column="2" Label="Dirty" IsVisible="{Binding IsDirty}" Background="{DynamicResource WorkspaceWarningForegroundBrush}" />
                                                         <controls:StatusDot Grid.Column="2" Label="Draft" IsVisible="{Binding IsDraft}" Background="{DynamicResource AppAccentBrush}" />
@@ -118,8 +118,8 @@
 
                                             <Border IsVisible="{Binding IsUnavailable}" Padding="9" CornerRadius="5" Background="{DynamicResource AppSurfaceRaisedBrush}">
                                                 <StackPanel Spacing="6">
-                                                    <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Classes="type-error" Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" />
+                                                    <controls:AppText Text="{Binding DisplayName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                                    <controls:AppText Tone="Error" Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" />
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <controls:AppButton Variant="Secondary" Size="Compact" Content="Retry" Click="OnRetryPlanClick" />
                                                         <controls:AppButton Variant="Danger" Size="Compact" Content="Remove" Click="OnRemoveReferenceClick" />
@@ -135,7 +135,7 @@
                 </Grid>
 
                 <Grid IsVisible="{Binding IsTrashActive}" RowDefinitions="Auto,*">
-                    <TextBlock Classes="type-heading" Margin="14,15,14,10" Text="Trash" />
+                    <controls:AppText Role="Heading" Margin="14,15,14,10" Text="Trash" />
                     <Grid Grid.Row="1">
                         <controls:EmptyState x:Name="EmptyTrashText"
                                              Classes="compact"
@@ -148,8 +148,8 @@
                                         <Border Margin="0,1" Padding="7,6" CornerRadius="4" Background="{DynamicResource AppSurfaceRaisedBrush}">
                                             <Grid ColumnDefinitions="*,Auto">
                                                 <StackPanel Spacing="2">
-                                                    <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Classes="type-error" Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" />
+                                                    <controls:AppText Text="{Binding DisplayName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                                                    <controls:AppText Tone="Error" Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" />
                                                 </StackPanel>
                                                 <controls:AppButton Grid.Column="1"
                                                                     Variant="Secondary"
@@ -168,14 +168,14 @@
 
                 <ScrollViewer IsVisible="{Binding IsFactorySettingsActive}" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14" Spacing="10">
-                        <TextBlock Classes="type-heading" Margin="0,1,0,8" Text="Factory Settings" />
+                        <controls:AppText Role="Heading" Margin="0,1,0,8" Text="Factory Settings" />
                         <controls:WorkspaceMetadataSummary x:Name="FactorySettingsSummary" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <ScrollViewer IsVisible="{Binding IsPlanSettingsActive}" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14" Spacing="10">
-                        <TextBlock Classes="type-heading" Margin="0,1,0,8" Text="Plan Settings" />
+                        <controls:AppText Role="Heading" Margin="0,1,0,8" Text="Plan Settings" />
                         <controls:EmptyState x:Name="EmptyPlanSettingsText"
                                              Classes="compact"
                                              Title="Select an available plan to view its settings." />

@@ -5,8 +5,8 @@
                        SizeToContent="WidthAndHeight">
     <controls:DialogBody Spacing="20"
                          MaxWidth="420">
-        <TextBlock x:Name="MessageText"
-                   TextWrapping="Wrap" />
+        <controls:AppText x:Name="MessageText"
+                          TextWrapping="Wrap" />
         <controls:DialogActions HorizontalAlignment="Center">
             <controls:AppButton Variant="Primary" Content="Close" Click="OnCloseClick" />
         </controls:DialogActions>

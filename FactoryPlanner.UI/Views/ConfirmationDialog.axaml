@@ -4,7 +4,7 @@
                        x:Class="FactoryPlanner.UI.Views.ConfirmationDialog"
                        Width="440">
     <controls:DialogBody Spacing="18">
-        <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+        <controls:AppText x:Name="MessageText" TextWrapping="Wrap" />
         <controls:DialogActions>
             <controls:AppButton Variant="Secondary"
                                 Content="Cancel"

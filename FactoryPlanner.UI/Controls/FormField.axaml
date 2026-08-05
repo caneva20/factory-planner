@@ -1,10 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="FactoryPlanner.UI.Controls.FormField"
-             x:Name="Root">
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+              x:Class="FactoryPlanner.UI.Controls.FormField"
+              x:Name="Root">
     <StackPanel Spacing="8">
-        <TextBlock Classes="type-field-label"
-                   Text="{Binding Label, ElementName=Root}" />
+        <controls:AppText Role="FieldLabel"
+                          Text="{Binding Label, ElementName=Root}" />
         <ContentPresenter Content="{Binding FieldContent, ElementName=Root}"
                           HorizontalContentAlignment="Stretch" />
     </StackPanel>

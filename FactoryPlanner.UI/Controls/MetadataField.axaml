@@ -1,7 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="FactoryPlanner.UI.Controls.MetadataField"
-             x:Name="Root">
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+              x:Class="FactoryPlanner.UI.Controls.MetadataField"
+              x:Name="Root">
     <UserControl.Styles>
         <Style Selector="TextBlock.value">
             <Setter Property="FontSize" Value="12" />
@@ -13,11 +14,12 @@
     </UserControl.Styles>
 
     <StackPanel Spacing="10">
-        <TextBlock Classes="type-overline"
-                   Text="{Binding Label, ElementName=Root}" />
-        <TextBlock Classes="value"
-                   Classes.primary="{Binding IsPrimary, ElementName=Root}"
-                   Text="{Binding Value, ElementName=Root}"
-                   TextWrapping="Wrap" />
+        <controls:AppText Role="Overline"
+                          Tone="Muted"
+                          Text="{Binding Label, ElementName=Root}" />
+        <controls:AppText Classes="value"
+                          Classes.primary="{Binding IsPrimary, ElementName=Root}"
+                          Text="{Binding Value, ElementName=Root}"
+                          TextWrapping="Wrap" />
     </StackPanel>
 </UserControl>

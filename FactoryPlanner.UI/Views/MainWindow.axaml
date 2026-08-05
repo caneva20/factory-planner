@@ -44,11 +44,10 @@
                                  Stroke="White"
                                  StrokeThickness="1.5" />
                     </Border>
-                    <TextBlock Text="Factory Planner"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource AppStrongForegroundBrush}" />
+                    <controls:AppText Text="Factory Planner"
+                                      FontSize="13"
+                                      FontWeight="SemiBold"
+                                      VerticalAlignment="Center" />
                 </StackPanel>
 
                 <controls:ApplicationMenu x:Name="MainMenu"
@@ -61,24 +60,23 @@
                       ColumnDefinitions="*,Auto,Auto"
                       IsVisible="False"
                       VerticalAlignment="Center">
-                    <TextBlock x:Name="ContextBreadcrumbText"
-                               Classes="type-caption"
-                               TextTrimming="CharacterEllipsis"
-                               VerticalAlignment="Center" />
-                    <TextBlock x:Name="PlanBreadcrumbSeparator"
-                               Grid.Column="1"
-                               Classes="type-body-muted"
-                               Margin="8,0"
-                               Text="/"
-                               IsVisible="False" />
-                    <TextBlock x:Name="PlanBreadcrumbText"
-                               Grid.Column="2"
-                               MaxWidth="180"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               TextTrimming="CharacterEllipsis"
-                               IsVisible="False"
-                               Foreground="{DynamicResource AppStrongForegroundBrush}" />
+                    <controls:AppText x:Name="ContextBreadcrumbText"
+                                      Role="Caption"
+                                      Tone="Muted"
+                                      TextTrimming="CharacterEllipsis"
+                                      VerticalAlignment="Center" />
+                    <controls:AppText x:Name="PlanBreadcrumbSeparator"
+                                      Grid.Column="1"
+                                      Tone="Muted"
+                                      Margin="8,0"
+                                      Text="/"
+                                      IsVisible="False" />
+                    <controls:AppText x:Name="PlanBreadcrumbText"
+                                      Grid.Column="2"
+                                      MaxWidth="180"
+                                      FontWeight="SemiBold"
+                                      TextTrimming="CharacterEllipsis"
+                                      IsVisible="False" />
                 </Grid>
 
                 <StackPanel Grid.Column="4" Orientation="Horizontal">

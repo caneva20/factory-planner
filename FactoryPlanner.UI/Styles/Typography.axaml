@@ -1,33 +1,40 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Style Selector="TextBlock.type-heading">
+    <Style Selector="TextBlock.app-text:role-title">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="TextBlock.app-text:role-heading">
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <Style Selector="TextBlock.type-field-label">
+    <Style Selector="TextBlock.app-text:role-body">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
     </Style>
 
-    <Style Selector="TextBlock.type-overline">
+    <Style Selector="TextBlock.app-text:role-caption">
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+
+    <Style Selector="TextBlock.app-text:role-field-label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="TextBlock.app-text:role-overline">
         <Setter Property="FontSize" Value="10" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
     </Style>
 
-    <Style Selector="TextBlock.type-body-muted">
-        <Setter Property="FontSize" Value="12" />
+    <Style Selector="TextBlock.app-text:tone-default">
+        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+    </Style>
+    <Style Selector="TextBlock.app-text:tone-muted">
         <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
     </Style>
-
-    <Style Selector="TextBlock.type-caption">
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
-    </Style>
-
-    <Style Selector="TextBlock.type-error">
+    <Style Selector="TextBlock.app-text:tone-error">
         <Setter Property="Foreground" Value="{DynamicResource AppUnavailableForegroundBrush}" />
     </Style>
 </Styles>

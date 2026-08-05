@@ -15,13 +15,12 @@
                                   Icon="CreateFolder"
                                   Foreground="{DynamicResource AppAccentBrush}" />
             </Border>
-            <TextBlock Grid.Column="1"
-                       Margin="12,0,0,0"
-                       Text="Create Factory"
-                       FontSize="24"
-                       FontWeight="SemiBold"
-                       VerticalAlignment="Center"
-                       Foreground="{DynamicResource AppStrongForegroundBrush}" />
+            <controls:AppText Grid.Column="1"
+                              Role="Title"
+                              Margin="12,0,0,0"
+                              Text="Create Factory"
+                              FontSize="24"
+                              VerticalAlignment="Center" />
         </Grid>
 
         <Border Grid.Row="1"
@@ -39,10 +38,10 @@
                                 Background="{DynamicResource AppFieldBackgroundBrush}"
                                 BorderBrush="{DynamicResource AppBorderBrush}"
                                 BorderThickness="1">
-                            <TextBlock x:Name="FolderPathText"
-                                       FontFamily="monospace"
-                                       TextTrimming="CharacterEllipsis"
-                                       Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                            <controls:AppText x:Name="FolderPathText"
+                                              Tone="Muted"
+                                              FontFamily="monospace"
+                                              TextTrimming="CharacterEllipsis" />
                         </Border>
                     </controls:FormField.FieldContent>
                 </controls:FormField>
@@ -85,10 +84,9 @@
                                       PlaceholderText="Select a version first"
                                       HorizontalAlignment="Stretch"
                                       IsEnabled="False" />
-                            <TextBlock x:Name="ValidationText"
-                                       Classes="type-error"
-                                       IsVisible="False"
-                                       FontSize="12" />
+                            <controls:AppText x:Name="ValidationText"
+                                              Tone="Error"
+                                              IsVisible="False" />
                         </StackPanel>
                     </controls:FormField.FieldContent>
                 </controls:FormField>

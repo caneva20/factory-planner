@@ -61,23 +61,26 @@
                 <StackPanel Grid.Column="1"
                             Margin="8,0"
                             VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Name}"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource AppStrongForegroundBrush}" />
-                    <TextBlock Classes="type-caption"
-                               Text="{Binding Path}"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock Classes="type-caption type-error"
-                               Text="{Binding UnavailableReason}"
-                               IsVisible="{Binding IsUnavailable}"
-                               TextTrimming="CharacterEllipsis" />
+                    <controls:AppText Text="{Binding Name}"
+                                      FontSize="13"
+                                      FontWeight="SemiBold"
+                                      TextTrimming="CharacterEllipsis" />
+                    <controls:AppText Role="Caption"
+                                      Tone="Muted"
+                                      Text="{Binding Path}"
+                                      TextTrimming="CharacterEllipsis" />
+                    <controls:AppText Role="Caption"
+                                      Tone="Error"
+                                      Text="{Binding UnavailableReason}"
+                                      IsVisible="{Binding IsUnavailable}"
+                                      TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <TextBlock Grid.Column="2"
-                           Classes="recent-time type-caption"
-                           Text="{Binding LastOpened}"
-                           VerticalAlignment="Center" />
+                <controls:AppText Grid.Column="2"
+                                  Classes="recent-time"
+                                  Role="Caption"
+                                  Tone="Muted"
+                                  Text="{Binding LastOpened}"
+                                  VerticalAlignment="Center" />
             </Grid>
         </Button>
         <controls:IconButton Classes="forget-recent"
