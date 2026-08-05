@@ -92,15 +92,11 @@
 
             <StackPanel Grid.Column="4" Spacing="8">
                 <Grid Margin="0,2,0,8" ColumnDefinitions="15,*" ColumnSpacing="8">
-                    <Grid Width="15" Height="15" VerticalAlignment="Center">
-                        <Ellipse Width="13"
-                                 Height="13"
-                                 Stroke="{DynamicResource AppMutedForegroundBrush}"
-                                 StrokeThickness="1.3" />
-                        <Path Data="M7.5,3.5 L7.5,7.5 L10.5,9"
-                              Stroke="{DynamicResource AppMutedForegroundBrush}"
-                              StrokeThickness="1.3" />
-                    </Grid>
+                    <controls:AppIcon Width="15"
+                                      Height="15"
+                                      Icon="Recent"
+                                      Foreground="{DynamicResource AppMutedForegroundBrush}"
+                                      VerticalAlignment="Center" />
                     <controls:SectionHeader Grid.Column="1" Title="Recent Factories" />
                 </Grid>
 

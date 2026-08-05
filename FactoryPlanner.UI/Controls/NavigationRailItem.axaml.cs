@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
 using System.Windows.Input;
 
 namespace FactoryPlanner.UI.Controls;
@@ -9,8 +8,8 @@ public partial class NavigationRailItem : UserControl {
     public static readonly StyledProperty<string> LabelProperty =
         AvaloniaProperty.Register<NavigationRailItem, string>(nameof(Label), string.Empty);
 
-    public static readonly StyledProperty<Geometry?> IconDataProperty =
-        AvaloniaProperty.Register<NavigationRailItem, Geometry?>(nameof(IconData));
+    public static readonly StyledProperty<AppIconName> IconProperty =
+        AvaloniaProperty.Register<NavigationRailItem, AppIconName>(nameof(Icon));
 
     public static readonly StyledProperty<bool> IsActiveProperty =
         AvaloniaProperty.Register<NavigationRailItem, bool>(nameof(IsActive));
@@ -27,9 +26,9 @@ public partial class NavigationRailItem : UserControl {
         set => SetValue(LabelProperty, value);
     }
 
-    public Geometry? IconData {
-        get => GetValue(IconDataProperty);
-        set => SetValue(IconDataProperty, value);
+    public AppIconName Icon {
+        get => GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
     }
 
     public bool IsActive {

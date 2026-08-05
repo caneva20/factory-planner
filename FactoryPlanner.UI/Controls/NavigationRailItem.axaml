@@ -34,11 +34,11 @@
                 VerticalAlignment="Center"
                 IsVisible="{Binding IsActive, ElementName=Root}"
                 Background="{DynamicResource AppAccentBrush}" />
-            <PathIcon
+            <controls:AppIcon
                 Width="18"
                 Height="18"
                 Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                Data="{Binding IconData, ElementName=Root}" />
+                Icon="{Binding Icon, ElementName=Root}" />
         </Grid>
     </controls:IconButton>
 </UserControl>

@@ -64,7 +64,7 @@
                               IsVisible: true
                             },
                             {
-                              Type: PathIcon,
+                              Type: AppIcon,
                               Data: {
                                 Type: StreamGeometry
                               },
@@ -114,7 +114,7 @@
                               IsVisible: false
                             },
                             {
-                              Type: PathIcon,
+                              Type: AppIcon,
                               Data: {
                                 Type: StreamGeometry
                               },
@@ -164,7 +164,7 @@
                               IsVisible: false
                             },
                             {
-                              Type: PathIcon,
+                              Type: AppIcon,
                               Data: {
                                 Type: StreamGeometry
                               },
@@ -214,7 +214,7 @@
                               IsVisible: false
                             },
                             {
-                              Type: PathIcon,
+                              Type: AppIcon,
                               Data: {
                                 Type: StreamGeometry
                               },

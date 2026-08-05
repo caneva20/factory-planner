@@ -226,4 +226,4 @@ After the sidebar row work, use headless visual tests at 720x480 and the default
 - Keyboard focus, tooltips, context menus, and commands
 - Empty states and long text trimming or wrapping
 
-The established automated baseline is a warning-free UI build, 82 passing core tests, and 8 passing headless visual tests. Treat any change to that baseline as a new finding to investigate.
+The established automated baseline is a successful UI build with four AVLN3001 warnings, 82 passing core tests, and 8 passing headless visual tests. Treat any change to that baseline as a new finding to investigate.

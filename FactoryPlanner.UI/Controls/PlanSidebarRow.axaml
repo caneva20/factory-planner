@@ -31,7 +31,7 @@
         <Style Selector="ToggleButton.plan-row:checked Border.plan-icon-well">
             <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
         </Style>
-        <Style Selector="ToggleButton.plan-row:checked PathIcon.plan-icon">
+        <Style Selector="ToggleButton.plan-row:checked controls|AppIcon.plan-icon">
             <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
         </Style>
     </UserControl.Styles>
@@ -53,11 +53,11 @@
                         Height="22"
                         CornerRadius="4"
                         Background="{DynamicResource AppSurfaceRaisedBrush}">
-                    <PathIcon Classes="plan-icon"
-                              Width="12"
-                              Height="12"
-                              Foreground="{DynamicResource AppMutedForegroundBrush}"
-                              Data="M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z" />
+                    <controls:AppIcon Classes="plan-icon"
+                                      Width="12"
+                                      Height="12"
+                                      Icon="Plan"
+                                      Foreground="{DynamicResource AppMutedForegroundBrush}" />
                 </Border>
                 <controls:AppText Grid.Column="1"
                                   Role="Caption"
