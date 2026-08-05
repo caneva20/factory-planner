@@ -4,7 +4,7 @@
                        x:Class="FactoryPlanner.UI.Views.UnsavedChangesDialog"
                        Width="460"
                        Title="Unsaved Factory Changes">
-    <StackPanel Margin="24" Spacing="16">
+    <controls:DialogBody Spacing="16">
         <TextBlock x:Name="PromptText"
                    Text="Save changed plans and drafts before closing?"
                    FontSize="16"
@@ -22,5 +22,5 @@
             <Button x:Name="DiscardButton" Content="Discard All" Click="OnDiscardClick" />
             <Button x:Name="SaveButton" Content="Save All" IsDefault="True" Click="OnSaveClick" />
         </controls:DialogActions>
-    </StackPanel>
+    </controls:DialogBody>
 </controls:DialogWindow>

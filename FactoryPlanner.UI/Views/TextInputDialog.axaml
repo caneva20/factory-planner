@@ -3,7 +3,7 @@
                        xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
                        x:Class="FactoryPlanner.UI.Views.TextInputDialog"
                        Width="420">
-    <StackPanel Margin="24" Spacing="14">
+    <controls:DialogBody Spacing="14">
         <TextBlock x:Name="PromptText"
                    FontSize="15"
                    FontWeight="SemiBold"
@@ -16,5 +16,5 @@
             <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
             <Button x:Name="ConfirmButton" IsDefault="True" Click="OnConfirmClick" />
         </controls:DialogActions>
-    </StackPanel>
+    </controls:DialogBody>
 </controls:DialogWindow>

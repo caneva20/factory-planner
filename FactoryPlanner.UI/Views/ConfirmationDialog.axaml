@@ -3,11 +3,11 @@
                        xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
                        x:Class="FactoryPlanner.UI.Views.ConfirmationDialog"
                        Width="440">
-    <StackPanel Margin="24" Spacing="18">
+    <controls:DialogBody Spacing="18">
         <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
         <controls:DialogActions>
             <Button Content="Cancel" IsCancel="True" Click="OnCancelClick" />
             <Button x:Name="ConfirmButton" IsDefault="True" Click="OnConfirmClick" />
         </controls:DialogActions>
-    </StackPanel>
+    </controls:DialogBody>
 </controls:DialogWindow>

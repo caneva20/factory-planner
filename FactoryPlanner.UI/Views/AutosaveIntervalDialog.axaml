@@ -4,7 +4,7 @@
                        x:Class="FactoryPlanner.UI.Views.AutosaveIntervalDialog"
                        Width="360"
                        Title="Autosave Interval">
-    <StackPanel Margin="24" Spacing="12">
+    <controls:DialogBody Spacing="12">
         <TextBlock Text="Save changed plans every this many minutes:" TextWrapping="Wrap" />
         <NumericUpDown x:Name="IntervalInput"
                        Minimum="1"
@@ -15,5 +15,5 @@
             <Button Content="Cancel" Click="OnCancelClick" />
             <Button Content="Apply" IsDefault="True" Click="OnApplyClick" />
         </controls:DialogActions>
-    </StackPanel>
+    </controls:DialogBody>
 </controls:DialogWindow>
