@@ -2,16 +2,6 @@
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
               x:Class="FactoryPlanner.UI.Controls.CreateFactoryPanel">
-    <UserControl.Styles>
-        <Style Selector="TextBox.factory-field, ComboBox.factory-field">
-            <Setter Property="Height" Value="38" />
-            <Setter Property="Background" Value="{DynamicResource AppFieldBackgroundBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-        </Style>
-    </UserControl.Styles>
-
     <Grid Width="448" RowDefinitions="Auto,Auto" RowSpacing="22">
         <Grid ColumnDefinitions="42,*">
             <Border Width="42"
@@ -60,8 +50,8 @@
                 <controls:FormField Label="Factory name">
                     <controls:FormField.FieldContent>
                         <TextBox x:Name="FactoryNameInput"
-                                 Classes="factory-field"
-                                 PlaceholderText="My New Factory" />
+                                  Classes="field-control"
+                                  PlaceholderText="My New Factory" />
                     </controls:FormField.FieldContent>
                 </controls:FormField>
 
@@ -69,7 +59,7 @@
                     <controls:FormField Label="Game">
                         <controls:FormField.FieldContent>
                             <ComboBox x:Name="GameInput"
-                                      Classes="factory-field"
+                                       Classes="field-control"
                                       PlaceholderText="Select game"
                                       HorizontalAlignment="Stretch"
                                       SelectionChanged="OnGameSelectionChanged" />
@@ -78,7 +68,7 @@
                     <controls:FormField Grid.Column="1" Label="Version">
                         <controls:FormField.FieldContent>
                             <ComboBox x:Name="VersionInput"
-                                      Classes="factory-field"
+                                       Classes="field-control"
                                       PlaceholderText="Select version"
                                       HorizontalAlignment="Stretch"
                                       IsEnabled="False"
@@ -91,7 +81,7 @@
                     <controls:FormField.FieldContent>
                         <StackPanel Spacing="8">
                             <ComboBox x:Name="VariantInput"
-                                      Classes="factory-field"
+                                       Classes="field-control"
                                       PlaceholderText="Select a version first"
                                       HorizontalAlignment="Stretch"
                                       IsEnabled="False" />

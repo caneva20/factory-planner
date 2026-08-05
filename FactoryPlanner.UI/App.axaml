@@ -163,6 +163,7 @@
     <Application.Styles>
         <FluentTheme />
         <StyleInclude Source="avares://FactoryPlanner.UI/Styles/Buttons.axaml" />
+        <StyleInclude Source="avares://FactoryPlanner.UI/Styles/Forms.axaml" />
         <StyleInclude Source="avares://FactoryPlanner.UI/Styles/IconButton.axaml" />
         <StyleInclude Source="avares://FactoryPlanner.UI/Styles/Typography.axaml" />
         <Style Selector="Border.node-group-color">

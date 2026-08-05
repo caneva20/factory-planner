@@ -7,7 +7,7 @@
         <TextBlock x:Name="PromptText"
                    Classes="type-heading"
                    TextWrapping="Wrap" />
-        <TextBox x:Name="ValueInput" />
+        <TextBox x:Name="ValueInput" Classes="field-control" />
         <TextBlock x:Name="ValidationText"
                    Classes="type-error"
                    IsVisible="False" />
