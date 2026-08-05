@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="FactoryPlanner.UI.Controls.ApplicationMenu">
-    <Menu Background="Transparent">
-        <MenuItem Header="_File">
+    <Menu Height="31" Background="Transparent">
+        <MenuItem Header="_File" Padding="12,0" CornerRadius="0">
             <MenuItem Header="_Open Factory..."
                       InputGesture="Ctrl+O"
                       Click="OnOpenFactoryClick" />
@@ -41,7 +41,7 @@
             <Separator />
             <MenuItem Header="E_xit" Click="OnExitClick" />
         </MenuItem>
-        <MenuItem Header="_View">
+        <MenuItem Header="_View" Padding="12,0" CornerRadius="0">
             <MenuItem Header="_Canvas">
                 <MenuItem x:Name="ShowGridMenuItem"
                           Header="Show _Grid"
@@ -79,7 +79,7 @@
                           Click="OnShowCellsClick" />
             </MenuItem>
         </MenuItem>
-        <MenuItem Header="_Options">
+        <MenuItem Header="_Options" Padding="12,0" CornerRadius="0">
             <MenuItem x:Name="AutosaveEnabledMenuItem"
                       Header="_Autosave"
                       ToggleType="CheckBox"
@@ -109,7 +109,7 @@
                       Header="Open Settings _Folder"
                       Click="OnOpenSettingsFolderClick" />
         </MenuItem>
-        <MenuItem Header="_Help">
+        <MenuItem Header="_Help" Padding="12,0" CornerRadius="0">
             <MenuItem Header="_Help" Click="OnHelpClick" />
             <Separator />
             <MenuItem Header="_About" Click="OnAboutClick" />

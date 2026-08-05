@@ -87,7 +87,6 @@ public partial class MainWindow : Window {
         WorkspaceScreen.IsVisible = true;
         WorkspaceScreen.LoadWorkspace(workspace);
         MainMenu.SetWorkspaceOpen(true);
-        HomeNavigationButton.IsEnabled = true;
         WorkspaceContextPanel.IsVisible = true;
     }
 
@@ -97,7 +96,6 @@ public partial class MainWindow : Window {
         HomeScreen.Activate();
         HomeScreen.IsVisible = true;
         MainMenu.SetWorkspaceOpen(false);
-        HomeNavigationButton.IsEnabled = false;
         WorkspaceContextPanel.IsVisible = false;
     }
 
@@ -334,11 +332,14 @@ public partial class MainWindow : Window {
     }
 
     private void OnHomeNavigationClick(object? sender, RoutedEventArgs e) {
-        OnCloseFactoryRequested();
+        if (!HomeScreen.IsVisible) {
+            OnCloseFactoryRequested();
+        }
     }
 
     private void OnWorkspaceHeaderStateChanged(WorkspaceHeaderState state) {
-        ContextBreadcrumbText.Text = $"{state.FactoryName} \u00B7 {state.GameName}";
+        FactoryBreadcrumbText.Text = state.FactoryName;
+        GameBreadcrumbText.Text = state.GameName;
 
         var hasPlan = state.PlanName != null;
         PlanBreadcrumbSeparator.IsVisible = hasPlan;
