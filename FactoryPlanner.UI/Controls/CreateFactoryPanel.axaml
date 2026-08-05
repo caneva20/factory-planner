@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             x:Class="FactoryPlanner.UI.Controls.CreateFactoryPanel">
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+              x:Class="FactoryPlanner.UI.Controls.CreateFactoryPanel">
     <UserControl.Styles>
         <Style Selector="TextBox.factory-field, ComboBox.factory-field">
             <Setter Property="Height" Value="38" />
@@ -82,79 +83,70 @@
                 Background="{DynamicResource HomeSurfaceBrush}"
                 BorderBrush="{DynamicResource HomeBorderBrush}"
                 BorderThickness="1">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
-                <TextBlock Text="Factory folder"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource HomeStrongForegroundBrush}" />
-                <Border Grid.Row="1"
-                        MinHeight="36"
-                        Padding="12,8"
-                        CornerRadius="6"
-                        Background="{DynamicResource HomeFieldBackgroundBrush}"
-                        BorderBrush="{DynamicResource HomeBorderBrush}"
-                        BorderThickness="1">
-                    <TextBlock x:Name="FolderPathText"
-                               FontFamily="monospace"
-                               TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource HomeMutedForegroundBrush}" />
-                </Border>
+            <StackPanel Spacing="18">
+                <controls:FormField Label="Factory folder">
+                    <controls:FormField.FieldContent>
+                        <Border MinHeight="36"
+                                Padding="12,8"
+                                CornerRadius="6"
+                                Background="{DynamicResource HomeFieldBackgroundBrush}"
+                                BorderBrush="{DynamicResource HomeBorderBrush}"
+                                BorderThickness="1">
+                            <TextBlock x:Name="FolderPathText"
+                                       FontFamily="monospace"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                        </Border>
+                    </controls:FormField.FieldContent>
+                </controls:FormField>
 
-                <TextBlock Grid.Row="2"
-                           Margin="0,10,0,0"
-                           Text="Factory name"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource HomeStrongForegroundBrush}" />
-                <TextBox x:Name="FactoryNameInput"
-                         Grid.Row="3"
-                         Classes="factory-field"
-                         PlaceholderText="My New Factory" />
+                <controls:FormField Label="Factory name">
+                    <controls:FormField.FieldContent>
+                        <TextBox x:Name="FactoryNameInput"
+                                 Classes="factory-field"
+                                 PlaceholderText="My New Factory" />
+                    </controls:FormField.FieldContent>
+                </controls:FormField>
 
-                <Grid Grid.Row="4" Margin="0,10,0,0" ColumnDefinitions="*,*" ColumnSpacing="14">
-                    <TextBlock Text="Game"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
-                    <TextBlock Grid.Column="1"
-                               Text="Version"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
-                </Grid>
-                <Grid Grid.Row="5" ColumnDefinitions="*,*" ColumnSpacing="14">
-                    <ComboBox x:Name="GameInput"
-                              Classes="factory-field"
-                              PlaceholderText="Select game"
-                              HorizontalAlignment="Stretch"
-                              SelectionChanged="OnGameSelectionChanged" />
-                    <ComboBox x:Name="VersionInput"
-                              Grid.Column="1"
-                              Classes="factory-field"
-                              PlaceholderText="Select version"
-                              HorizontalAlignment="Stretch"
-                              IsEnabled="False"
-                              SelectionChanged="OnVersionSelectionChanged" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                    <controls:FormField Label="Game">
+                        <controls:FormField.FieldContent>
+                            <ComboBox x:Name="GameInput"
+                                      Classes="factory-field"
+                                      PlaceholderText="Select game"
+                                      HorizontalAlignment="Stretch"
+                                      SelectionChanged="OnGameSelectionChanged" />
+                        </controls:FormField.FieldContent>
+                    </controls:FormField>
+                    <controls:FormField Grid.Column="1" Label="Version">
+                        <controls:FormField.FieldContent>
+                            <ComboBox x:Name="VersionInput"
+                                      Classes="factory-field"
+                                      PlaceholderText="Select version"
+                                      HorizontalAlignment="Stretch"
+                                      IsEnabled="False"
+                                      SelectionChanged="OnVersionSelectionChanged" />
+                        </controls:FormField.FieldContent>
+                    </controls:FormField>
                 </Grid>
 
-                <StackPanel Grid.Row="6" Margin="0,10,0,0" Spacing="8">
-                    <TextBlock Text="Variant"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
-                    <ComboBox x:Name="VariantInput"
-                              Classes="factory-field"
-                              PlaceholderText="Select a version first"
-                              HorizontalAlignment="Stretch"
-                              IsEnabled="False" />
-                    <TextBlock x:Name="ValidationText"
-                               IsVisible="False"
-                               FontSize="12"
-                               Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
-                </StackPanel>
+                <controls:FormField Label="Variant">
+                    <controls:FormField.FieldContent>
+                        <StackPanel Spacing="8">
+                            <ComboBox x:Name="VariantInput"
+                                      Classes="factory-field"
+                                      PlaceholderText="Select a version first"
+                                      HorizontalAlignment="Stretch"
+                                      IsEnabled="False" />
+                            <TextBlock x:Name="ValidationText"
+                                       IsVisible="False"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
+                        </StackPanel>
+                    </controls:FormField.FieldContent>
+                </controls:FormField>
 
-                <StackPanel Grid.Row="7"
-                            Margin="0,18,0,0"
+                <StackPanel Margin="0,8,0,0"
                             Orientation="Horizontal"
                             HorizontalAlignment="Right"
                             Spacing="8">
@@ -175,7 +167,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-            </Grid>
+            </StackPanel>
         </Border>
     </Grid>
 </UserControl>
