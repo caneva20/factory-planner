@@ -12,14 +12,6 @@ using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Controls;
 
-public sealed record TrashSidebarItem {
-    public required Guid PlanId { get; init; }
-    public required string DisplayName { get; init; }
-    public required bool CanRestore { get; init; }
-    public required bool IsUnavailable { get; init; }
-    public string? Reason { get; init; }
-}
-
 public partial class WorkspaceSidebar : UserControl {
     private WorkspaceSession? _workspace;
     private readonly WorkspaceSidebarViewModel _viewModel = new();
@@ -113,21 +105,16 @@ public partial class WorkspaceSidebar : UserControl {
         );
     }
 
-    private static TrashSidebarItem CreateTrashItem(PlanLoadResult result) {
+    private TrashSidebarItemViewModel CreateTrashItem(PlanLoadResult result) {
         return result switch {
-            LoadedPlanResult loaded => new TrashSidebarItem {
-                PlanId = result.PlanId,
-                DisplayName = loaded.Plan.Name,
-                CanRestore = true,
-                IsUnavailable = false
-            },
-            UnavailablePlanResult unavailable => new TrashSidebarItem {
-                PlanId = result.PlanId,
-                DisplayName = $"Unavailable {ShortId(result.PlanId)}",
-                CanRestore = false,
-                IsUnavailable = true,
-                Reason = unavailable.Reason
-            },
+            LoadedPlanResult loaded => new TrashSidebarItemViewModel(
+                loaded.Plan.Name,
+                () => RestorePlan(result.PlanId)
+            ),
+            UnavailablePlanResult unavailable => new TrashSidebarItemViewModel(
+                $"Unavailable {ShortId(result.PlanId)}",
+                unavailable.Reason
+            ),
             _ => throw new InvalidOperationException("Unknown trash result.")
         };
     }
@@ -233,12 +220,8 @@ public partial class WorkspaceSidebar : UserControl {
         await RunOperation("Unable to Remove Plan Reference", () => Workspace.RemoveUnavailableReference(planId));
     }
 
-    private async void OnRestorePlanClick(object? sender, RoutedEventArgs e) {
-        if ((sender as Control)?.DataContext is not TrashSidebarItem item || !item.CanRestore) {
-            return;
-        }
-
-        await RunOperation("Unable to Restore Plan", () => Workspace.RestoreTrashedPlan(item.PlanId));
+    private Task RestorePlan(Guid planId) {
+        return RunOperation("Unable to Restore Plan", () => Workspace.RestoreTrashedPlan(planId));
     }
 
     private async Task RenameFactory() {

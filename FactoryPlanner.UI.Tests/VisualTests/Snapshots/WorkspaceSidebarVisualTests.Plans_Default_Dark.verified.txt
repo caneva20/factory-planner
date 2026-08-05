@@ -1,0 +1,1220 @@
+﻿{
+  Type: Window,
+  WindowState: Normal,
+  Content: {
+    Type: WorkspaceView,
+    Content: {
+      Type: Grid,
+      Children: [
+        {
+          Type: WorkspaceSidebar,
+          Content: {
+            Type: Grid,
+            Children: [
+              {
+                Type: Border,
+                Background: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 32,
+                    G: 33,
+                    B: 36
+                  }
+                },
+                BorderBrush: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 50,
+                    G: 52,
+                    B: 58
+                  }
+                },
+                BorderThickness: 0,0,1,0,
+                Child: {
+                  Type: StackPanel,
+                  Margin: 0,6,0,0,
+                  Children: [
+                    {
+                      Type: NavigationRailItem,
+                      Content: {
+                        Type: IconButton,
+                        Command: {},
+                        Content: {
+                          Type: Grid,
+                          Width: 44.0,
+                          Height: 44.0,
+                          Children: [
+                            {
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 2.0,
+                              Height: 24.0,
+                              HorizontalAlignment: Left,
+                              VerticalAlignment: Center,
+                              IsVisible: true
+                            },
+                            {
+                              Type: PathIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 18.0,
+                              Height: 18.0
+                            }
+                          ]
+                        },
+                        __AvaloniaReserved::Classes::active: true
+                      },
+                      Name: Root
+                    },
+                    {
+                      Type: NavigationRailItem,
+                      Content: {
+                        Type: IconButton,
+                        Command: {},
+                        Content: {
+                          Type: Grid,
+                          Width: 44.0,
+                          Height: 44.0,
+                          Children: [
+                            {
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 2.0,
+                              Height: 24.0,
+                              HorizontalAlignment: Left,
+                              VerticalAlignment: Center,
+                              IsVisible: false
+                            },
+                            {
+                              Type: PathIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 146,
+                                  G: 149,
+                                  B: 157
+                                }
+                              },
+                              Width: 18.0,
+                              Height: 18.0
+                            }
+                          ]
+                        },
+                        __AvaloniaReserved::Classes::active: false
+                      },
+                      Name: Root
+                    },
+                    {
+                      Type: NavigationRailItem,
+                      Content: {
+                        Type: IconButton,
+                        Command: {},
+                        Content: {
+                          Type: Grid,
+                          Width: 44.0,
+                          Height: 44.0,
+                          Children: [
+                            {
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 2.0,
+                              Height: 24.0,
+                              HorizontalAlignment: Left,
+                              VerticalAlignment: Center,
+                              IsVisible: false
+                            },
+                            {
+                              Type: PathIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 146,
+                                  G: 149,
+                                  B: 157
+                                }
+                              },
+                              Width: 18.0,
+                              Height: 18.0
+                            }
+                          ]
+                        },
+                        __AvaloniaReserved::Classes::active: false
+                      },
+                      Name: Root
+                    },
+                    {
+                      Type: NavigationRailItem,
+                      Content: {
+                        Type: IconButton,
+                        Command: {},
+                        Content: {
+                          Type: Grid,
+                          Width: 44.0,
+                          Height: 44.0,
+                          Children: [
+                            {
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 2.0,
+                              Height: 24.0,
+                              HorizontalAlignment: Left,
+                              VerticalAlignment: Center,
+                              IsVisible: false
+                            },
+                            {
+                              Type: PathIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 146,
+                                  G: 149,
+                                  B: 157
+                                }
+                              },
+                              Width: 18.0,
+                              Height: 18.0
+                            }
+                          ]
+                        },
+                        __AvaloniaReserved::Classes::active: false
+                      },
+                      Name: Root
+                    }
+                  ]
+                }
+              },
+              {
+                Type: Border,
+                Background: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 37,
+                    G: 38,
+                    B: 41
+                  }
+                },
+                BorderBrush: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 50,
+                    G: 52,
+                    B: 58
+                  }
+                },
+                BorderThickness: 0,0,1,0,
+                Child: {
+                  Type: Grid,
+                  Children: [
+                    {
+                      Type: Grid,
+                      IsVisible: true,
+                      Children: [
+                        {
+                          Type: SectionHeader,
+                          Content: {
+                            Type: Grid,
+                            MinHeight: 28.0,
+                            Children: [
+                              {
+                                Type: AppText,
+                                Text: Plans,
+                                VerticalAlignment: Center
+                              },
+                              {
+                                Type: ContentPresenter,
+                                Content: {
+                                  Type: AppButton,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 5.0,
+                                    Orientation: Horizontal,
+                                    Children: [
+                                      {
+                                        Type: TextBlock,
+                                        FontSize: 14.0,
+                                        Text: +,
+                                        VerticalAlignment: Center
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        FontSize: 11.0,
+                                        FontWeight: DemiBold,
+                                        Text: New Plan,
+                                        VerticalAlignment: Center
+                                      }
+                                    ]
+                                  }
+                                },
+                                HorizontalAlignment: Right,
+                                VerticalAlignment: Center
+                              }
+                            ]
+                          },
+                          Margin: 12,9,8,7,
+                          Name: Root
+                        },
+                        {
+                          Type: Grid,
+                          Row: 1,
+                          Children: [
+                            {
+                              Type: EmptyState,
+                              Content: {
+                                Type: StackPanel,
+                                Spacing: 7.0,
+                                HorizontalAlignment: Stretch,
+                                Children: [
+                                  {
+                                    Type: TextBlock
+                                  },
+                                  {
+                                    Type: TextBlock
+                                  }
+                                ]
+                              },
+                              Margin: 14,16,14,16,
+                              IsVisible: false,
+                              Name: EmptyPlansText
+                            },
+                            {
+                              Type: ScrollViewer,
+                              HorizontalScrollBarVisibility: Disabled,
+                              Content: {
+                                Type: ItemsControl,
+                                ItemsSource: [
+                                  {
+                                    DisplayName: Saved plan,
+                                    IsSelected: false,
+                                    State: Saved,
+                                    IsMismatch: false,
+                                    IsAvailable: true,
+                                    IsUnavailable: false,
+                                    SelectCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RenameCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    TrashCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RetryCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RemoveReferenceCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    }
+                                  },
+                                  {
+                                    DisplayName: Dirty plan,
+                                    IsSelected: false,
+                                    State: Dirty,
+                                    IsMismatch: false,
+                                    IsAvailable: true,
+                                    IsUnavailable: false,
+                                    SelectCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RenameCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    TrashCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RetryCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RemoveReferenceCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    }
+                                  },
+                                  {
+                                    DisplayName: Variant mismatch,
+                                    IsSelected: false,
+                                    State: Saved,
+                                    IsMismatch: true,
+                                    IsAvailable: true,
+                                    IsUnavailable: false,
+                                    SelectCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RenameCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    TrashCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RetryCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RemoveReferenceCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    }
+                                  },
+                                  {
+                                    DisplayName: Unavailable 50000000,
+                                    IsSelected: false,
+                                    IsMismatch: false,
+                                    UnavailableReason: The plan file is missing.,
+                                    IsAvailable: false,
+                                    IsUnavailable: true,
+                                    SelectCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RenameCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    TrashCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RetryCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RemoveReferenceCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    }
+                                  },
+                                  {
+                                    DisplayName: Unsaved draft,
+                                    IsSelected: true,
+                                    State: Draft,
+                                    IsMismatch: false,
+                                    IsAvailable: true,
+                                    IsUnavailable: false,
+                                    SelectCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RenameCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    TrashCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RetryCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RemoveReferenceCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    }
+                                  }
+                                ],
+                                ItemTemplate: {
+                                  DataType: PlanSidebarItemViewModel,
+                                  Content: {}
+                                },
+                                Margin: 6,0,6,10,
+                                Name: PlansList
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      Type: Grid,
+                      IsVisible: false,
+                      Children: [
+                        {
+                          Type: SectionHeader,
+                          Content: {
+                            Type: Grid,
+                            MinHeight: 28.0,
+                            Children: [
+                              {
+                                Type: AppText,
+                                Text: Trash,
+                                VerticalAlignment: Center
+                              },
+                              {
+                                Type: ContentPresenter,
+                                HorizontalAlignment: Right,
+                                VerticalAlignment: Center
+                              }
+                            ]
+                          },
+                          Margin: 14,15,14,10,
+                          Name: Root
+                        },
+                        {
+                          Type: Grid,
+                          Row: 1,
+                          Children: [
+                            {
+                              Type: EmptyState,
+                              Content: {
+                                Type: StackPanel,
+                                Spacing: 7.0,
+                                HorizontalAlignment: Stretch,
+                                Children: [
+                                  {
+                                    Type: TextBlock
+                                  },
+                                  {
+                                    Type: TextBlock
+                                  }
+                                ]
+                              },
+                              Margin: 14,16,14,16,
+                              IsVisible: false,
+                              Name: EmptyTrashText
+                            },
+                            {
+                              Type: ScrollViewer,
+                              HorizontalScrollBarVisibility: Disabled,
+                              Content: {
+                                Type: ItemsControl,
+                                ItemsSource: [
+                                  {
+                                    DisplayName: Restorable plan,
+                                    RestoreAutomationName: Restore Restorable plan,
+                                    CanRestore: true,
+                                    IsUnavailable: false,
+                                    RestoreCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    }
+                                  },
+                                  {
+                                    DisplayName: Unavailable 70000000,
+                                    UnavailableReason: Plan file identity '80000000-0000-0000-0000-000000000000' does not match reference '70000000-0000-0000-0000-000000000000'.,
+                                    RestoreAutomationName: Restore Unavailable 70000000,
+                                    CanRestore: false,
+                                    IsUnavailable: true,
+                                    RestoreCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    }
+                                  }
+                                ],
+                                ItemTemplate: {
+                                  DataType: TrashSidebarItemViewModel,
+                                  Content: {}
+                                },
+                                Margin: 8,0,8,10,
+                                Name: TrashList
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      Type: ScrollViewer,
+                      HorizontalScrollBarVisibility: Disabled,
+                      Content: {
+                        Type: StackPanel,
+                        Spacing: 10.0,
+                        Margin: 14,
+                        Children: [
+                          {
+                            Type: SectionHeader,
+                            Content: {
+                              Type: Grid,
+                              MinHeight: 28.0,
+                              Children: [
+                                {
+                                  Type: AppText,
+                                  Text: Factory Settings,
+                                  VerticalAlignment: Center
+                                },
+                                {
+                                  Type: ContentPresenter,
+                                  HorizontalAlignment: Right,
+                                  VerticalAlignment: Center
+                                }
+                              ]
+                            },
+                            Margin: 0,1,0,8,
+                            Name: Root
+                          },
+                          {
+                            Type: WorkspaceMetadataSummary,
+                            Content: {
+                              Type: StackPanel,
+                              Spacing: 10.0,
+                              Children: [
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: NAME
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Assembly Workspace,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: true
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: AppButton,
+                                  Command: {
+                                    CanBeCanceled: false,
+                                    IsCancellationRequested: false,
+                                    IsRunning: false
+                                  },
+                                  Content: Rename Factory,
+                                  HorizontalAlignment: Left
+                                },
+                                {
+                                  Type: Border,
+                                  Background: {
+                                    Type: SolidColorBrush,
+                                    Color: {
+                                      A: 255,
+                                      R: 50,
+                                      G: 52,
+                                      B: 58
+                                    }
+                                  },
+                                  Height: 1.0,
+                                  Margin: 0,5,0,5
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: GAME
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Sample Game,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: VERSION
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: 1.0,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: VARIANT
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Standard,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: InlineNotice,
+                                  Content: {
+                                    Type: Border,
+                                    Child: {
+                                      Type: TextBlock
+                                    }
+                                  },
+                                  IsVisible: false
+                                }
+                              ]
+                            },
+                            DataContext: {
+                              DisplayName: Assembly Workspace,
+                              GameName: Sample Game,
+                              VersionName: 1.0,
+                              VariantName: Standard,
+                              ShowMismatch: false,
+                              RenameLabel: Rename Factory,
+                              RenameCommand: {
+                                CanBeCanceled: false,
+                                IsCancellationRequested: false,
+                                IsRunning: false
+                              }
+                            },
+                            Name: FactorySettingsSummary
+                          }
+                        ]
+                      },
+                      IsVisible: false
+                    },
+                    {
+                      Type: ScrollViewer,
+                      HorizontalScrollBarVisibility: Disabled,
+                      Content: {
+                        Type: StackPanel,
+                        Spacing: 10.0,
+                        Margin: 14,
+                        Children: [
+                          {
+                            Type: SectionHeader,
+                            Content: {
+                              Type: Grid,
+                              MinHeight: 28.0,
+                              Children: [
+                                {
+                                  Type: AppText,
+                                  Text: Plan Settings,
+                                  VerticalAlignment: Center
+                                },
+                                {
+                                  Type: ContentPresenter,
+                                  HorizontalAlignment: Right,
+                                  VerticalAlignment: Center
+                                }
+                              ]
+                            },
+                            Margin: 0,1,0,8,
+                            Name: Root
+                          },
+                          {
+                            Type: EmptyState,
+                            Content: {
+                              Type: StackPanel,
+                              Spacing: 7.0,
+                              HorizontalAlignment: Stretch,
+                              Children: [
+                                {
+                                  Type: TextBlock
+                                },
+                                {
+                                  Type: TextBlock
+                                }
+                              ]
+                            },
+                            IsVisible: false,
+                            Name: EmptyPlanSettingsText
+                          },
+                          {
+                            Type: WorkspaceMetadataSummary,
+                            Content: {
+                              Type: StackPanel,
+                              Spacing: 10.0,
+                              Children: [
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: NAME
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Unsaved draft,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: true
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: AppButton,
+                                  Command: {
+                                    CanBeCanceled: false,
+                                    IsCancellationRequested: false,
+                                    IsRunning: false
+                                  },
+                                  Content: Rename Plan,
+                                  HorizontalAlignment: Left
+                                },
+                                {
+                                  Type: Border,
+                                  Background: {
+                                    Type: SolidColorBrush,
+                                    Color: {
+                                      A: 255,
+                                      R: 50,
+                                      G: 52,
+                                      B: 58
+                                    }
+                                  },
+                                  Height: 1.0,
+                                  Margin: 0,5,0,5
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: GAME
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Sample Game,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: VERSION
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: 1.0,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: VARIANT
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Standard,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: InlineNotice,
+                                  Content: {
+                                    Type: Border,
+                                    Child: {
+                                      Type: TextBlock
+                                    }
+                                  },
+                                  IsVisible: false
+                                }
+                              ]
+                            },
+                            IsVisible: true,
+                            DataContext: {
+                              DisplayName: Unsaved draft,
+                              GameName: Sample Game,
+                              VersionName: 1.0,
+                              VariantName: Standard,
+                              ShowMismatch: false,
+                              RenameLabel: Rename Plan,
+                              RenameCommand: {
+                                CanBeCanceled: false,
+                                IsCancellationRequested: false,
+                                IsRunning: false
+                              }
+                            },
+                            Name: PlanSettingsSummary
+                          }
+                        ]
+                      },
+                      IsVisible: false
+                    }
+                  ]
+                },
+                Width: 216.0,
+                IsVisible: true
+              }
+            ]
+          },
+          DataContext: {
+            IsActivityPanelVisible: true,
+            IsPlansActive: true,
+            IsTrashActive: false,
+            IsFactorySettingsActive: false,
+            IsPlanSettingsActive: false,
+            ShowPlansCommand: {},
+            ShowTrashCommand: {},
+            ShowFactorySettingsCommand: {},
+            ShowPlanSettingsCommand: {}
+          },
+          Name: Sidebar
+        },
+        {
+          Type: Grid,
+          Column: 1,
+          Children: [
+            {
+              Type: InlineNotice,
+              Content: {
+                Type: Border,
+                Child: {
+                  Type: TextBlock
+                }
+              },
+              IsVisible: false
+            },
+            {
+              Type: Grid,
+              Row: 1,
+              Background: {
+                Type: SolidColorBrush,
+                Color: {
+                  A: 255,
+                  R: 43,
+                  G: 43,
+                  B: 43
+                }
+              },
+              Children: [
+                {
+                  Type: ContentControl,
+                  Content: {
+                    Type: PlanEditor,
+                    Content: {
+                      Type: Grid,
+                      Children: [
+                        {
+                          Type: GridCanvas,
+                          Child: {
+                            Type: Canvas,
+                            Background: Transparent,
+                            ContextMenu: {
+                              Type: EditorContextMenu,
+                              SelectedIndex: -1,
+                              Selection: {
+                                SingleSelect: true,
+                                SelectedIndex: -1,
+                                AnchorIndex: -1
+                              },
+                              SelectionMode: Single,
+                              Name: EditorContextMenu
+                            },
+                            RenderTransform: {
+                              Type: MatrixTransform,
+                              Matrix: {
+                                IsIdentity: true,
+                                HasInverse: true,
+                                M11: 1.0,
+                                M22: 1.0,
+                                M33: 1.0
+                              }
+                            },
+                            RenderTransformOrigin: {},
+                            Name: NodeCanvas,
+                            Children: [
+                              {
+                                Type: Border,
+                                Background: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 48,
+                                    R: 112,
+                                    G: 175,
+                                    B: 255
+                                  }
+                                },
+                                BorderBrush: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 255,
+                                    R: 112,
+                                    G: 175,
+                                    B: 255
+                                  }
+                                },
+                                BorderThickness: 2,
+                                IsHitTestVisible: false,
+                                IsVisible: false,
+                                Name: SelectionArea
+                              }
+                            ]
+                          },
+                          ClipToBounds: true,
+                          Name: NodeViewport
+                        },
+                        {
+                          Type: EditorStatusBar,
+                          Content: {
+                            Type: Grid,
+                            Margin: 12,12,12,4,
+                            Children: [
+                              {
+                                Type: StackPanel,
+                                Spacing: 10.0,
+                                Orientation: Horizontal,
+                                Name: StatusItems,
+                                Children: [
+                                  {
+                                    Type: Grid,
+                                    IsVisible: true,
+                                    Name: PositionItem,
+                                    Children: [
+                                      {
+                                        Type: TextBlock,
+                                        Text: Pos
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        Name: PositionXText
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        Text: /,
+                                        Margin: 3,0,3,0
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        Name: PositionYText
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    Type: Grid,
+                                    IsVisible: true,
+                                    Name: CellItem,
+                                    Children: [
+                                      {
+                                        Type: TextBlock,
+                                        Text: Cell
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        Name: CellXText
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        Text: /,
+                                        Margin: 3,0,3,0
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        Name: CellYText
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                Type: StackPanel,
+                                Spacing: 2.0,
+                                Orientation: Horizontal,
+                                Children: [
+                                  {
+                                    Type: IconButton,
+                                    Content: −,
+                                    FontSize: 18.0,
+                                    IsEnabled: true,
+                                    Width: 32.0,
+                                    Name: ZoomOutButton
+                                  },
+                                  {
+                                    Type: Button,
+                                    Content: 100%,
+                                    Width: 56.0,
+                                    Name: ZoomLevelButton
+                                  },
+                                  {
+                                    Type: IconButton,
+                                    Content: +,
+                                    FontSize: 18.0,
+                                    IsEnabled: true,
+                                    Width: 32.0,
+                                    Name: ZoomInButton
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          VerticalAlignment: Bottom,
+                          Name: EditorStatusBar
+                        }
+                      ]
+                    },
+                    Focusable: true
+                  },
+                  Name: EditorHost
+                },
+                {
+                  Type: EmptyState,
+                  Content: {
+                    Type: StackPanel,
+                    Spacing: 7.0,
+                    HorizontalAlignment: Stretch,
+                    Children: [
+                      {
+                        Type: TextBlock
+                      },
+                      {
+                        Type: TextBlock
+                      }
+                    ]
+                  },
+                  Width: 320.0,
+                  HorizontalAlignment: Center,
+                  VerticalAlignment: Center,
+                  IsVisible: false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    DataContext: {
+      IsPlanEmpty: false,
+      IsMismatch: false,
+      MismatchMessage: 
+    }
+  },
+  Width: 1100.0,
+  Height: 720.0,
+  IsVisible: true
+}

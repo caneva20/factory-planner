@@ -1389,7 +1389,7 @@
                                       Content: {
                                         Type: ItemsControl,
                                         ItemTemplate: {
-                                          DataType: TrashSidebarItem,
+                                          DataType: TrashSidebarItemViewModel,
                                           Content: {}
                                         },
                                         Margin: 8,0,8,10,

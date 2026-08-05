@@ -219,11 +219,11 @@ For every component slice:
 
 After `AppButton` and `AppText`, manually verify light and dark themes.
 
-After the sidebar row work, manually verify at 720x480 and the default window size:
+After the sidebar row work, use headless visual tests at 720x480 and the default window size to verify:
 
 - Plans, Trash, Factory Settings, and Plan Settings navigation
 - Available, unavailable, selected, saved, dirty, draft, and mismatched plan states
 - Keyboard focus, tooltips, context menus, and commands
 - Empty states and long text trimming or wrapping
 
-The established automated baseline is a successful UI build with four AVLN3001 warnings and 82 passing tests. Treat any change to that baseline as a new finding to investigate.
+The established automated baseline is a warning-free UI build, 82 passing core tests, and 8 passing headless visual tests. Treat any change to that baseline as a new finding to investigate.

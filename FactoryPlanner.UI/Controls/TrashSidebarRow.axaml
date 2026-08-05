@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
+             x:Class="FactoryPlanner.UI.Controls.TrashSidebarRow"
+             x:DataType="viewModels:TrashSidebarItemViewModel"
+             Margin="0,1"
+             HorizontalAlignment="Stretch">
+    <Border Padding="7,6"
+            CornerRadius="4"
+            Background="{DynamicResource AppSurfaceRaisedBrush}">
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+                <controls:AppText Text="{Binding DisplayName}"
+                                  FontWeight="Medium"
+                                  TextTrimming="CharacterEllipsis" />
+                <controls:AppText Tone="Error"
+                                  Text="{Binding UnavailableReason}"
+                                  IsVisible="{Binding IsUnavailable}"
+                                  FontSize="10"
+                                  TextWrapping="Wrap" />
+            </StackPanel>
+            <controls:AppButton Grid.Column="1"
+                                Variant="Secondary"
+                                Size="Compact"
+                                Content="Restore"
+                                IsVisible="{Binding CanRestore}"
+                                Command="{Binding RestoreCommand}"
+                                AutomationProperties.Name="{Binding RestoreAutomationName}" />
+        </Grid>
+    </Border>
+</UserControl>
