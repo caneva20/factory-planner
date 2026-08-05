@@ -8,7 +8,15 @@ namespace FactoryPlanner.UI.Controls;
 public enum AppIconName {
     None,
     CreateFolder,
-    OpenFolder
+    OpenFolder,
+    Home,
+    Recent,
+    Close,
+    Plans,
+    Trash,
+    FactorySettings,
+    PlanSettings,
+    Plan
 }
 
 public class AppIcon : PathIcon {
@@ -18,6 +26,38 @@ public class AppIcon : PathIcon {
 
     private static readonly Geometry OpenFolderGeometry = StreamGeometry.Parse(
         "M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M5,10 L19,10 L17,17 L5,17 Z"
+    );
+
+    private static readonly Geometry HomeGeometry = StreamGeometry.Parse(
+        "M3,10 L12,3 L21,10 L19,10 L19,20 L14,20 L14,14 L10,14 L10,20 L5,20 L5,10 Z"
+    );
+
+    private static readonly Geometry RecentGeometry = StreamGeometry.Parse(
+        "F0 M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z M12,4 A8,8 0 1 1 12,20 A8,8 0 1 1 12,4 Z M11,6 L13,6 L13,11.4 L16.8,13.6 L15.8,15.3 L11,12.5 Z"
+    );
+
+    private static readonly Geometry CloseGeometry = StreamGeometry.Parse(
+        "M2,1 L5,4 L8,1 L9,2 L6,5 L9,8 L8,9 L5,6 L2,9 L1,8 L4,5 L1,2 Z"
+    );
+
+    private static readonly Geometry PlansGeometry = StreamGeometry.Parse(
+        "M3,4 L9,2 L15,4 L21,2 L21,19 L15,21 L9,19 L3,21 Z M8,4 L10,4 L10,18 L8,18 Z M14,5 L16,5 L16,20 L14,20 Z"
+    );
+
+    private static readonly Geometry TrashGeometry = StreamGeometry.Parse(
+        "M7,3 L17,3 L18,6 L22,6 L22,8 L2,8 L2,6 L6,6 Z M5,9 L19,9 L18,21 L6,21 Z M9,11 L11,11 L11,18 L9,18 Z M13,11 L15,11 L15,18 L13,18 Z"
+    );
+
+    private static readonly Geometry FactorySettingsGeometry = StreamGeometry.Parse(
+        "M3,5 L10,5 L10,3 L14,3 L14,5 L21,5 L21,7 L14,7 L14,9 L10,9 L10,7 L3,7 Z M3,11 L6,11 L6,9 L10,9 L10,11 L21,11 L21,13 L10,13 L10,15 L6,15 L6,13 L3,13 Z M3,17 L14,17 L14,15 L18,15 L18,17 L21,17 L21,19 L18,19 L18,21 L14,21 L14,19 L3,19 Z"
+    );
+
+    private static readonly Geometry PlanSettingsGeometry = StreamGeometry.Parse(
+        "M4,3 L17,3 L21,7 L21,21 L4,21 Z M16,4 L16,8 L20,8 Z M8,11 L17,11 L17,13 L8,13 Z M8,16 L17,16 L17,18 L8,18 Z"
+    );
+
+    private static readonly Geometry PlanGeometry = StreamGeometry.Parse(
+        "M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z"
     );
 
     public static readonly StyledProperty<AppIconName> IconProperty =
@@ -37,6 +77,14 @@ public class AppIcon : PathIcon {
             Data = Icon switch {
                 AppIconName.CreateFolder => CreateFolderGeometry,
                 AppIconName.OpenFolder => OpenFolderGeometry,
+                AppIconName.Home => HomeGeometry,
+                AppIconName.Recent => RecentGeometry,
+                AppIconName.Close => CloseGeometry,
+                AppIconName.Plans => PlansGeometry,
+                AppIconName.Trash => TrashGeometry,
+                AppIconName.FactorySettings => FactorySettingsGeometry,
+                AppIconName.PlanSettings => PlanSettingsGeometry,
+                AppIconName.Plan => PlanGeometry,
                 _ => null
             };
         }

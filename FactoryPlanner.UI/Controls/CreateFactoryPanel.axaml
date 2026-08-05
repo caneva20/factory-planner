@@ -101,10 +101,10 @@
                                         IsDefault="True"
                                         Click="OnCreateClick">
                         <StackPanel Orientation="Horizontal" Spacing="7">
-                            <PathIcon Width="15"
-                                      Height="15"
-                                      Foreground="White"
-                                      Data="M4,3 L11,3 L13,5 L20,5 L20,18 L4,18 Z M11,8 L13,8 L13,11 L16,11 L16,13 L13,13 L13,16 L11,16 L11,13 L8,13 L8,11 L11,11 Z" />
+                            <controls:AppIcon Width="15"
+                                              Height="15"
+                                              Icon="CreateFolder"
+                                              Foreground="White" />
                             <TextBlock Text="Create Factory" />
                         </StackPanel>
                     </controls:AppButton>
