@@ -22,42 +22,7 @@
         <StyleInclude Source="avares://FactoryPlanner.UI/Styles/Buttons.axaml" />
         <StyleInclude Source="avares://FactoryPlanner.UI/Styles/Forms.axaml" />
         <StyleInclude Source="avares://FactoryPlanner.UI/Styles/IconButton.axaml" />
+        <StyleInclude Source="avares://FactoryPlanner.UI/Styles/NodeGroups.axaml" />
         <StyleInclude Source="avares://FactoryPlanner.UI/Styles/Typography.axaml" />
-        <Style Selector="Border.node-group-color">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-indigo">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupIndigoBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-purple">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupPurpleBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-pink">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupPinkBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-red">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupRedBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-orange">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupOrangeBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-amber">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupAmberBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-lime">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupLimeBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-green">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupGreenBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-teal">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupTealBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-cyan">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupCyanBorderBrush}" />
-        </Style>
-        <Style Selector="Border.node-group-color.color-gray">
-            <Setter Property="Background" Value="{DynamicResource NodeGroupGrayBorderBrush}" />
-        </Style>
     </Application.Styles>
 </Application>
