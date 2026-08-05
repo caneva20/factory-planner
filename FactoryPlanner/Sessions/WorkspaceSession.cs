@@ -301,6 +301,23 @@ public sealed class WorkspaceSession {
         return ImportPlans(sourcePlans);
     }
 
+    public void SaveFactoryAs(string destinationPath) {
+        RequireSavedPlans();
+        _repository.CloneWorkspace(destinationPath, Workspace.Game, WorkspaceCloneMode.Copy);
+    }
+
+    public void RetargetFactory(string destinationPath, GameReference targetGame) {
+        RequireSavedPlans();
+
+        if (_planEntries.Any(entry => entry is UnavailablePlanEntry)) {
+            throw new InvalidOperationException(
+                "Every active plan must be available before retargeting the factory."
+            );
+        }
+
+        _repository.CloneWorkspace(destinationPath, targetGame, WorkspaceCloneMode.Retarget);
+    }
+
     public int Autosave(AutosaveOptions options) {
         if (!options.Enabled) {
             return 0;
@@ -595,6 +612,12 @@ public sealed class WorkspaceSession {
             plan.Game,
             IsPlanMismatched(plan)
         );
+    }
+
+    private void RequireSavedPlans() {
+        if (_planEntries.OfType<AvailablePlanEntry>().Any(entry => entry.Session.State != PlanSessionState.Saved)) {
+            throw new InvalidOperationException("Save every active plan before copying the factory.");
+        }
     }
 
     private void ValidateImportGame(Plan plan, bool allowMismatch) {

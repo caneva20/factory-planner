@@ -6,7 +6,8 @@
     <controls:DialogBody Spacing="18">
         <controls:AppText x:Name="MessageText" TextWrapping="Wrap" />
         <controls:DialogActions>
-            <controls:AppButton Variant="Secondary"
+            <controls:AppButton x:Name="CancelButton"
+                                 Variant="Secondary"
                                 Content="Cancel"
                                 IsCancel="True"
                                 Click="OnCancelClick" />

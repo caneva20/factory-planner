@@ -21,7 +21,14 @@
                       InputGesture="Ctrl+Shift+S"
                       IsEnabled="False"
                       Click="OnSaveAllClick" />
-            <MenuItem Header="Save _As" IsEnabled="False" />
+            <MenuItem x:Name="SaveFactoryAsMenuItem"
+                      Header="Save Factory _As..."
+                      IsEnabled="False"
+                      Click="OnSaveFactoryAsClick" />
+            <MenuItem x:Name="RetargetFactoryMenuItem"
+                      Header="_Retarget Factory..."
+                      IsEnabled="False"
+                      Click="OnRetargetFactoryClick" />
             <Separator />
             <MenuItem x:Name="ImportPlanMenuItem"
                       Header="_Import Plan..."

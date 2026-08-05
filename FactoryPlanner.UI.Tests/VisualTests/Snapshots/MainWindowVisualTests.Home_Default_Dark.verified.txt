@@ -182,7 +182,7 @@
                           },
                           {
                             Type: MenuItem,
-                            Header: Save _As,
+                            Header: Save Factory _As...,
                             SelectedIndex: -1,
                             Selection: {
                               SingleSelect: true,
@@ -190,7 +190,21 @@
                               AnchorIndex: -1
                             },
                             SelectionMode: Single,
-                            IsEnabled: false
+                            IsEnabled: false,
+                            Name: SaveFactoryAsMenuItem
+                          },
+                          {
+                            Type: MenuItem,
+                            Header: _Retarget Factory...,
+                            SelectedIndex: -1,
+                            Selection: {
+                              SingleSelect: true,
+                              SelectedIndex: -1,
+                              AnchorIndex: -1
+                            },
+                            SelectionMode: Single,
+                            IsEnabled: false,
+                            Name: RetargetFactoryMenuItem
                           },
                           {
                             Type: Separator

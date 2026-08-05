@@ -11,13 +11,20 @@ using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Views;
 
+//TODO: Split this into dedicated services, make this coordinate only
 public partial class MainWindow : Window {
     private readonly AppearanceService _appearanceService;
     private readonly SettingsService _settingsService;
     private readonly WorkspaceApplication _workspaceApplication;
+    private IWorkspaceTransferInteraction _transferInteraction = new WorkspaceTransferInteraction();
 
     private bool _closeApproved;
     private bool _closePromptOpen;
+
+    public IWorkspaceTransferInteraction TransferInteraction {
+        get => _transferInteraction;
+        set => _transferInteraction = value ?? throw new ArgumentNullException(nameof(value));
+    }
 
     public MainWindow(
         WorkspaceApplication workspaceApplication,
@@ -65,6 +72,8 @@ public partial class MainWindow : Window {
         MainMenu.ShowCellsChanged += WorkspaceScreen.ShowCells;
         MainMenu.SaveRequested += WorkspaceScreen.SaveSelectedPlan;
         MainMenu.SaveAllRequested += WorkspaceScreen.SaveAll;
+        MainMenu.SaveFactoryAsRequested += OnSaveFactoryAsRequested;
+        MainMenu.RetargetFactoryRequested += OnRetargetFactoryRequested;
         MainMenu.ImportPlanRequested += OnImportPlanRequested;
         MainMenu.ImportFromFactoryRequested += OnImportFromFactoryRequested;
         MainMenu.OpenFactoryRequested += OnOpenFactoryRequested;
@@ -157,6 +166,124 @@ public partial class MainWindow : Window {
 
     private async void OnImportFromFactoryRequested() {
         await WorkspaceScreen.ImportFromFactory();
+    }
+
+    private async void OnSaveFactoryAsRequested() {
+        await SaveFactoryAs();
+    }
+
+    private async void OnRetargetFactoryRequested() {
+        await RetargetFactory();
+    }
+
+    public async Task SaveFactoryAs() {
+        var workspace = _workspaceApplication.ActiveWorkspace;
+
+        if (workspace == null) {
+            return;
+        }
+
+        string destinationPath;
+
+        try {
+            var selectedDestination = await TransferInteraction.SelectFactoryDestination(this, "Save Factory As");
+
+            if (selectedDestination == null || !await SavePlansBeforeClone(workspace, "copying")) {
+                return;
+            }
+
+            destinationPath = selectedDestination;
+            workspace.SaveFactoryAs(destinationPath);
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await TransferInteraction.ShowInformation(this, "Unable to Save Factory As", exception.Message);
+
+            return;
+        }
+
+        await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Copied");
+    }
+
+    public async Task RetargetFactory() {
+        var workspace = _workspaceApplication.ActiveWorkspace;
+
+        if (workspace == null) {
+            return;
+        }
+
+        string destinationPath;
+
+        try {
+            var targetGame = await TransferInteraction.SelectRetargetGame(this, workspace.Workspace.Game);
+
+            if (targetGame == null) {
+                return;
+            }
+
+            var selectedDestination = await TransferInteraction.SelectFactoryDestination(this, "Retarget Factory");
+
+            if (selectedDestination == null || !await SavePlansBeforeClone(workspace, "retargeting")) {
+                return;
+            }
+
+            destinationPath = selectedDestination;
+            workspace.RetargetFactory(destinationPath, targetGame);
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await TransferInteraction.ShowInformation(this, "Unable to Retarget Factory", exception.Message);
+
+            return;
+        }
+
+        await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Retargeted");
+    }
+
+    private async Task<bool> SavePlansBeforeClone(WorkspaceSession workspace, string operation) {
+        if (!workspace.HasUnsavedChanges) {
+            return true;
+        }
+
+        var save = await TransferInteraction.Confirm(
+            this,
+            "Save Plans First?",
+            $"Save every active plan before {operation} the factory?",
+            "Save All"
+        );
+
+        if (!save) {
+            return false;
+        }
+
+        workspace.SaveAll();
+
+        return true;
+    }
+
+    private async Task CompleteClone(string destinationPath, string factoryName, string title) {
+        _settingsService.RecordRecentFactory(destinationPath, factoryName);
+        var switchFactory = await TransferInteraction.Confirm(
+            this,
+            title,
+            $"The new factory was created at:\n{destinationPath}\n\nOpen it now?",
+            "Switch Factory",
+            "Stay Here"
+        );
+
+        if (!switchFactory) {
+            return;
+        }
+
+        try {
+            var workspace = _workspaceApplication.SwitchFactory(destinationPath, UnsavedChangesChoice.Discard);
+
+            if (workspace != null) {
+                ShowActiveWorkspace(workspace);
+            }
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await TransferInteraction.ShowInformation(
+                this,
+                "Unable to Switch Factory",
+                $"The new factory was created, but could not be opened: {exception.Message}"
+            );
+        }
     }
 
     private async Task<UnsavedChangesChoice?> GetTransitionChoice() {

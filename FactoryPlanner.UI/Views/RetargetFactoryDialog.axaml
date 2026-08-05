@@ -1,0 +1,39 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       x:Class="FactoryPlanner.UI.Views.RetargetFactoryDialog"
+                       Width="460">
+    <controls:DialogBody Spacing="16">
+        <StackPanel Spacing="5">
+            <controls:AppText Text="Choose a new game context" FontWeight="SemiBold" />
+            <controls:AppText x:Name="CurrentContextText"
+                              Tone="Muted"
+                              TextWrapping="Wrap" />
+        </StackPanel>
+
+        <controls:FormField x:Name="TargetField" Label="New version and variant">
+            <controls:FormField.FieldContent>
+                <ComboBox x:Name="TargetInput"
+                          Classes="field-control"
+                          PlaceholderText="Select a game context"
+                          HorizontalAlignment="Stretch" />
+            </controls:FormField.FieldContent>
+        </controls:FormField>
+
+        <controls:AppText Tone="Muted"
+                          Role="Caption"
+                          Text="The new factory keeps plan identities and editor content. Trash is not copied."
+                          TextWrapping="Wrap" />
+
+        <controls:DialogActions>
+            <controls:AppButton Variant="Secondary"
+                                Content="Cancel"
+                                IsCancel="True"
+                                Click="OnCancelClick" />
+            <controls:AppButton Variant="Primary"
+                                Content="Continue"
+                                IsDefault="True"
+                                Click="OnContinueClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
+</controls:DialogWindow>
