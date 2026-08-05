@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.SectionHeader"
+             x:Name="Root">
+    <Grid MinHeight="28" ColumnDefinitions="*,Auto">
+        <controls:AppText Role="Heading"
+                          Text="{Binding Title, ElementName=Root}"
+                          VerticalAlignment="Center" />
+        <ContentPresenter Grid.Column="1"
+                          Content="{Binding ActionContent, ElementName=Root}"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Center" />
+    </Grid>
+</UserControl>
