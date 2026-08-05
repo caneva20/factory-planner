@@ -142,6 +142,8 @@ public partial class WorkspaceView : UserControl {
     }
 
     public Task CreatePlan() => Sidebar.CreatePlan();
+    public Task ImportPlan() => Sidebar.ImportPlan();
+    public Task ImportFromFactory() => Sidebar.ImportFromFactory();
 
     public void SetGridVisible(bool value) {
         _isGridVisible = value;
