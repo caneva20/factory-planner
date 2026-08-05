@@ -7,7 +7,7 @@
             <Setter Property="Padding" Value="9" />
             <Setter Property="CornerRadius" Value="5" />
             <Setter Property="Background" Value="{DynamicResource WorkspaceWarningBackgroundBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="TextBlock.notice-message">

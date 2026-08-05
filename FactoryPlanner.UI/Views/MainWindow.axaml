@@ -10,9 +10,9 @@
         WindowDecorations="BorderOnly"
         Icon="/Assets/avalonia-logo.ico"
         Title="Factory Planner">
-    <Grid RowDefinitions="44,*" Background="{DynamicResource HomeBackgroundBrush}">
+    <Grid RowDefinitions="44,*" Background="{DynamicResource AppBackgroundBrush}">
         <Border Background="{DynamicResource ChromeBackgroundBrush}"
-                BorderBrush="{DynamicResource HomeBorderBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
                 BorderThickness="0,0,0,1"
                 PointerPressed="OnTitleBarPointerPressed"
                 DoubleTapped="OnTitleBarDoubleTapped">
@@ -26,7 +26,7 @@
                     Click="OnHomeNavigationClick">
                     <PathIcon Width="16"
                               Height="16"
-                              Foreground="{DynamicResource HomeMutedForegroundBrush}"
+                              Foreground="{DynamicResource AppMutedForegroundBrush}"
                               Data="M3,10 L12,3 L21,10 L19,10 L19,20 L14,20 L14,14 L10,14 L10,20 L5,20 L5,10 Z" />
                 </controls:IconButton>
 
@@ -38,7 +38,7 @@
                     <Border Width="22"
                             Height="22"
                             CornerRadius="11"
-                            Background="{DynamicResource HomeAccentBrush}">
+                            Background="{DynamicResource AppAccentBrush}">
                         <Ellipse Width="8"
                                  Height="8"
                                  Stroke="White"
@@ -48,7 +48,7 @@
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"
-                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                               Foreground="{DynamicResource AppStrongForegroundBrush}" />
                 </StackPanel>
 
                 <controls:ApplicationMenu x:Name="MainMenu"
@@ -65,14 +65,14 @@
                                FontSize="11"
                                TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center"
-                               Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                               Foreground="{DynamicResource AppMutedForegroundBrush}" />
                     <TextBlock x:Name="PlanBreadcrumbSeparator"
                                Grid.Column="1"
                                Margin="8,0"
                                Text="/"
                                FontSize="12"
                                IsVisible="False"
-                               Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                               Foreground="{DynamicResource AppMutedForegroundBrush}" />
                     <TextBlock x:Name="PlanBreadcrumbText"
                                Grid.Column="2"
                                MaxWidth="180"
@@ -80,7 +80,7 @@
                                FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis"
                                IsVisible="False"
-                               Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                               Foreground="{DynamicResource AppStrongForegroundBrush}" />
                 </Grid>
 
                 <StackPanel Grid.Column="4" Orientation="Horizontal">
@@ -90,7 +90,7 @@
                                          Click="OnMinimizeClick">
                         <Border Width="10"
                                 Height="1"
-                                Background="{DynamicResource HomeMutedForegroundBrush}" />
+                                Background="{DynamicResource AppMutedForegroundBrush}" />
                     </controls:IconButton>
                     <controls:IconButton Width="42"
                                          Height="43"
@@ -98,7 +98,7 @@
                                          Click="OnMaximizeClick">
                         <Border Width="10"
                                 Height="10"
-                                BorderBrush="{DynamicResource HomeMutedForegroundBrush}"
+                                BorderBrush="{DynamicResource AppMutedForegroundBrush}"
                                 BorderThickness="1" />
                     </controls:IconButton>
                     <controls:IconButton Width="42"
@@ -108,11 +108,11 @@
                         <Grid Width="12" Height="12">
                             <Border Width="12"
                                     Height="1"
-                                    Background="{DynamicResource HomeMutedForegroundBrush}"
+                                    Background="{DynamicResource AppMutedForegroundBrush}"
                                     RenderTransform="rotate(45deg)" />
                             <Border Width="12"
                                     Height="1"
-                                    Background="{DynamicResource HomeMutedForegroundBrush}"
+                                    Background="{DynamicResource AppMutedForegroundBrush}"
                                     RenderTransform="rotate(-45deg)" />
                         </Grid>
                     </controls:IconButton>

@@ -21,17 +21,17 @@
             <Setter Property="BorderThickness" Value="1" />
         </Style>
         <Style Selector="ToggleButton.plan-row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
         </Style>
         <Style Selector="ToggleButton.plan-row:checked /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource WorkspaceSelectedRowBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource WorkspaceSelectedBorderBrush}" />
         </Style>
         <Style Selector="ToggleButton.plan-row:checked Border.plan-icon-well">
-            <Setter Property="Background" Value="{DynamicResource HomeAccentSoftBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
         </Style>
         <Style Selector="ToggleButton.plan-row:checked PathIcon.plan-icon">
-            <Setter Property="Foreground" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
         </Style>
         <Style Selector="ItemsControl#PlansList > ContentPresenter">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -40,7 +40,7 @@
 
     <Grid ColumnDefinitions="44,Auto">
         <Border Background="{DynamicResource WorkspaceRailBrush}"
-                BorderBrush="{DynamicResource HomeBorderBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
                 BorderThickness="0,0,1,0">
             <StackPanel Margin="0,6,0,0">
                 <controls:NavigationRailItem Label="Plans"
@@ -66,7 +66,7 @@
                 IsVisible="{Binding IsActivityPanelVisible}"
                  Width="216"
                 Background="{DynamicResource WorkspaceSidebarBrush}"
-                BorderBrush="{DynamicResource HomeBorderBrush}"
+                BorderBrush="{DynamicResource AppBorderBrush}"
                 BorderThickness="0,0,1,0">
             <Grid>
                 <Grid IsVisible="{Binding IsPlansActive}" RowDefinitions="Auto,*">
@@ -107,21 +107,21 @@
                                                         </ContextMenu>
                                                     </ToggleButton.ContextMenu>
                                                     <Grid ColumnDefinitions="24,*,Auto,Auto">
-                                                        <Border Classes="plan-icon-well" Width="22" Height="22" CornerRadius="4" Background="{DynamicResource HomeSurfaceRaisedBrush}">
-                                                            <PathIcon Classes="plan-icon" Width="12" Height="12" Foreground="{DynamicResource HomeMutedForegroundBrush}" Data="M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z" />
+                                                        <Border Classes="plan-icon-well" Width="22" Height="22" CornerRadius="4" Background="{DynamicResource AppSurfaceRaisedBrush}">
+                                                            <PathIcon Classes="plan-icon" Width="12" Height="12" Foreground="{DynamicResource AppMutedForegroundBrush}" Data="M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z" />
                                                         </Border>
                                                         <TextBlock Grid.Column="1" Margin="6,0" Text="{Binding DisplayName}" FontSize="11" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                                         <controls:StatusDot Grid.Column="2" Label="Saved" IsVisible="{Binding IsSaved}" Background="{DynamicResource WorkspaceSuccessForegroundBrush}" />
                                                         <controls:StatusDot Grid.Column="2" Label="Dirty" IsVisible="{Binding IsDirty}" Background="{DynamicResource WorkspaceWarningForegroundBrush}" />
-                                                        <controls:StatusDot Grid.Column="2" Label="Draft" IsVisible="{Binding IsDraft}" Background="{DynamicResource HomeAccentBrush}" />
+                                                        <controls:StatusDot Grid.Column="2" Label="Draft" IsVisible="{Binding IsDraft}" Background="{DynamicResource AppAccentBrush}" />
                                                         <TextBlock Grid.Column="3" Margin="3,0,0,0" Text="!" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" IsVisible="{Binding IsMismatch}" Foreground="{DynamicResource WorkspaceWarningForegroundBrush}" ToolTip.Tip="Plan game version or variant differs from the factory" />
                                                     </Grid>
                                                 </ToggleButton>
 
-                                            <Border IsVisible="{Binding IsUnavailable}" Padding="9" CornerRadius="5" Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                                            <Border IsVisible="{Binding IsUnavailable}" Padding="9" CornerRadius="5" Background="{DynamicResource AppSurfaceRaisedBrush}">
                                                 <StackPanel Spacing="6">
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
+                                                    <TextBlock Text="{Binding Reason}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource AppUnavailableForegroundBrush}" />
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <Button Classes="action-compact" Content="Retry" Click="OnRetryPlanClick" />
                                                         <Button Classes="action-compact" Content="Remove" Click="OnRemoveReferenceClick" />
@@ -147,11 +147,11 @@
                             <ItemsControl x:Name="TrashList" Margin="8,0,8,10">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="controls:TrashSidebarItem">
-                                        <Border Margin="0,1" Padding="7,6" CornerRadius="4" Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                                        <Border Margin="0,1" Padding="7,6" CornerRadius="4" Background="{DynamicResource AppSurfaceRaisedBrush}">
                                             <Grid ColumnDefinitions="*,Auto">
                                                 <StackPanel Spacing="2">
                                                     <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
+                                                    <TextBlock Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" Foreground="{DynamicResource AppUnavailableForegroundBrush}" />
                                                 </StackPanel>
                                                 <Button Grid.Column="1" Classes="action-compact" MinHeight="24" Padding="7,2" Content="Restore" IsVisible="{Binding CanRestore}" Click="OnRestorePlanClick" />
                                             </Grid>

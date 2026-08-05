@@ -14,7 +14,7 @@
                 Content="{Binding RenameLabel}"
                 FontSize="11"
                  Command="{Binding RenameCommand}" />
-        <Border Height="1" Margin="0,5" Background="{DynamicResource HomeBorderBrush}" />
+        <Border Height="1" Margin="0,5" Background="{DynamicResource AppBorderBrush}" />
         <controls:MetadataField Label="GAME" Value="{Binding GameName}" />
         <controls:MetadataField Label="VERSION" Value="{Binding VersionName}" />
         <controls:MetadataField Label="VARIANT" Value="{Binding VariantName}" />

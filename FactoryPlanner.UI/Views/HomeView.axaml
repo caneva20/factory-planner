@@ -3,19 +3,19 @@
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              xmlns:views="clr-namespace:FactoryPlanner.UI.Views"
              x:Class="FactoryPlanner.UI.Views.HomeView"
-             Background="{DynamicResource HomeBackgroundBrush}">
+             Background="{DynamicResource AppBackgroundBrush}">
     <UserControl.Styles>
         <Style Selector="Button.home-action">
             <Setter Property="Height" Value="66" />
             <Setter Property="Padding" Value="16" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Background" Value="{DynamicResource HomeSurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource HomeBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="8" />
         </Style>
         <Style Selector="Button.home-action.secondary:pointerover">
-            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
         </Style>
         <Style Selector="Button.recent-row">
             <Setter Property="MinHeight" Value="54" />
@@ -26,10 +26,10 @@
             <Setter Property="CornerRadius" Value="7" />
         </Style>
         <Style Selector="Grid.recent-item.hovered Button.recent-row">
-            <Setter Property="Background" Value="{DynamicResource HomeSurfaceHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
         </Style>
         <Style Selector="Grid.recent-item.hovered PathIcon.recent-folder-icon">
-            <Setter Property="Foreground" Value="{DynamicResource HomeAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
         </Style>
         <Style Selector="Grid.recent-item.hovered TextBlock.recent-time">
             <Setter Property="Opacity" Value="0" />
@@ -41,7 +41,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
             <Setter Property="CornerRadius" Value="5" />
             <Setter Property="Opacity" Value="0" />
             <Setter Property="IsHitTestVisible" Value="False" />
@@ -52,7 +52,7 @@
         </Style>
         <Style Selector="Button.forget-recent:pointerover">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
         </Style>
     </UserControl.Styles>
 
@@ -70,29 +70,29 @@
                     <Border Width="44"
                             Height="44"
                             CornerRadius="11"
-                            Background="{DynamicResource HomeAccentSoftBrush}"
-                            BorderBrush="{DynamicResource HomeAccentBorderBrush}"
+                            Background="{DynamicResource AppAccentSoftBrush}"
+                            BorderBrush="{DynamicResource AppAccentBorderBrush}"
                             BorderThickness="1">
                         <Ellipse Width="22"
                                  Height="22"
-                                 Stroke="{DynamicResource HomeAccentBrush}"
+                                 Stroke="{DynamicResource AppAccentBrush}"
                                  StrokeThickness="2" />
                     </Border>
                     <StackPanel Grid.Column="1" Margin="12,2,0,0" Spacing="1">
                         <TextBlock Text="Factory Planner"
                                    FontSize="20"
                                    FontWeight="SemiBold"
-                                   Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                                   Foreground="{DynamicResource AppStrongForegroundBrush}" />
                         <TextBlock Text="Plan production chains and balance throughput."
                                    FontSize="12"
-                                   Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                   Foreground="{DynamicResource AppMutedForegroundBrush}" />
                     </StackPanel>
                 </Grid>
 
                 <Button Classes="home-action action-primary"
                         HorizontalAlignment="Stretch"
-                        Background="{DynamicResource HomeAccentBrush}"
-                        BorderBrush="{DynamicResource HomeAccentBrush}"
+                        Background="{DynamicResource AppAccentBrush}"
+                        BorderBrush="{DynamicResource AppAccentBrush}"
                         Click="OnCreateFactoryClick">
                     <Grid ColumnDefinitions="36,*,Auto">
                         <Border Width="36"
@@ -137,20 +137,20 @@
                         <Border Width="36"
                                 Height="36"
                                 CornerRadius="6"
-                                Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                                Background="{DynamicResource AppSurfaceRaisedBrush}">
                             <controls:AppIcon Width="19"
                                               Height="19"
                                               Icon="OpenFolder"
-                                              Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                              Foreground="{DynamicResource AppMutedForegroundBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Open Folder"
                                        FontSize="14"
                                        FontWeight="SemiBold"
-                                       Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                                       Foreground="{DynamicResource AppStrongForegroundBrush}" />
                             <TextBlock Text="Load an existing factory folder"
                                        FontSize="12"
-                                       Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                       Foreground="{DynamicResource AppMutedForegroundBrush}" />
                         </StackPanel>
                         <Border Grid.Column="2"
                                 MinWidth="42"
@@ -158,13 +158,13 @@
                                 Padding="6,0"
                                 VerticalAlignment="Center"
                                 CornerRadius="4"
-                                BorderBrush="{DynamicResource HomeBorderBrush}"
+                                BorderBrush="{DynamicResource AppBorderBrush}"
                                 BorderThickness="1">
                             <TextBlock Text="Ctrl+O"
                                        FontSize="10"
                                        VerticalAlignment="Center"
                                        HorizontalAlignment="Center"
-                                       Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                       Foreground="{DynamicResource AppMutedForegroundBrush}" />
                         </Border>
                     </Grid>
                 </Button>
@@ -173,27 +173,27 @@
                            Text="or drop a folder anywhere to open it"
                            FontSize="12"
                            TextAlignment="Center"
-                           Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                           Foreground="{DynamicResource AppMutedForegroundBrush}" />
             </StackPanel>
 
             <Border Grid.Column="2"
-                    Background="{DynamicResource HomeBorderBrush}" />
+                    Background="{DynamicResource AppBorderBrush}" />
 
             <StackPanel Grid.Column="4" Spacing="8">
                 <StackPanel Margin="0,2,0,8" Orientation="Horizontal" Spacing="8">
                     <Grid Width="15" Height="15">
                         <Ellipse Width="13"
                                  Height="13"
-                                 Stroke="{DynamicResource HomeMutedForegroundBrush}"
+                                 Stroke="{DynamicResource AppMutedForegroundBrush}"
                                  StrokeThickness="1.3" />
                         <Path Data="M7.5,3.5 L7.5,7.5 L10.5,9"
-                              Stroke="{DynamicResource HomeMutedForegroundBrush}"
+                              Stroke="{DynamicResource AppMutedForegroundBrush}"
                               StrokeThickness="1.3" />
                     </Grid>
                     <TextBlock Text="RECENT"
                                FontSize="12"
                                FontWeight="Medium"
-                               Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                               Foreground="{DynamicResource AppMutedForegroundBrush}" />
                 </StackPanel>
 
                 <controls:EmptyState x:Name="EmptyRecentsText"
@@ -224,35 +224,35 @@
                                                  Height="32"
                                                  Classes="recent-icon"
                                                  CornerRadius="6"
-                                                 Background="{DynamicResource HomeSurfaceRaisedBrush}">
+                                                 Background="{DynamicResource AppSurfaceRaisedBrush}">
                                             <controls:AppIcon Width="17"
                                                               Height="17"
                                                               Icon="OpenFolder"
                                                               Classes="recent-folder-icon"
-                                                              Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                                              Foreground="{DynamicResource AppMutedForegroundBrush}" />
                                         </Border>
                                         <StackPanel Grid.Column="1" Margin="8,0,8,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}"
                                                        FontSize="13"
                                                        FontWeight="SemiBold"
                                                        TextTrimming="CharacterEllipsis"
-                                                       Foreground="{DynamicResource HomeStrongForegroundBrush}" />
+                                                       Foreground="{DynamicResource AppStrongForegroundBrush}" />
                                             <TextBlock Text="{Binding Path}"
                                                        FontSize="11"
                                                        TextTrimming="CharacterEllipsis"
-                                                       Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                                       Foreground="{DynamicResource AppMutedForegroundBrush}" />
                                             <TextBlock Text="{Binding UnavailableReason}"
                                                        IsVisible="{Binding IsUnavailable}"
                                                        FontSize="11"
                                                        TextTrimming="CharacterEllipsis"
-                                                       Foreground="{DynamicResource HomeUnavailableForegroundBrush}" />
+                                                       Foreground="{DynamicResource AppUnavailableForegroundBrush}" />
                                         </StackPanel>
                                         <TextBlock Grid.Column="2"
                                                    Classes="recent-time"
                                                    Text="{Binding LastOpened}"
                                                    FontSize="11"
                                                    VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource HomeMutedForegroundBrush}" />
+                                                   Foreground="{DynamicResource AppMutedForegroundBrush}" />
                                     </Grid>
                                 </Button>
                                 <controls:IconButton

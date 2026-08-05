@@ -8,12 +8,12 @@
     <Style Selector="TextBlock.type-field-label">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource HomeStrongForegroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
     </Style>
 
     <Style Selector="TextBlock.type-overline">
         <Setter Property="FontSize" Value="10" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource HomeMutedForegroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
     </Style>
 </Styles>
