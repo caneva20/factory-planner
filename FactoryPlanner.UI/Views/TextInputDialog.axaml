@@ -8,9 +8,7 @@
                           Role="Heading"
                           TextWrapping="Wrap" />
         <TextBox x:Name="ValueInput" Classes="field-control" />
-        <controls:AppText x:Name="ValidationText"
-                          Tone="Error"
-                          IsVisible="False" />
+        <controls:ValidationMessage x:Name="ValidationText" />
         <controls:DialogActions>
             <controls:AppButton Variant="Secondary"
                                 Content="Cancel"

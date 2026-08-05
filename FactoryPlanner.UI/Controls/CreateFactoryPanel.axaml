@@ -46,7 +46,7 @@
                     </controls:FormField.FieldContent>
                 </controls:FormField>
 
-                <controls:FormField Label="Factory name">
+                <controls:FormField x:Name="FactoryNameField" Label="Factory name">
                     <controls:FormField.FieldContent>
                         <TextBox x:Name="FactoryNameInput"
                                   Classes="field-control"
@@ -55,7 +55,7 @@
                 </controls:FormField>
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
-                    <controls:FormField Label="Game">
+                    <controls:FormField x:Name="GameField" Label="Game">
                         <controls:FormField.FieldContent>
                             <ComboBox x:Name="GameInput"
                                        Classes="field-control"
@@ -64,7 +64,7 @@
                                       SelectionChanged="OnGameSelectionChanged" />
                         </controls:FormField.FieldContent>
                     </controls:FormField>
-                    <controls:FormField Grid.Column="1" Label="Version">
+                    <controls:FormField x:Name="VersionField" Grid.Column="1" Label="Version">
                         <controls:FormField.FieldContent>
                             <ComboBox x:Name="VersionInput"
                                        Classes="field-control"
@@ -76,18 +76,13 @@
                     </controls:FormField>
                 </Grid>
 
-                <controls:FormField Label="Variant">
+                <controls:FormField x:Name="VariantField" Label="Variant">
                     <controls:FormField.FieldContent>
-                        <StackPanel Spacing="8">
-                            <ComboBox x:Name="VariantInput"
-                                       Classes="field-control"
-                                      PlaceholderText="Select a version first"
-                                      HorizontalAlignment="Stretch"
-                                      IsEnabled="False" />
-                            <controls:AppText x:Name="ValidationText"
-                                              Tone="Error"
-                                              IsVisible="False" />
-                        </StackPanel>
+                        <ComboBox x:Name="VariantInput"
+                                  Classes="field-control"
+                                  PlaceholderText="Select a version first"
+                                  HorizontalAlignment="Stretch"
+                                  IsEnabled="False" />
                     </controls:FormField.FieldContent>
                 </controls:FormField>
 

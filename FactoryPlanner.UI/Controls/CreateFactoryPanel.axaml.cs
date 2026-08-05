@@ -79,25 +79,26 @@ public partial class CreateFactoryPanel : UserControl {
     }
 
     private void OnCreateClick(object? sender, RoutedEventArgs e) {
+        ClearValidation();
         var name = FactoryNameInput.Text?.Trim();
 
         if (string.IsNullOrEmpty(name)) {
-            ShowValidation("Enter a factory name.");
+            FactoryNameField.ValidationMessage = "Enter a factory name.";
             return;
         }
 
         if (GameInput.SelectedItem is not GameChoice) {
-            ShowValidation("Select a game.");
+            GameField.ValidationMessage = "Select a game.";
             return;
         }
 
         if (VersionInput.SelectedItem is not VersionChoice) {
-            ShowValidation("Select a version.");
+            VersionField.ValidationMessage = "Select a version.";
             return;
         }
 
         if (VariantInput.SelectedItem is not VariantChoice variant) {
-            ShowValidation("Select a variant.");
+            VariantField.ValidationMessage = "Select a variant.";
             return;
         }
 
@@ -108,9 +109,11 @@ public partial class CreateFactoryPanel : UserControl {
         CancelRequested?.Invoke();
     }
 
-    private void ShowValidation(string message) {
-        ValidationText.Text = message;
-        ValidationText.IsVisible = true;
+    private void ClearValidation() {
+        FactoryNameField.ValidationMessage = string.Empty;
+        GameField.ValidationMessage = string.Empty;
+        VersionField.ValidationMessage = string.Empty;
+        VariantField.ValidationMessage = string.Empty;
     }
 
     private static void SelectOnlyChoice(ComboBox input, int choiceCount) {

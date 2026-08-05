@@ -8,5 +8,6 @@
                           Text="{Binding Label, ElementName=Root}" />
         <ContentPresenter Content="{Binding FieldContent, ElementName=Root}"
                           HorizontalContentAlignment="Stretch" />
+        <controls:ValidationMessage Text="{Binding ValidationMessage, ElementName=Root}" />
     </StackPanel>
 </UserControl>

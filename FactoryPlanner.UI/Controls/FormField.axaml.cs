@@ -10,6 +10,9 @@ public partial class FormField : UserControl {
     public static readonly StyledProperty<object?> FieldContentProperty =
         AvaloniaProperty.Register<FormField, object?>(nameof(FieldContent));
 
+    public static readonly StyledProperty<string> ValidationMessageProperty =
+        AvaloniaProperty.Register<FormField, string>(nameof(ValidationMessage), string.Empty);
+
     public FormField() {
         InitializeComponent();
     }
@@ -22,5 +25,10 @@ public partial class FormField : UserControl {
     public object? FieldContent {
         get => GetValue(FieldContentProperty);
         set => SetValue(FieldContentProperty, value);
+    }
+
+    public string ValidationMessage {
+        get => GetValue(ValidationMessageProperty);
+        set => SetValue(ValidationMessageProperty, value);
     }
 }

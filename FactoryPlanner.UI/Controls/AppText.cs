@@ -19,7 +19,7 @@ public enum AppTextTone {
     Error
 }
 
-public sealed class AppText : TextBlock {
+public class AppText : TextBlock {
     public static readonly StyledProperty<AppTextRole> RoleProperty =
         AvaloniaProperty.Register<AppText, AppTextRole>(nameof(Role), AppTextRole.Body);
 

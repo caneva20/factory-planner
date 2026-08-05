@@ -32,7 +32,6 @@ public partial class TextInputDialog : DialogWindow {
 
         if (string.IsNullOrEmpty(value)) {
             ValidationText.Text = "Enter a name.";
-            ValidationText.IsVisible = true;
             return;
         }
 
