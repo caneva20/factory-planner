@@ -8,6 +8,9 @@
         <Style Selector="ItemsControl#PlansList > ContentPresenter">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
+        <Style Selector="ItemsControl#TrashList > ContentPresenter">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
     </UserControl.Styles>
 
     <Grid ColumnDefinitions="44,Auto">
@@ -83,21 +86,8 @@
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                             <ItemsControl x:Name="TrashList" Margin="8,0,8,10">
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="controls:TrashSidebarItem">
-                                        <Border Margin="0,1" Padding="7,6" CornerRadius="4" Background="{DynamicResource AppSurfaceRaisedBrush}">
-                                            <Grid ColumnDefinitions="*,Auto">
-                                                <StackPanel Spacing="2">
-                                                    <controls:AppText Text="{Binding DisplayName}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
-                                                    <controls:AppText Tone="Error" Text="{Binding Reason}" IsVisible="{Binding IsUnavailable}" FontSize="10" TextWrapping="Wrap" />
-                                                </StackPanel>
-                                                <controls:AppButton Grid.Column="1"
-                                                                    Variant="Secondary"
-                                                                    Size="Compact"
-                                                                    Content="Restore"
-                                                                    IsVisible="{Binding CanRestore}"
-                                                                    Click="OnRestorePlanClick" />
-                                            </Grid>
-                                        </Border>
+                                    <DataTemplate x:DataType="viewModels:TrashSidebarItemViewModel">
+                                        <controls:TrashSidebarRow />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
