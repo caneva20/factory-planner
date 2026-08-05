@@ -118,10 +118,10 @@
                                 Height="36"
                                 CornerRadius="6"
                                 Background="#25FFFFFF">
-                            <PathIcon Width="19"
-                                      Height="19"
-                                      Foreground="White"
-                                      Data="M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M7,3 L13,3 L15,6 L7,6 Z M11,11 L13,11 L13,14 L16,14 L16,16 L13,16 L13,19 L11,19 L11,16 L8,16 L8,14 L11,14 Z" />
+                            <controls:AppIcon Width="19"
+                                              Height="19"
+                                              Icon="CreateFolder"
+                                              Foreground="White" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Create Factory"
@@ -157,10 +157,10 @@
                                 Height="36"
                                 CornerRadius="6"
                                 Background="{DynamicResource HomeSurfaceRaisedBrush}">
-                            <PathIcon Width="19"
-                                      Height="19"
-                                      Foreground="{DynamicResource HomeMutedForegroundBrush}"
-                                      Data="M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M5,10 L19,10 L17,17 L5,17 Z" />
+                            <controls:AppIcon Width="19"
+                                              Height="19"
+                                              Icon="OpenFolder"
+                                              Foreground="{DynamicResource HomeMutedForegroundBrush}" />
                         </Border>
                         <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="Open Folder"
@@ -244,11 +244,11 @@
                                                  Classes="recent-icon"
                                                  CornerRadius="6"
                                                  Background="{DynamicResource HomeSurfaceRaisedBrush}">
-                                            <PathIcon Width="17"
-                                                      Height="17"
-                                                      Classes="recent-folder-icon"
-                                                      Foreground="{DynamicResource HomeMutedForegroundBrush}"
-                                                      Data="M3,6 L10,6 L12,8 L21,8 L21,19 L3,19 Z M5,10 L19,10 L17,17 L5,17 Z" />
+                                            <controls:AppIcon Width="17"
+                                                              Height="17"
+                                                              Icon="OpenFolder"
+                                                              Classes="recent-folder-icon"
+                                                              Foreground="{DynamicResource HomeMutedForegroundBrush}" />
                                         </Border>
                                         <StackPanel Grid.Column="1" Margin="8,0,8,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}"
