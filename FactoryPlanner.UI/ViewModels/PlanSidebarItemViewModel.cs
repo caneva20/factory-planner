@@ -9,6 +9,7 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
     private readonly Func<Task>? _select;
     private readonly Func<Task>? _rename;
     private readonly Func<Task>? _trash;
+    private readonly Func<Task>? _export;
     private readonly Func<Task>? _retry;
     private readonly Func<Task>? _removeReference;
 
@@ -19,7 +20,8 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
         bool isMismatch,
         Func<Task> select,
         Func<Task> rename,
-        Func<Task> trash
+        Func<Task> trash,
+        Func<Task> export
     ) {
         DisplayName = displayName;
         IsSelected = isSelected;
@@ -28,6 +30,7 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
         _select = select;
         _rename = rename;
         _trash = trash;
+        _export = export;
     }
 
     public PlanSidebarItemViewModel(
@@ -61,6 +64,9 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
 
     [RelayCommand(CanExecute = nameof(CanUseAvailablePlan))]
     private Task Trash() => Run(_trash);
+
+    [RelayCommand(CanExecute = nameof(CanUseAvailablePlan))]
+    private Task Export() => Run(_export);
 
     [RelayCommand(CanExecute = nameof(CanUseUnavailablePlan))]
     private Task Retry() => Run(_retry);

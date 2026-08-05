@@ -220,6 +220,87 @@ public sealed class WorkspaceSession {
         }
     }
 
+    public void ExportPlan(Guid planId, string destinationPath) {
+        var session = GetAvailable(planId).Session;
+
+        if (session.State != PlanSessionState.Saved) {
+            throw new InvalidOperationException("Save the plan before exporting it.");
+        }
+
+        _repository.SavePlanDocument(session.Plan, destinationPath);
+    }
+
+    public PlanImportPreview InspectPlanImport(string sourcePath) {
+        var plan = _repository.LoadPlanDocument(sourcePath);
+        ValidateImportGame(plan, true);
+
+        return CreateImportPreview(plan);
+    }
+
+    public FactoryPlanImportPreview InspectFactoryImport(string sourcePath) {
+        ValidateInactiveSource(sourcePath);
+        var loaded = _repository.LoadWorkspace(sourcePath);
+        ValidateFactoryGame(loaded.Workspace);
+
+        var plans = loaded.ActivePlans
+            .OfType<LoadedPlanResult>()
+            .Select(result => CreateImportPreview(result.Plan))
+            .ToArray();
+
+        if (plans.Length == 0) {
+            throw new InvalidOperationException("The source factory has no available plans to import.");
+        }
+
+        return new FactoryPlanImportPreview(loaded.Workspace.Name, plans);
+    }
+
+    public PlanSession ImportPlan(string sourcePath, bool allowMismatch) {
+        var sourcePlan = _repository.LoadPlanDocument(sourcePath);
+        ValidateImportGame(sourcePlan, allowMismatch);
+
+        return ImportPlans([sourcePlan]).Single();
+    }
+
+    public IReadOnlyList<PlanSession> ImportPlansFromFactory(
+        string sourcePath,
+        IReadOnlyCollection<Guid> sourcePlanIds,
+        bool allowMismatches
+    ) {
+        ArgumentNullException.ThrowIfNull(sourcePlanIds);
+
+        if (sourcePlanIds.Count == 0) {
+            throw new ArgumentException("Select at least one plan to import.", nameof(sourcePlanIds));
+        }
+
+        if (sourcePlanIds.Distinct().Count() != sourcePlanIds.Count) {
+            throw new ArgumentException("Selected plan identities must be unique.", nameof(sourcePlanIds));
+        }
+
+        ValidateInactiveSource(sourcePath);
+        var loaded = _repository.LoadWorkspace(sourcePath);
+        ValidateFactoryGame(loaded.Workspace);
+        var resultsById = loaded.ActivePlans.ToDictionary(result => result.PlanId);
+        var sourcePlans = new List<Plan>(sourcePlanIds.Count);
+
+        foreach (var planId in sourcePlanIds) {
+            if (!resultsById.TryGetValue(planId, out var result)) {
+                throw new InvalidDataException($"Plan '{planId}' is not active in the source factory.");
+            }
+
+            if (result is UnavailablePlanResult unavailable) {
+                throw new InvalidDataException(
+                    $"Plan '{planId}' is unavailable in the source factory: {unavailable.Reason}"
+                );
+            }
+
+            var plan = ((LoadedPlanResult)result).Plan;
+            ValidateImportGame(plan, allowMismatches);
+            sourcePlans.Add(plan);
+        }
+
+        return ImportPlans(sourcePlans);
+    }
+
     public int Autosave(AutosaveOptions options) {
         if (!options.Enabled) {
             return 0;
@@ -447,6 +528,106 @@ public sealed class WorkspaceSession {
             .ToArray();
 
         _repository.SaveManifest(Workspace, _persistedSelectedPlanId, viewports);
+    }
+
+    private IReadOnlyList<PlanSession> ImportPlans(IReadOnlyList<Plan> sourcePlans) {
+        var importedPlans = sourcePlans.Select(CloneWithNewPlanId).ToArray();
+        var importedEntries = importedPlans.Select(plan => new AvailablePlanEntry(new PlanSession(
+            plan,
+            CreateDefaultViewport(plan.Id),
+            false
+        ))).ToArray();
+
+        var previousSelectedPlanId = SelectedPlanId;
+        var previousPersistedSelectedPlanId = _persistedSelectedPlanId;
+        var addedEntries = new List<AvailablePlanEntry>(importedEntries.Length);
+
+        try {
+            foreach (var plan in importedPlans) {
+                _repository.SavePlan(plan);
+            }
+
+            foreach (var entry in importedEntries) {
+                Workspace.AddPlan(entry.Session.Plan);
+                _planEntries.Add(entry);
+                addedEntries.Add(entry);
+            }
+
+            SelectedPlanId = importedEntries[0].PlanId;
+            _persistedSelectedPlanId = importedEntries[0].PlanId;
+            PersistManifest();
+
+            return importedEntries.Select(entry => entry.Session).ToArray();
+        } catch (Exception exception) {
+            foreach (var entry in addedEntries.AsEnumerable().Reverse()) {
+                _planEntries.Remove(entry);
+                Workspace.RemovePlanReference(entry.PlanId);
+            }
+
+            SelectedPlanId = previousSelectedPlanId;
+            _persistedSelectedPlanId = previousPersistedSelectedPlanId;
+
+            var cleanupFailures = new List<Exception>();
+
+            foreach (var plan in importedPlans) {
+                try {
+                    _repository.DeletePlan(plan.Id);
+                } catch (Exception cleanupException) when (cleanupException is IOException or UnauthorizedAccessException) {
+                    cleanupFailures.Add(cleanupException);
+                }
+            }
+
+            if (cleanupFailures.Count > 0) {
+                throw new AggregateException(
+                    "Unable to remove imported plan files after the import failed.",
+                    [exception, .. cleanupFailures]
+                );
+            }
+
+            throw;
+        }
+    }
+
+    private PlanImportPreview CreateImportPreview(Plan plan) {
+        return new PlanImportPreview(
+            plan.Id,
+            plan.Name,
+            plan.Game,
+            IsPlanMismatched(plan)
+        );
+    }
+
+    private void ValidateImportGame(Plan plan, bool allowMismatch) {
+        if (plan.Game.GameId != Workspace.Game.GameId) {
+            throw new InvalidDataException("A plan from another game cannot be imported.");
+        }
+
+        if (IsPlanMismatched(plan) && !allowMismatch) {
+            throw new InvalidOperationException(
+                "Importing a plan from another version or variant requires confirmation."
+            );
+        }
+    }
+
+    private void ValidateFactoryGame(FactoryWorkspace sourceWorkspace) {
+        if (sourceWorkspace.Game.GameId != Workspace.Game.GameId) {
+            throw new InvalidDataException("A factory from another game cannot be imported.");
+        }
+    }
+
+    private void ValidateInactiveSource(string sourcePath) {
+        var fullSourcePath = Path.GetFullPath(sourcePath);
+        var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
+        if (comparer.Equals(fullSourcePath, RootPath)) {
+            throw new InvalidOperationException("Choose an inactive source factory.");
+        }
+    }
+
+    private static Plan CloneWithNewPlanId(Plan source) {
+        var document = PlanDocumentSerializer.ToDocument(source) with { Id = Guid.NewGuid() };
+
+        return PlanDocumentSerializer.FromDocument(document);
     }
 
     private static PlanViewportState CreateDefaultViewport(Guid planId) {

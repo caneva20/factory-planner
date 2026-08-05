@@ -1,0 +1,51 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       xmlns:sessions="clr-namespace:FactoryPlanner.Sessions;assembly=FactoryPlanner"
+                       x:Class="FactoryPlanner.UI.Views.ImportPlansDialog"
+                       Width="500">
+    <controls:DialogBody Spacing="14">
+        <StackPanel Spacing="5">
+            <controls:AppText x:Name="PromptText" FontWeight="SemiBold" />
+            <controls:AppText Tone="Muted"
+                              Text="Select one or more active plans. Each import receives a new plan identity."
+                              TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ListBox x:Name="PlansList"
+                 MaxHeight="300"
+                 SelectionMode="Multiple">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="sessions:PlanImportPreview">
+                    <Grid Margin="6,5" ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="2">
+                            <controls:AppText Text="{Binding Name}" FontWeight="Medium" />
+                            <controls:AppText Text="{Binding GameDisplay}" Role="Caption" Tone="Muted" />
+                        </StackPanel>
+                        <controls:AppText Grid.Column="1"
+                                          Margin="10,0,0,0"
+                                          Text="Mismatch"
+                                          Tone="Error"
+                                          Role="Caption"
+                                          IsVisible="{Binding IsMismatched}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <controls:AppText x:Name="ValidationText"
+                          Tone="Error"
+                          IsVisible="False" />
+
+        <controls:DialogActions>
+            <controls:AppButton Variant="Secondary"
+                                Content="Cancel"
+                                IsCancel="True"
+                                Click="OnCancelClick" />
+            <controls:AppButton Variant="Primary"
+                                Content="Import Selected"
+                                IsDefault="True"
+                                Click="OnImportClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
+</controls:DialogWindow>

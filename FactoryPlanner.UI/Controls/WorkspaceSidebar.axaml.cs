@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
@@ -14,13 +15,17 @@ namespace FactoryPlanner.UI.Controls;
 
 public partial class WorkspaceSidebar : UserControl {
     private WorkspaceSession? _workspace;
-    private readonly WorkspaceSidebarViewModel _viewModel = new();
+    private readonly WorkspaceSidebarViewModel _viewModel;
     private readonly WorkspaceMetadataSummaryViewModel _factorySettings;
     private readonly WorkspaceMetadataSummaryViewModel _planSettings;
 
     public event Action? WorkspaceChanged;
 
+    public IWorkspaceTransferInteraction TransferInteraction { get; set; }
+
     public WorkspaceSidebar() {
+        TransferInteraction = new WorkspaceTransferInteraction();
+        _viewModel = new WorkspaceSidebarViewModel();
         _factorySettings = new WorkspaceMetadataSummaryViewModel("Rename Factory", RenameFactory);
         _planSettings = new WorkspaceMetadataSummaryViewModel("Rename Plan", RenameSelectedPlan);
         InitializeComponent();
@@ -91,7 +96,8 @@ public partial class WorkspaceSidebar : UserControl {
                 Workspace.IsPlanMismatched(entry.PlanId),
                 () => SelectPlan(entry.PlanId),
                 () => RenamePlan(entry.PlanId, displayName),
-                () => TrashPlan(entry.PlanId)
+                () => TrashPlan(entry.PlanId),
+                () => ExportPlan(entry.PlanId)
             );
         }
 
@@ -132,6 +138,69 @@ public partial class WorkspaceSidebar : UserControl {
 
         Workspace.CreateDraft(name);
         RefreshAndNotify();
+    }
+
+    public async Task ImportPlan() {
+        try {
+            var sourcePath = await TransferInteraction.SelectPlanToImport(this);
+
+            if (sourcePath == null) {
+                return;
+            }
+
+            var preview = Workspace.InspectPlanImport(sourcePath);
+            var allowMismatch = !preview.IsMismatched || await ConfirmMismatch(
+                preview.Name,
+                preview.GameDisplay
+            );
+
+            if (!allowMismatch) {
+                return;
+            }
+
+            Workspace.ImportPlan(sourcePath, allowMismatch);
+            RefreshAndNotify();
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            Refresh();
+            await TransferInteraction.ShowInformation(this, "Unable to Import Plan", exception.Message);
+        }
+    }
+
+    public async Task ImportFromFactory() {
+        try {
+            var sourcePath = await TransferInteraction.SelectSourceFactory(this);
+
+            if (sourcePath == null) {
+                return;
+            }
+
+            var preview = Workspace.InspectFactoryImport(sourcePath);
+            var selectedPlanIds = await TransferInteraction.SelectSourcePlans(this, preview);
+
+            if (selectedPlanIds == null) {
+                return;
+            }
+
+            var selectedIds = selectedPlanIds.ToHashSet();
+            var mismatches = preview.Plans
+                .Where(plan => selectedIds.Contains(plan.SourcePlanId) && plan.IsMismatched)
+                .ToArray();
+
+            var allowMismatches = mismatches.Length == 0 || await ConfirmMismatch(
+                mismatches.Length == 1 ? mismatches[0].Name : $"{mismatches.Length} selected plans",
+                string.Join(", ", mismatches.Select(plan => plan.GameDisplay).Distinct())
+            );
+
+            if (!allowMismatches) {
+                return;
+            }
+
+            Workspace.ImportPlansFromFactory(sourcePath, selectedPlanIds, allowMismatches);
+            RefreshAndNotify();
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            Refresh();
+            await TransferInteraction.ShowInformation(this, "Unable to Import Plans", exception.Message);
+        }
     }
 
     private Task SelectPlan(Guid planId) =>
@@ -224,6 +293,50 @@ public partial class WorkspaceSidebar : UserControl {
         return RunOperation("Unable to Restore Plan", () => Workspace.RestoreTrashedPlan(planId));
     }
 
+    private async Task ExportPlan(Guid planId) {
+        var plan = Workspace.PlanEntries
+            .OfType<AvailablePlanEntry>()
+            .Single(entry => entry.PlanId == planId)
+            .Session;
+
+        try {
+            var destinationPath = await TransferInteraction.SelectPlanExportDestination(
+                this,
+                $"{plan.Plan.Name}.json"
+            );
+
+            if (destinationPath == null) {
+                return;
+            }
+
+            if (plan.State != PlanSessionState.Saved) {
+                var save = await TransferInteraction.Confirm(
+                    this,
+                    "Save Plan Before Export?",
+                    $"Save '{plan.Plan.Name}' before exporting it?",
+                    "Save and Export"
+                );
+
+                if (!save) {
+                    return;
+                }
+
+                Workspace.SavePlan(planId);
+            }
+
+            Workspace.ExportPlan(planId, destinationPath);
+            RefreshAndNotify();
+            await TransferInteraction.ShowInformation(
+                this,
+                "Plan Exported",
+                $"'{plan.Plan.Name}' was exported to:\n{destinationPath}"
+            );
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            RefreshAndNotify();
+            await TransferInteraction.ShowInformation(this, "Unable to Export Plan", exception.Message);
+        }
+    }
+
     private async Task RenameFactory() {
         var currentName = Workspace.Workspace.Name;
         var name = await DialogService.Prompt(this, "Rename Factory", "Factory name", "Rename", currentName);
@@ -250,6 +363,19 @@ public partial class WorkspaceSidebar : UserControl {
 
     private static string ShortId(Guid id) => id.ToString("N")[..8];
 
-    private WorkspaceSession Workspace => _workspace
-                                          ?? throw new InvalidOperationException("Workspace sidebar has not been loaded.");
+    private Task<bool> ConfirmMismatch(string subject, string sourceContext) {
+        return TransferInteraction.Confirm(
+            this,
+            "Import Mismatched Plan?",
+            $"{subject} uses {sourceContext}. The factory uses {FormatGame(Workspace.Workspace.Game)}. "
+            + "The imported plan will keep its source context.",
+            "Import"
+        );
+    }
+
+    private static string FormatGame(GameReference game) {
+        return $"{game.GameId} / {game.VersionId} / {game.VariantId}";
+    }
+
+    private WorkspaceSession Workspace => _workspace ?? throw new InvalidOperationException("Workspace sidebar has not been loaded.");
 }

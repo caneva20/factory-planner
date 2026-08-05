@@ -21,6 +21,8 @@ public partial class ApplicationMenu : UserControl {
     public event Action? CloseFactoryRequested;
     public event Action? SaveRequested;
     public event Action? SaveAllRequested;
+    public event Action? ImportPlanRequested;
+    public event Action? ImportFromFactoryRequested;
     public event Action<bool>? AutosaveEnabledChanged;
     public event Action? AutosaveIntervalRequested;
 
@@ -46,6 +48,14 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnSaveAllClick(object? sender, RoutedEventArgs e) {
         SaveAllRequested?.Invoke();
+    }
+
+    private void OnImportPlanClick(object? sender, RoutedEventArgs e) {
+        ImportPlanRequested?.Invoke();
+    }
+
+    private void OnImportFromFactoryClick(object? sender, RoutedEventArgs e) {
+        ImportFromFactoryRequested?.Invoke();
     }
 
     private void OnAutosaveEnabledClick(object? sender, RoutedEventArgs e) {
@@ -99,6 +109,8 @@ public partial class ApplicationMenu : UserControl {
 
     public void SetWorkspaceOpen(bool isOpen) {
         CloseFactoryMenuItem.IsEnabled = isOpen;
+        ImportPlanMenuItem.IsEnabled = isOpen;
+        ImportFromFactoryMenuItem.IsEnabled = isOpen;
     }
 
     private void OnOrthogonalConnectionClick(object? sender, RoutedEventArgs e) {

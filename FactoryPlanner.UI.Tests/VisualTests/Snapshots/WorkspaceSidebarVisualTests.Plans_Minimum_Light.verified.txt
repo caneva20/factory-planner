@@ -365,6 +365,11 @@
                                       IsCancellationRequested: false,
                                       IsRunning: false
                                     },
+                                    ExportCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
                                     RetryCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
@@ -394,6 +399,11 @@
                                       IsRunning: false
                                     },
                                     TrashCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    ExportCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
                                       IsRunning: false
@@ -431,6 +441,11 @@
                                       IsCancellationRequested: false,
                                       IsRunning: false
                                     },
+                                    ExportCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
                                     RetryCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
@@ -464,6 +479,11 @@
                                       IsCancellationRequested: false,
                                       IsRunning: false
                                     },
+                                    ExportCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
                                     RetryCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
@@ -493,6 +513,11 @@
                                       IsRunning: false
                                     },
                                     TrashCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    ExportCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
                                       IsRunning: false

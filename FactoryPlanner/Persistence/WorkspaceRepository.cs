@@ -76,6 +76,22 @@ public sealed class WorkspaceRepository {
         return LoadPlanFile(GetPlanPath(TrashDirectoryName, planId), planId, factoryGame);
     }
 
+    public Plan LoadPlanDocument(string path) {
+        var plan = PlanDocumentSerializer.Deserialize(File.ReadAllText(path));
+
+        if (!_gameCatalog.Supports(plan.Game)) {
+            throw new NotSupportedException(
+                $"Game {FormatGame(plan.Game)} is not supported."
+            );
+        }
+
+        return plan;
+    }
+
+    public WorkspaceLoadResult LoadWorkspace(string path) {
+        return new WorkspaceRepository(path, _gameCatalog).Load();
+    }
+
     public IReadOnlyList<PlanLoadResult> LoadTrash(GameReference factoryGame) {
         var trashPath = Path.Combine(RootPath, TrashDirectoryName);
 
@@ -118,6 +134,15 @@ public sealed class WorkspaceRepository {
     public void SaveTrashedPlan(Plan plan) {
         var json = PlanDocumentSerializer.Serialize(plan);
         WriteSafely(GetPlanPath(TrashDirectoryName, plan.Id), json);
+    }
+
+    public void SavePlanDocument(Plan plan, string path) {
+        var json = PlanDocumentSerializer.Serialize(plan);
+        WriteSafely(Path.GetFullPath(path), json);
+    }
+
+    public void DeletePlan(Guid planId) {
+        File.Delete(GetPlanPath(PlansDirectoryName, planId));
     }
 
     public void MovePlanToTrash(Guid planId) {

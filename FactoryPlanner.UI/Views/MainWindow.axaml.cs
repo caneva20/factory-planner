@@ -65,6 +65,8 @@ public partial class MainWindow : Window {
         MainMenu.ShowCellsChanged += WorkspaceScreen.ShowCells;
         MainMenu.SaveRequested += WorkspaceScreen.SaveSelectedPlan;
         MainMenu.SaveAllRequested += WorkspaceScreen.SaveAll;
+        MainMenu.ImportPlanRequested += OnImportPlanRequested;
+        MainMenu.ImportFromFactoryRequested += OnImportFromFactoryRequested;
         MainMenu.OpenFactoryRequested += OnOpenFactoryRequested;
         MainMenu.CloseFactoryRequested += OnCloseFactoryRequested;
         MainMenu.AutosaveEnabledChanged += WorkspaceScreen.SetAutosaveEnabled;
@@ -147,6 +149,14 @@ public partial class MainWindow : Window {
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             await WorkspaceOperationErrors.Show(this, "Unable to Close Factory", exception.Message);
         }
+    }
+
+    private async void OnImportPlanRequested() {
+        await WorkspaceScreen.ImportPlan();
+    }
+
+    private async void OnImportFromFactoryRequested() {
+        await WorkspaceScreen.ImportFromFactory();
     }
 
     private async Task<UnsavedChangesChoice?> GetTransitionChoice() {
