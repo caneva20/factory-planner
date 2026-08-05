@@ -34,15 +34,8 @@ public sealed record TrashSidebarItem {
 }
 
 public partial class WorkspaceSidebar : UserControl {
-    private enum Activity {
-        Plans,
-        Trash,
-        FactorySettings,
-        PlanSettings
-    }
-
     private WorkspaceSession? _workspace;
-    private Activity _activity = Activity.Plans;
+    private readonly WorkspaceSidebarViewModel _viewModel = new();
     private readonly WorkspaceMetadataSummaryViewModel _factorySettings;
     private readonly WorkspaceMetadataSummaryViewModel _planSettings;
 
@@ -52,15 +45,14 @@ public partial class WorkspaceSidebar : UserControl {
         _factorySettings = new WorkspaceMetadataSummaryViewModel("Rename Factory", RenameFactory);
         _planSettings = new WorkspaceMetadataSummaryViewModel("Rename Plan", RenameSelectedPlan);
         InitializeComponent();
+        DataContext = _viewModel;
         FactorySettingsSummary.DataContext = _factorySettings;
         PlanSettingsSummary.DataContext = _planSettings;
     }
 
     public void LoadWorkspace(WorkspaceSession workspace) {
         _workspace = workspace;
-        _activity = Activity.Plans;
-        ActivityPanel.IsVisible = true;
-        ShowActivity(Activity.Plans, false);
+        _viewModel.Reset();
         Refresh();
     }
 
@@ -158,42 +150,6 @@ public partial class WorkspaceSidebar : UserControl {
             },
             _ => throw new InvalidOperationException("Unknown trash result.")
         };
-    }
-
-    private void OnPlansActivityClick(object? sender, RoutedEventArgs e) {
-        ShowActivity(Activity.Plans);
-    }
-
-    private void OnTrashActivityClick(object? sender, RoutedEventArgs e) {
-        ShowActivity(Activity.Trash);
-    }
-
-    private void OnFactorySettingsActivityClick(object? sender, RoutedEventArgs e) {
-        ShowActivity(Activity.FactorySettings);
-    }
-
-    private void OnPlanSettingsActivityClick(object? sender, RoutedEventArgs e) {
-        ShowActivity(Activity.PlanSettings);
-    }
-
-    private void ShowActivity(Activity activity, bool toggle = true) {
-        if (toggle && _activity == activity) {
-            ActivityPanel.IsVisible = !ActivityPanel.IsVisible;
-
-            return;
-        }
-
-        _activity = activity;
-        ActivityPanel.IsVisible = true;
-        PlansPanel.IsVisible = activity == Activity.Plans;
-        TrashPanel.IsVisible = activity == Activity.Trash;
-        FactorySettingsPanel.IsVisible = activity == Activity.FactorySettings;
-        PlanSettingsPanel.IsVisible = activity == Activity.PlanSettings;
-
-        SetActive(PlansActivityButton, activity == Activity.Plans);
-        SetActive(TrashActivityButton, activity == Activity.Trash);
-        SetActive(FactorySettingsActivityButton, activity == Activity.FactorySettings);
-        SetActive(PlanSettingsActivityButton, activity == Activity.PlanSettings);
     }
 
     private async void OnCreatePlanClick(object? sender, RoutedEventArgs e) {
@@ -357,16 +313,6 @@ public partial class WorkspaceSidebar : UserControl {
     }
 
     private static string ShortId(Guid id) => id.ToString("N")[..8];
-
-    private static void SetActive(Button button, bool active) {
-        if (active) {
-            if (!button.Classes.Contains("active")) {
-                button.Classes.Add("active");
-            }
-        } else {
-            button.Classes.Remove("active");
-        }
-    }
 
     private Window GetOwner() {
         return TopLevel.GetTopLevel(this) as Window
