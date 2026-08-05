@@ -8,7 +8,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FactoryPlanner.Abstractions
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FactoryPlanner.Tests", "FactoryPlanner.Tests\FactoryPlanner.Tests.csproj", "{E3CFAFD6-A3A2-4DE8-B014-64464F311101}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4-00C04F79EFBC}") = "FactoryPlanner.UI.Tests", "FactoryPlanner.UI.Tests\FactoryPlanner.UI.Tests.csproj", "{A6C7859E-EC2F-4D68-86EE-5D28679D1713}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FactoryPlanner.UI.Tests", "FactoryPlanner.UI.Tests\FactoryPlanner.UI.Tests.csproj", "{A6C7859E-EC2F-4D68-86EE-5D28679D1713}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
