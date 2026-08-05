@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.PlanStatusIndicator"
+             x:Name="Root">
+    <UserControl.Styles>
+        <Style Selector="Border.state-dot">
+            <Setter Property="Width" Value="6" />
+            <Setter Property="Height" Value="6" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="controls|PlanStatusIndicator:saved Border.state-dot">
+            <Setter Property="Background" Value="{DynamicResource WorkspaceSuccessForegroundBrush}" />
+        </Style>
+        <Style Selector="controls|PlanStatusIndicator:dirty Border.state-dot">
+            <Setter Property="Background" Value="{DynamicResource WorkspaceWarningForegroundBrush}" />
+        </Style>
+        <Style Selector="controls|PlanStatusIndicator:draft Border.state-dot">
+            <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Margin="4,0"
+                Orientation="Horizontal"
+                Spacing="3"
+                VerticalAlignment="Center">
+        <Border x:Name="StateDot" Classes="state-dot" IsVisible="False" />
+        <TextBlock Text="!"
+                   FontSize="10"
+                   FontWeight="Bold"
+                   VerticalAlignment="Center"
+                   IsVisible="{Binding IsMismatch, ElementName=Root}"
+                   Foreground="{DynamicResource WorkspaceWarningForegroundBrush}"
+                   AutomationProperties.Name="Plan game version or variant differs from the factory"
+                   ToolTip.Tip="Plan game version or variant differs from the factory" />
+    </StackPanel>
+</UserControl>

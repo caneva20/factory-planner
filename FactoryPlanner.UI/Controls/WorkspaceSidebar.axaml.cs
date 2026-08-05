@@ -18,9 +18,7 @@ public sealed record PlanSidebarItem {
     public required bool IsAvailable { get; init; }
     public required bool IsUnavailable { get; init; }
     public required bool IsSelected { get; init; }
-    public required bool IsSaved { get; init; }
-    public required bool IsDirty { get; init; }
-    public required bool IsDraft { get; init; }
+    public required PlanSessionState? State { get; init; }
     public required bool IsMismatch { get; init; }
     public string? Reason { get; init; }
 }
@@ -110,9 +108,7 @@ public partial class WorkspaceSidebar : UserControl {
                 IsAvailable = true,
                 IsUnavailable = false,
                 IsSelected = isSelected,
-                IsSaved = state == PlanSessionState.Saved,
-                IsDirty = state == PlanSessionState.Dirty,
-                IsDraft = state == PlanSessionState.Draft,
+                State = state,
                 IsMismatch = Workspace.IsPlanMismatched(entry.PlanId)
             };
         }
@@ -125,9 +121,7 @@ public partial class WorkspaceSidebar : UserControl {
             IsAvailable = false,
             IsUnavailable = true,
             IsSelected = isSelected,
-            IsSaved = false,
-            IsDirty = false,
-            IsDraft = false,
+            State = null,
             IsMismatch = false,
             Reason = unavailable.Reason
         };

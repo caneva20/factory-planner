@@ -104,15 +104,12 @@
                                                             <MenuItem Header="Move to Trash" Click="OnTrashPlanClick" />
                                                         </ContextMenu>
                                                     </ToggleButton.ContextMenu>
-                                                    <Grid ColumnDefinitions="24,*,Auto,Auto">
+                                                    <Grid ColumnDefinitions="24,*,Auto">
                                                         <Border Classes="plan-icon-well" Width="22" Height="22" CornerRadius="4" Background="{DynamicResource AppSurfaceRaisedBrush}">
                                                             <PathIcon Classes="plan-icon" Width="12" Height="12" Foreground="{DynamicResource AppMutedForegroundBrush}" Data="M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z" />
                                                         </Border>
                                                         <controls:AppText Grid.Column="1" Role="Caption" Margin="6,0" Text="{Binding DisplayName}" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                        <controls:StatusDot Grid.Column="2" Label="Saved" IsVisible="{Binding IsSaved}" Background="{DynamicResource WorkspaceSuccessForegroundBrush}" />
-                                                        <controls:StatusDot Grid.Column="2" Label="Dirty" IsVisible="{Binding IsDirty}" Background="{DynamicResource WorkspaceWarningForegroundBrush}" />
-                                                        <controls:StatusDot Grid.Column="2" Label="Draft" IsVisible="{Binding IsDraft}" Background="{DynamicResource AppAccentBrush}" />
-                                                        <TextBlock Grid.Column="3" Margin="3,0,0,0" Text="!" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" IsVisible="{Binding IsMismatch}" Foreground="{DynamicResource WorkspaceWarningForegroundBrush}" ToolTip.Tip="Plan game version or variant differs from the factory" />
+                                                        <controls:PlanStatusIndicator Grid.Column="2" State="{Binding State}" IsMismatch="{Binding IsMismatch}" />
                                                     </Grid>
                                                 </ToggleButton>
 
