@@ -1,9 +1,9 @@
-using Avalonia.Controls;
 using Avalonia.Interactivity;
+using FactoryPlanner.UI.Controls;
 
 namespace FactoryPlanner.UI.Views;
 
-public partial class ConfirmationDialog : Window {
+public partial class ConfirmationDialog : DialogWindow {
     public ConfirmationDialog() {
         InitializeComponent();
     }

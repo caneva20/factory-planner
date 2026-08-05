@@ -1,12 +1,9 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="FactoryPlanner.UI.Views.UnsavedChangesDialog"
-        Width="460"
-        SizeToContent="Height"
-        CanResize="False"
-        ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner"
-        Title="Unsaved Factory Changes">
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       x:Class="FactoryPlanner.UI.Views.UnsavedChangesDialog"
+                       Width="460"
+                       Title="Unsaved Factory Changes">
     <StackPanel Margin="24" Spacing="16">
         <TextBlock x:Name="PromptText"
                    Text="Save changed plans and drafts before closing?"
@@ -26,4 +23,4 @@
             <Button x:Name="SaveButton" Content="Save All" IsDefault="True" Click="OnSaveClick" />
         </StackPanel>
     </StackPanel>
-</Window>
+</controls:DialogWindow>

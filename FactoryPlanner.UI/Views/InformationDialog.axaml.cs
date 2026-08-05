@@ -1,9 +1,9 @@
-using Avalonia.Controls;
 using Avalonia.Interactivity;
+using FactoryPlanner.UI.Controls;
 
 namespace FactoryPlanner.UI.Views;
 
-public partial class InformationDialog : Window {
+public partial class InformationDialog : DialogWindow {
     public InformationDialog() {
         InitializeComponent();
     }

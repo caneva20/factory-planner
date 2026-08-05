@@ -1,10 +1,10 @@
-using Avalonia.Controls;
 using Avalonia.Interactivity;
 using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Controls;
 
 namespace FactoryPlanner.UI.Views;
 
-public partial class UnsavedChangesDialog : Window {
+public partial class UnsavedChangesDialog : DialogWindow {
     public UnsavedChangesDialog() {
         InitializeComponent();
     }

@@ -1,12 +1,9 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="FactoryPlanner.UI.Views.AutosaveIntervalDialog"
-        Width="360"
-        SizeToContent="Height"
-        CanResize="False"
-        ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner"
-        Title="Autosave Interval">
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       x:Class="FactoryPlanner.UI.Views.AutosaveIntervalDialog"
+                       Width="360"
+                       Title="Autosave Interval">
     <StackPanel Margin="24" Spacing="12">
         <TextBlock Text="Save changed plans every this many minutes:" TextWrapping="Wrap" />
         <NumericUpDown x:Name="IntervalInput"
@@ -19,4 +16,4 @@
             <Button Content="Apply" IsDefault="True" Click="OnApplyClick" />
         </StackPanel>
     </StackPanel>
-</Window>
+</controls:DialogWindow>

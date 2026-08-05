@@ -1,9 +1,9 @@
-using Avalonia.Controls;
 using Avalonia.Interactivity;
+using FactoryPlanner.UI.Controls;
 
 namespace FactoryPlanner.UI.Views;
 
-public partial class AutosaveIntervalDialog : Window {
+public partial class AutosaveIntervalDialog : DialogWindow {
     public AutosaveIntervalDialog(int intervalMinutes) {
         InitializeComponent();
         IntervalInput.Value = intervalMinutes;

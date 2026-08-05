@@ -1,10 +1,10 @@
-using Avalonia.Controls;
 using Avalonia.Interactivity;
+using FactoryPlanner.UI.Controls;
 using System;
 
 namespace FactoryPlanner.UI.Views;
 
-public partial class TextInputDialog : Window {
+public partial class TextInputDialog : DialogWindow {
     public TextInputDialog() {
         InitializeComponent();
     }

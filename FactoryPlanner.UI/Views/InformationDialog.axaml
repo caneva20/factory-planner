@@ -1,9 +1,8 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="FactoryPlanner.UI.Views.InformationDialog"
-        CanResize="False"
-        SizeToContent="WidthAndHeight"
-        WindowStartupLocation="CenterOwner">
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       x:Class="FactoryPlanner.UI.Views.InformationDialog"
+                       SizeToContent="WidthAndHeight">
     <StackPanel Margin="24"
                 Spacing="20"
                 MaxWidth="420">
@@ -13,4 +12,4 @@
                 Content="Close"
                 Click="OnCloseClick" />
     </StackPanel>
-</Window>
+</controls:DialogWindow>

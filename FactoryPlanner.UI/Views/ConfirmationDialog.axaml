@@ -1,11 +1,8 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        x:Class="FactoryPlanner.UI.Views.ConfirmationDialog"
-        Width="440"
-        SizeToContent="Height"
-        CanResize="False"
-        ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner">
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       x:Class="FactoryPlanner.UI.Views.ConfirmationDialog"
+                       Width="440">
     <StackPanel Margin="24" Spacing="18">
         <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
         <StackPanel Orientation="Horizontal"
@@ -15,4 +12,4 @@
             <Button x:Name="ConfirmButton" IsDefault="True" Click="OnConfirmClick" />
         </StackPanel>
     </StackPanel>
-</Window>
+</controls:DialogWindow>
