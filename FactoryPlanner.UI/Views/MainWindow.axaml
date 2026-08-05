@@ -10,78 +10,74 @@
         WindowDecorations="BorderOnly"
         Icon="/Assets/avalonia-logo.ico"
         Title="Factory Planner">
-    <Grid RowDefinitions="44,*" Background="{DynamicResource AppBackgroundBrush}">
+    <Grid RowDefinitions="32,*" Background="{DynamicResource AppBackgroundBrush}">
         <Border Background="{DynamicResource ChromeBackgroundBrush}"
                 BorderBrush="{DynamicResource AppBorderBrush}"
                 BorderThickness="0,0,0,1"
                 PointerPressed="OnTitleBarPointerPressed"
                 DoubleTapped="OnTitleBarDoubleTapped">
-            <Grid ColumnDefinitions="44,156,Auto,*,Auto">
+            <Grid ColumnDefinitions="36,Auto,*,Auto">
                 <controls:IconButton
                     x:Name="HomeNavigationButton"
-                    Width="44"
-                    Height="43"
+                    Width="36"
+                    Height="31"
+                    CornerRadius="0"
                     Label="Home"
-                    IsEnabled="False"
                     Click="OnHomeNavigationClick">
-                    <controls:AppIcon Width="16"
-                                      Height="16"
+                    <controls:AppIcon Width="14"
+                                      Height="14"
                                       Icon="Home"
                                       Foreground="{DynamicResource AppMutedForegroundBrush}" />
                 </controls:IconButton>
 
-                <StackPanel Grid.Column="1"
-                            Margin="10,0,14,0"
-                            Orientation="Horizontal"
-                            Spacing="9"
-                            VerticalAlignment="Center">
-                    <Border Width="22"
-                            Height="22"
-                            CornerRadius="11"
-                            Background="{DynamicResource AppAccentBrush}">
-                        <Ellipse Width="8"
-                                 Height="8"
-                                 Stroke="White"
-                                 StrokeThickness="1.5" />
-                    </Border>
-                    <controls:AppText Text="Factory Planner"
-                                      FontSize="13"
-                                      FontWeight="SemiBold"
-                                      VerticalAlignment="Center" />
-                </StackPanel>
-
                 <controls:ApplicationMenu x:Name="MainMenu"
-                                          Grid.Column="2"
-                                          VerticalAlignment="Center" />
+                                          Grid.Column="1"
+                                          VerticalAlignment="Stretch" />
 
                 <Grid x:Name="WorkspaceContextPanel"
-                      Grid.Column="3"
-                      Margin="18,0,12,0"
-                      ColumnDefinitions="*,Auto,Auto"
+                      Grid.Column="2"
+                      Margin="12,0"
+                      ColumnDefinitions="Auto,Auto,Auto,Auto,Auto"
+                      HorizontalAlignment="Center"
                       IsVisible="False"
                       VerticalAlignment="Center">
-                    <controls:AppText x:Name="ContextBreadcrumbText"
+                    <controls:AppText x:Name="FactoryBreadcrumbText"
+                                       Role="Caption"
+                                       Tone="Muted"
+                                       MaxWidth="180"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                    <controls:AppText Grid.Column="1"
                                       Role="Caption"
                                       Tone="Muted"
-                                      TextTrimming="CharacterEllipsis"
-                                      VerticalAlignment="Center" />
-                    <controls:AppText x:Name="PlanBreadcrumbSeparator"
-                                      Grid.Column="1"
-                                      Tone="Muted"
                                       Margin="8,0"
-                                      Text="/"
-                                      IsVisible="False" />
-                    <controls:AppText x:Name="PlanBreadcrumbText"
+                                      Text="&#x203A;" />
+                    <controls:AppText x:Name="GameBreadcrumbText"
                                       Grid.Column="2"
+                                      Role="Caption"
+                                      Tone="Muted"
                                       MaxWidth="180"
-                                      FontWeight="SemiBold"
+                                      TextTrimming="CharacterEllipsis" />
+                    <controls:AppText x:Name="PlanBreadcrumbSeparator"
+                                       Grid.Column="3"
+                                       Role="Caption"
+                                       Tone="Muted"
+                                       Margin="8,0"
+                                       Text="&#x203A;"
+                                       IsVisible="False" />
+                    <controls:AppText x:Name="PlanBreadcrumbText"
+                                       Grid.Column="4"
+                                       Role="Caption"
+                                       MaxWidth="180"
+                                       FontWeight="SemiBold"
                                       TextTrimming="CharacterEllipsis"
                                       IsVisible="False" />
                 </Grid>
 
-                <StackPanel Grid.Column="4" Orientation="Horizontal">
+                <StackPanel Grid.Column="3" Orientation="Horizontal">
                     <controls:IconButton Width="42"
-                                         Height="43"
+                                         Height="31"
+                                         CornerRadius="0"
                                          Label="Minimize"
                                          Click="OnMinimizeClick">
                         <Border Width="10"
@@ -89,7 +85,8 @@
                                 Background="{DynamicResource AppMutedForegroundBrush}" />
                     </controls:IconButton>
                     <controls:IconButton Width="42"
-                                         Height="43"
+                                         Height="31"
+                                         CornerRadius="0"
                                          Label="Maximize"
                                          Click="OnMaximizeClick">
                         <Border Width="10"
@@ -98,7 +95,8 @@
                                 BorderThickness="1" />
                     </controls:IconButton>
                     <controls:IconButton Width="42"
-                                         Height="43"
+                                         Height="31"
+                                         CornerRadius="0"
                                          Label="Close"
                                          Click="OnCloseClick">
                         <Grid Width="12" Height="12">

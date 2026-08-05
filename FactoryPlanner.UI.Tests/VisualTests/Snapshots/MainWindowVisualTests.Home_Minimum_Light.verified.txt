@@ -56,51 +56,13 @@
                     B: 128
                   }
                 },
-                Width: 16.0,
-                Height: 16.0
+                Width: 14.0,
+                Height: 14.0
               },
-              IsEnabled: false,
-              Width: 44.0,
-              Height: 43.0,
+              CornerRadius: 0,0,0,0,
+              Width: 36.0,
+              Height: 31.0,
               Name: HomeNavigationButton
-            },
-            {
-              Type: StackPanel,
-              Spacing: 9.0,
-              Orientation: Horizontal,
-              Margin: 10,0,14,0,
-              VerticalAlignment: Center,
-              Children: [
-                {
-                  Type: Border,
-                  Background: {
-                    Type: SolidColorBrush,
-                    Color: {
-                      A: 255,
-                      R: 8,
-                      G: 123,
-                      B: 255
-                    }
-                  },
-                  CornerRadius: 11,11,11,11,
-                  Child: {
-                    Type: Ellipse,
-                    Stroke: White,
-                    StrokeThickness: 1.5,
-                    Width: 8.0,
-                    Height: 8.0
-                  },
-                  Width: 22.0,
-                  Height: 22.0
-                },
-                {
-                  Type: AppText,
-                  FontSize: 13.0,
-                  FontWeight: DemiBold,
-                  Text: Factory Planner,
-                  VerticalAlignment: Center
-                }
-              ]
             },
             {
               Type: ApplicationMenu,
@@ -257,7 +219,9 @@
                       SelectionMode: Single,
                       AppliedItemContainerTheme: {
                         Type: ControlTheme
-                      }
+                      },
+                      CornerRadius: 0,0,0,0,
+                      Padding: 12,0,12,0
                     },
                     {
                       Type: MenuItem,
@@ -398,7 +362,9 @@
                       SelectionMode: Single,
                       AppliedItemContainerTheme: {
                         Type: ControlTheme
-                      }
+                      },
+                      CornerRadius: 0,0,0,0,
+                      Padding: 12,0,12,0
                     },
                     {
                       Type: MenuItem,
@@ -515,7 +481,9 @@
                       SelectionMode: Single,
                       AppliedItemContainerTheme: {
                         Type: ControlTheme
-                      }
+                      },
+                      CornerRadius: 0,0,0,0,
+                      Padding: 12,0,12,0
                     },
                     {
                       Type: MenuItem,
@@ -556,7 +524,9 @@
                       SelectionMode: Single,
                       AppliedItemContainerTheme: {
                         Type: ControlTheme
-                      }
+                      },
+                      CornerRadius: 0,0,0,0,
+                      Padding: 12,0,12,0
                     }
                   ],
                   SingleSelect: true,
@@ -564,15 +534,17 @@
                   AnchorIndex: -1
                 },
                 SelectionMode: Single,
-                Background: Transparent
+                Background: Transparent,
+                Height: 31.0
               },
-              VerticalAlignment: Center,
+              VerticalAlignment: Stretch,
               Name: MainMenu
             },
             {
               Type: Grid,
-              Column: 3,
-              Margin: 18,0,12,0,
+              Column: 2,
+              Margin: 12,0,12,0,
+              HorizontalAlignment: Center,
               VerticalAlignment: Center,
               IsVisible: false,
               Name: WorkspaceContextPanel,
@@ -580,12 +552,24 @@
                 {
                   Type: AppText,
                   TextTrimming: {},
+                  MaxWidth: 180.0,
                   VerticalAlignment: Center,
-                  Name: ContextBreadcrumbText
+                  Name: FactoryBreadcrumbText
                 },
                 {
                   Type: AppText,
-                  Text: /,
+                  Text: ›,
+                  Margin: 8,0,8,0
+                },
+                {
+                  Type: AppText,
+                  TextTrimming: {},
+                  MaxWidth: 180.0,
+                  Name: GameBreadcrumbText
+                },
+                {
+                  Type: AppText,
+                  Text: ›,
                   Margin: 8,0,8,0,
                   IsVisible: false,
                   Name: PlanBreadcrumbSeparator
@@ -620,8 +604,9 @@
                     Width: 10.0,
                     Height: 1.0
                   },
+                  CornerRadius: 0,0,0,0,
                   Width: 42.0,
-                  Height: 43.0
+                  Height: 31.0
                 },
                 {
                   Type: IconButton,
@@ -640,8 +625,9 @@
                     Width: 10.0,
                     Height: 10.0
                   },
+                  CornerRadius: 0,0,0,0,
                   Width: 42.0,
-                  Height: 43.0
+                  Height: 31.0
                 },
                 {
                   Type: IconButton,
@@ -682,8 +668,9 @@
                       }
                     ]
                   },
+                  CornerRadius: 0,0,0,0,
                   Width: 42.0,
-                  Height: 43.0
+                  Height: 31.0
                 }
               ]
             }
