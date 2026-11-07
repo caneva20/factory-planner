@@ -100,6 +100,8 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     public void InspectFactoryReadsTheManifestWithoutOpeningIt() {
         var path = CreateTemporaryPath();
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Inspected", FactoryGame);
+        workspace.AddPlan(new Plan(Guid.NewGuid(), "First", FactoryGame));
+        workspace.AddPlan(new Plan(Guid.NewGuid(), "Second", FactoryGame));
         new WorkspaceRepository(path, GameCatalog.Default).SaveManifest(workspace, null, []);
         var application = new WorkspaceApplication(GameCatalog.Default);
 
@@ -108,6 +110,8 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         );
 
         Assert.Equal("Inspected", inspection.Name);
+        Assert.Equal(FactoryGame, inspection.Game);
+        Assert.Equal(2, inspection.PlanCount);
         Assert.Null(application.ActiveWorkspace);
     }
 

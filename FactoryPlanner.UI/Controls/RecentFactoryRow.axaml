@@ -3,96 +3,120 @@
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
              x:Class="FactoryPlanner.UI.Controls.RecentFactoryRow"
-             x:DataType="viewModels:RecentFactoryItemViewModel"
-             Width="335">
+             x:DataType="viewModels:RecentFactoryItemViewModel">
     <UserControl.Styles>
         <Style Selector="Button.recent-row">
-            <Setter Property="MinHeight" Value="54" />
-            <Setter Property="Padding" Value="8" />
+            <Setter Property="Padding" Value="10,7" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="CornerRadius" Value="0" />
         </Style>
-        <Style Selector="controls|RecentFactoryRow:pointerover Button.recent-row">
+        <Style Selector="Button.recent-row /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="controls|RecentFactoryRow:pointerover Button.recent-row /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
-        </Style>
-        <Style Selector="controls|RecentFactoryRow:pointerover controls|AppIcon.recent-folder-icon">
-            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
         </Style>
         <Style Selector="controls|RecentFactoryRow:pointerover TextBlock.recent-time">
             <Setter Property="Opacity" Value="0" />
         </Style>
-        <Style Selector="Button.forget-recent">
-            <Setter Property="Width" Value="28" />
-            <Setter Property="Height" Value="28" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
-            <Setter Property="CornerRadius" Value="5" />
+        <Style Selector="StackPanel.recent-actions.hover-only">
             <Setter Property="Opacity" Value="0" />
             <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
-        <Style Selector="controls|RecentFactoryRow:pointerover Button.forget-recent">
+        <Style Selector="controls|RecentFactoryRow:pointerover StackPanel.recent-actions.hover-only, controls|RecentFactoryRow:focus-within StackPanel.recent-actions.hover-only">
             <Setter Property="Opacity" Value="1" />
             <Setter Property="IsHitTestVisible" Value="True" />
         </Style>
-        <Style Selector="Button.forget-recent:pointerover">
+        <Style Selector="Button.recent-action">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.recent-action:pointerover">
             <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
         </Style>
     </UserControl.Styles>
 
-    <Grid ColumnDefinitions="*">
-        <Button Classes="recent-row"
-                HorizontalAlignment="Stretch"
-                IsEnabled="{Binding IsAvailable}"
-                ToolTip.Tip="{Binding UnavailableReason}"
-                Command="{Binding OpenCommand}">
-            <Grid ColumnDefinitions="36,*,Auto">
-                <Border Width="32"
-                        Height="32"
-                        CornerRadius="6"
-                        Background="{DynamicResource AppSurfaceRaisedBrush}">
-                    <controls:AppIcon Classes="recent-folder-icon"
-                                      Width="17"
-                                      Height="17"
-                                      Icon="OpenFolder"
-                                      Foreground="{DynamicResource AppMutedForegroundBrush}" />
-                </Border>
-                <StackPanel Grid.Column="1"
-                            Margin="8,0"
-                            VerticalAlignment="Center">
-                    <controls:AppText Text="{Binding Name}"
+    <Border BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="0,0,0,1">
+        <Grid>
+            <Button Classes="recent-row"
+                    IsEnabled="{Binding IsAvailable}"
+                    Command="{Binding OpenCommand}">
+                <Grid ColumnDefinitions="10,*,Auto"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12">
+                    <Border Grid.RowSpan="2"
+                            Width="10"
+                            Height="10"
+                            Margin="0,5,0,0"
+                            VerticalAlignment="Top"
+                            CornerRadius="2"
+                            Background="{Binding GameBrush}" />
+                    <controls:AppText Grid.Column="1"
+                                      Text="{Binding Name}"
                                       FontSize="13"
                                       FontWeight="SemiBold"
                                       TextTrimming="CharacterEllipsis" />
-                    <controls:AppText Role="Caption"
+                    <controls:AppText Grid.Column="1"
+                                      Grid.Row="1"
+                                      Role="Caption"
                                       Tone="Muted"
-                                      Text="{Binding Path}"
+                                      Text="{Binding Summary}"
+                                      IsVisible="{Binding IsAvailable}"
                                       TextTrimming="CharacterEllipsis" />
-                    <controls:AppText Role="Caption"
-                                      Tone="Error"
-                                      Text="{Binding UnavailableReason}"
-                                      IsVisible="{Binding IsUnavailable}"
-                                      TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-                <controls:AppText Grid.Column="2"
-                                  Classes="recent-time"
-                                  Role="Caption"
-                                  Tone="Muted"
-                                  Text="{Binding LastOpened}"
-                                  VerticalAlignment="Center" />
-            </Grid>
-        </Button>
-        <controls:IconButton Classes="forget-recent"
-                             Label="Forget recent factory"
-                             HorizontalAlignment="Right"
-                             VerticalAlignment="Center"
-                             Margin="0,0,8,0"
-                             Command="{Binding ForgetCommand}">
-            <controls:AppIcon Width="10"
-                              Height="10"
-                              Icon="Close"
-                              Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-        </controls:IconButton>
-    </Grid>
+                    <StackPanel Grid.Column="1"
+                                Grid.Row="1"
+                                Orientation="Horizontal"
+                                Spacing="5"
+                                IsVisible="{Binding IsUnavailable}">
+                        <controls:AppIcon Width="12"
+                                          Height="12"
+                                          Icon="Alert"
+                                          Foreground="{DynamicResource AppDangerBrush}" />
+                        <controls:AppText Role="Caption"
+                                          Tone="Error"
+                                          Text="{Binding UnavailableReason}"
+                                          TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <controls:AppText Grid.Column="2"
+                                      Grid.RowSpan="2"
+                                      Classes="recent-time"
+                                      Role="Caption"
+                                      Tone="Muted"
+                                      Text="{Binding LastOpened}"
+                                      IsVisible="{Binding IsAvailable}"
+                                      VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+            <StackPanel Classes="recent-actions"
+                        Classes.hover-only="{Binding IsAvailable}"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0">
+                <controls:IconButton Classes="recent-action"
+                                     Label="Show in folder"
+                                     IsVisible="{Binding IsAvailable}"
+                                     Command="{Binding ShowInFolderCommand}">
+                    <controls:AppIcon Width="14"
+                                      Height="14"
+                                      Icon="External"
+                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </controls:IconButton>
+                <controls:IconButton Classes="recent-action"
+                                     Label="Forget recent factory"
+                                     Command="{Binding ForgetCommand}">
+                    <controls:AppIcon Width="10"
+                                      Height="10"
+                                      Icon="Close"
+                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </controls:IconButton>
+            </StackPanel>
+        </Grid>
+    </Border>
 </UserControl>

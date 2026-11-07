@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
@@ -6,6 +7,7 @@ using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -29,7 +31,8 @@ public partial class HomeView : UserControl {
             settingsService,
             GameCatalog.Default.SupportedGames,
             SelectFolder,
-            (title, message) => WorkspaceOperationErrors.Show(this, title, message)
+            (title, message) => WorkspaceOperationErrors.Show(this, title, message),
+            ShowInFolder
         );
         _viewModel.WorkspaceOpened += workspace => WorkspaceOpened?.Invoke(workspace);
         DataContext = _viewModel;
@@ -41,6 +44,18 @@ public partial class HomeView : UserControl {
 
     public Task BeginOpenFactory() => ViewModel.BeginOpenFactory();
 
+    private void OnDragEnter(object? sender, DragEventArgs e) {
+        DropOverlay.IsVisible = e.DataTransfer.Contains(DataFormat.File);
+    }
+
+    private void OnDragLeave(object? sender, DragEventArgs e) {
+        var position = e.GetPosition(this);
+
+        if (!new Rect(Bounds.Size).Contains(position)) {
+            DropOverlay.IsVisible = false;
+        }
+    }
+
     private void OnDragOver(object? sender, DragEventArgs e) {
         e.DragEffects = e.DataTransfer.Contains(DataFormat.File)
             ? DragDropEffects.Copy
@@ -48,6 +63,7 @@ public partial class HomeView : UserControl {
     }
 
     private async void OnDrop(object? sender, DragEventArgs e) {
+        DropOverlay.IsVisible = false;
         var items = e.DataTransfer.TryGetFiles();
         var folder = items?.OfType<IStorageFolder>().FirstOrDefault();
         var path = folder?.TryGetLocalPath();
@@ -67,6 +83,13 @@ public partial class HomeView : UserControl {
         });
 
         return folders.Count == 0 ? null : folders[0].TryGetLocalPath();
+    }
+
+    private Task ShowInFolder(string path) {
+        var launcher = TopLevel.GetTopLevel(this)?.Launcher
+                       ?? throw new InvalidOperationException("Home has no launcher.");
+
+        return launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
     }
 
     private HomeViewModel ViewModel => _viewModel

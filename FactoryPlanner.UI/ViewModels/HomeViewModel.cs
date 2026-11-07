@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FactoryPlanner.Models;
@@ -16,6 +17,8 @@ public sealed partial class HomeViewModel : ViewModelBase {
     private readonly IReadOnlyList<SupportedGameMetadata> _supportedGames;
     private readonly Func<string, Task<string?>> _selectFolder;
     private readonly Func<string, string, Task> _showError;
+    private readonly Func<string, Task> _showInFolder;
+    private IReadOnlyList<RecentFactoryItemViewModel> _otherRecents = [];
 
     public event Action<WorkspaceSession>? WorkspaceOpened;
 
@@ -24,26 +27,35 @@ public sealed partial class HomeViewModel : ViewModelBase {
         SettingsService settingsService,
         IReadOnlyList<SupportedGameMetadata> supportedGames,
         Func<string, Task<string?>> selectFolder,
-        Func<string, string, Task> showError
+        Func<string, string, Task> showError,
+        Func<string, Task> showInFolder
     ) {
         _workspaceApplication = workspaceApplication;
         _settingsService = settingsService;
         _supportedGames = supportedGames;
         _selectFolder = selectFolder;
         _showError = showError;
+        _showInFolder = showInFolder;
         RefreshRecents();
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasNoRecents))]
+    public partial RecentFactoryItemViewModel? Continue { get; private set; }
+
+    [ObservableProperty]
     public partial IReadOnlyList<RecentFactoryItemViewModel> Recents { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string FilterText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCreatingFactory))]
     [NotifyPropertyChangedFor(nameof(IsShowingActions))]
     public partial CreateFactoryViewModel? CreateFactoryForm { get; private set; }
 
-    public bool HasNoRecents => Recents.Count == 0;
+    public bool HasNoRecents => Continue == null && _otherRecents.Count == 0;
+    public bool HasRecentList => _otherRecents.Count > 0;
+    public bool HasNoMatches => HasRecentList && Recents.Count == 0;
     public bool IsCreatingFactory => CreateFactoryForm != null;
     public bool IsShowingActions => !IsCreatingFactory;
 
@@ -108,33 +120,77 @@ public sealed partial class HomeViewModel : ViewModelBase {
         RefreshRecents();
     }
 
+    partial void OnFilterTextChanged(string value) => ApplyFilter();
+
     private void RefreshRecents() {
         var now = DateTimeOffset.UtcNow;
+        var items = _settingsService.RecentFactories
+            .Select(recent => CreateItem(recent, now))
+            .ToArray();
 
-        Recents = _settingsService.RecentFactories.Select(recent => {
-            var lastOpened = FormatElapsed(now - recent.OpenedAtUtc);
-
-            return _workspaceApplication.InspectFactory(recent.Path) switch {
-                AvailableFactoryLocation available => new RecentFactoryItemViewModel(
-                    recent.Path,
-                    available.Name,
-                    lastOpened,
-                    null,
-                    OpenFactory,
-                    ForgetRecentFactory
-                ),
-                UnavailableFactoryLocation unavailable => new RecentFactoryItemViewModel(
-                    recent.Path,
-                    recent.Name,
-                    lastOpened,
-                    unavailable.Reason,
-                    OpenFactory,
-                    ForgetRecentFactory
-                ),
-                _ => throw new InvalidOperationException("Unknown factory location inspection.")
-            };
-        }).ToArray();
+        Continue = items.FirstOrDefault(item => item.IsAvailable);
+        _otherRecents = items.Where(item => item != Continue).ToArray();
+        OnPropertyChanged(nameof(HasNoRecents));
+        OnPropertyChanged(nameof(HasRecentList));
+        ApplyFilter();
     }
+
+    private void ApplyFilter() {
+        var filter = FilterText.Trim();
+
+        Recents = filter.Length == 0
+            ? _otherRecents
+            : _otherRecents.Where(item => item.Matches(filter)).ToArray();
+        OnPropertyChanged(nameof(HasNoMatches));
+    }
+
+    private RecentFactoryItemViewModel CreateItem(RecentFactory recent, DateTimeOffset now) {
+        var lastOpened = FormatElapsed(now - recent.OpenedAtUtc);
+
+        return _workspaceApplication.InspectFactory(recent.Path) switch {
+            AvailableFactoryLocation available => new RecentFactoryItemViewModel(
+                recent.Path,
+                available.Name,
+                lastOpened,
+                FormatGame(available.Game),
+                available.PlanCount,
+                CreateGameBrush(available.Game),
+                null,
+                OpenFactory,
+                ForgetRecentFactory,
+                _showInFolder
+            ),
+            UnavailableFactoryLocation unavailable => new RecentFactoryItemViewModel(
+                recent.Path,
+                recent.Name,
+                lastOpened,
+                string.Empty,
+                null,
+                UnavailableBrush,
+                unavailable.Reason,
+                OpenFactory,
+                ForgetRecentFactory,
+                _showInFolder
+            ),
+            _ => throw new InvalidOperationException("Unknown factory location inspection.")
+        };
+    }
+
+    private string FormatGame(GameReference game) {
+        var metadata = _supportedGames.FirstOrDefault(supported => supported.Game == game);
+
+        return metadata == null
+            ? game.GameId
+            : $"{metadata.GameName} {metadata.VersionName} {metadata.VariantName}";
+    }
+
+    private static IBrush CreateGameBrush(GameReference game) {
+        var hue = game.GameId.Aggregate(0, (sum, character) => (sum * 31 + character) % 360);
+
+        return new SolidColorBrush(new HslColor(1, hue, 0.5, 0.55).ToRgb());
+    }
+
+    private static readonly IBrush UnavailableBrush = new SolidColorBrush(Color.FromRgb(0x8A, 0x91, 0x9C));
 
     private static string FormatElapsed(TimeSpan elapsed) {
         if (elapsed < TimeSpan.FromMinutes(1)) {

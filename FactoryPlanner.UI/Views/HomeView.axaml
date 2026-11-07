@@ -6,85 +6,138 @@
              x:DataType="viewModels:HomeViewModel"
              Background="{DynamicResource AppBackgroundBrush}">
     <Grid DragDrop.AllowDrop="True"
+          DragDrop.DragEnter="OnDragEnter"
+          DragDrop.DragLeave="OnDragLeave"
           DragDrop.DragOver="OnDragOver"
           DragDrop.Drop="OnDrop">
-        <Grid Width="760"
-              Margin="32"
-              HorizontalAlignment="Center"
-              VerticalAlignment="Center"
-              ColumnDefinitions="344,40,1,40,*"
-              IsVisible="{Binding IsShowingActions, FallbackValue=True}">
-            <StackPanel Spacing="10">
-                <Grid Margin="0,0,0,12" ColumnDefinitions="44,*">
-                    <Border Width="44"
-                            Height="44"
-                            CornerRadius="11"
-                            Background="{DynamicResource AppAccentSoftBrush}"
-                            BorderBrush="{DynamicResource AppAccentBorderBrush}"
-                            BorderThickness="1">
-                        <Ellipse Width="22"
-                                 Height="22"
-                                 Stroke="{DynamicResource AppAccentBrush}"
-                                 StrokeThickness="2" />
-                    </Border>
-                    <StackPanel Grid.Column="1" Margin="12,2,0,0" Spacing="1">
-                        <controls:AppText Role="Title" Text="Factory Planner" />
-                        <controls:AppText Tone="Muted"
-                                          Text="Plan production chains and balance throughput." />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding IsShowingActions, FallbackValue=True}">
+            <StackPanel MaxWidth="920"
+                        Margin="28,20,28,28"
+                        Spacing="20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <controls:AppText Role="Heading"
+                                      Text="Factory Planner"
+                                      VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="6">
+                        <controls:AppButton Variant="Secondary"
+                                            Size="Compact"
+                                            Content="Open folder…"
+                                            Command="{Binding BeginOpenFactoryCommand}" />
+                        <controls:AppButton Variant="Primary"
+                                            Size="Compact"
+                                            Content="New factory…"
+                                            Command="{Binding BeginCreateFactoryCommand}" />
                     </StackPanel>
                 </Grid>
 
-                <controls:HomeActionButton Icon="CreateFolder"
-                                           Title="Create Factory"
-                                           Subtitle="Start a fresh workspace"
-                                           Shortcut="Ctrl+N"
-                                           IsPrimary="True"
-                                           Command="{Binding BeginCreateFactoryCommand}" />
+                <StackPanel Spacing="6"
+                            Margin="0,28,0,0"
+                            MaxWidth="460"
+                            HorizontalAlignment="Left"
+                            IsVisible="{Binding HasNoRecents, FallbackValue=True}">
+                    <controls:AppText Role="Title" Text="Start your first factory" />
+                    <controls:AppText Tone="Muted"
+                                      TextWrapping="Wrap"
+                                      Text="A factory is a folder on your computer. It holds your plans, works offline and backs up like any other folder." />
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="6"
+                                Margin="0,10,0,0">
+                        <controls:AppButton Variant="Primary"
+                                            Content="New factory…"
+                                            Command="{Binding BeginCreateFactoryCommand}" />
+                        <controls:AppButton Variant="Secondary"
+                                            Content="Open folder…"
+                                            Command="{Binding BeginOpenFactoryCommand}" />
+                    </StackPanel>
+                </StackPanel>
 
-                <controls:HomeActionButton Icon="OpenFolder"
-                                           Title="Open Folder"
-                                           Subtitle="Load an existing factory folder"
-                                           Shortcut="Ctrl+O"
-                                           Command="{Binding BeginOpenFactoryCommand}" />
+                <ContentControl Content="{Binding Continue}">
+                    <ContentControl.DataTemplates>
+                        <DataTemplate x:DataType="viewModels:RecentFactoryItemViewModel">
+                            <Border Background="{DynamicResource AppSurfaceBrush}"
+                                    BorderBrush="{DynamicResource AppBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="18,16">
+                                <StackPanel Spacing="8">
+                                    <controls:AppText Role="Caption"
+                                                      Tone="Muted"
+                                                      Text="{Binding LastOpened, StringFormat='Last opened {0}'}" />
+                                    <controls:AppText Role="Title"
+                                                      Text="{Binding Name}"
+                                                      TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Border Width="10"
+                                                Height="10"
+                                                CornerRadius="2"
+                                                VerticalAlignment="Center"
+                                                Background="{Binding GameBrush}" />
+                                        <controls:AppText Tone="Muted" Text="{Binding Summary}" />
+                                    </StackPanel>
+                                    <controls:AppText Role="Caption"
+                                                      Tone="Muted"
+                                                      Text="{Binding Path}"
+                                                      TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="6"
+                                                Margin="0,6,0,0">
+                                        <controls:AppButton Variant="Primary"
+                                                            Content="Continue"
+                                                            Command="{Binding OpenCommand}" />
+                                        <controls:AppButton Variant="Secondary"
+                                                            Content="Show in folder"
+                                                            Command="{Binding ShowInFolderCommand}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ContentControl.DataTemplates>
+                </ContentControl>
 
-                <controls:AppText Tone="Muted"
-                                  Margin="0,10,0,0"
-                                  Text="or drop a folder anywhere to open it"
-                                  TextAlignment="Center" />
+                <StackPanel Spacing="8"
+                            IsVisible="{Binding HasRecentList}">
+                    <Grid ColumnDefinitions="Auto,*,190" ColumnSpacing="10">
+                        <controls:SectionHeader Title="Recent factories"
+                                                VerticalAlignment="Center" />
+                        <controls:AppText Grid.Column="1"
+                                          Tone="Muted"
+                                          Text="{Binding Recents.Count}"
+                                          VerticalAlignment="Center" />
+                        <TextBox Grid.Column="2"
+                                 Classes="field-control"
+                                 Height="30"
+                                 MinHeight="30"
+                                 Watermark="Filter"
+                                 Text="{Binding FilterText}" />
+                    </Grid>
+
+                    <Border BorderBrush="{DynamicResource AppBorderBrush}"
+                            BorderThickness="0,1,0,0">
+                        <ItemsControl ItemsSource="{Binding Recents}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="viewModels:RecentFactoryItemViewModel">
+                                    <controls:RecentFactoryRow />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+
+                    <controls:AppText Tone="Muted"
+                                      Margin="10,4"
+                                      Text="No factories match the filter."
+                                      IsVisible="{Binding HasNoMatches}" />
+                </StackPanel>
+
+                <controls:AppText Role="Caption"
+                                  Tone="Muted"
+                                  Text="Drop a factory folder anywhere to open it"
+                                  IsVisible="{Binding !HasNoRecents}" />
             </StackPanel>
-
-            <Border Grid.Column="2"
-                    Background="{DynamicResource AppBorderBrush}" />
-
-            <StackPanel Grid.Column="4" Spacing="8">
-                <Grid Margin="0,2,0,8" ColumnDefinitions="15,*" ColumnSpacing="8">
-                    <controls:AppIcon Width="15"
-                                      Height="15"
-                                      Icon="Recent"
-                                      Foreground="{DynamicResource AppMutedForegroundBrush}"
-                                      VerticalAlignment="Center" />
-                    <controls:SectionHeader Grid.Column="1" Title="Recent Factories" />
-                </Grid>
-
-                <controls:EmptyState Classes="compact"
-                                     Margin="8,20,0,0"
-                                     Title="No recent factories"
-                                     IsVisible="{Binding HasNoRecents, FallbackValue=True}" />
-
-                <ScrollViewer MaxHeight="300"
-                              HorizontalContentAlignment="Stretch"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding Recents}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="viewModels:RecentFactoryItemViewModel">
-                                <controls:RecentFactoryRow />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </StackPanel>
-        </Grid>
+        </ScrollViewer>
 
         <ScrollViewer Margin="24"
                       HorizontalScrollBarVisibility="Disabled"
@@ -99,5 +152,29 @@
                 </DataTemplate>
             </ScrollViewer.DataTemplates>
         </ScrollViewer>
+
+        <Border x:Name="DropOverlay"
+                IsVisible="False"
+                IsHitTestVisible="False"
+                Margin="12"
+                CornerRadius="6"
+                Background="{DynamicResource AppAccentSoftBrush}"
+                BorderBrush="{DynamicResource AppAccentBrush}"
+                BorderThickness="1">
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="6">
+                <controls:AppIcon Width="28"
+                                  Height="28"
+                                  Icon="OpenFolder"
+                                  Foreground="{DynamicResource AppAccentBrush}" />
+                <controls:AppText Role="Heading"
+                                  Text="Drop to open factory"
+                                  HorizontalAlignment="Center" />
+                <controls:AppText Tone="Muted"
+                                  Text="Release a folder anywhere in this window."
+                                  HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>
