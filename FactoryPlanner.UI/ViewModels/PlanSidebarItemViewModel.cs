@@ -18,6 +18,7 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
         bool isSelected,
         PlanSessionState state,
         bool isMismatch,
+        PlanPreview preview,
         Func<Task> select,
         Func<Task> rename,
         Func<Task> trash,
@@ -27,6 +28,7 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
         IsSelected = isSelected;
         State = state;
         IsMismatch = isMismatch;
+        Preview = preview;
         _select = select;
         _rename = rename;
         _trash = trash;
@@ -49,7 +51,13 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
     public bool IsSelected { get; }
     public PlanSessionState? State { get; }
     public bool IsMismatch { get; }
+    public PlanPreview? Preview { get; }
     public string? UnavailableReason { get; }
+    public string Detail => IsMismatch ? "Version differs" : Preview?.Nodes.Count switch {
+        null or 0 => "No nodes",
+        1 => "1 node",
+        var count => $"{count} nodes"
+    };
     public bool IsAvailable => State.HasValue;
     public bool IsUnavailable => !IsAvailable;
 

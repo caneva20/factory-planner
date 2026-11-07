@@ -1,0 +1,78 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+    x:Class="FactoryPlanner.UI.Controls.CanvasZoomStrip">
+    <UserControl.Styles>
+        <Style Selector="Border.strip-hairline">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Margin" Value="5,0" />
+            <Setter Property="Background" Value="{DynamicResource AppBorderBrush}" />
+        </Style>
+        <Style Selector="Button.strip-button">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.strip-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.strip-button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <Style Selector="Button.strip-level">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="FontFamily" Value="Monospace" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.strip-button.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource AppSurfaceBrush}"
+            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+            ClipToBounds="True">
+        <StackPanel>
+            <controls:IconButton x:Name="ZoomInButton"
+                                 Classes="strip-button"
+                                 Label="Zoom in"
+                                 Click="OnZoomInClick">
+                <controls:AppIcon Width="14" Height="14" Icon="Add" />
+            </controls:IconButton>
+            <Button x:Name="ZoomLevelButton"
+                    Classes="strip-button strip-level"
+                    Content="100%"
+                    ToolTip.Tip="Reset to 100%"
+                    Click="OnResetZoomClick" />
+            <controls:IconButton x:Name="ZoomOutButton"
+                                 Classes="strip-button"
+                                 Label="Zoom out"
+                                 Click="OnZoomOutClick">
+                <controls:AppIcon Width="14" Height="14" Icon="Minus" />
+            </controls:IconButton>
+            <Border Classes="strip-hairline" />
+            <controls:IconButton Classes="strip-button"
+                                 Label="Fit to content (Ctrl+0)"
+                                 Click="OnFitClick">
+                <controls:AppIcon Width="14" Height="14" Icon="Fit" />
+            </controls:IconButton>
+            <controls:IconButton x:Name="GridButton"
+                                 Classes="strip-button"
+                                 Label="Show grid"
+                                 Click="OnGridClick">
+                <controls:AppIcon Width="14" Height="14" Icon="Grid" />
+            </controls:IconButton>
+        </StackPanel>
+    </Border>
+</UserControl>

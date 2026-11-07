@@ -93,6 +93,10 @@ public partial class ApplicationMenu : UserControl {
         ShowCellsChanged?.Invoke(ShowCellsMenuItem.IsChecked);
     }
 
+    public void SetShowGrid(bool isVisible) {
+        ShowGridMenuItem.IsChecked = isVisible;
+    }
+
     public void SetAppearanceMode(AppearanceMode mode) {
         AutoAppearanceMenuItem.IsChecked = mode == AppearanceMode.Auto;
         LightAppearanceMenuItem.IsChecked = mode == AppearanceMode.Light;

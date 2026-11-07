@@ -18,6 +18,9 @@ public enum AppIconName {
     PlanSettings,
     Plan,
     Add,
+    Minus,
+    Fit,
+    Grid,
     External,
     Alert,
     Search,
@@ -28,6 +31,18 @@ public enum AppIconName {
 public class AppIcon : PathIcon {
     private static readonly Geometry AddGeometry = StreamGeometry.Parse(
         "M11,4 L13,4 L13,11 L20,11 L20,13 L13,13 L13,20 L11,20 L11,13 L4,13 L4,11 L11,11 Z"
+    );
+
+    private static readonly Geometry MinusGeometry = StreamGeometry.Parse(
+        "M4,11 L20,11 L20,13 L4,13 Z"
+    );
+
+    private static readonly Geometry FitGeometry = StreamGeometry.Parse(
+        "M4,4 L10,4 L10,6 L6,6 L6,10 L4,10 Z M14,4 L20,4 L20,10 L18,10 L18,6 L14,6 Z M4,14 L6,14 L6,18 L10,18 L10,20 L4,20 Z M20,14 L20,20 L14,20 L14,18 L18,18 L18,14 Z"
+    );
+
+    private static readonly Geometry GridGeometry = StreamGeometry.Parse(
+        "F0 M3,3 L21,3 L21,21 L3,21 Z M5,5 L5,19 L19,19 L19,5 Z M11,5 L13,5 L13,19 L11,19 Z M5,11 L11,11 L11,13 L5,13 Z M13,11 L19,11 L19,13 L13,13 Z"
     );
 
     private static readonly Geometry CreateFolderGeometry = StreamGeometry.Parse(
@@ -106,6 +121,9 @@ public class AppIcon : PathIcon {
         if (change.Property == IconProperty) {
             Data = Icon switch {
                 AppIconName.Add => AddGeometry,
+                AppIconName.Minus => MinusGeometry,
+                AppIconName.Fit => FitGeometry,
+                AppIconName.Grid => GridGeometry,
                 AppIconName.CreateFolder => CreateFolderGeometry,
                 AppIconName.OpenFolder => OpenFolderGeometry,
                 AppIconName.Home => HomeGeometry,

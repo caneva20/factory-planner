@@ -1739,7 +1739,7 @@
                                                 Type: TextBlock,
                                                 FontSize: 11.0,
                                                 FontWeight: DemiBold,
-                                                Text: New Plan,
+                                                Text: New plan,
                                                 VerticalAlignment: Center
                                               }
                                             ]

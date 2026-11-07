@@ -47,7 +47,7 @@
                 <Grid IsVisible="{Binding IsPlansActive}" RowDefinitions="Auto,*">
                     <controls:SectionHeader Margin="12,9,8,7" Title="Plans">
                         <controls:SectionHeader.ActionContent>
-                            <controls:AppButton Variant="Primary"
+                            <controls:AppButton Variant="Secondary"
                                                  Size="Compact"
                                                  ToolTip.Tip="New plan (Ctrl+N)"
                                                  Click="OnCreatePlanClick">
@@ -56,7 +56,7 @@
                                                       Height="12"
                                                       Icon="Add"
                                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                    <TextBlock Text="New Plan" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBlock Text="New plan" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </StackPanel>
                             </controls:AppButton>
                         </controls:SectionHeader.ActionContent>

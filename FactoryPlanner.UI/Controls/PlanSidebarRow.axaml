@@ -7,32 +7,43 @@
              Margin="0,1">
     <UserControl.Styles>
         <Style Selector="ToggleButton.plan-row">
-            <Setter Property="MinHeight" Value="38" />
-            <Setter Property="Padding" Value="7,5" />
+            <Setter Property="Height" Value="56" />
+            <Setter Property="Padding" Value="8,0,8,0" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderThickness" Value="0" />
             <Setter Property="CornerRadius" Value="5" />
         </Style>
         <Style Selector="ToggleButton.plan-row /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderThickness" Value="0" />
         </Style>
         <Style Selector="ToggleButton.plan-row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
         </Style>
         <Style Selector="ToggleButton.plan-row:checked /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource WorkspaceSelectedRowBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource WorkspaceSelectedBorderBrush}" />
         </Style>
-        <Style Selector="ToggleButton.plan-row:checked Border.plan-icon-well">
-            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+        <Style Selector="Border.plan-thumb">
+            <Setter Property="Width" Value="52" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource EditorBackgroundBrush}" />
+            <Setter Property="ClipToBounds" Value="True" />
         </Style>
-        <Style Selector="ToggleButton.plan-row:checked controls|AppIcon.plan-icon">
-            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        <Style Selector="ToggleButton.plan-row:checked Border.plan-thumb">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+        <Style Selector="Border.select-bar">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="ToggleButton.plan-row:checked Border.select-bar">
+            <Setter Property="IsVisible" Value="True" />
         </Style>
     </UserControl.Styles>
 
@@ -48,25 +59,33 @@
                     <MenuItem Header="Move to Trash" Command="{Binding TrashCommand}" />
                 </ContextMenu>
             </ToggleButton.ContextMenu>
-            <Grid ColumnDefinitions="24,*,Auto">
-                <Border Classes="plan-icon-well"
-                        Width="22"
-                        Height="22"
-                        CornerRadius="4"
-                        Background="{DynamicResource AppSurfaceRaisedBrush}">
-                    <controls:AppIcon Classes="plan-icon"
-                                      Width="12"
-                                      Height="12"
-                                      Icon="Plan"
-                                      Foreground="{DynamicResource AppMutedForegroundBrush}" />
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Classes="select-bar"
+                        Width="2"
+                        Margin="-8,10"
+                        CornerRadius="1"
+                        HorizontalAlignment="Left"
+                        Background="{DynamicResource AppAccentBrush}" />
+                <Border Classes="plan-thumb">
+                    <controls:PlanPreviewControl IsCompact="True"
+                                                 Preview="{Binding Preview}"
+                                                 NodeBrush="{DynamicResource NodeBackgroundBrush}"
+                                                 NodeBorderBrush="{DynamicResource NodeBorderBrush}"
+                                                 WireBrush="{DynamicResource EditorConnectionBrush}" />
                 </Border>
-                <controls:AppText Grid.Column="1"
-                                  Role="Caption"
-                                  Margin="6,0"
-                                  Text="{Binding DisplayName}"
-                                  FontWeight="Medium"
-                                  VerticalAlignment="Center"
-                                  TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="1"
+                            Margin="10,0"
+                            VerticalAlignment="Center"
+                            ToolTip.Tip="{Binding DisplayName}">
+                    <controls:AppText Role="Caption"
+                                      Text="{Binding DisplayName}"
+                                      FontWeight="Medium"
+                                      TextTrimming="CharacterEllipsis" />
+                    <controls:AppText Role="Caption"
+                                      Tone="Muted"
+                                      Text="{Binding Detail}"
+                                      TextTrimming="CharacterEllipsis" />
+                </StackPanel>
                 <controls:PlanStatusIndicator Grid.Column="2"
                                               State="{Binding State}"
                                               IsMismatch="{Binding IsMismatch}" />

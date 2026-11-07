@@ -80,6 +80,29 @@ internal sealed class GridCanvas : Decorator {
         SetZoom(EditorConstants.DefaultZoom, GetViewportCenter());
     }
 
+    public void FitTo(Rect world, double padding) {
+        if (Bounds.Width <= 0 || Bounds.Height <= 0) {
+            return;
+        }
+
+        var fitWidth = Math.Max(1, Bounds.Width - padding * 2) / Math.Max(1, world.Width);
+        var fitHeight = Math.Max(1, Bounds.Height - padding * 2) / Math.Max(1, world.Height);
+
+        Zoom = Math.Clamp(
+            Math.Min(fitWidth, fitHeight),
+            EditorConstants.MinimumZoom,
+            EditorConstants.DefaultZoom
+        );
+        _panOffset = new Point(
+            Bounds.Width / 2 - world.Center.X * Zoom,
+            Bounds.Height / 2 - world.Center.Y * Zoom
+        );
+
+        UpdateSceneTransform();
+        ZoomChanged?.Invoke(Zoom);
+        ViewportChanged?.Invoke(_panOffset, Zoom);
+    }
+
     public void SetViewport(double panX, double panY, double zoom) {
         _panOffset = new Point(panX, panY);
         Zoom = Math.Clamp(zoom, EditorConstants.MinimumZoom, EditorConstants.MaximumZoom);
