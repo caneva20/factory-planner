@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor · Machine nodes</title>
+<link rel="stylesheet" href="../home/shared.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body class="dots" data-states="horizontal,vertical,mixed">
+<div class="stage"><div class="window" id="win"></div></div>
+<script src="../home/shared.js"></script>
+<script src="editor.js"></script>
+<script>
+  const { eic, shell, machineGraph } = Editor;
+  Editor.labels({ horizontal: "Horizontal", vertical: "Vertical", mixed: "Mixed" });
+
+  const plans = ["Iron smelting", "supoer ultra mega long factory plan", "Plan 12", "asdasd"];
+  const panel = `
+    <aside class="panel">
+      <div class="panel-head"><h2>Plans</h2><span class="count">${plans.length}</span></div>
+      <div class="panel-list">${plans.map((n, i) => `<button class="pr" aria-selected="${i === 1}" style="height:30px"><span class="ic">${eic("plan")}</span><span class="nm">${n}</span></button>`).join("")}</div>
+    </aside>`;
+
+  const only = (id, html) => html.replace('<div class="world"', `<div class="world" data-only="${id}"`);
+
+  const canvas = only("horizontal", machineGraph("horizontal")) + only("vertical", machineGraph("vertical")) + only("mixed", machineGraph("mixed"));
+
+  Editor.mount(document.getElementById("win"), shell({ active: "plans", panel, canvas }));
+</script>
+</body>
+</html>

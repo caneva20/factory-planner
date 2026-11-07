@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor · Plans panel</title>
+<link rel="stylesheet" href="../home/shared.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body data-states="compact,detailed,thumbnails">
+<div class="stage"><div class="window" id="win"></div></div>
+<script src="../home/shared.js"></script>
+<script src="editor.js"></script>
+<script>
+  const { eic, shell, graph } = Editor;
+  Editor.labels({ compact: "Compact", detailed: "Detailed", thumbnails: "Thumbnails" });
+
+  const TITLES = { dirty: "Unsaved changes", draft: "Not saved yet", mismatch: "Version differs from the factory" };
+  const plans = [
+    { n: "Iron smelting", s: "saved", meta: "14 nodes · edited 2 min ago", seed: 3, nodes: 6 },
+    { n: "supoer ultra mega long factory plan", s: "saved", sel: true, meta: "2 nodes · edited just now", seed: 5, nodes: 2 },
+    { n: "Plan 12", s: "dirty", meta: "8 nodes · unsaved changes", seed: 7, nodes: 5 },
+    { n: "asdasd", s: "saved", meta: "1 node · edited yesterday", seed: 9, nodes: 1 },
+    { n: "Untitled plan", s: "draft", meta: "Not saved yet", seed: 11, nodes: 0 },
+    { n: "Plastics", s: "mismatch", meta: "Version 1.1, factory is 1.0", seed: 13, nodes: 4 },
+  ];
+  const unavailable = `
+    <div class="pr bad">
+      <div class="nm">Power grid</div>
+      <div class="why">plans/9f3a21.json is missing.</div>
+      <div class="acts"><button class="btn sm">Retry</button><button class="btn sm" style="color:var(--danger)">Remove</button></div>
+    </div>`;
+
+  const glyph = (p) => p.s === "mismatch"
+    ? `<span class="st mismatch" title="${TITLES.mismatch}">${eic("warn")}</span>`
+    : p.s === "saved" ? `<span class="st"></span>` : `<span class="st ${p.s}" title="${TITLES[p.s]}"></span>`;
+
+  const head = (action) => `<div class="panel-head"><h2>Plans</h2><span class="count">${plans.length + 1}</span><span class="sp"></span>${action}</div>`;
+  const sel = (p) => `aria-selected="${!!p.sel}"`;
+
+  const compact = `
+    <aside class="panel" data-only="compact">
+      ${head(`<button class="ibtn accent" title="New plan (Ctrl+N)" aria-label="New plan">${eic("plus")}</button>`)}
+      <div class="panel-list">
+        ${plans.map((p) => `<button class="pr" ${sel(p)} style="height:30px"><span class="ic">${eic("plan")}</span><span class="nm">${p.n}</span>${glyph(p)}</button>`).join("")}
+        ${unavailable}
+      </div>
+    </aside>`;
+
+  const detailed = `
+    <aside class="panel" data-only="detailed">
+      ${head("")}
+      <div class="panel-list">
+        ${plans.map((p) => `<button class="pr" ${sel(p)} style="height:46px"><span class="nm">${p.n}<span class="sub">${p.meta}</span></span>${glyph(p)}</button>`).join("")}
+        ${unavailable}
+        <button class="pr" style="height:32px;color:var(--muted);margin-top:4px">${eic("plus")}<span class="nm">New plan</span><kbd>Ctrl N</kbd></button>
+      </div>
+    </aside>`;
+
+  const thumbs = `
+    <aside class="panel" data-only="thumbnails">
+      ${head(`<button class="btn sm">${eic("plus")}New plan</button>`)}
+      <div class="panel-list" style="gap:3px">
+        ${plans.map((p) => `<button class="pr" ${sel(p)} style="height:56px;padding-left:8px">
+            <span class="thumb" style="width:52px;height:40px;border-radius:4px;border:1px solid ${p.sel ? "var(--accent)" : "var(--border)"};flex:none">${p.nodes ? graphThumb(p.seed, p.nodes) : ""}</span>
+            <span class="nm">${p.n}<span class="sub">${p.s === "mismatch" ? "Version differs" : p.meta.split(" · ")[0]}</span></span>${glyph(p)}</button>`).join("")}
+        ${unavailable}
+      </div>
+    </aside>`;
+
+  Editor.mount(document.getElementById("win"), shell({ active: "plans", panel: compact + detailed + thumbs, canvas: graph("A") }));
+</script>
+</body>
+</html>

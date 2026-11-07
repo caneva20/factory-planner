@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor · Canvas controls</title>
+<link rel="stylesheet" href="../home/shared.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body data-states="dock,bar,strip">
+<div class="stage"><div class="window" id="win"></div></div>
+<script src="../home/shared.js"></script>
+<script src="editor.js"></script>
+<script>
+  const { eic, shell, graph } = Editor;
+  Editor.labels({ dock: "Floating dock", bar: "Status bar", strip: "Side strip" });
+
+  const names = ["Iron smelting", "supoer ultra mega long factory plan", "Plan 12", "asdasd"];
+  const panel = `
+    <aside class="panel">
+      <div class="panel-head"><h2>Plans</h2><span class="count">${names.length}</span></div>
+      <div class="panel-list">${names.map((n, i) => `<button class="pr" aria-selected="${i === 1}" style="height:30px"><span class="ic">${eic("plan")}</span><span class="nm">${n}</span></button>`).join("")}</div>
+    </aside>`;
+
+  const coords = `<div class="readout"><span>X <b>772.9</b></span><span>Y <b>188.7</b></span><span>Cell <b>30, 7</b></span></div>`;
+
+  // A: zoom, fit and grid in one floating group; coordinates in a quiet chip.
+  const dock = `
+    <div class="cc chipbg" data-only="dock" style="left:12px;bottom:12px">${coords}</div>
+    <div class="cc dockbar" data-only="dock" style="right:12px;bottom:12px">
+      <button class="ibtn" title="Zoom out (Ctrl -)">${eic("minus")}</button>
+      <button class="zl" title="Reset to 100%">68%</button>
+      <button class="ibtn" title="Zoom in (Ctrl +)">${eic("plus")}</button>
+      <span class="vsep"></span>
+      <button class="ibtn" title="Fit to content (Ctrl 0)">${eic("fit")}</button>
+    </div>`;
+
+  // B: a flat status bar docked to the canvas bottom, like a desktop tool.
+  const bar = `
+    <div class="statusbar" data-only="bar">
+      ${coords}
+      <span class="sp"></span>
+      <button class="ibtn" title="Fit to content (Ctrl 0)">${eic("fit")}</button>
+      <button class="ibtn" title="Zoom out">${eic("minus")}</button>
+      <input class="range" type="range" min="10" max="400" value="68" aria-label="Zoom">
+      <button class="ibtn" title="Zoom in">${eic("plus")}</button>
+      <button class="zl" title="Reset to 100%">68%</button>
+    </div>`;
+
+  // C: vertical strip on the right edge, coordinates as plain text.
+  const strip = `
+    <div class="cc readout" data-only="strip" style="left:14px;bottom:10px">
+      <span>X <b>772.9</b></span><span>Y <b>188.7</b></span><span>Cell <b>30, 7</b></span>
+    </div>
+    <div class="cc strip" data-only="strip" style="right:12px;top:50%;transform:translateY(-50%)">
+      <button class="ibtn" title="Zoom in">${eic("plus")}</button>
+      <button class="zl" title="Reset to 100%">68%</button>
+      <button class="ibtn" title="Zoom out">${eic("minus")}</button>
+      <span class="hs"></span>
+      <button class="ibtn" title="Fit to content (Ctrl 0)">${eic("fit")}</button>
+      <button class="ibtn" title="Show grid">${eic("grid")}</button>
+    </div>`;
+
+  Editor.mount(document.getElementById("win"), shell({ active: "plans", panel, canvas: graph("A") + dock + bar + strip }));
+</script>
+</body>
+</html>
