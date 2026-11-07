@@ -33,6 +33,7 @@ public partial class WorkspaceView : UserControl {
 
     public event Action<bool, bool>? SaveStateChanged;
     public event Action<WorkspaceHeaderState>? HeaderStateChanged;
+    public event Action<bool>? GridVisibilityChanged;
 
     public WorkspaceView() {
         InitializeComponent();
@@ -150,6 +151,11 @@ public partial class WorkspaceView : UserControl {
         _planEditor?.SetGridVisible(value);
     }
 
+    private void OnGridToggleRequested() {
+        SetGridVisible(!_isGridVisible);
+        GridVisibilityChanged?.Invoke(_isGridVisible);
+    }
+
     public void SetSnapToGrid(bool value) {
         _isSnapToGrid = value;
         _planEditor?.SetSnapToGrid(value);
@@ -239,6 +245,7 @@ public partial class WorkspaceView : UserControl {
         _planEditor = editor;
         editor.ContentChanged += OnContentChanged;
         editor.ViewportChanged += OnViewportChanged;
+        editor.GridToggleRequested += OnGridToggleRequested;
         editor.SetGridVisible(_isGridVisible);
         editor.SetSnapToGrid(_isSnapToGrid);
         editor.ShowPosition(_showPosition);
@@ -256,6 +263,7 @@ public partial class WorkspaceView : UserControl {
 
         editor.ContentChanged -= OnContentChanged;
         editor.ViewportChanged -= OnViewportChanged;
+        editor.GridToggleRequested -= OnGridToggleRequested;
         EditorHost.Content = null;
         editor.Dispose();
         _planEditor = null;

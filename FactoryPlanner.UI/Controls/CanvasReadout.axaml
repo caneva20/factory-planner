@@ -1,0 +1,21 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="FactoryPlanner.UI.Controls.CanvasReadout"
+    IsHitTestVisible="False">
+    <StackPanel Margin="14,0,0,10" Orientation="Horizontal" Spacing="14">
+        <StackPanel.Styles>
+            <Style Selector="TextBlock">
+                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontFamily" Value="Monospace" />
+                <Setter Property="Foreground" Value="{DynamicResource EditorMutedForegroundBrush}" />
+            </Style>
+        </StackPanel.Styles>
+
+        <StackPanel x:Name="PositionItem" Orientation="Horizontal" Spacing="14">
+            <TextBlock x:Name="PositionXText" MinWidth="60" />
+            <TextBlock x:Name="PositionYText" MinWidth="60" />
+        </StackPanel>
+        <TextBlock x:Name="CellText" MinWidth="60" />
+    </StackPanel>
+</UserControl>

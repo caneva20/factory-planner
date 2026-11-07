@@ -69,6 +69,7 @@ public partial class MainWindow : Window {
         };
 
         MainMenu.ShowGridChanged += WorkspaceScreen.SetGridVisible;
+        WorkspaceScreen.GridVisibilityChanged += MainMenu.SetShowGrid;
         MainMenu.SnapToGridChanged += WorkspaceScreen.SetSnapToGrid;
         MainMenu.ShowPositionChanged += WorkspaceScreen.ShowPosition;
         MainMenu.ShowCellsChanged += WorkspaceScreen.ShowCells;

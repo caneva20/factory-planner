@@ -85,6 +85,7 @@ public partial class WorkspaceSidebar : UserControl {
                 isSelected,
                 state,
                 Workspace.IsPlanMismatched(entry.PlanId),
+                PlanPreview.From(available.Session.Plan),
                 () => SelectPlan(entry.PlanId),
                 () => RenamePlan(entry.PlanId, displayName),
                 () => TrashPlan(entry.PlanId),

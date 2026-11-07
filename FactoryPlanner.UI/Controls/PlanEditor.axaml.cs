@@ -19,6 +19,7 @@ namespace FactoryPlanner.UI.Controls;
 
 public partial class PlanEditor : UserControl, IDisposable {
     private const double GroupPadding = GridSpacing;
+    private const double FitPadding = 64;
     private const double GroupHeaderHeight = GridSpacing;
 
     // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
@@ -47,6 +48,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     public event Action? ContentChanged;
     public event Action<double, double, double>? ViewportChanged;
+    public event Action? GridToggleRequested;
 
     public PlanEditor(PlanSession planSession, SettingsService settingsService) {
         _planSession = planSession;
@@ -60,17 +62,19 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         InitializeComponent();
 
-        EditorStatusBar.ZoomOutRequested += NodeViewport.ZoomOut;
-        EditorStatusBar.ResetZoomRequested += NodeViewport.ResetZoom;
-        EditorStatusBar.ZoomInRequested += NodeViewport.ZoomIn;
-        NodeViewport.ZoomChanged += EditorStatusBar.UpdateZoom;
+        ZoomStrip.ZoomOutRequested += NodeViewport.ZoomOut;
+        ZoomStrip.ResetZoomRequested += NodeViewport.ResetZoom;
+        ZoomStrip.ZoomInRequested += NodeViewport.ZoomIn;
+        ZoomStrip.FitRequested += FitToContent;
+        ZoomStrip.GridToggleRequested += () => GridToggleRequested?.Invoke();
+        NodeViewport.ZoomChanged += ZoomStrip.UpdateZoom;
         NodeViewport.ViewportChanged += (pan, zoom) => ViewportChanged?.Invoke(pan.X, pan.Y, zoom);
         NodeViewport.SetViewport(
             planSession.Viewport.PanX,
             planSession.Viewport.PanY,
             planSession.Viewport.Zoom
         );
-        EditorStatusBar.UpdateZoom(NodeViewport.Zoom);
+        ZoomStrip.UpdateZoom(NodeViewport.Zoom);
 
         _connectionStyle = settingsService.ConnectionStyle;
         _selectionService.SelectionChanged += UpdateSelection;
@@ -115,13 +119,28 @@ public partial class PlanEditor : UserControl, IDisposable {
         _nodeConnectionService.OnConnectionRemoved += OnConnectionRemoved;
     }
 
-    public void SetGridVisible(bool value) => NodeViewport.IsGridVisible = value;
+    public void SetGridVisible(bool value) {
+        NodeViewport.IsGridVisible = value;
+        ZoomStrip.ShowGrid(value);
+    }
+
+    public void FitToContent() {
+        if (_nodeViews.Count == 0) {
+            return;
+        }
+
+        var bounds = _nodeViews.Keys
+            .Select(node => new Rect(node.Position.X, node.Position.Y, NodeView.GetNodeSize(node).Width, NodeView.GetNodeSize(node).Height))
+            .Aggregate((union, rect) => union.Union(rect));
+
+        NodeViewport.FitTo(bounds, FitPadding);
+    }
 
     public void SetSnapToGrid(bool value) => _snapToGrid = value;
 
-    public void ShowPosition(bool value) => EditorStatusBar.ShowPosition(value);
+    public void ShowPosition(bool value) => Readout.ShowPosition(value);
 
-    public void ShowCells(bool value) => EditorStatusBar.ShowCells(value);
+    public void ShowCells(bool value) => Readout.ShowCells(value);
 
     public void SetConnectionStyle(ConnectionStyle style) {
         _connectionStyle = style;
@@ -436,6 +455,11 @@ public partial class PlanEditor : UserControl, IDisposable {
             CreateGroupFromSelection();
             e.Handled = true;
         }
+
+        if ((e.Key is Key.D0 or Key.NumPad0) && e.KeyModifiers == KeyModifiers.Control) {
+            FitToContent();
+            e.Handled = true;
+        }
     }
 
     private bool RemoveNodes(IEnumerable<Node> nodes) {
@@ -718,7 +742,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     protected override void OnPointerMoved(PointerEventArgs e) {
         var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
-        EditorStatusBar.UpdatePosition(pointerPosition.X, pointerPosition.Y);
+        Readout.UpdatePosition(pointerPosition.X, pointerPosition.Y);
 
         if (_isSelecting) {
             UpdateDragSelection(pointerPosition);

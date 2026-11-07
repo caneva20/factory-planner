@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Avalonia.Headless.XUnit;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
@@ -50,6 +52,36 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             Assert.False(sidebarViewModel.IsActivityPanelVisible);
         } finally {
             view.UnloadWorkspace();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ZoomStripFitsContentAndTogglesTheGrid() {
+        var plan = CreatePlan("Wide", FactoryGame);
+        plan.Nodes.Add(new Node("Left", new Position(0, 0)));
+        plan.Nodes.Add(new Node("Right", new Position(5000, 0)));
+        var view = CreateView(CreateSession([plan]));
+        var window = new Window { Width = 1100, Height = 720, Content = view };
+
+        try {
+            window.Show();
+            var strip = view.GetVisualDescendants().OfType<CanvasZoomStrip>().Single();
+            var zoomLabel = strip.FindControl<Button>("ZoomLevelButton")!;
+            var gridToggles = new List<bool>();
+            view.GridVisibilityChanged += gridToggles.Add;
+
+            strip.GetVisualDescendants().OfType<IconButton>()
+                .Single(button => button.Label.StartsWith("Fit"))
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            strip.GetVisualDescendants().OfType<IconButton>()
+                .Single(button => button.Label == "Show grid")
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+            Assert.NotEqual("100%", zoomLabel.Content);
+            Assert.Equal([false], gridToggles);
+        } finally {
+            view.UnloadWorkspace();
+            window.Close();
         }
     }
 

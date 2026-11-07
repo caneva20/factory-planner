@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using FactoryPlanner.Sessions;
-using System;
 
 namespace FactoryPlanner.UI.Controls;
 
@@ -37,20 +36,13 @@ public partial class PlanStatusIndicator : UserControl {
     }
 
     private void UpdateStatePresentation() {
-        PseudoClasses.Set(":saved", State == PlanSessionState.Saved);
-        PseudoClasses.Set(":dirty", State == PlanSessionState.Dirty);
-        PseudoClasses.Set(":draft", State == PlanSessionState.Draft);
+        SetMarker(DirtyDot, State == PlanSessionState.Dirty, "Unsaved changes");
+        SetMarker(DraftRing, State == PlanSessionState.Draft, "Not saved yet");
+    }
 
-        StateDot.IsVisible = State.HasValue;
-        var label = State switch {
-            PlanSessionState.Saved => "Saved",
-            PlanSessionState.Dirty => "Dirty",
-            PlanSessionState.Draft => "Draft",
-            null => string.Empty,
-            _ => throw new ArgumentOutOfRangeException(nameof(State), State, null)
-        };
-
-        AutomationProperties.SetName(StateDot, label);
-        ToolTip.SetTip(StateDot, label);
+    private static void SetMarker(Control marker, bool isVisible, string label) {
+        marker.IsVisible = isVisible;
+        AutomationProperties.SetName(marker, label);
+        ToolTip.SetTip(marker, label);
     }
 }

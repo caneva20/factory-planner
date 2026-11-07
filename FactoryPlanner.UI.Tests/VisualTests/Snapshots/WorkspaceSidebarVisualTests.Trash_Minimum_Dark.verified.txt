@@ -299,7 +299,7 @@
                                         Type: TextBlock,
                                         FontSize: 11.0,
                                         FontWeight: DemiBold,
-                                        Text: New Plan,
+                                        Text: New plan,
                                         VerticalAlignment: Center
                                       }
                                     ]
@@ -346,6 +346,19 @@
                                     IsSelected: false,
                                     State: Saved,
                                     IsMismatch: false,
+                                    Preview: {
+                                      Nodes: [
+                                        {},
+                                        {
+                                          X: 120.0,
+                                          Y: 40.0
+                                        },
+                                        {
+                                          X: 240.0
+                                        }
+                                      ]
+                                    },
+                                    Detail: 3 nodes,
                                     IsAvailable: true,
                                     IsUnavailable: false,
                                     SelectCommand: {
@@ -384,6 +397,16 @@
                                     IsSelected: false,
                                     State: Dirty,
                                     IsMismatch: false,
+                                    Preview: {
+                                      Nodes: [
+                                        {},
+                                        {
+                                          X: 100.0,
+                                          Y: 80.0
+                                        }
+                                      ]
+                                    },
+                                    Detail: 2 nodes,
                                     IsAvailable: true,
                                     IsUnavailable: false,
                                     SelectCommand: {
@@ -422,6 +445,8 @@
                                     IsSelected: false,
                                     State: Saved,
                                     IsMismatch: true,
+                                    Preview: {},
+                                    Detail: Version differs,
                                     IsAvailable: true,
                                     IsUnavailable: false,
                                     SelectCommand: {
@@ -460,6 +485,7 @@
                                     IsSelected: false,
                                     IsMismatch: false,
                                     UnavailableReason: The plan file is missing.,
+                                    Detail: No nodes,
                                     IsAvailable: false,
                                     IsUnavailable: true,
                                     SelectCommand: {
@@ -498,6 +524,8 @@
                                     IsSelected: true,
                                     State: Draft,
                                     IsMismatch: false,
+                                    Preview: {},
+                                    Detail: No nodes,
                                     IsAvailable: true,
                                     IsUnavailable: false,
                                     SelectCommand: {
@@ -1034,6 +1062,19 @@
                 IsSelected: false,
                 State: Saved,
                 IsMismatch: false,
+                Preview: {
+                  Nodes: [
+                    {},
+                    {
+                      X: 120.0,
+                      Y: 40.0
+                    },
+                    {
+                      X: 240.0
+                    }
+                  ]
+                },
+                Detail: 3 nodes,
                 IsAvailable: true,
                 IsUnavailable: false,
                 SelectCommand: {
@@ -1072,6 +1113,16 @@
                 IsSelected: false,
                 State: Dirty,
                 IsMismatch: false,
+                Preview: {
+                  Nodes: [
+                    {},
+                    {
+                      X: 100.0,
+                      Y: 80.0
+                    }
+                  ]
+                },
+                Detail: 2 nodes,
                 IsAvailable: true,
                 IsUnavailable: false,
                 SelectCommand: {
@@ -1110,6 +1161,8 @@
                 IsSelected: false,
                 State: Saved,
                 IsMismatch: true,
+                Preview: {},
+                Detail: Version differs,
                 IsAvailable: true,
                 IsUnavailable: false,
                 SelectCommand: {
@@ -1148,6 +1201,7 @@
                 IsSelected: false,
                 IsMismatch: false,
                 UnavailableReason: The plan file is missing.,
+                Detail: No nodes,
                 IsAvailable: false,
                 IsUnavailable: true,
                 SelectCommand: {
@@ -1186,6 +1240,8 @@
                 IsSelected: true,
                 State: Draft,
                 IsMismatch: false,
+                Preview: {},
+                Detail: No nodes,
                 IsAvailable: true,
                 IsUnavailable: false,
                 SelectCommand: {
@@ -1356,100 +1412,140 @@
                           Name: NodeViewport
                         },
                         {
-                          Type: EditorStatusBar,
+                          Type: CanvasReadout,
                           Content: {
-                            Type: Grid,
-                            Margin: 12,12,12,4,
+                            Type: StackPanel,
+                            Spacing: 14.0,
+                            Orientation: Horizontal,
+                            Margin: 14,0,0,10,
                             Children: [
                               {
                                 Type: StackPanel,
-                                Spacing: 10.0,
+                                Spacing: 14.0,
                                 Orientation: Horizontal,
-                                Name: StatusItems,
+                                IsVisible: true,
+                                Name: PositionItem,
                                 Children: [
                                   {
-                                    Type: Grid,
-                                    IsVisible: true,
-                                    Name: PositionItem,
-                                    Children: [
-                                      {
-                                        Type: TextBlock,
-                                        Text: Pos
-                                      },
-                                      {
-                                        Type: TextBlock,
-                                        Name: PositionXText
-                                      },
-                                      {
-                                        Type: TextBlock,
-                                        Text: /,
-                                        Margin: 3,0,3,0
-                                      },
-                                      {
-                                        Type: TextBlock,
-                                        Name: PositionYText
-                                      }
-                                    ]
+                                    Type: TextBlock,
+                                    Text: X 0,
+                                    MinWidth: 60.0,
+                                    Name: PositionXText
                                   },
                                   {
-                                    Type: Grid,
-                                    IsVisible: true,
-                                    Name: CellItem,
-                                    Children: [
-                                      {
-                                        Type: TextBlock,
-                                        Text: Cell
-                                      },
-                                      {
-                                        Type: TextBlock,
-                                        Name: CellXText
-                                      },
-                                      {
-                                        Type: TextBlock,
-                                        Text: /,
-                                        Margin: 3,0,3,0
-                                      },
-                                      {
-                                        Type: TextBlock,
-                                        Name: CellYText
-                                      }
-                                    ]
+                                    Type: TextBlock,
+                                    Text: Y 0,
+                                    MinWidth: 60.0,
+                                    Name: PositionYText
                                   }
                                 ]
                               },
                               {
-                                Type: StackPanel,
-                                Spacing: 2.0,
-                                Orientation: Horizontal,
-                                Children: [
-                                  {
-                                    Type: IconButton,
-                                    Content: −,
-                                    FontSize: 18.0,
-                                    IsEnabled: true,
-                                    Width: 32.0,
-                                    Name: ZoomOutButton
-                                  },
-                                  {
-                                    Type: Button,
-                                    Content: 100%,
-                                    Width: 56.0,
-                                    Name: ZoomLevelButton
-                                  },
-                                  {
-                                    Type: IconButton,
-                                    Content: +,
-                                    FontSize: 18.0,
-                                    IsEnabled: true,
-                                    Width: 32.0,
-                                    Name: ZoomInButton
-                                  }
-                                ]
+                                Type: TextBlock,
+                                Text: Cell 0, 0,
+                                MinWidth: 60.0,
+                                IsVisible: true,
+                                Name: CellText
                               }
                             ]
                           },
+                          IsHitTestVisible: false,
+                          HorizontalAlignment: Left,
                           VerticalAlignment: Bottom,
-                          Name: EditorStatusBar
+                          Name: Readout
+                        },
+                        {
+                          Type: CanvasZoomStrip,
+                          Content: {
+                            Type: Border,
+                            Background: {
+                              Type: SolidColorBrush,
+                              Color: {
+                                A: 255,
+                                R: 32,
+                                G: 33,
+                                B: 37
+                              }
+                            },
+                            BorderBrush: {
+                              Type: SolidColorBrush,
+                              Color: {
+                                A: 255,
+                                R: 50,
+                                G: 52,
+                                B: 58
+                              }
+                            },
+                            BorderThickness: 1,
+                            CornerRadius: 6,6,6,6,
+                            Child: {
+                              Type: StackPanel,
+                              Children: [
+                                {
+                                  Type: IconButton,
+                                  Content: {
+                                    Type: AppIcon,
+                                    Data: {
+                                      Type: StreamGeometry
+                                    },
+                                    Width: 14.0,
+                                    Height: 14.0
+                                  },
+                                  IsEnabled: true,
+                                  Name: ZoomInButton
+                                },
+                                {
+                                  Type: Button,
+                                  Content: 100%,
+                                  Name: ZoomLevelButton
+                                },
+                                {
+                                  Type: IconButton,
+                                  Content: {
+                                    Type: AppIcon,
+                                    Data: {
+                                      Type: StreamGeometry
+                                    },
+                                    Width: 14.0,
+                                    Height: 14.0
+                                  },
+                                  IsEnabled: true,
+                                  Name: ZoomOutButton
+                                },
+                                {
+                                  Type: Border
+                                },
+                                {
+                                  Type: IconButton,
+                                  Content: {
+                                    Type: AppIcon,
+                                    Data: {
+                                      Type: StreamGeometry
+                                    },
+                                    Width: 14.0,
+                                    Height: 14.0
+                                  }
+                                },
+                                {
+                                  Type: IconButton,
+                                  Content: {
+                                    Type: AppIcon,
+                                    Data: {
+                                      Type: StreamGeometry
+                                    },
+                                    Width: 14.0,
+                                    Height: 14.0
+                                  },
+                                  Name: GridButton
+                                }
+                              ]
+                            },
+                            ClipToBounds: true
+                          },
+                          Margin: 0,0,12,0,
+                          HorizontalAlignment: Right,
+                          VerticalAlignment: Center,
+                          Name: ZoomStrip
                         }
                       ]
                     },

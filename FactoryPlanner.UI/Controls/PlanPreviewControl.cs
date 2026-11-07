@@ -8,8 +8,10 @@ using System.Linq;
 namespace FactoryPlanner.UI.Controls;
 
 internal sealed class PlanPreviewControl : Control {
-    private const double NodeWidth = 56;
-    private const double NodeHeight = 28;
+    private const double FullNodeWidth = 56;
+    private const double FullNodeHeight = 28;
+    private const double CompactNodeWidth = 14;
+    private const double CompactNodeHeight = 8;
     private const double PortRadius = 3.5;
     private const double GridSpacing = 14;
     private const double Zoom = 1.1;
@@ -32,9 +34,13 @@ internal sealed class PlanPreviewControl : Control {
     public static readonly StyledProperty<IBrush> LabelBrushProperty =
         AvaloniaProperty.Register<PlanPreviewControl, IBrush>(nameof(LabelBrush), Brushes.Transparent);
 
+    public static readonly StyledProperty<bool> IsCompactProperty =
+        AvaloniaProperty.Register<PlanPreviewControl, bool>(nameof(IsCompact));
+
     static PlanPreviewControl() {
         AffectsRender<PlanPreviewControl>(
             PreviewProperty,
+            IsCompactProperty,
             NodeBrushProperty,
             NodeBorderBrushProperty,
             WireBrushProperty,
@@ -51,6 +57,11 @@ internal sealed class PlanPreviewControl : Control {
     public PlanPreview? Preview {
         get => GetValue(PreviewProperty);
         set => SetValue(PreviewProperty, value);
+    }
+
+    public bool IsCompact {
+        get => GetValue(IsCompactProperty);
+        set => SetValue(IsCompactProperty, value);
     }
 
     public IBrush NodeBrush {
@@ -81,9 +92,11 @@ internal sealed class PlanPreviewControl : Control {
     public override void Render(DrawingContext context) {
         base.Render(context);
 
-        for (var x = GridSpacing / 2; x < Bounds.Width; x += GridSpacing) {
-            for (var y = GridSpacing / 2; y < Bounds.Height; y += GridSpacing) {
-                context.DrawRectangle(GridBrush, null, new Rect(x, y, 1.2, 1.2));
+        if (!IsCompact) {
+            for (var x = GridSpacing / 2; x < Bounds.Width; x += GridSpacing) {
+                for (var y = GridSpacing / 2; y < Bounds.Height; y += GridSpacing) {
+                    context.DrawRectangle(GridBrush, null, new Rect(x, y, 1.2, 1.2));
+                }
             }
         }
 
@@ -91,24 +104,26 @@ internal sealed class PlanPreviewControl : Control {
             return;
         }
 
+        var nodeWidth = IsCompact ? CompactNodeWidth : FullNodeWidth;
+        var nodeHeight = IsCompact ? CompactNodeHeight : FullNodeHeight;
         var minX = preview.Nodes.Min(node => node.X);
         var minY = preview.Nodes.Min(node => node.Y);
         var spanX = Math.Max(1, preview.Nodes.Max(node => node.X) - minX);
         var spanY = Math.Max(1, preview.Nodes.Max(node => node.Y) - minY);
-        var availableWidth = Math.Max(1, Bounds.Width - NodeWidth);
-        var availableHeight = Math.Max(1, Bounds.Height - NodeHeight);
-        var scale = Math.Min(availableWidth / spanX, availableHeight / spanY) * Zoom;
-        var offsetX = (Bounds.Width - NodeWidth - spanX * scale) / 2;
-        var offsetY = (Bounds.Height - NodeHeight - spanY * scale) / 2;
+        var availableWidth = Math.Max(1, Bounds.Width - nodeWidth);
+        var availableHeight = Math.Max(1, Bounds.Height - nodeHeight);
+        var scale = Math.Min(availableWidth / spanX, availableHeight / spanY) * (IsCompact ? 1 : Zoom);
+        var offsetX = (Bounds.Width - nodeWidth - spanX * scale) / 2;
+        var offsetY = (Bounds.Height - nodeHeight - spanY * scale) / 2;
 
         Rect NodeRect(PreviewNode node) => new(
             offsetX + (node.X - minX) * scale,
             offsetY + (node.Y - minY) * scale,
-            NodeWidth,
-            NodeHeight
+            nodeWidth,
+            nodeHeight
         );
 
-        var wirePen = new Pen(WireBrush, 1.6);
+        var wirePen = new Pen(WireBrush, IsCompact ? 1 : 1.6);
 
         foreach (var connection in preview.Connections) {
             var from = NodeRect(preview.Nodes[connection.OutputNodeIndex]);
@@ -131,11 +146,17 @@ internal sealed class PlanPreviewControl : Control {
             context.DrawGeometry(null, wirePen, geometry);
         }
 
-        var nodePen = new Pen(NodeBorderBrush, 1.5);
+        var nodePen = new Pen(NodeBorderBrush, IsCompact ? 1 : 1.5);
 
         foreach (var node in preview.Nodes) {
             var rect = NodeRect(node);
-            context.DrawRectangle(NodeBrush, nodePen, rect, 5, 5);
+            var radius = IsCompact ? 2 : 5;
+            context.DrawRectangle(NodeBrush, nodePen, rect, radius, radius);
+
+            if (IsCompact) {
+                continue;
+            }
+
             context.DrawRectangle(LabelBrush, null, new Rect(rect.X + 10, rect.Y + 8, rect.Width * 0.5, 4), 2, 2);
             context.DrawRectangle(WireBrush, null, new Rect(rect.X + 10, rect.Y + 16, rect.Width * 0.35, 4), 2, 2);
             context.DrawEllipse(NodeBorderBrush, null, new Point(rect.Left, rect.Center.Y), PortRadius, PortRadius);

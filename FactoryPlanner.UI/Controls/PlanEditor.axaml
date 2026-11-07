@@ -23,6 +23,12 @@
             </Canvas>
         </controls:GridCanvas>
 
-        <controls:EditorStatusBar x:Name="EditorStatusBar" VerticalAlignment="Bottom" />
+        <controls:CanvasReadout x:Name="Readout"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Bottom" />
+        <controls:CanvasZoomStrip x:Name="ZoomStrip"
+                                  Margin="0,0,12,0"
+                                  HorizontalAlignment="Right"
+                                  VerticalAlignment="Center" />
     </Grid>
 </UserControl>

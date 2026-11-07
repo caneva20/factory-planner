@@ -94,6 +94,9 @@ public sealed class WorkspaceSidebarVisualTests {
         var mismatched = CreatePlan("40000000-0000-0000-0000-000000000000", "Variant mismatch", MismatchedGame);
         var missing = CreatePlan("50000000-0000-0000-0000-000000000000", "Missing plan", FactoryGame);
 
+        AddNodes(saved, (0, 0), (120, 40), (240, 0));
+        AddNodes(dirty, (0, 0), (100, 80));
+
         workspace.AddPlan(saved);
         workspace.AddPlan(dirty);
         workspace.AddPlan(mismatched);
@@ -132,6 +135,12 @@ public sealed class WorkspaceSidebarVisualTests {
 
     private static Plan CreatePlan(string id, string name, GameReference game) =>
         new(Guid.Parse(id), name, game);
+
+    private static void AddNodes(Plan plan, params (double X, double Y)[] positions) {
+        foreach (var (x, y) in positions) {
+            plan.Nodes.Add(new Node("Node", new Position(x, y)));
+        }
+    }
 
     private static void ResetDirectory(string path) {
         DeleteDirectory(path);

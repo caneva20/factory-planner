@@ -180,9 +180,9 @@ Use the focused row control with its matching item view model:
 
 | Control | Data context | Purpose |
 | --- | --- | --- |
-| `PlanPreviewControl` | `PlanPreview` | Read-only, text-free node and wire thumbnail used in the Home Continue block |
+| `PlanPreviewControl` | `PlanPreview` | Read-only, text-free node and wire thumbnail used in the Home Continue block and, with `IsCompact`, in Plans panel rows |
 | `RecentFactoryRow` | `RecentFactoryItemViewModel` | Two-line recent factory row with hover actions; unavailable factories show their reason and Forget |
-| `PlanSidebarRow` | `PlanSidebarItemViewModel` | Plan selection, status, context actions, and load errors |
+| `PlanSidebarRow` | `PlanSidebarItemViewModel` | Thumbnail row with name, node count, status glyph, context actions, and load errors |
 | `TrashSidebarRow` | `TrashSidebarItemViewModel` | Restorable and unavailable trash entries |
 
 Declare `xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"` on the host before using compiled row templates.
@@ -216,9 +216,9 @@ Do not replace these controls with generic application primitives:
 | Control or pattern | Reason |
 | --- | --- |
 | `NodeView`, `NodePortView`, `GroupView`, `ConnectionPathView` | Editor domain presentation and direct manipulation |
-| `GridCanvas`, editor readouts, and zoom controls | Editor rendering and interaction behavior |
+| `GridCanvas`, `CanvasReadout`, and `CanvasZoomStrip` | Editor rendering, coordinate readout, and the right-edge zoom, fit and grid strip |
 | `WindowTitleBar` | Custom window chrome, breadcrumbs, and the application menu |
-| `PlanStatusIndicator` | Plan lifecycle and mismatch semantics |
+| `PlanStatusIndicator` | Unsaved dot, draft dashed ring, and version-mismatch triangle, each with a tooltip; saved plans show nothing |
 | Native `MenuItem` | Platform menu behavior |
 | Structural card, row, caption, and toggle buttons | Their containing surface owns interaction and state |
 

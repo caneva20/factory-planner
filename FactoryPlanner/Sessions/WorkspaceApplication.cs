@@ -60,25 +60,11 @@ public sealed class WorkspaceApplication {
 
             return new FactoryPreview(
                 plans.Select(plan => plan.Name).ToArray(),
-                selected == null ? null : CreatePlanPreview(selected)
+                selected == null ? null : PlanPreview.From(selected)
             );
         } catch (Exception exception) when (exception is FileNotFoundException || IsInspectionFailure(exception)) {
             return FactoryPreview.Empty;
         }
-    }
-
-    private static PlanPreview CreatePlanPreview(Plan plan) {
-        var indexes = plan.Nodes
-            .Select((node, index) => (node, index))
-            .ToDictionary(entry => entry.node, entry => entry.index);
-
-        return new PlanPreview(
-            plan.Nodes.Select(node => new PreviewNode(node.Position.X, node.Position.Y)).ToArray(),
-            plan.Connections
-                .Where(connection => indexes.ContainsKey(connection.OutputNode) && indexes.ContainsKey(connection.InputNode))
-                .Select(connection => new PreviewConnection(indexes[connection.OutputNode], indexes[connection.InputNode]))
-                .ToArray()
-        );
     }
 
     public WorkspaceSession CreateFactory(string path, string name, GameReference game) {
