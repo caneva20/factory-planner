@@ -334,8 +334,7 @@
                                 ]
                               },
                               Margin: 14,16,14,16,
-                              IsVisible: false,
-                              Name: EmptyPlansText
+                              IsVisible: false
                             },
                             {
                               Type: ScrollViewer,
@@ -591,8 +590,7 @@
                                 ]
                               },
                               Margin: 14,16,14,16,
-                              IsVisible: false,
-                              Name: EmptyTrashText
+                              IsVisible: false
                             },
                             {
                               Type: ScrollViewer,
@@ -799,8 +797,7 @@
                                 IsCancellationRequested: false,
                                 IsRunning: false
                               }
-                            },
-                            Name: FactorySettingsSummary
+                            }
                           }
                         ]
                       },
@@ -850,146 +847,149 @@
                                 }
                               ]
                             },
-                            IsVisible: false,
-                            Name: EmptyPlanSettingsText
+                            IsVisible: false
                           },
                           {
-                            Type: WorkspaceMetadataSummary,
-                            Content: {
-                              Type: StackPanel,
-                              Spacing: 10.0,
-                              Children: [
-                                {
-                                  Type: MetadataField,
-                                  Content: {
-                                    Type: StackPanel,
-                                    Spacing: 10.0,
-                                    Children: [
-                                      {
-                                        Type: AppText,
-                                        Text: NAME
+                            Type: Panel,
+                            IsVisible: true,
+                            Children: [
+                              {
+                                Type: WorkspaceMetadataSummary,
+                                Content: {
+                                  Type: StackPanel,
+                                  Spacing: 10.0,
+                                  Children: [
+                                    {
+                                      Type: MetadataField,
+                                      Content: {
+                                        Type: StackPanel,
+                                        Spacing: 10.0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: NAME
+                                          },
+                                          {
+                                            Type: AppText,
+                                            Text: Unsaved draft,
+                                            TextWrapping: Wrap,
+                                            __AvaloniaReserved::Classes::primary: true
+                                          }
+                                        ]
                                       },
-                                      {
-                                        Type: AppText,
-                                        Text: Unsaved draft,
-                                        TextWrapping: Wrap,
-                                        __AvaloniaReserved::Classes::primary: true
-                                      }
-                                    ]
-                                  },
-                                  Name: Root
+                                      Name: Root
+                                    },
+                                    {
+                                      Type: AppButton,
+                                      Command: {
+                                        CanBeCanceled: false,
+                                        IsCancellationRequested: false,
+                                        IsRunning: false
+                                      },
+                                      Content: Rename Plan,
+                                      HorizontalAlignment: Left
+                                    },
+                                    {
+                                      Type: Border,
+                                      Background: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 215,
+                                          G: 220,
+                                          B: 228
+                                        }
+                                      },
+                                      Height: 1.0,
+                                      Margin: 0,5,0,5
+                                    },
+                                    {
+                                      Type: MetadataField,
+                                      Content: {
+                                        Type: StackPanel,
+                                        Spacing: 10.0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: GAME
+                                          },
+                                          {
+                                            Type: AppText,
+                                            Text: Sample Game,
+                                            TextWrapping: Wrap,
+                                            __AvaloniaReserved::Classes::primary: false
+                                          }
+                                        ]
+                                      },
+                                      Name: Root
+                                    },
+                                    {
+                                      Type: MetadataField,
+                                      Content: {
+                                        Type: StackPanel,
+                                        Spacing: 10.0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: VERSION
+                                          },
+                                          {
+                                            Type: AppText,
+                                            Text: 1.0,
+                                            TextWrapping: Wrap,
+                                            __AvaloniaReserved::Classes::primary: false
+                                          }
+                                        ]
+                                      },
+                                      Name: Root
+                                    },
+                                    {
+                                      Type: MetadataField,
+                                      Content: {
+                                        Type: StackPanel,
+                                        Spacing: 10.0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: VARIANT
+                                          },
+                                          {
+                                            Type: AppText,
+                                            Text: Standard,
+                                            TextWrapping: Wrap,
+                                            __AvaloniaReserved::Classes::primary: false
+                                          }
+                                        ]
+                                      },
+                                      Name: Root
+                                    },
+                                    {
+                                      Type: InlineNotice,
+                                      Content: {
+                                        Type: Border,
+                                        Child: {
+                                          Type: TextBlock
+                                        }
+                                      },
+                                      IsVisible: false
+                                    }
+                                  ]
                                 },
-                                {
-                                  Type: AppButton,
-                                  Command: {
+                                DataContext: {
+                                  DisplayName: Unsaved draft,
+                                  GameName: Sample Game,
+                                  VersionName: 1.0,
+                                  VariantName: Standard,
+                                  ShowMismatch: false,
+                                  RenameLabel: Rename Plan,
+                                  RenameCommand: {
                                     CanBeCanceled: false,
                                     IsCancellationRequested: false,
                                     IsRunning: false
-                                  },
-                                  Content: Rename Plan,
-                                  HorizontalAlignment: Left
-                                },
-                                {
-                                  Type: Border,
-                                  Background: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 215,
-                                      G: 220,
-                                      B: 228
-                                    }
-                                  },
-                                  Height: 1.0,
-                                  Margin: 0,5,0,5
-                                },
-                                {
-                                  Type: MetadataField,
-                                  Content: {
-                                    Type: StackPanel,
-                                    Spacing: 10.0,
-                                    Children: [
-                                      {
-                                        Type: AppText,
-                                        Text: GAME
-                                      },
-                                      {
-                                        Type: AppText,
-                                        Text: Sample Game,
-                                        TextWrapping: Wrap,
-                                        __AvaloniaReserved::Classes::primary: false
-                                      }
-                                    ]
-                                  },
-                                  Name: Root
-                                },
-                                {
-                                  Type: MetadataField,
-                                  Content: {
-                                    Type: StackPanel,
-                                    Spacing: 10.0,
-                                    Children: [
-                                      {
-                                        Type: AppText,
-                                        Text: VERSION
-                                      },
-                                      {
-                                        Type: AppText,
-                                        Text: 1.0,
-                                        TextWrapping: Wrap,
-                                        __AvaloniaReserved::Classes::primary: false
-                                      }
-                                    ]
-                                  },
-                                  Name: Root
-                                },
-                                {
-                                  Type: MetadataField,
-                                  Content: {
-                                    Type: StackPanel,
-                                    Spacing: 10.0,
-                                    Children: [
-                                      {
-                                        Type: AppText,
-                                        Text: VARIANT
-                                      },
-                                      {
-                                        Type: AppText,
-                                        Text: Standard,
-                                        TextWrapping: Wrap,
-                                        __AvaloniaReserved::Classes::primary: false
-                                      }
-                                    ]
-                                  },
-                                  Name: Root
-                                },
-                                {
-                                  Type: InlineNotice,
-                                  Content: {
-                                    Type: Border,
-                                    Child: {
-                                      Type: TextBlock
-                                    }
-                                  },
-                                  IsVisible: false
+                                  }
                                 }
-                              ]
-                            },
-                            IsVisible: true,
-                            DataContext: {
-                              DisplayName: Unsaved draft,
-                              GameName: Sample Game,
-                              VersionName: 1.0,
-                              VariantName: Standard,
-                              ShowMismatch: false,
-                              RenameLabel: Rename Plan,
-                              RenameCommand: {
-                                CanBeCanceled: false,
-                                IsCancellationRequested: false,
-                                IsRunning: false
                               }
-                            },
-                            Name: PlanSettingsSummary
+                            ]
                           }
                         ]
                       },
@@ -1003,6 +1003,253 @@
             ]
           },
           DataContext: {
+            FactorySettings: {
+              DisplayName: Assembly Workspace,
+              GameName: Sample Game,
+              VersionName: 1.0,
+              VariantName: Standard,
+              ShowMismatch: false,
+              RenameLabel: Rename Factory,
+              RenameCommand: {
+                CanBeCanceled: false,
+                IsCancellationRequested: false,
+                IsRunning: false
+              }
+            },
+            PlanSettings: {
+              DisplayName: Unsaved draft,
+              GameName: Sample Game,
+              VersionName: 1.0,
+              VariantName: Standard,
+              ShowMismatch: false,
+              RenameLabel: Rename Plan,
+              RenameCommand: {
+                CanBeCanceled: false,
+                IsCancellationRequested: false,
+                IsRunning: false
+              }
+            },
+            Plans: [
+              {
+                DisplayName: Saved plan,
+                IsSelected: false,
+                State: Saved,
+                IsMismatch: false,
+                IsAvailable: true,
+                IsUnavailable: false,
+                SelectCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RenameCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                TrashCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                ExportCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RetryCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RemoveReferenceCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                }
+              },
+              {
+                DisplayName: Dirty plan,
+                IsSelected: false,
+                State: Dirty,
+                IsMismatch: false,
+                IsAvailable: true,
+                IsUnavailable: false,
+                SelectCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RenameCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                TrashCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                ExportCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RetryCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RemoveReferenceCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                }
+              },
+              {
+                DisplayName: Variant mismatch,
+                IsSelected: false,
+                State: Saved,
+                IsMismatch: true,
+                IsAvailable: true,
+                IsUnavailable: false,
+                SelectCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RenameCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                TrashCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                ExportCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RetryCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RemoveReferenceCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                }
+              },
+              {
+                DisplayName: Unavailable 50000000,
+                IsSelected: false,
+                IsMismatch: false,
+                UnavailableReason: The plan file is missing.,
+                IsAvailable: false,
+                IsUnavailable: true,
+                SelectCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RenameCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                TrashCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                ExportCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RetryCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RemoveReferenceCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                }
+              },
+              {
+                DisplayName: Unsaved draft,
+                IsSelected: true,
+                State: Draft,
+                IsMismatch: false,
+                IsAvailable: true,
+                IsUnavailable: false,
+                SelectCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RenameCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                TrashCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                ExportCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RetryCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RemoveReferenceCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                }
+              }
+            ],
+            Trash: [
+              {
+                DisplayName: Restorable plan,
+                RestoreAutomationName: Restore Restorable plan,
+                CanRestore: true,
+                IsUnavailable: false,
+                RestoreCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                }
+              },
+              {
+                DisplayName: Unavailable 70000000,
+                UnavailableReason: Plan file identity '80000000-0000-0000-0000-000000000000' does not match reference '70000000-0000-0000-0000-000000000000'.,
+                RestoreAutomationName: Restore Unavailable 70000000,
+                CanRestore: false,
+                IsUnavailable: true,
+                RestoreCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                }
+              }
+            ],
+            HasSelectedPlan: true,
+            HasNoPlans: false,
+            HasNoTrash: false,
+            HasNoSelectedPlan: false,
             IsActivityPanelVisible: true,
             IsPlansActive: true,
             IsTrashActive: false,

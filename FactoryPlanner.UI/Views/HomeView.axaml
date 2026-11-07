@@ -3,43 +3,17 @@
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
              x:Class="FactoryPlanner.UI.Views.HomeView"
+             x:DataType="viewModels:HomeViewModel"
              Background="{DynamicResource AppBackgroundBrush}">
-    <UserControl.Styles>
-        <Style Selector="Button.home-action">
-            <Setter Property="Height" Value="66" />
-            <Setter Property="Padding" Value="16" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-        </Style>
-        <Style Selector="Button.home-action.secondary:pointerover">
-            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
-        </Style>
-        <Style Selector="Button.home-action.primary /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
-        </Style>
-        <Style Selector="Button.home-action.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
-        </Style>
-        <Style Selector="Button.home-action.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
-        </Style>
-    </UserControl.Styles>
-
     <Grid DragDrop.AllowDrop="True"
           DragDrop.DragOver="OnDragOver"
           DragDrop.Drop="OnDrop">
-        <Grid x:Name="HomeActions"
-              Width="760"
+        <Grid Width="760"
               Margin="32"
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
-              ColumnDefinitions="344,40,1,40,*">
+              ColumnDefinitions="344,40,1,40,*"
+              IsVisible="{Binding IsShowingActions, FallbackValue=True}">
             <StackPanel Spacing="10">
                 <Grid Margin="0,0,0,12" ColumnDefinitions="44,*">
                     <Border Width="44"
@@ -60,26 +34,18 @@
                     </StackPanel>
                 </Grid>
 
-                <Button Classes="home-action primary"
-                        HorizontalAlignment="Stretch"
-                        Background="{DynamicResource AppAccentBrush}"
-                        BorderBrush="{DynamicResource AppAccentBrush}"
-                        Click="OnCreateFactoryClick">
-                    <controls:HomeActionContent Icon="CreateFolder"
-                                                Title="Create Factory"
-                                                Subtitle="Start a fresh workspace"
-                                                Shortcut="Ctrl+N"
-                                                IsPrimary="True" />
-                </Button>
+                <controls:HomeActionButton Icon="CreateFolder"
+                                           Title="Create Factory"
+                                           Subtitle="Start a fresh workspace"
+                                           Shortcut="Ctrl+N"
+                                           IsPrimary="True"
+                                           Command="{Binding BeginCreateFactoryCommand}" />
 
-                <Button Classes="home-action secondary"
-                        HorizontalAlignment="Stretch"
-                        Click="OnOpenFactoryClick">
-                    <controls:HomeActionContent Icon="OpenFolder"
-                                                Title="Open Folder"
-                                                Subtitle="Load an existing factory folder"
-                                                Shortcut="Ctrl+O" />
-                </Button>
+                <controls:HomeActionButton Icon="OpenFolder"
+                                           Title="Open Folder"
+                                           Subtitle="Load an existing factory folder"
+                                           Shortcut="Ctrl+O"
+                                           Command="{Binding BeginOpenFactoryCommand}" />
 
                 <controls:AppText Tone="Muted"
                                   Margin="0,10,0,0"
@@ -100,16 +66,16 @@
                     <controls:SectionHeader Grid.Column="1" Title="Recent Factories" />
                 </Grid>
 
-                <controls:EmptyState x:Name="EmptyRecentsText"
-                                     Classes="compact"
+                <controls:EmptyState Classes="compact"
                                      Margin="8,20,0,0"
-                                     Title="No recent factories" />
+                                     Title="No recent factories"
+                                     IsVisible="{Binding HasNoRecents, FallbackValue=True}" />
 
                 <ScrollViewer MaxHeight="300"
                               HorizontalContentAlignment="Stretch"
                               HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto">
-                    <ItemsControl x:Name="RecentFactoriesList">
+                    <ItemsControl ItemsSource="{Binding Recents}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="viewModels:RecentFactoryItemViewModel">
                                 <controls:RecentFactoryRow />
@@ -120,12 +86,18 @@
             </StackPanel>
         </Grid>
 
-        <ScrollViewer x:Name="CreateFactoryHost"
-                      Margin="24"
+        <ScrollViewer Margin="24"
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalContentAlignment="Center"
                       VerticalContentAlignment="Center"
-                      IsVisible="False" />
+                      IsVisible="{Binding IsCreatingFactory, FallbackValue=False}"
+                      Content="{Binding CreateFactoryForm}">
+            <ScrollViewer.DataTemplates>
+                <DataTemplate x:DataType="viewModels:CreateFactoryViewModel">
+                    <controls:CreateFactoryPanel />
+                </DataTemplate>
+            </ScrollViewer.DataTemplates>
+        </ScrollViewer>
     </Grid>
 </UserControl>

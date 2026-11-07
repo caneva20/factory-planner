@@ -8,7 +8,7 @@ public sealed record PlanImportPreview(
     GameReference Game,
     bool IsMismatched
 ) {
-    public string GameDisplay => $"{Game.GameId} / {Game.VersionId} / {Game.VariantId}";
+    public string GameDisplay => Game.ToDisplayString();
 }
 
 public sealed record FactoryPlanImportPreview(

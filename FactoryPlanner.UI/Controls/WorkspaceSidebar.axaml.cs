@@ -16,8 +16,6 @@ namespace FactoryPlanner.UI.Controls;
 public partial class WorkspaceSidebar : UserControl {
     private WorkspaceSession? _workspace;
     private readonly WorkspaceSidebarViewModel _viewModel;
-    private readonly WorkspaceMetadataSummaryViewModel _factorySettings;
-    private readonly WorkspaceMetadataSummaryViewModel _planSettings;
 
     public event Action? WorkspaceChanged;
 
@@ -25,13 +23,9 @@ public partial class WorkspaceSidebar : UserControl {
 
     public WorkspaceSidebar() {
         TransferInteraction = new WorkspaceTransferInteraction();
-        _viewModel = new WorkspaceSidebarViewModel();
-        _factorySettings = new WorkspaceMetadataSummaryViewModel("Rename Factory", RenameFactory);
-        _planSettings = new WorkspaceMetadataSummaryViewModel("Rename Plan", RenameSelectedPlan);
+        _viewModel = new WorkspaceSidebarViewModel(RenameFactory, RenameSelectedPlan);
         InitializeComponent();
         DataContext = _viewModel;
-        FactorySettingsSummary.DataContext = _factorySettings;
-        PlanSettingsSummary.DataContext = _planSettings;
     }
 
     public void LoadWorkspace(WorkspaceSession workspace) {
@@ -42,8 +36,8 @@ public partial class WorkspaceSidebar : UserControl {
 
     public void UnloadWorkspace() {
         _workspace = null;
-        PlansList.ItemsSource = null;
-        TrashList.ItemsSource = null;
+        _viewModel.Plans = [];
+        _viewModel.Trash = [];
     }
 
     public void Refresh() {
@@ -51,35 +45,32 @@ public partial class WorkspaceSidebar : UserControl {
             return;
         }
 
-        var plans = _workspace.PlanEntries.Select(CreatePlanItem).ToArray();
-        var trash = _workspace.TrashedPlans.Select(CreateTrashItem).ToArray();
-        PlansList.ItemsSource = plans;
-        TrashList.ItemsSource = trash;
-        EmptyPlansText.IsVisible = plans.Length == 0;
-        EmptyTrashText.IsVisible = trash.Length == 0;
+        _viewModel.Plans = _workspace.PlanEntries.Select(CreatePlanItem).ToArray();
+        _viewModel.Trash = _workspace.TrashedPlans.Select(CreateTrashItem).ToArray();
 
         var factoryMetadata = GameCatalog.Default.Find(_workspace.Workspace.Game)
                               ?? throw new InvalidOperationException("The active factory game is not supported.");
+        var factorySettings = _viewModel.FactorySettings;
 
-        _factorySettings.DisplayName = _workspace.Workspace.Name;
-        _factorySettings.GameName = factoryMetadata.GameName;
-        _factorySettings.VersionName = factoryMetadata.VersionName;
-        _factorySettings.VariantName = factoryMetadata.VariantName;
+        factorySettings.DisplayName = _workspace.Workspace.Name;
+        factorySettings.GameName = factoryMetadata.GameName;
+        factorySettings.VersionName = factoryMetadata.VersionName;
+        factorySettings.VariantName = factoryMetadata.VariantName;
 
         var selectedPlan = _workspace.SelectedPlan;
-        EmptyPlanSettingsText.IsVisible = selectedPlan == null;
-        PlanSettingsSummary.IsVisible = selectedPlan != null;
+        _viewModel.HasSelectedPlan = selectedPlan != null;
 
         if (selectedPlan == null) {
             return;
         }
 
         var planMetadata = GameCatalog.Default.Find(selectedPlan.Plan.Game);
-        _planSettings.DisplayName = selectedPlan.Plan.Name;
-        _planSettings.GameName = planMetadata?.GameName ?? selectedPlan.Plan.Game.GameId;
-        _planSettings.VersionName = planMetadata?.VersionName ?? selectedPlan.Plan.Game.VersionId;
-        _planSettings.VariantName = planMetadata?.VariantName ?? selectedPlan.Plan.Game.VariantId;
-        _planSettings.ShowMismatch = Workspace.IsPlanMismatched(selectedPlan.Plan);
+        var planSettings = _viewModel.PlanSettings;
+        planSettings.DisplayName = selectedPlan.Plan.Name;
+        planSettings.GameName = planMetadata?.GameName ?? selectedPlan.Plan.Game.GameId;
+        planSettings.VersionName = planMetadata?.VersionName ?? selectedPlan.Plan.Game.VersionId;
+        planSettings.VariantName = planMetadata?.VariantName ?? selectedPlan.Plan.Game.VariantId;
+        planSettings.ShowMismatch = Workspace.IsPlanMismatched(selectedPlan.Plan);
     }
 
     private PlanSidebarItemViewModel CreatePlanItem(WorkspacePlanEntry entry) {
@@ -367,14 +358,10 @@ public partial class WorkspaceSidebar : UserControl {
         return TransferInteraction.Confirm(
             this,
             "Import Mismatched Plan?",
-            $"{subject} uses {sourceContext}. The factory uses {FormatGame(Workspace.Workspace.Game)}. "
+            $"{subject} uses {sourceContext}. The factory uses {Workspace.Workspace.Game.ToDisplayString()}. "
             + "The imported plan will keep its source context.",
             "Import"
         );
-    }
-
-    private static string FormatGame(GameReference game) {
-        return $"{game.GameId} / {game.VersionId} / {game.VariantId}";
     }
 
     private WorkspaceSession Workspace => _workspace ?? throw new InvalidOperationException("Workspace sidebar has not been loaded.");

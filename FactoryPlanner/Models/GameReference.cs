@@ -14,6 +14,8 @@ public sealed record GameReference {
         VariantId = NormalizeId(variantId, nameof(variantId));
     }
 
+    public string ToDisplayString() => $"{GameId} / {VersionId} / {VariantId}";
+
     private static string NormalizeId(string id, string parameterName) {
         var normalizedId = id.Trim();
 
