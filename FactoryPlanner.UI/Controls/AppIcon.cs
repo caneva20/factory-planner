@@ -17,7 +17,10 @@ public enum AppIconName {
     FactorySettings,
     PlanSettings,
     Plan,
-    Add
+    Add,
+    External,
+    Alert,
+    Search
 }
 
 public class AppIcon : PathIcon {
@@ -65,6 +68,18 @@ public class AppIcon : PathIcon {
         "M5,4 L9,4 L9,8 L5,8 Z M15,2 L19,2 L19,6 L15,6 Z M15,16 L19,16 L19,20 L15,20 Z M8,6 L13,4 L14,6 L10,8 L10,14 L14,17 L13,19 L8,16 Z"
     );
 
+    private static readonly Geometry ExternalGeometry = StreamGeometry.Parse(
+        "M14,3 L21,3 L21,10 L19,10 L19,6.4 L11.7,13.7 L10.3,12.3 L17.6,5 L14,5 Z M5,6 L11,6 L11,8 L7,8 L7,17 L16,17 L16,13 L18,13 L18,19 L5,19 Z"
+    );
+
+    private static readonly Geometry AlertGeometry = StreamGeometry.Parse(
+        "F0 M12,3 L22,20 L2,20 Z M11,9 L13,9 L13,14 L11,14 Z M11,16 L13,16 L13,18 L11,18 Z"
+    );
+
+    private static readonly Geometry SearchGeometry = StreamGeometry.Parse(
+        "F0 M10,3 A7,7 0 1 0 10,17 A7,7 0 1 0 10,3 Z M10,5 A5,5 0 1 1 10,15 A5,5 0 1 1 10,5 Z M15,16.4 L16.4,15 L21,19.6 L19.6,21 Z"
+    );
+
     public static readonly StyledProperty<AppIconName> IconProperty =
         AvaloniaProperty.Register<AppIcon, AppIconName>(nameof(Icon));
 
@@ -91,6 +106,9 @@ public class AppIcon : PathIcon {
                 AppIconName.FactorySettings => FactorySettingsGeometry,
                 AppIconName.PlanSettings => PlanSettingsGeometry,
                 AppIconName.Plan => PlanGeometry,
+                AppIconName.External => ExternalGeometry,
+                AppIconName.Alert => AlertGeometry,
+                AppIconName.Search => SearchGeometry,
                 _ => null
             };
         }

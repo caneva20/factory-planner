@@ -23,10 +23,23 @@ public sealed class MainWindowVisualTests {
     [AvaloniaFact]
     public Task Home_Minimum_Dark() => VerifyHome(720, 480, ThemeVariant.Dark);
 
+    [AvaloniaFact]
+    public Task Home_Populated_Light() => VerifyHome(1100, 720, ThemeVariant.Light, populated: true);
+
+    [AvaloniaFact]
+    public Task Home_Populated_Dark() => VerifyHome(1100, 720, ThemeVariant.Dark, populated: true);
+
+    [AvaloniaFact]
+    public Task Home_PopulatedMinimum_Light() => VerifyHome(720, 480, ThemeVariant.Light, populated: true);
+
+    [AvaloniaFact]
+    public Task Home_PopulatedMinimum_Dark() => VerifyHome(720, 480, ThemeVariant.Dark, populated: true);
+
     private static async Task VerifyHome(
         double width,
         double height,
         ThemeVariant theme,
+        bool populated = false,
         [CallerMemberName] string testName = ""
     ) {
         var application = Application.Current
@@ -38,6 +51,11 @@ public sealed class MainWindowVisualTests {
 
         try {
             var settingsService = new SettingsService(settingsDirectory);
+
+            if (populated) {
+                SeedRecentFactories(settingsService);
+            }
+
             var window = new MainWindow(
                 new WorkspaceApplication(GameCatalog.Default),
                 new AppearanceService(settingsService),
@@ -53,6 +71,37 @@ public sealed class MainWindowVisualTests {
         } finally {
             if (Directory.Exists(settingsDirectory)) {
                 Directory.Delete(settingsDirectory, true);
+            }
+        }
+    }
+
+    private static void SeedRecentFactories(SettingsService settingsService) {
+        var root = Path.Combine(Path.GetTempPath(), "factory-planner-visual-home");
+        ResetDirectory(root);
+        var application = new WorkspaceApplication(GameCatalog.Default);
+        var games = GameCatalog.Default.SupportedGames;
+        var factories = new[] {
+            ("Old Save Archive", 0, 1, true),
+            ("Orbital Test Bench", 1, 0, false),
+            ("Deep Mining Co-op", 4, 1, false),
+            ("Early Game Starter", 3, 2, false),
+            ("Mega Base", 6, 0, false)
+        };
+
+        foreach (var (name, planCount, gameIndex, missing) in factories) {
+            var path = Path.Combine(root, name.ToLowerInvariant().Replace(' ', '-'));
+            var session = application.CreateFactory(path, name, games[gameIndex].Game);
+
+            for (var index = 1; index <= planCount; index++) {
+                session.CreateDraft($"Plan {index}");
+            }
+
+            session.SaveAll();
+            application.CloseFactory(UnsavedChangesChoice.Discard);
+            settingsService.RecordRecentFactory(path, name);
+
+            if (missing) {
+                Directory.Delete(path, true);
             }
         }
     }

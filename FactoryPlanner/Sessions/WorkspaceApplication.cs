@@ -6,7 +6,8 @@ namespace FactoryPlanner.Sessions;
 
 public abstract record FactoryLocationInspection;
 
-public sealed record AvailableFactoryLocation(string Name) : FactoryLocationInspection;
+public sealed record AvailableFactoryLocation(string Name, GameReference Game, int PlanCount)
+    : FactoryLocationInspection;
 
 public sealed record UnavailableFactoryLocation(string Reason) : FactoryLocationInspection;
 
@@ -31,7 +32,13 @@ public sealed class WorkspaceApplication {
         try {
             var manifest = new WorkspaceRepository(path, _gameCatalog).LoadManifest();
 
-            return new AvailableFactoryLocation(manifest.Workspace.Name);
+            var workspace = manifest.Workspace;
+
+            return new AvailableFactoryLocation(
+                workspace.Name,
+                workspace.Game,
+                workspace.ReferencedPlanIds.Count
+            );
         } catch (FileNotFoundException) {
             return new UnavailableFactoryLocation("The factory manifest is missing.");
         } catch (Exception exception) when (IsInspectionFailure(exception)) {

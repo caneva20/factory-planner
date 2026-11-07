@@ -683,315 +683,178 @@
               Type: Grid,
               Children: [
                 {
-                  Type: Grid,
-                  Width: 760.0,
-                  Margin: 32,
-                  HorizontalAlignment: Center,
-                  VerticalAlignment: Center,
-                  IsVisible: true,
-                  Children: [
-                    {
-                      Type: StackPanel,
-                      Spacing: 10.0,
-                      Children: [
-                        {
-                          Type: Grid,
-                          Margin: 0,0,0,12,
-                          Children: [
-                            {
-                              Type: Border,
-                              Background: {
-                                Type: SolidColorBrush,
-                                Color: {
-                                  A: 255,
-                                  R: 23,
-                                  G: 45,
-                                  B: 71
-                                }
-                              },
-                              BorderBrush: {
-                                Type: SolidColorBrush,
-                                Color: {
-                                  A: 255,
-                                  R: 36,
-                                  G: 90,
-                                  B: 145
-                                }
-                              },
-                              BorderThickness: 1,
-                              CornerRadius: 11,11,11,11,
-                              Child: {
-                                Type: Ellipse,
-                                Stroke: {
-                                  Type: SolidColorBrush,
-                                  Color: {
-                                    A: 255,
-                                    R: 8,
-                                    G: 123,
-                                    B: 255
-                                  }
-                                },
-                                StrokeThickness: 2.0,
-                                Width: 22.0,
-                                Height: 22.0
-                              },
-                              Width: 44.0,
-                              Height: 44.0
-                            },
-                            {
-                              Type: StackPanel,
-                              Spacing: 1.0,
-                              Margin: 12,2,0,0,
-                              Children: [
-                                {
-                                  Type: AppText,
-                                  Text: Factory Planner
-                                },
-                                {
-                                  Type: AppText,
-                                  Text: Plan production chains and balance throughput.
-                                }
-                              ]
-                            }
-                          ]
-                        },
-                        {
-                          Type: HomeActionButton,
-                          Command: {
-                            CanBeCanceled: false,
-                            IsCancellationRequested: false,
-                            IsRunning: false
+                  Type: ScrollViewer,
+                  HorizontalScrollBarVisibility: Disabled,
+                  VerticalScrollBarVisibility: Auto,
+                  Content: {
+                    Type: StackPanel,
+                    Spacing: 20.0,
+                    MaxWidth: 920.0,
+                    Margin: 28,20,28,28,
+                    Children: [
+                      {
+                        Type: Grid,
+                        Children: [
+                          {
+                            Type: AppText,
+                            Text: Factory Planner,
+                            VerticalAlignment: Center
                           },
-                          Content: {
-                            Type: HomeActionContent,
-                            Content: {
-                              Type: Grid,
-                              __AvaloniaReserved::Classes::primary: true,
-                              Children: [
-                                {
-                                  Type: Border,
-                                  CornerRadius: 6,6,6,6,
-                                  Child: {
-                                    Type: AppIcon,
-                                    Data: {
-                                      Type: StreamGeometry
-                                    },
-                                    Width: 19.0,
-                                    Height: 19.0
-                                  },
-                                  Width: 36.0,
-                                  Height: 36.0
-                                },
-                                {
-                                  Type: StackPanel,
-                                  Margin: 14,0,0,0,
-                                  VerticalAlignment: Center,
-                                  Children: [
-                                    {
-                                      Type: TextBlock,
-                                      FontSize: 14.0,
-                                      FontWeight: DemiBold,
-                                      Text: Create Factory
-                                    },
-                                    {
-                                      Type: TextBlock,
-                                      FontSize: 12.0,
-                                      Text: Start a fresh workspace
-                                    }
-                                  ]
-                                },
-                                {
-                                  Type: Border,
-                                  BorderThickness: 1,
-                                  CornerRadius: 4,4,4,4,
-                                  Child: {
-                                    Type: TextBlock,
-                                    FontSize: 10.0,
-                                    Text: Ctrl+N,
-                                    HorizontalAlignment: Center,
-                                    VerticalAlignment: Center
-                                  },
-                                  Padding: 6,0,6,0,
-                                  Height: 24.0,
-                                  MinWidth: 42.0,
-                                  VerticalAlignment: Center
-                                }
-                              ]
-                            },
-                            Name: Root
-                          }
-                        },
-                        {
-                          Type: HomeActionButton,
-                          Command: {
-                            CanBeCanceled: false,
-                            IsCancellationRequested: false,
-                            IsRunning: false
-                          },
-                          Content: {
-                            Type: HomeActionContent,
-                            Content: {
-                              Type: Grid,
-                              __AvaloniaReserved::Classes::primary: false,
-                              Children: [
-                                {
-                                  Type: Border,
-                                  CornerRadius: 6,6,6,6,
-                                  Child: {
-                                    Type: AppIcon,
-                                    Data: {
-                                      Type: StreamGeometry
-                                    },
-                                    Width: 19.0,
-                                    Height: 19.0
-                                  },
-                                  Width: 36.0,
-                                  Height: 36.0
-                                },
-                                {
-                                  Type: StackPanel,
-                                  Margin: 14,0,0,0,
-                                  VerticalAlignment: Center,
-                                  Children: [
-                                    {
-                                      Type: TextBlock,
-                                      FontSize: 14.0,
-                                      FontWeight: DemiBold,
-                                      Text: Open Folder
-                                    },
-                                    {
-                                      Type: TextBlock,
-                                      FontSize: 12.0,
-                                      Text: Load an existing factory folder
-                                    }
-                                  ]
-                                },
-                                {
-                                  Type: Border,
-                                  BorderThickness: 1,
-                                  CornerRadius: 4,4,4,4,
-                                  Child: {
-                                    Type: TextBlock,
-                                    FontSize: 10.0,
-                                    Text: Ctrl+O,
-                                    HorizontalAlignment: Center,
-                                    VerticalAlignment: Center
-                                  },
-                                  Padding: 6,0,6,0,
-                                  Height: 24.0,
-                                  MinWidth: 42.0,
-                                  VerticalAlignment: Center
-                                }
-                              ]
-                            },
-                            Name: Root
-                          }
-                        },
-                        {
-                          Type: AppText,
-                          Text: or drop a folder anywhere to open it,
-                          TextAlignment: Center,
-                          Margin: 0,10,0,0
-                        }
-                      ]
-                    },
-                    {
-                      Type: Border,
-                      Background: {
-                        Type: SolidColorBrush,
-                        Color: {
-                          A: 255,
-                          R: 50,
-                          G: 52,
-                          B: 58
-                        }
-                      }
-                    },
-                    {
-                      Type: StackPanel,
-                      Spacing: 8.0,
-                      Children: [
-                        {
-                          Type: Grid,
-                          ColumnSpacing: 8.0,
-                          Margin: 0,2,0,8,
-                          Children: [
-                            {
-                              Type: AppIcon,
-                              Data: {
-                                Type: StreamGeometry
-                              },
-                              Foreground: {
-                                Type: SolidColorBrush,
-                                Color: {
-                                  A: 255,
-                                  R: 146,
-                                  G: 149,
-                                  B: 157
-                                }
-                              },
-                              Width: 15.0,
-                              Height: 15.0,
-                              VerticalAlignment: Center
-                            },
-                            {
-                              Type: SectionHeader,
-                              Content: {
-                                Type: Grid,
-                                MinHeight: 28.0,
-                                Children: [
-                                  {
-                                    Type: AppText,
-                                    Text: Recent Factories,
-                                    VerticalAlignment: Center
-                                  },
-                                  {
-                                    Type: ContentPresenter,
-                                    HorizontalAlignment: Right,
-                                    VerticalAlignment: Center
-                                  }
-                                ]
-                              },
-                              Name: Root
-                            }
-                          ]
-                        },
-                        {
-                          Type: EmptyState,
-                          Content: {
+                          {
                             Type: StackPanel,
-                            Spacing: 7.0,
-                            HorizontalAlignment: Stretch,
+                            Spacing: 6.0,
+                            Orientation: Horizontal,
                             Children: [
                               {
-                                Type: TextBlock,
-                                Text: No recent factories
+                                Type: AppButton,
+                                Command: {
+                                  CanBeCanceled: false,
+                                  IsCancellationRequested: false,
+                                  IsRunning: false
+                                },
+                                Content: Open folder…
                               },
                               {
-                                Type: TextBlock
+                                Type: AppButton,
+                                Command: {
+                                  CanBeCanceled: false,
+                                  IsCancellationRequested: false,
+                                  IsRunning: false
+                                },
+                                Content: New factory…
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        Type: StackPanel,
+                        Spacing: 6.0,
+                        MaxWidth: 460.0,
+                        Margin: 0,28,0,0,
+                        HorizontalAlignment: Left,
+                        IsVisible: true,
+                        Children: [
+                          {
+                            Type: AppText,
+                            Text: Start your first factory
+                          },
+                          {
+                            Type: AppText,
+                            Text: A factory is a folder on your computer. It holds your plans, works offline and backs up like any other folder.,
+                            TextWrapping: Wrap
+                          },
+                          {
+                            Type: StackPanel,
+                            Spacing: 6.0,
+                            Orientation: Horizontal,
+                            Margin: 0,10,0,0,
+                            Children: [
+                              {
+                                Type: AppButton,
+                                Command: {
+                                  CanBeCanceled: false,
+                                  IsCancellationRequested: false,
+                                  IsRunning: false
+                                },
+                                Content: New factory…
+                              },
+                              {
+                                Type: AppButton,
+                                Command: {
+                                  CanBeCanceled: false,
+                                  IsCancellationRequested: false,
+                                  IsRunning: false
+                                },
+                                Content: Open folder…
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        Type: ContentControl
+                      },
+                      {
+                        Type: StackPanel,
+                        Spacing: 8.0,
+                        IsVisible: false,
+                        Children: [
+                          {
+                            Type: Grid,
+                            ColumnSpacing: 10.0,
+                            Children: [
+                              {
+                                Type: SectionHeader,
+                                Content: {
+                                  Type: Grid,
+                                  MinHeight: 28.0,
+                                  Children: [
+                                    {
+                                      Type: AppText,
+                                      Text: Recent factories,
+                                      VerticalAlignment: Center
+                                    },
+                                    {
+                                      Type: ContentPresenter,
+                                      HorizontalAlignment: Right,
+                                      VerticalAlignment: Center
+                                    }
+                                  ]
+                                },
+                                VerticalAlignment: Center,
+                                Name: Root
+                              },
+                              {
+                                Type: AppText,
+                                Text: 0,
+                                VerticalAlignment: Center
+                              },
+                              {
+                                Type: TextBox,
+                                Text: ,
+                                PlaceholderText: Filter,
+                                Height: 30.0,
+                                MinHeight: 30.0
                               }
                             ]
                           },
-                          Margin: 8,20,0,0,
-                          IsVisible: true
-                        },
-                        {
-                          Type: ScrollViewer,
-                          HorizontalScrollBarVisibility: Disabled,
-                          VerticalScrollBarVisibility: Auto,
-                          Content: {
-                            Type: ItemsControl,
-                            ItemTemplate: {
-                              DataType: RecentFactoryItemViewModel,
-                              Content: {}
+                          {
+                            Type: Border,
+                            BorderBrush: {
+                              Type: SolidColorBrush,
+                              Color: {
+                                A: 255,
+                                R: 50,
+                                G: 52,
+                                B: 58
+                              }
+                            },
+                            BorderThickness: 0,1,0,0,
+                            Child: {
+                              Type: ItemsControl,
+                              ItemTemplate: {
+                                DataType: RecentFactoryItemViewModel,
+                                Content: {}
+                              }
                             }
                           },
-                          HorizontalContentAlignment: Stretch,
-                          MaxHeight: 300.0
-                        }
-                      ]
-                    }
-                  ]
+                          {
+                            Type: AppText,
+                            Text: No factories match the filter.,
+                            Margin: 10,4,10,4,
+                            IsVisible: false
+                          }
+                        ]
+                      },
+                      {
+                        Type: AppText,
+                        Text: Drop a factory folder anywhere to open it,
+                        IsVisible: false
+                      }
+                    ]
+                  },
+                  IsVisible: true
                 },
                 {
                   Type: ScrollViewer,
@@ -1001,6 +864,68 @@
                   VerticalContentAlignment: Center,
                   Margin: 24,
                   IsVisible: false
+                },
+                {
+                  Type: Border,
+                  Background: {
+                    Type: SolidColorBrush,
+                    Color: {
+                      A: 255,
+                      R: 23,
+                      G: 45,
+                      B: 71
+                    }
+                  },
+                  BorderBrush: {
+                    Type: SolidColorBrush,
+                    Color: {
+                      A: 255,
+                      R: 8,
+                      G: 123,
+                      B: 255
+                    }
+                  },
+                  BorderThickness: 1,
+                  CornerRadius: 6,6,6,6,
+                  Child: {
+                    Type: StackPanel,
+                    Spacing: 6.0,
+                    HorizontalAlignment: Center,
+                    VerticalAlignment: Center,
+                    Children: [
+                      {
+                        Type: AppIcon,
+                        Data: {
+                          Type: StreamGeometry
+                        },
+                        Foreground: {
+                          Type: SolidColorBrush,
+                          Color: {
+                            A: 255,
+                            R: 8,
+                            G: 123,
+                            B: 255
+                          }
+                        },
+                        Width: 28.0,
+                        Height: 28.0
+                      },
+                      {
+                        Type: AppText,
+                        Text: Drop to open factory,
+                        HorizontalAlignment: Center
+                      },
+                      {
+                        Type: AppText,
+                        Text: Release a folder anywhere in this window.,
+                        HorizontalAlignment: Center
+                      }
+                    ]
+                  },
+                  IsHitTestVisible: false,
+                  Margin: 12,
+                  IsVisible: false,
+                  Name: DropOverlay
                 }
               ]
             },
@@ -1014,7 +939,10 @@
               }
             },
             DataContext: {
+              FilterText: ,
               HasNoRecents: true,
+              HasRecentList: false,
+              HasNoMatches: false,
               IsCreatingFactory: false,
               IsShowingActions: true,
               BeginCreateFactoryCommand: {

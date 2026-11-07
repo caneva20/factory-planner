@@ -3,10 +3,14 @@
 `FactoryPlanner.UI.Tests` renders the production Avalonia application with the
 headless Skia backend. It does not require a desktop session.
 
-The initial suite covers the Home window in light and dark themes at:
+The suite covers the Home window in light and dark themes at:
 
 - Default size: 1100x720
 - Minimum size: 720x480
+
+Each size has an empty (first-run) and a populated baseline. The populated tests
+seed recent factories, including a missing one, under the system temporary
+directory.
 
 Each test produces two approved files under
 `FactoryPlanner.UI.Tests/VisualTests/Snapshots`:

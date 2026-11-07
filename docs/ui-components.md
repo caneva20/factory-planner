@@ -180,7 +180,7 @@ Use the focused row control with its matching item view model:
 
 | Control | Data context | Purpose |
 | --- | --- | --- |
-| `RecentFactoryRow` | `RecentFactoryItemViewModel` | Available and unavailable recent factories |
+| `RecentFactoryRow` | `RecentFactoryItemViewModel` | Two-line recent factory row with hover actions; unavailable factories show their reason and Forget |
 | `PlanSidebarRow` | `PlanSidebarItemViewModel` | Plan selection, status, context actions, and load errors |
 | `TrashSidebarRow` | `TrashSidebarItemViewModel` | Restorable and unavailable trash entries |
 
@@ -216,7 +216,6 @@ Do not replace these controls with generic application primitives:
 | --- | --- |
 | `NodeView`, `NodePortView`, `GroupView`, `ConnectionPathView` | Editor domain presentation and direct manipulation |
 | `GridCanvas`, editor readouts, and zoom controls | Editor rendering and interaction behavior |
-| `HomeActionButton` | Home action card; set `IsPrimary` for the accent variant |
 | `WindowTitleBar` | Custom window chrome, breadcrumbs, and the application menu |
 | `PlanStatusIndicator` | Plan lifecycle and mismatch semantics |
 | Native `MenuItem` | Platform menu behavior |

@@ -32,7 +32,8 @@ public sealed class HomeInteractionTests : IDisposable {
                 errors.Add(title);
 
                 return Task.CompletedTask;
-            }
+            },
+            _ => Task.CompletedTask
         );
         WorkspaceSession? opened = null;
         viewModel.WorkspaceOpened += workspace => opened = workspace;
@@ -62,10 +63,78 @@ public sealed class HomeInteractionTests : IDisposable {
 
             viewModel.Activate();
 
-            Assert.Equal(factoryPath, Assert.Single(viewModel.Recents).Path);
+            Assert.Equal(factoryPath, viewModel.Continue?.Path);
+            Assert.Empty(viewModel.Recents);
         } finally {
             window.Close();
         }
+    }
+
+    [AvaloniaFact]
+    public async Task RecentsSplitTheLatestFactoryFromTheFilterableList() {
+        var settings = new SettingsService(Path.Combine(_temporaryPath, "settings"));
+        var application = new WorkspaceApplication(GameCatalog.Default);
+        var game = GameCatalog.Default.SupportedGames[0].Game;
+        var shown = new List<string>();
+        var viewModel = new HomeViewModel(
+            application,
+            settings,
+            GameCatalog.Default.SupportedGames,
+            _ => Task.FromResult<string?>(null),
+            (_, _) => Task.CompletedTask,
+            path => {
+                shown.Add(path);
+
+                return Task.CompletedTask;
+            }
+        );
+
+        foreach (var name in new[] { "Alpha", "Beta", "Gamma" }) {
+            var path = Path.Combine(_temporaryPath, name);
+            application.CreateFactory(path, name, game).SaveAll();
+            application.CloseFactory(UnsavedChangesChoice.Discard);
+            settings.RecordRecentFactory(path, name);
+        }
+
+        viewModel.Activate();
+
+        Assert.Equal("Gamma", viewModel.Continue?.Name);
+        Assert.Equal(["Beta", "Alpha"], viewModel.Recents.Select(item => item.Name));
+
+        viewModel.FilterText = "alp";
+
+        Assert.Equal("Alpha", Assert.Single(viewModel.Recents).Name);
+
+        viewModel.FilterText = "zzz";
+
+        Assert.True(viewModel.HasNoMatches);
+
+        viewModel.FilterText = "";
+        await viewModel.Continue!.ShowInFolderCommand.ExecuteAsync(null);
+
+        Assert.Equal(Path.Combine(_temporaryPath, "Gamma"), Assert.Single(shown));
+
+        viewModel.Recents[0].ForgetCommand.Execute(null);
+
+        Assert.Equal(["Alpha"], viewModel.Recents.Select(item => item.Name));
+    }
+
+    [AvaloniaFact]
+    public void MissingFactoriesStayInTheListWithTheirReason() {
+        var settings = new SettingsService(Path.Combine(_temporaryPath, "settings"));
+        settings.RecordRecentFactory(Path.Combine(_temporaryPath, "gone"), "Gone");
+        var viewModel = new HomeViewModel(
+            new WorkspaceApplication(GameCatalog.Default),
+            settings,
+            GameCatalog.Default.SupportedGames,
+            _ => Task.FromResult<string?>(null),
+            (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask
+        );
+
+        Assert.Null(viewModel.Continue);
+        Assert.False(viewModel.HasNoRecents);
+        Assert.Equal("The factory folder is missing.", Assert.Single(viewModel.Recents).UnavailableReason);
     }
 
     private static CreateFactoryPanel? FindCreateFactoryPanel(HomeView view) {
