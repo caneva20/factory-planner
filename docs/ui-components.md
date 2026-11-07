@@ -198,6 +198,8 @@ Declare `xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"` on the h
 
 Construct item view models in the host and pass operation delegates to their constructors. Rows own presentation and commands; hosts own dialogs, persistence, error handling, and domain mutations.
 
+Screens follow the same split. `HomeViewModel`, `CreateFactoryViewModel`, and `WorkspaceSidebarViewModel` own lists, form state, and visibility flags. Their views keep only platform work such as folder pickers, drag and drop, and dialogs, and pass it in as delegates.
+
 ## Metadata
 
 Use `MetadataField` for a label/value pair. Use `WorkspaceMetadataSummary` with `WorkspaceMetadataSummaryViewModel` for the complete factory or plan metadata block.
@@ -214,7 +216,8 @@ Do not replace these controls with generic application primitives:
 | --- | --- |
 | `NodeView`, `NodePortView`, `GroupView`, `ConnectionPathView` | Editor domain presentation and direct manipulation |
 | `GridCanvas`, editor readouts, and zoom controls | Editor rendering and interaction behavior |
-| `HomeActionContent` | Shared composition for Home action cards only |
+| `HomeActionButton` | Home action card; set `IsPrimary` for the accent variant |
+| `WindowTitleBar` | Custom window chrome, breadcrumbs, and the application menu |
 | `PlanStatusIndicator` | Plan lifecycle and mismatch semantics |
 | Native `MenuItem` | Platform menu behavior |
 | Structural card, row, caption, and toggle buttons | Their containing surface owns interaction and state |

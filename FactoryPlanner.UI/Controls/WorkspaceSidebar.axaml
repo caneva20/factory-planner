@@ -63,12 +63,14 @@
                     </controls:SectionHeader>
 
                     <Grid Grid.Row="1">
-                        <controls:EmptyState x:Name="EmptyPlansText"
-                                             Classes="compact"
+                        <controls:EmptyState Classes="compact"
                                              Margin="14,16"
-                                             Title="No plans yet" />
+                                             Title="No plans yet"
+                                             IsVisible="{Binding HasNoPlans}" />
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl x:Name="PlansList" Margin="6,0,6,10">
+                            <ItemsControl x:Name="PlansList"
+                                          Margin="6,0,6,10"
+                                          ItemsSource="{Binding Plans}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="viewModels:PlanSidebarItemViewModel">
                                         <controls:PlanSidebarRow />
@@ -82,12 +84,14 @@
                 <Grid IsVisible="{Binding IsTrashActive}" RowDefinitions="Auto,*">
                     <controls:SectionHeader Margin="14,15,14,10" Title="Trash" />
                     <Grid Grid.Row="1">
-                        <controls:EmptyState x:Name="EmptyTrashText"
-                                             Classes="compact"
+                        <controls:EmptyState Classes="compact"
                                              Margin="14,16"
-                                             Title="Trash is empty" />
+                                             Title="Trash is empty"
+                                             IsVisible="{Binding HasNoTrash}" />
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl x:Name="TrashList" Margin="8,0,8,10">
+                            <ItemsControl x:Name="TrashList"
+                                          Margin="8,0,8,10"
+                                          ItemsSource="{Binding Trash}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="viewModels:TrashSidebarItemViewModel">
                                         <controls:TrashSidebarRow />
@@ -101,18 +105,19 @@
                 <ScrollViewer IsVisible="{Binding IsFactorySettingsActive}" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14" Spacing="10">
                         <controls:SectionHeader Margin="0,1,0,8" Title="Factory Settings" />
-                        <controls:WorkspaceMetadataSummary x:Name="FactorySettingsSummary" />
+                        <controls:WorkspaceMetadataSummary DataContext="{Binding FactorySettings}" />
                     </StackPanel>
                 </ScrollViewer>
 
                 <ScrollViewer IsVisible="{Binding IsPlanSettingsActive}" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="14" Spacing="10">
                         <controls:SectionHeader Margin="0,1,0,8" Title="Plan Settings" />
-                        <controls:EmptyState x:Name="EmptyPlanSettingsText"
-                                             Classes="compact"
-                                             Title="Select an available plan to view its settings." />
-                        <controls:WorkspaceMetadataSummary x:Name="PlanSettingsSummary"
-                                                           IsVisible="False" />
+                        <controls:EmptyState Classes="compact"
+                                             Title="Select an available plan to view its settings."
+                                             IsVisible="{Binding HasNoSelectedPlan}" />
+                        <Panel IsVisible="{Binding HasSelectedPlan}">
+                            <controls:WorkspaceMetadataSummary DataContext="{Binding PlanSettings}" />
+                        </Panel>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

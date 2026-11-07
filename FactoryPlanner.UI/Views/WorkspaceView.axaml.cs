@@ -125,8 +125,8 @@ public partial class WorkspaceView : UserControl {
         _viewModel.IsMismatch = isMismatch;
 
         if (isMismatch && selectedPlan != null) {
-            _viewModel.MismatchMessage = $"Plan uses {FormatGame(selectedPlan.Plan.Game)}. "
-                + $"Factory uses {FormatGame(workspace.Workspace.Game)}.";
+            _viewModel.MismatchMessage = $"Plan uses {selectedPlan.Plan.Game.ToDisplayString()}. "
+                + $"Factory uses {workspace.Workspace.Game.ToDisplayString()}.";
         }
 
         SaveStateChanged?.Invoke(
@@ -259,10 +259,6 @@ public partial class WorkspaceView : UserControl {
         EditorHost.Content = null;
         editor.Dispose();
         _planEditor = null;
-    }
-
-    private static string FormatGame(GameReference game) {
-        return $"{game.GameId} / {game.VersionId} / {game.VariantId}";
     }
 
     private static string GetGameName(GameReference game) {

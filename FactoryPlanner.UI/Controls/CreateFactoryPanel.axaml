@@ -1,7 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
               xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
-              x:Class="FactoryPlanner.UI.Controls.CreateFactoryPanel">
+              xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
+              x:Class="FactoryPlanner.UI.Controls.CreateFactoryPanel"
+              x:DataType="viewModels:CreateFactoryViewModel">
     <Grid Width="448" RowDefinitions="Auto,Auto" RowSpacing="22">
         <Grid ColumnDefinitions="42,*">
             <Border Width="42"
@@ -38,7 +40,7 @@
                                 Background="{DynamicResource AppFieldBackgroundBrush}"
                                 BorderBrush="{DynamicResource AppBorderBrush}"
                                 BorderThickness="1">
-                            <controls:AppText x:Name="FolderPathText"
+                            <controls:AppText Text="{Binding FolderPath}"
                                               Tone="Muted"
                                               FontFamily="monospace"
                                               TextTrimming="CharacterEllipsis" />
@@ -46,43 +48,49 @@
                     </controls:FormField.FieldContent>
                 </controls:FormField>
 
-                <controls:FormField x:Name="FactoryNameField" Label="Factory name">
+                <controls:FormField Label="Factory name"
+                                    ValidationMessage="{Binding FactoryNameError}">
                     <controls:FormField.FieldContent>
-                        <TextBox x:Name="FactoryNameInput"
-                                  Classes="field-control"
-                                  PlaceholderText="My New Factory" />
+                        <TextBox Classes="field-control"
+                                 PlaceholderText="My New Factory"
+                                 Text="{Binding FactoryName}" />
                     </controls:FormField.FieldContent>
                 </controls:FormField>
 
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
-                    <controls:FormField x:Name="GameField" Label="Game">
+                    <controls:FormField Label="Game"
+                                        ValidationMessage="{Binding GameError}">
                         <controls:FormField.FieldContent>
-                            <ComboBox x:Name="GameInput"
-                                       Classes="field-control"
+                            <ComboBox Classes="field-control"
                                       PlaceholderText="Select game"
                                       HorizontalAlignment="Stretch"
-                                      SelectionChanged="OnGameSelectionChanged" />
+                                      ItemsSource="{Binding GameChoices}"
+                                      SelectedItem="{Binding SelectedGame}" />
                         </controls:FormField.FieldContent>
                     </controls:FormField>
-                    <controls:FormField x:Name="VersionField" Grid.Column="1" Label="Version">
+                    <controls:FormField Grid.Column="1"
+                                        Label="Version"
+                                        ValidationMessage="{Binding VersionError}">
                         <controls:FormField.FieldContent>
-                            <ComboBox x:Name="VersionInput"
-                                       Classes="field-control"
+                            <ComboBox Classes="field-control"
                                       PlaceholderText="Select version"
                                       HorizontalAlignment="Stretch"
-                                      IsEnabled="False"
-                                      SelectionChanged="OnVersionSelectionChanged" />
+                                      IsEnabled="{Binding IsVersionEnabled}"
+                                      ItemsSource="{Binding VersionChoices}"
+                                      SelectedItem="{Binding SelectedVersion}" />
                         </controls:FormField.FieldContent>
                     </controls:FormField>
                 </Grid>
 
-                <controls:FormField x:Name="VariantField" Label="Variant">
+                <controls:FormField Label="Variant"
+                                    ValidationMessage="{Binding VariantError}">
                     <controls:FormField.FieldContent>
-                        <ComboBox x:Name="VariantInput"
-                                  Classes="field-control"
+                        <ComboBox Classes="field-control"
                                   PlaceholderText="Select a version first"
                                   HorizontalAlignment="Stretch"
-                                  IsEnabled="False" />
+                                  IsEnabled="{Binding IsVariantEnabled}"
+                                  ItemsSource="{Binding VariantChoices}"
+                                  SelectedItem="{Binding SelectedVariant}" />
                     </controls:FormField.FieldContent>
                 </controls:FormField>
 
@@ -94,12 +102,12 @@
                                         Size="Large"
                                         MinWidth="78"
                                         Content="Cancel"
-                                        Click="OnCancelClick" />
+                                        Command="{Binding CancelCommand}" />
                     <controls:AppButton Variant="Primary"
                                         Size="Large"
                                         MinWidth="132"
                                         IsDefault="True"
-                                        Click="OnCreateClick">
+                                        Command="{Binding CreateCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <controls:AppIcon Width="15"
                                               Height="15"

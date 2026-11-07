@@ -1,5 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.ViewModels;
 
@@ -11,6 +14,30 @@ public enum WorkspaceSidebarActivity {
 }
 
 public sealed partial class WorkspaceSidebarViewModel : ViewModelBase {
+    public WorkspaceSidebarViewModel(Func<Task> renameFactory, Func<Task> renameSelectedPlan) {
+        FactorySettings = new WorkspaceMetadataSummaryViewModel("Rename Factory", renameFactory);
+        PlanSettings = new WorkspaceMetadataSummaryViewModel("Rename Plan", renameSelectedPlan);
+    }
+
+    public WorkspaceMetadataSummaryViewModel FactorySettings { get; }
+    public WorkspaceMetadataSummaryViewModel PlanSettings { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoPlans))]
+    public partial IReadOnlyList<PlanSidebarItemViewModel> Plans { get; set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoTrash))]
+    public partial IReadOnlyList<TrashSidebarItemViewModel> Trash { get; set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoSelectedPlan))]
+    public partial bool HasSelectedPlan { get; set; }
+
+    public bool HasNoPlans => Plans.Count == 0;
+    public bool HasNoTrash => Trash.Count == 0;
+    public bool HasNoSelectedPlan => !HasSelectedPlan;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPlansActive))]
     [NotifyPropertyChangedFor(nameof(IsTrashActive))]

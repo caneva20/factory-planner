@@ -1,10 +1,8 @@
-using Avalonia;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
-using Avalonia.VisualTree;
 using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
 using System;
 using System.Threading.Tasks;
@@ -16,14 +14,14 @@ public partial class MainWindow : Window {
     private readonly AppearanceService _appearanceService;
     private readonly SettingsService _settingsService;
     private readonly WorkspaceApplication _workspaceApplication;
-    private IWorkspaceTransferInteraction _transferInteraction = new WorkspaceTransferInteraction();
+    private readonly FactoryCloneWorkflow _cloneWorkflow;
 
     private bool _closeApproved;
     private bool _closePromptOpen;
 
     public IWorkspaceTransferInteraction TransferInteraction {
-        get => _transferInteraction;
-        set => _transferInteraction = value ?? throw new ArgumentNullException(nameof(value));
+        get => _cloneWorkflow.TransferInteraction;
+        set => _cloneWorkflow.TransferInteraction = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     public MainWindow(
@@ -36,19 +34,23 @@ public partial class MainWindow : Window {
         _settingsService = settingsService;
 
         InitializeComponent();
+        _cloneWorkflow = new FactoryCloneWorkflow(workspaceApplication, settingsService, this, ShowActiveWorkspace);
         ConfigureScreens();
         ConfigureMenu();
 
+        TitleBar.HomeRequested += OnHomeRequested;
         Closing += OnWindowClosing;
         KeyDown += OnKeyDown;
     }
+
+    private ApplicationMenu MainMenu => TitleBar.ApplicationMenu;
 
     private void ConfigureScreens() {
         HomeScreen.Configure(_workspaceApplication, _settingsService);
         HomeScreen.WorkspaceOpened += ShowActiveWorkspace;
         WorkspaceScreen.Configure(_settingsService);
         WorkspaceScreen.SaveStateChanged += MainMenu.SetSaveState;
-        WorkspaceScreen.HeaderStateChanged += OnWorkspaceHeaderStateChanged;
+        WorkspaceScreen.HeaderStateChanged += state => TitleBar.Header = state;
     }
 
     private void ConfigureMenu() {
@@ -87,7 +89,6 @@ public partial class MainWindow : Window {
         WorkspaceScreen.IsVisible = true;
         WorkspaceScreen.LoadWorkspace(workspace);
         MainMenu.SetWorkspaceOpen(true);
-        WorkspaceContextPanel.IsVisible = true;
     }
 
     private void ShowHome() {
@@ -96,7 +97,7 @@ public partial class MainWindow : Window {
         HomeScreen.Activate();
         HomeScreen.IsVisible = true;
         MainMenu.SetWorkspaceOpen(false);
-        WorkspaceContextPanel.IsVisible = false;
+        TitleBar.Header = null;
     }
 
     private async void OnOpenFactoryRequested() {
@@ -174,115 +175,9 @@ public partial class MainWindow : Window {
         await RetargetFactory();
     }
 
-    public async Task SaveFactoryAs() {
-        var workspace = _workspaceApplication.ActiveWorkspace;
+    public Task SaveFactoryAs() => _cloneWorkflow.SaveFactoryAs();
 
-        if (workspace == null) {
-            return;
-        }
-
-        string destinationPath;
-
-        try {
-            var selectedDestination = await TransferInteraction.SelectFactoryDestination(this, "Save Factory As");
-
-            if (selectedDestination == null || !await SavePlansBeforeClone(workspace, "copying")) {
-                return;
-            }
-
-            destinationPath = selectedDestination;
-            workspace.SaveFactoryAs(destinationPath);
-        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await TransferInteraction.ShowInformation(this, "Unable to Save Factory As", exception.Message);
-
-            return;
-        }
-
-        await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Copied");
-    }
-
-    public async Task RetargetFactory() {
-        var workspace = _workspaceApplication.ActiveWorkspace;
-
-        if (workspace == null) {
-            return;
-        }
-
-        string destinationPath;
-
-        try {
-            var targetGame = await TransferInteraction.SelectRetargetGame(this, workspace.Workspace.Game);
-
-            if (targetGame == null) {
-                return;
-            }
-
-            var selectedDestination = await TransferInteraction.SelectFactoryDestination(this, "Retarget Factory");
-
-            if (selectedDestination == null || !await SavePlansBeforeClone(workspace, "retargeting")) {
-                return;
-            }
-
-            destinationPath = selectedDestination;
-            workspace.RetargetFactory(destinationPath, targetGame);
-        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await TransferInteraction.ShowInformation(this, "Unable to Retarget Factory", exception.Message);
-
-            return;
-        }
-
-        await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Retargeted");
-    }
-
-    private async Task<bool> SavePlansBeforeClone(WorkspaceSession workspace, string operation) {
-        if (!workspace.HasUnsavedChanges) {
-            return true;
-        }
-
-        var save = await TransferInteraction.Confirm(
-            this,
-            "Save Plans First?",
-            $"Save every active plan before {operation} the factory?",
-            "Save All"
-        );
-
-        if (!save) {
-            return false;
-        }
-
-        workspace.SaveAll();
-
-        return true;
-    }
-
-    private async Task CompleteClone(string destinationPath, string factoryName, string title) {
-        _settingsService.RecordRecentFactory(destinationPath, factoryName);
-        var switchFactory = await TransferInteraction.Confirm(
-            this,
-            title,
-            $"The new factory was created at:\n{destinationPath}\n\nOpen it now?",
-            "Switch Factory",
-            "Stay Here"
-        );
-
-        if (!switchFactory) {
-            return;
-        }
-
-        try {
-            var workspace = _workspaceApplication.SwitchFactory(destinationPath, UnsavedChangesChoice.Discard);
-
-            if (workspace != null) {
-                ShowActiveWorkspace(workspace);
-            }
-        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await TransferInteraction.ShowInformation(
-                this,
-                "Unable to Switch Factory",
-                $"The new factory was created, but could not be opened: {exception.Message}"
-            );
-        }
-    }
+    public Task RetargetFactory() => _cloneWorkflow.RetargetFactory();
 
     private async Task<UnsavedChangesChoice?> GetTransitionChoice() {
         if (_workspaceApplication.ActiveWorkspace?.HasUnsavedChanges != true) {
@@ -331,65 +226,10 @@ public partial class MainWindow : Window {
         }
     }
 
-    private void OnHomeNavigationClick(object? sender, RoutedEventArgs e) {
+    private void OnHomeRequested() {
         if (!HomeScreen.IsVisible) {
             OnCloseFactoryRequested();
         }
-    }
-
-    private void OnWorkspaceHeaderStateChanged(WorkspaceHeaderState state) {
-        FactoryBreadcrumbText.Text = state.FactoryName;
-        GameBreadcrumbText.Text = state.GameName;
-
-        var hasPlan = state.PlanName != null;
-        PlanBreadcrumbSeparator.IsVisible = hasPlan;
-        PlanBreadcrumbText.IsVisible = hasPlan;
-
-        if (!hasPlan) {
-            return;
-        }
-
-        PlanBreadcrumbText.Text = state.PlanName;
-    }
-
-    private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e) {
-        if (!IsTitleBarInteractive(e.Source) && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) {
-            BeginMoveDrag(e);
-        }
-    }
-
-    private void OnTitleBarDoubleTapped(object? sender, TappedEventArgs e) {
-        if (!IsTitleBarInteractive(e.Source)) {
-            ToggleMaximized();
-        }
-    }
-
-    private void OnMinimizeClick(object? sender, RoutedEventArgs e) {
-        WindowState = WindowState.Minimized;
-    }
-
-    private void OnMaximizeClick(object? sender, RoutedEventArgs e) {
-        ToggleMaximized();
-    }
-
-    private void OnCloseClick(object? sender, RoutedEventArgs e) {
-        Close();
-    }
-
-    private void ToggleMaximized() {
-        WindowState = WindowState == WindowState.Maximized
-            ? WindowState.Normal
-            : WindowState.Maximized;
-    }
-
-    private static bool IsTitleBarInteractive(object? source) {
-        return source is Visual visual
-               && (
-                   visual is Button or Menu or MenuItem
-                   || visual.FindAncestorOfType<Button>() != null
-                   || visual.FindAncestorOfType<Menu>() != null
-                   || visual.FindAncestorOfType<MenuItem>() != null
-               );
     }
 
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e) {

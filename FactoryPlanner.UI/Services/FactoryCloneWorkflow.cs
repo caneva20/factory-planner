@@ -1,0 +1,137 @@
+using Avalonia.Controls;
+using FactoryPlanner.Sessions;
+using System;
+using System.Threading.Tasks;
+
+namespace FactoryPlanner.UI.Services;
+
+internal sealed class FactoryCloneWorkflow {
+    private readonly WorkspaceApplication _workspaceApplication;
+    private readonly SettingsService _settingsService;
+    private readonly Control _owner;
+    private readonly Action<WorkspaceSession> _showWorkspace;
+
+    public FactoryCloneWorkflow(
+        WorkspaceApplication workspaceApplication,
+        SettingsService settingsService,
+        Control owner,
+        Action<WorkspaceSession> showWorkspace
+    ) {
+        _workspaceApplication = workspaceApplication;
+        _settingsService = settingsService;
+        _owner = owner;
+        _showWorkspace = showWorkspace;
+    }
+
+    public IWorkspaceTransferInteraction TransferInteraction { get; set; } = new WorkspaceTransferInteraction();
+
+    public async Task SaveFactoryAs() {
+        var workspace = _workspaceApplication.ActiveWorkspace;
+
+        if (workspace == null) {
+            return;
+        }
+
+        string destinationPath;
+
+        try {
+            var selectedDestination = await TransferInteraction.SelectFactoryDestination(_owner, "Save Factory As");
+
+            if (selectedDestination == null || !await SavePlansBeforeClone(workspace, "copying")) {
+                return;
+            }
+
+            destinationPath = selectedDestination;
+            workspace.SaveFactoryAs(destinationPath);
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await TransferInteraction.ShowInformation(_owner, "Unable to Save Factory As", exception.Message);
+
+            return;
+        }
+
+        await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Copied");
+    }
+
+    public async Task RetargetFactory() {
+        var workspace = _workspaceApplication.ActiveWorkspace;
+
+        if (workspace == null) {
+            return;
+        }
+
+        string destinationPath;
+
+        try {
+            var targetGame = await TransferInteraction.SelectRetargetGame(_owner, workspace.Workspace.Game);
+
+            if (targetGame == null) {
+                return;
+            }
+
+            var selectedDestination = await TransferInteraction.SelectFactoryDestination(_owner, "Retarget Factory");
+
+            if (selectedDestination == null || !await SavePlansBeforeClone(workspace, "retargeting")) {
+                return;
+            }
+
+            destinationPath = selectedDestination;
+            workspace.RetargetFactory(destinationPath, targetGame);
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await TransferInteraction.ShowInformation(_owner, "Unable to Retarget Factory", exception.Message);
+
+            return;
+        }
+
+        await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Retargeted");
+    }
+
+    private async Task<bool> SavePlansBeforeClone(WorkspaceSession workspace, string operation) {
+        if (!workspace.HasUnsavedChanges) {
+            return true;
+        }
+
+        var save = await TransferInteraction.Confirm(
+            _owner,
+            "Save Plans First?",
+            $"Save every active plan before {operation} the factory?",
+            "Save All"
+        );
+
+        if (!save) {
+            return false;
+        }
+
+        workspace.SaveAll();
+
+        return true;
+    }
+
+    private async Task CompleteClone(string destinationPath, string factoryName, string title) {
+        _settingsService.RecordRecentFactory(destinationPath, factoryName);
+        var switchFactory = await TransferInteraction.Confirm(
+            _owner,
+            title,
+            $"The new factory was created at:\n{destinationPath}\n\nOpen it now?",
+            "Switch Factory",
+            "Stay Here"
+        );
+
+        if (!switchFactory) {
+            return;
+        }
+
+        try {
+            var workspace = _workspaceApplication.SwitchFactory(destinationPath, UnsavedChangesChoice.Discard);
+
+            if (workspace != null) {
+                _showWorkspace(workspace);
+            }
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await TransferInteraction.ShowInformation(
+                _owner,
+                "Unable to Switch Factory",
+                $"The new factory was created, but could not be opened: {exception.Message}"
+            );
+        }
+    }
+}
