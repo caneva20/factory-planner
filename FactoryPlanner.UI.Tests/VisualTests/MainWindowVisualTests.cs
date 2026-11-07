@@ -2,6 +2,8 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
+using FactoryPlanner.Models;
+using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
@@ -75,6 +77,20 @@ public sealed class MainWindowVisualTests {
         }
     }
 
+    private static void AddSampleGraph(Plan plan) {
+        var nodes = new[] {
+            new Node("Mine", new Position(0, 40)) { OutputPorts = [new OutputPort("Ore")] },
+            new Node("Smelter", new Position(160, 0)) { InputPorts = [new InputPort("Ore")], OutputPorts = [new OutputPort("Ingot")] },
+            new Node("Press", new Position(160, 90)) { InputPorts = [new InputPort("Ore")], OutputPorts = [new OutputPort("Plate")] },
+            new Node("Assembler", new Position(330, 45)) { InputPorts = [new InputPort("Ingot"), new InputPort("Plate")] }
+        };
+        plan.Nodes.AddRange(nodes);
+        plan.Connections.Add(new NodeConnection(nodes[0], nodes[0].OutputPorts[0], nodes[1], nodes[1].InputPorts[0]));
+        plan.Connections.Add(new NodeConnection(nodes[0], nodes[0].OutputPorts[0], nodes[2], nodes[2].InputPorts[0]));
+        plan.Connections.Add(new NodeConnection(nodes[1], nodes[1].OutputPorts[0], nodes[3], nodes[3].InputPorts[0]));
+        plan.Connections.Add(new NodeConnection(nodes[2], nodes[2].OutputPorts[0], nodes[3], nodes[3].InputPorts[1]));
+    }
+
     private static void SeedRecentFactories(SettingsService settingsService) {
         var root = Path.Combine(Path.GetTempPath(), "factory-planner-visual-home");
         ResetDirectory(root);
@@ -93,7 +109,7 @@ public sealed class MainWindowVisualTests {
             var session = application.CreateFactory(path, name, games[gameIndex].Game);
 
             for (var index = 1; index <= planCount; index++) {
-                session.CreateDraft($"Plan {index}");
+                AddSampleGraph(session.CreateDraft($"Plan {index}").Plan);
             }
 
             session.SaveAll();

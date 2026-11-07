@@ -65,6 +65,8 @@ public sealed class HomeInteractionTests : IDisposable {
 
             Assert.Equal(factoryPath, viewModel.Continue?.Path);
             Assert.Empty(viewModel.Recents);
+            Assert.False(viewModel.Continue!.HasPreview);
+            Assert.False(viewModel.Continue.HasPlanNames);
         } finally {
             window.Close();
         }

@@ -125,11 +125,11 @@
             <SolidColorBrush x:Key="NodeGroupGrayBorderBrush" Color="#B09CA3AF" />
             <SolidColorBrush x:Key="NodeGroupNameForegroundBrush" Color="#F4F6F8" />
             <SolidColorBrush x:Key="EditorTargetBorderBrush" Color="#FBBF24" />
-            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#161719" />
-            <SolidColorBrush x:Key="AppSurfaceBrush" Color="#1C1D20" />
+            <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1B1C1F" />
+            <SolidColorBrush x:Key="AppSurfaceBrush" Color="#202125" />
             <SolidColorBrush x:Key="AppSurfaceRaisedBrush" Color="#26272B" />
             <SolidColorBrush x:Key="AppSurfaceHoverBrush" Color="#24262A" />
-            <SolidColorBrush x:Key="AppFieldBackgroundBrush" Color="#202125" />
+            <SolidColorBrush x:Key="AppFieldBackgroundBrush" Color="#24252A" />
             <SolidColorBrush x:Key="AppBorderBrush" Color="#32343A" />
             <SolidColorBrush x:Key="AppStrongForegroundBrush" Color="#F4F4F5" />
             <SolidColorBrush x:Key="AppMutedForegroundBrush" Color="#92959D" />
@@ -140,7 +140,7 @@
             <SolidColorBrush x:Key="AppAccentBorderBrush" Color="#245A91" />
             <SolidColorBrush x:Key="AppDangerBrush" Color="#C53D35" />
             <SolidColorBrush x:Key="AppDangerHoverBrush" Color="#D94D44" />
-            <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#121315" />
+            <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#17181B" />
             <SolidColorBrush x:Key="WorkspaceRailBrush" Color="#202124" />
             <SolidColorBrush x:Key="WorkspaceSidebarBrush" Color="#252629" />
             <SolidColorBrush x:Key="WorkspaceSelectedRowBrush" Color="#313744" />

@@ -17,20 +17,36 @@
                         Margin="28,20,28,28"
                         Spacing="20">
                 <Grid ColumnDefinitions="*,Auto">
-                    <controls:AppText Role="Heading"
-                                      Text="Factory Planner"
-                                      VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8"
+                                VerticalAlignment="Center">
+                        <controls:AppIcon Width="20"
+                                          Height="20"
+                                          Icon="Brand"
+                                          Foreground="{DynamicResource AppAccentBrush}" />
+                        <controls:AppText Role="Heading"
+                                          Text="Factory Planner"
+                                          VerticalAlignment="Center" />
+                    </StackPanel>
                     <StackPanel Grid.Column="1"
                                 Orientation="Horizontal"
                                 Spacing="6">
                         <controls:AppButton Variant="Secondary"
                                             Size="Compact"
-                                            Content="Open folder…"
-                                            Command="{Binding BeginOpenFactoryCommand}" />
+                                            Command="{Binding BeginOpenFactoryCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:AppIcon Width="13" Height="13" Icon="OpenFolder" />
+                                <TextBlock Text="Open folder…" />
+                            </StackPanel>
+                        </controls:AppButton>
                         <controls:AppButton Variant="Primary"
                                             Size="Compact"
-                                            Content="New factory…"
-                                            Command="{Binding BeginCreateFactoryCommand}" />
+                                            Command="{Binding BeginCreateFactoryCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <controls:AppIcon Width="13" Height="13" Icon="CreateFolder" />
+                                <TextBlock Text="New factory…" />
+                            </StackPanel>
+                        </controls:AppButton>
                     </StackPanel>
                 </Grid>
 
@@ -62,37 +78,91 @@
                                     BorderBrush="{DynamicResource AppBorderBrush}"
                                     BorderThickness="1"
                                     CornerRadius="6"
-                                    Padding="18,16">
-                                <StackPanel Spacing="8">
-                                    <controls:AppText Role="Caption"
-                                                      Tone="Muted"
-                                                      Text="{Binding LastOpened, StringFormat='Last opened {0}'}" />
-                                    <controls:AppText Role="Title"
-                                                      Text="{Binding Name}"
-                                                      TextTrimming="CharacterEllipsis" />
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Width="10"
-                                                Height="10"
-                                                CornerRadius="2"
-                                                VerticalAlignment="Center"
-                                                Background="{Binding GameBrush}" />
-                                        <controls:AppText Tone="Muted" Text="{Binding Summary}" />
+                                    ClipToBounds="True">
+                                <Grid ColumnDefinitions="Auto,*">
+                                    <Border Width="300"
+                                            MinHeight="210"
+                                            Background="{DynamicResource EditorBackgroundBrush}"
+                                            BorderBrush="{DynamicResource AppBorderBrush}"
+                                            BorderThickness="0,0,1,0"
+                                            IsVisible="{Binding HasPreview}">
+                                        <controls:PlanPreviewControl Preview="{Binding Preview}"
+                                                                     NodeBrush="{DynamicResource NodeBackgroundBrush}"
+                                                                     NodeBorderBrush="{DynamicResource NodeBorderBrush}"
+                                                                     WireBrush="{DynamicResource EditorConnectionBrush}"
+                                                                     GridBrush="{DynamicResource EditorGridBrush}"
+                                                                     LabelBrush="{DynamicResource AppStrongForegroundBrush}" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1"
+                                                Margin="20,16"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                        <controls:AppText Role="Caption"
+                                                          Tone="Muted"
+                                                          Text="{Binding LastOpened, StringFormat='Last opened {0}'}" />
+                                        <controls:AppText Role="Title"
+                                                          Text="{Binding Name}"
+                                                          TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Border Width="10"
+                                                    Height="10"
+                                                    CornerRadius="2"
+                                                    VerticalAlignment="Center"
+                                                    Background="{Binding GameBrush}" />
+                                            <controls:AppText Tone="Muted" Text="{Binding Summary}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="14"
+                                                    IsVisible="{Binding HasPlanNames}">
+                                            <ItemsControl ItemsSource="{Binding VisiblePlanNames}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="14" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <Border Width="7"
+                                                                    Height="7"
+                                                                    VerticalAlignment="Center"
+                                                                    BorderBrush="{DynamicResource AppMutedForegroundBrush}"
+                                                                    BorderThickness="1" />
+                                                            <controls:AppText Text="{Binding}"
+                                                                              MaxWidth="120"
+                                                                              TextTrimming="CharacterEllipsis" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <controls:AppText Tone="Muted"
+                                                              Text="{Binding MorePlansText}"
+                                                              IsVisible="{Binding HasMorePlans}" />
+                                        </StackPanel>
+                                        <controls:AppText Role="Caption"
+                                                          Tone="Muted"
+                                                          Text="{Binding Path}"
+                                                          TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="6"
+                                                    Margin="0,6,0,0">
+                                            <controls:AppButton Variant="Primary"
+                                                                Command="{Binding OpenCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <controls:AppIcon Width="12" Height="12" Icon="Play" />
+                                                    <TextBlock Text="Continue" />
+                                                </StackPanel>
+                                            </controls:AppButton>
+                                            <controls:AppButton Variant="Secondary"
+                                                                Command="{Binding ShowInFolderCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <controls:AppIcon Width="12" Height="12" Icon="External" />
+                                                    <TextBlock Text="Show in folder" />
+                                                </StackPanel>
+                                            </controls:AppButton>
+                                        </StackPanel>
                                     </StackPanel>
-                                    <controls:AppText Role="Caption"
-                                                      Tone="Muted"
-                                                      Text="{Binding Path}"
-                                                      TextTrimming="CharacterEllipsis" />
-                                    <StackPanel Orientation="Horizontal"
-                                                Spacing="6"
-                                                Margin="0,6,0,0">
-                                        <controls:AppButton Variant="Primary"
-                                                            Content="Continue"
-                                                            Command="{Binding OpenCommand}" />
-                                        <controls:AppButton Variant="Secondary"
-                                                            Content="Show in folder"
-                                                            Command="{Binding ShowInFolderCommand}" />
-                                    </StackPanel>
-                                </StackPanel>
+                                </Grid>
                             </Border>
                         </DataTemplate>
                     </ContentControl.DataTemplates>

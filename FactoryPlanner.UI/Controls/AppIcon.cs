@@ -20,7 +20,9 @@ public enum AppIconName {
     Add,
     External,
     Alert,
-    Search
+    Search,
+    Play,
+    Brand
 }
 
 public class AppIcon : PathIcon {
@@ -76,6 +78,14 @@ public class AppIcon : PathIcon {
         "F0 M12,3 L22,20 L2,20 Z M11,9 L13,9 L13,14 L11,14 Z M11,16 L13,16 L13,18 L11,18 Z"
     );
 
+    private static readonly Geometry BrandGeometry = StreamGeometry.Parse(
+        "F0 M2,3 L10,3 L10,10 L2,10 Z M4,5 L8,5 L8,8 L4,8 Z M14,14 L22,14 L22,21 L14,21 Z M16,16 L20,16 L20,19 L16,19 Z M9,9.2 L11,9.2 L11,15 L14,15 L14,17 L9,17 Z"
+    );
+
+    private static readonly Geometry PlayGeometry = StreamGeometry.Parse(
+        "F0 M7,4 L19,12 L7,20 Z M9.5,8.2 L9.5,15.8 L15.2,12 Z"
+    );
+
     private static readonly Geometry SearchGeometry = StreamGeometry.Parse(
         "F0 M10,3 A7,7 0 1 0 10,17 A7,7 0 1 0 10,3 Z M10,5 A5,5 0 1 1 10,15 A5,5 0 1 1 10,5 Z M15,16.4 L16.4,15 L21,19.6 L19.6,21 Z"
     );
@@ -109,6 +119,8 @@ public class AppIcon : PathIcon {
                 AppIconName.External => ExternalGeometry,
                 AppIconName.Alert => AlertGeometry,
                 AppIconName.Search => SearchGeometry,
+                AppIconName.Play => PlayGeometry,
+                AppIconName.Brand => BrandGeometry,
                 _ => null
             };
         }
