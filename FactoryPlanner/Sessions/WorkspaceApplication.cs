@@ -46,6 +46,41 @@ public sealed class WorkspaceApplication {
         }
     }
 
+    public FactoryPreview LoadFactoryPreview(string path) {
+        try {
+            var repository = new WorkspaceRepository(path, _gameCatalog);
+            var manifest = repository.LoadManifest();
+            var plans = manifest.Workspace.ReferencedPlanIds
+                .Select(planId => repository.LoadPlan(planId, manifest.Workspace.Game))
+                .OfType<LoadedPlanResult>()
+                .Select(result => result.Plan)
+                .ToArray();
+            var selected = plans.FirstOrDefault(plan => plan.Id == manifest.SelectedPlanId)
+                           ?? plans.FirstOrDefault();
+
+            return new FactoryPreview(
+                plans.Select(plan => plan.Name).ToArray(),
+                selected == null ? null : CreatePlanPreview(selected)
+            );
+        } catch (Exception exception) when (exception is FileNotFoundException || IsInspectionFailure(exception)) {
+            return FactoryPreview.Empty;
+        }
+    }
+
+    private static PlanPreview CreatePlanPreview(Plan plan) {
+        var indexes = plan.Nodes
+            .Select((node, index) => (node, index))
+            .ToDictionary(entry => entry.node, entry => entry.index);
+
+        return new PlanPreview(
+            plan.Nodes.Select(node => new PreviewNode(node.Position.X, node.Position.Y)).ToArray(),
+            plan.Connections
+                .Where(connection => indexes.ContainsKey(connection.OutputNode) && indexes.ContainsKey(connection.InputNode))
+                .Select(connection => new PreviewConnection(indexes[connection.OutputNode], indexes[connection.InputNode]))
+                .ToArray()
+        );
+    }
+
     public WorkspaceSession CreateFactory(string path, string name, GameReference game) {
         if (!_gameCatalog.Supports(game)) {
             throw new NotSupportedException(

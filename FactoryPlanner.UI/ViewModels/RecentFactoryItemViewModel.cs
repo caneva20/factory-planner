@@ -1,6 +1,9 @@
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.Input;
+using FactoryPlanner.Sessions;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.ViewModels;
@@ -41,6 +44,28 @@ public sealed partial class RecentFactoryItemViewModel : ViewModelBase {
     public int? PlanCount { get; }
     public IBrush GameBrush { get; }
     public string? UnavailableReason { get; }
+    public const int VisiblePlanNameLimit = 3;
+
+    public IReadOnlyList<string> PlanNames { get; private set; } = [];
+    public PlanPreview? Preview { get; private set; }
+    public IReadOnlyList<string> VisiblePlanNames => PlanNames.Take(VisiblePlanNameLimit).ToArray();
+    public bool HasPlanNames => PlanNames.Count > 0;
+    public bool HasMorePlans => PlanNames.Count > VisiblePlanNameLimit;
+    public string MorePlansText => $"+{PlanNames.Count - VisiblePlanNameLimit} more";
+    public bool HasPreview => Preview is { Nodes.Count: > 0 };
+
+    public void ShowPreview(FactoryPreview preview) {
+        PlanNames = preview.PlanNames;
+        Preview = preview.SelectedPlan;
+        OnPropertyChanged(nameof(PlanNames));
+        OnPropertyChanged(nameof(Preview));
+        OnPropertyChanged(nameof(VisiblePlanNames));
+        OnPropertyChanged(nameof(HasPlanNames));
+        OnPropertyChanged(nameof(HasMorePlans));
+        OnPropertyChanged(nameof(MorePlansText));
+        OnPropertyChanged(nameof(HasPreview));
+    }
+
     public bool IsAvailable => UnavailableReason == null;
     public bool IsUnavailable => !IsAvailable;
 

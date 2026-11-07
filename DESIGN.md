@@ -144,7 +144,7 @@ Corners are small and consistent: 6px for blocks, standard buttons, fields and t
 - Unavailable rows have a grey swatch, show the reason in Fault Red with an alert icon, drop the time and keep Forget visible.
 
 ### Continue block
-- One bordered surface (6px radius, 1px Hairline) for the most recent available factory: last opened, name, game and plan count, path, then Continue and Show in folder.
+- One bordered surface (6px radius, 1px Hairline) for the most recent available factory. A 200×130 read-only graph preview of the selected plan sits on the left (plain node boxes and wires, no text). On the right: last opened, name, game and plan count, up to three plan names with "+N more", path, then Continue and Show in folder. The preview is hidden when the plan has no nodes.
 
 ### Inputs
 - 38px fields with Field Wash background, 1px Hairline border and 6px radius. The Home filter uses a 30px height.

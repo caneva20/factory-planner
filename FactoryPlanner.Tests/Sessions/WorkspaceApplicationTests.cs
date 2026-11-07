@@ -1,4 +1,5 @@
 using FactoryPlanner.Models;
+using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
@@ -113,6 +114,50 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         Assert.Equal(FactoryGame, inspection.Game);
         Assert.Equal(2, inspection.PlanCount);
         Assert.Null(application.ActiveWorkspace);
+    }
+
+    [Fact]
+    public void LoadFactoryPreviewReadsPlanNamesAndTheSelectedPlanGraph() {
+        var path = CreateTemporaryPath();
+        var application = new WorkspaceApplication(GameCatalog.Default);
+        var session = application.CreateFactory(path, "Preview", FactoryGame);
+        var first = session.CreateDraft("First");
+        var second = session.CreateDraft("Second");
+        var source = new Node("Source", new Position(10, 20)) { OutputPorts = [new OutputPort("Out")] };
+        var target = new Node("Target", new Position(50, 20)) { InputPorts = [new InputPort("In")] };
+        second.Plan.Nodes.AddRange([source, target]);
+        second.Plan.Connections.Add(new NodeConnection(source, source.OutputPorts[0], target, target.InputPorts[0]));
+        session.SelectPlan(second.Plan.Id);
+        session.SaveAll();
+        application.CloseFactory(UnsavedChangesChoice.Discard);
+
+        var preview = application.LoadFactoryPreview(path);
+
+        Assert.Equal(["First", "Second"], preview.PlanNames);
+        Assert.Equal([new PreviewNode(10, 20), new PreviewNode(50, 20)], preview.SelectedPlan!.Nodes);
+        Assert.Equal(new PreviewConnection(0, 1), Assert.Single(preview.SelectedPlan.Connections));
+        Assert.NotEqual(first.Plan.Id, second.Plan.Id);
+    }
+
+    [Fact]
+    public void LoadFactoryPreviewSkipsUnreadablePlansAndMissingFolders() {
+        var path = CreateTemporaryPath();
+        var application = new WorkspaceApplication(GameCatalog.Default);
+        var session = application.CreateFactory(path, "Preview", FactoryGame);
+        var broken = session.CreateDraft("Broken");
+        session.CreateDraft("Good");
+        session.SaveAll();
+        application.CloseFactory(UnsavedChangesChoice.Discard);
+        File.WriteAllText(
+            Path.Combine(path, WorkspaceRepository.PlansDirectoryName, $"{broken.Plan.Id}.json"),
+            "{ not json"
+        );
+
+        var preview = application.LoadFactoryPreview(path);
+
+        Assert.Equal(["Good"], preview.PlanNames);
+        Assert.NotNull(preview.SelectedPlan);
+        Assert.Same(FactoryPreview.Empty, application.LoadFactoryPreview(Path.Combine(path, "missing")));
     }
 
     [Fact]

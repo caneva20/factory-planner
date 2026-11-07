@@ -180,6 +180,7 @@ Use the focused row control with its matching item view model:
 
 | Control | Data context | Purpose |
 | --- | --- | --- |
+| `PlanPreviewControl` | `PlanPreview` | Read-only, text-free node and wire thumbnail used in the Home Continue block |
 | `RecentFactoryRow` | `RecentFactoryItemViewModel` | Two-line recent factory row with hover actions; unavailable factories show their reason and Forget |
 | `PlanSidebarRow` | `PlanSidebarItemViewModel` | Plan selection, status, context actions, and load errors |
 | `TrashSidebarRow` | `TrashSidebarItemViewModel` | Restorable and unavailable trash entries |

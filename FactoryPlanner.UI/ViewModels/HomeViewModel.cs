@@ -129,6 +129,7 @@ public sealed partial class HomeViewModel : ViewModelBase {
             .ToArray();
 
         Continue = items.FirstOrDefault(item => item.IsAvailable);
+        Continue?.ShowPreview(_workspaceApplication.LoadFactoryPreview(Continue.Path));
         _otherRecents = items.Where(item => item != Continue).ToArray();
         OnPropertyChanged(nameof(HasNoRecents));
         OnPropertyChanged(nameof(HasRecentList));

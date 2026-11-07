@@ -10,9 +10,9 @@
       Type: SolidColorBrush,
       Color: {
         A: 255,
-        R: 22,
-        G: 23,
-        B: 25
+        R: 27,
+        G: 28,
+        B: 31
       }
     },
     Children: [
@@ -24,9 +24,9 @@
             Type: SolidColorBrush,
             Color: {
               A: 255,
-              R: 18,
-              G: 19,
-              B: 21
+              R: 23,
+              G: 24,
+              B: 27
             }
           },
           BorderBrush: {
@@ -696,9 +696,34 @@
                         Type: Grid,
                         Children: [
                           {
-                            Type: AppText,
-                            Text: Factory Planner,
-                            VerticalAlignment: Center
+                            Type: StackPanel,
+                            Spacing: 8.0,
+                            Orientation: Horizontal,
+                            VerticalAlignment: Center,
+                            Children: [
+                              {
+                                Type: AppIcon,
+                                Data: {
+                                  Type: StreamGeometry
+                                },
+                                Foreground: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 255,
+                                    R: 8,
+                                    G: 123,
+                                    B: 255
+                                  }
+                                },
+                                Width: 20.0,
+                                Height: 20.0
+                              },
+                              {
+                                Type: AppText,
+                                Text: Factory Planner,
+                                VerticalAlignment: Center
+                              }
+                            ]
                           },
                           {
                             Type: StackPanel,
@@ -712,7 +737,25 @@
                                   IsCancellationRequested: false,
                                   IsRunning: false
                                 },
-                                Content: Open folder…
+                                Content: {
+                                  Type: StackPanel,
+                                  Spacing: 6.0,
+                                  Orientation: Horizontal,
+                                  Children: [
+                                    {
+                                      Type: AppIcon,
+                                      Data: {
+                                        Type: StreamGeometry
+                                      },
+                                      Width: 13.0,
+                                      Height: 13.0
+                                    },
+                                    {
+                                      Type: TextBlock,
+                                      Text: Open folder…
+                                    }
+                                  ]
+                                }
                               },
                               {
                                 Type: AppButton,
@@ -721,7 +764,25 @@
                                   IsCancellationRequested: false,
                                   IsRunning: false
                                 },
-                                Content: New factory…
+                                Content: {
+                                  Type: StackPanel,
+                                  Spacing: 6.0,
+                                  Orientation: Horizontal,
+                                  Children: [
+                                    {
+                                      Type: AppIcon,
+                                      Data: {
+                                        Type: StreamGeometry
+                                      },
+                                      Width: 13.0,
+                                      Height: 13.0
+                                    },
+                                    {
+                                      Type: TextBlock,
+                                      Text: New factory…
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -933,9 +994,9 @@
               Type: SolidColorBrush,
               Color: {
                 A: 255,
-                R: 22,
-                G: 23,
-                B: 25
+                R: 27,
+                G: 28,
+                B: 31
               }
             },
             DataContext: {
