@@ -1,4 +1,5 @@
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
@@ -35,7 +36,7 @@ public sealed class WorkspaceCloneTests : IDisposable {
 
         WorkspaceSession.Open(sourceRepository).SaveFactoryAs(destinationPath);
 
-        var copied = new WorkspaceRepository(destinationPath, GameCatalog.Default).Load();
+        var copied = new WorkspaceRepository(destinationPath).Load();
         Assert.NotEqual(sourceFactoryId, copied.Workspace.Id);
         Assert.Equal("Factory", copied.Workspace.Name);
         Assert.Equal(SourceGame, copied.Workspace.Game);
@@ -50,6 +51,53 @@ public sealed class WorkspaceCloneTests : IDisposable {
             sourceFiles[Path.Combine(WorkspaceRepository.PlansDirectoryName, $"{plan.Id:D}.json")],
             SnapshotFiles(destinationPath)[Path.Combine(WorkspaceRepository.PlansDirectoryName, $"{plan.Id:D}.json")]
         );
+    }
+
+    [Fact]
+    public void SaveFactoryAsCopiesTheEmbeddedDefinitionAndIcons() {
+        var sourceRepository = CreateRepository("definition-copy-source", SourceGame, [], null, []);
+        var iconsPath = Path.Combine(sourceRepository.RootPath, WorkspaceRepository.IconsDirectoryName);
+        Directory.CreateDirectory(iconsPath);
+        File.WriteAllText(Path.Combine(iconsPath, "a.svg"), "<svg/>");
+        var destinationPath = CreatePath("definition-copy-destination");
+
+        WorkspaceSession.Open(sourceRepository).SaveFactoryAs(destinationPath);
+
+        var copied = new WorkspaceRepository(destinationPath).Load();
+        Assert.Equal(sourceRepository.Load().Definition, copied.Definition);
+        Assert.Equal(
+            File.ReadAllBytes(Path.Combine(sourceRepository.RootPath, WorkspaceRepository.DefinitionFileName)),
+            File.ReadAllBytes(Path.Combine(destinationPath, WorkspaceRepository.DefinitionFileName))
+        );
+        Assert.Equal("<svg/>", File.ReadAllText(Path.Combine(destinationPath, WorkspaceRepository.IconsDirectoryName, "a.svg")));
+    }
+
+    [Fact]
+    public void RetargetFactoryEmbedsTheTargetDefinition() {
+        var sourceRepository = CreateRepository("definition-retarget-source", SourceGame, [], null, []);
+        var target = TestDefinitions.For(TargetGame, revision: 3);
+        var destinationPath = CreatePath("definition-retarget-destination");
+
+        WorkspaceSession.Open(sourceRepository).RetargetFactory(destinationPath, target);
+
+        var retargeted = new WorkspaceRepository(destinationPath).Load();
+        Assert.Equal(target.Source, retargeted.Definition);
+        Assert.Equal(TargetGame, retargeted.Workspace.Game);
+        Assert.Equal(
+            target.Bundle.Content,
+            File.ReadAllBytes(Path.Combine(destinationPath, WorkspaceRepository.DefinitionFileName))
+        );
+    }
+
+    [Fact]
+    public void RetargetFactoryRejectsADefinitionForADifferentGame() {
+        var sourceRepository = CreateRepository("definition-mismatch-source", SourceGame, [], null, []);
+        var session = WorkspaceSession.Open(sourceRepository);
+        var destinationPath = CreatePath("definition-mismatch-destination");
+        var other = TestDefinitions.For(new GameReference("other-game", "1.0", "standard"));
+
+        Assert.Throws<InvalidOperationException>(() => session.RetargetFactory(destinationPath, other));
+        Assert.False(Directory.Exists(destinationPath) && Directory.EnumerateFileSystemEntries(destinationPath).Any());
     }
 
     [Fact]
@@ -69,9 +117,9 @@ public sealed class WorkspaceCloneTests : IDisposable {
         var sourceFactoryId = sourceRepository.Load().Workspace.Id;
         var destinationPath = CreatePath("retarget-destination");
 
-        WorkspaceSession.Open(sourceRepository).RetargetFactory(destinationPath, TargetGame);
+        WorkspaceSession.Open(sourceRepository).RetargetFactory(destinationPath, TestDefinitions.For(TargetGame));
 
-        var retargeted = new WorkspaceRepository(destinationPath, GameCatalog.Default).Load();
+        var retargeted = new WorkspaceRepository(destinationPath).Load();
         Assert.NotEqual(sourceFactoryId, retargeted.Workspace.Id);
         Assert.Equal(TargetGame, retargeted.Workspace.Game);
         Assert.Equal([plan.Id], retargeted.ActivePlans.Select(result => result.PlanId));
@@ -98,7 +146,7 @@ public sealed class WorkspaceCloneTests : IDisposable {
         var destinationPath = Path.Combine(_temporaryPath, "not-created");
 
         Assert.Throws<InvalidOperationException>(() => session.SaveFactoryAs(destinationPath));
-        Assert.Throws<InvalidOperationException>(() => session.RetargetFactory(destinationPath, TargetGame));
+        Assert.Throws<InvalidOperationException>(() => session.RetargetFactory(destinationPath, TestDefinitions.For(TargetGame)));
 
         Assert.False(Directory.Exists(destinationPath));
         Assert.Equal(sourceFiles, SnapshotFiles(sourceRepository.RootPath));
@@ -127,7 +175,7 @@ public sealed class WorkspaceCloneTests : IDisposable {
         var sourceFiles = SnapshotFiles(sourceRepository.RootPath);
         var destinationPath = Path.Combine(_temporaryPath, "failed-retarget");
 
-        Assert.Throws<InvalidOperationException>(() => session.RetargetFactory(destinationPath, TargetGame));
+        Assert.Throws<InvalidOperationException>(() => session.RetargetFactory(destinationPath, TestDefinitions.For(TargetGame)));
         Assert.False(Directory.Exists(destinationPath));
         AssertNoStagingDirectories("failed-retarget");
         Assert.Equal(sourceFiles, SnapshotFiles(sourceRepository.RootPath));
@@ -146,14 +194,14 @@ public sealed class WorkspaceCloneTests : IDisposable {
         Guid? selectedPlanId,
         IReadOnlyList<PlanViewportState> viewports
     ) {
-        var repository = new WorkspaceRepository(CreatePath(directoryName), GameCatalog.Default);
+        var repository = new WorkspaceRepository(CreatePath(directoryName));
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", game);
 
         foreach (var planId in planIds) {
             workspace.AddPlan(new Plan(planId, $"Plan {planId}", game));
         }
 
-        repository.SaveManifest(workspace, selectedPlanId, viewports);
+        repository.SaveTestManifest(workspace, selectedPlanId, viewports);
 
         return repository;
     }

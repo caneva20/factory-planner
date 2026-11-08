@@ -48,8 +48,7 @@ public partial class WorkspaceSidebar : UserControl {
         _viewModel.Plans = _workspace.PlanEntries.Select(CreatePlanItem).ToArray();
         _viewModel.Trash = _workspace.TrashedPlans.Select(CreateTrashItem).ToArray();
 
-        var factoryMetadata = GameCatalog.Default.Find(_workspace.Workspace.Game)
-                              ?? throw new InvalidOperationException("The active factory game is not supported.");
+        var factoryMetadata = _workspace.GameMetadata;
         var factorySettings = _viewModel.FactorySettings;
 
         factorySettings.DisplayName = _workspace.Workspace.Name;
@@ -64,7 +63,7 @@ public partial class WorkspaceSidebar : UserControl {
             return;
         }
 
-        var planMetadata = GameCatalog.Default.Find(selectedPlan.Plan.Game);
+        var planMetadata = selectedPlan.Plan.Game == factoryMetadata.Game ? factoryMetadata : null;
         var planSettings = _viewModel.PlanSettings;
         planSettings.DisplayName = selectedPlan.Plan.Name;
         planSettings.GameName = planMetadata?.GameName ?? selectedPlan.Plan.Game.GameId;

@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Headless.XUnit;
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
@@ -96,7 +97,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
         try {
             var sidebar = GetSidebar(view);
             var unavailableItem = Assert.Single(GetPlanItems(sidebar), item => item.IsUnavailable);
-            var repository = new WorkspaceRepository(session.RootPath, GameCatalog.Default);
+            var repository = new WorkspaceRepository(session.RootPath);
             repository.SavePlan(unavailable);
 
             await unavailableItem.RetryCommand.ExecuteAsync(null);
@@ -222,7 +223,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             Assert.Empty(interaction.Confirmations);
             var failure = Assert.Single(interaction.InformationMessages);
             Assert.Equal("Unable to Import Plan", failure.Title);
-            Assert.Contains("different-game", failure.Message, StringComparison.Ordinal);
+            Assert.Contains("another game", failure.Message, StringComparison.Ordinal);
         } finally {
             view.UnloadWorkspace();
         }
@@ -257,11 +258,8 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             workspace.AddPlan(plan);
         }
 
-        var repository = new WorkspaceRepository(
-            Path.Combine(_temporaryPath, workspaceDirectory),
-            GameCatalog.Default
-        );
-        repository.SaveManifest(workspace, activePlans.FirstOrDefault()?.Id, []);
+        var repository = new WorkspaceRepository(Path.Combine(_temporaryPath, workspaceDirectory));
+        repository.SaveTestManifest(workspace, activePlans.FirstOrDefault()?.Id, []);
 
         foreach (var plan in savedPlans ?? activePlans) {
             repository.SavePlan(plan);
@@ -318,7 +316,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             return Task.FromResult<string?>(null);
         }
 
-        public Task<GameReference?> SelectRetargetGame(Control source, GameReference currentGame) {
+        public Task<GameReference?> SelectRetargetGame(Control source, SupportedGameMetadata current, IReadOnlyList<SupportedGameMetadata> choices) {
             return Task.FromResult<GameReference?>(null);
         }
 

@@ -1,6 +1,8 @@
 using Avalonia.Controls;
+using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Services;
@@ -62,7 +64,7 @@ internal sealed class FactoryCloneWorkflow {
         string destinationPath;
 
         try {
-            var targetGame = await TransferInteraction.SelectRetargetGame(_owner, workspace.Workspace.Game);
+            var targetGame = await SelectRetargetGame(workspace);
 
             if (targetGame == null) {
                 return;
@@ -75,7 +77,10 @@ internal sealed class FactoryCloneWorkflow {
             }
 
             destinationPath = selectedDestination;
-            workspace.RetargetFactory(destinationPath, targetGame);
+            workspace.RetargetFactory(
+                destinationPath,
+                await _workspaceApplication.DownloadDefinitionAsync(targetGame)
+            );
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             await TransferInteraction.ShowInformation(_owner, "Unable to Retarget Factory", exception.Message);
 
@@ -83,6 +88,19 @@ internal sealed class FactoryCloneWorkflow {
         }
 
         await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Retargeted");
+    }
+
+    private async Task<GameReference?> SelectRetargetGame(WorkspaceSession workspace) {
+        var current = workspace.GameMetadata;
+        var choices = (await _workspaceApplication.ListGamesAsync())
+            .Where(metadata => metadata.Game.GameId == current.Game.GameId && metadata.Game != current.Game)
+            .ToArray();
+
+        if (choices.Length == 0) {
+            throw new InvalidOperationException("No other supported version or variant is available for this game.");
+        }
+
+        return await TransferInteraction.SelectRetargetGame(_owner, current, choices);
     }
 
     private async Task<bool> SavePlansBeforeClone(WorkspaceSession workspace, string operation) {

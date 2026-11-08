@@ -1,4 +1,5 @@
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
@@ -329,7 +330,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
         }
 
         var repository = CreateRepository(workspace);
-        repository.SaveManifest(workspace, plans.FirstOrDefault()?.Id, []);
+        repository.SaveTestManifest(workspace, plans.FirstOrDefault()?.Id, []);
 
         return (repository, WorkspaceSession.Open(repository));
     }
@@ -337,7 +338,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
     private WorkspaceRepository CreateRepository(FactoryWorkspace workspace, bool savePlans = true) {
         var path = Path.Combine(Path.GetTempPath(), $"factory-planner-session-tests-{Guid.NewGuid():N}");
         _temporaryPaths.Add(path);
-        var repository = new WorkspaceRepository(path, GameCatalog.Default);
+        var repository = new WorkspaceRepository(path);
 
         if (savePlans) {
             foreach (var plan in workspace.Plans) {
@@ -345,7 +346,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
             }
         }
 
-        repository.SaveManifest(workspace, null, []);
+        repository.SaveTestManifest(workspace, null, []);
 
         return repository;
     }

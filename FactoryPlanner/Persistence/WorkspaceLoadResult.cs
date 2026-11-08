@@ -1,3 +1,4 @@
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 
 namespace FactoryPlanner.Persistence;
@@ -11,6 +12,7 @@ public sealed record PlanViewportState {
 
 public sealed record WorkspaceManifestState {
     public required FactoryWorkspace Workspace { get; init; }
+    public required DefinitionSource Definition { get; init; }
     public Guid? SelectedPlanId { get; init; }
     public IReadOnlyList<PlanViewportState> PlanViewports { get; init; } = [];
 }
@@ -24,6 +26,7 @@ public sealed record UnavailablePlanResult(Guid PlanId, string Reason)
 
 public sealed record WorkspaceLoadResult {
     public required FactoryWorkspace Workspace { get; init; }
+    public required DefinitionSource Definition { get; init; }
     public Guid? SelectedPlanId { get; init; }
     public IReadOnlyList<PlanViewportState> PlanViewports { get; init; } = [];
     public IReadOnlyList<PlanLoadResult> ActivePlans { get; init; } = [];

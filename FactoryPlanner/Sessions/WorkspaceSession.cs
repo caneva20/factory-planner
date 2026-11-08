@@ -1,3 +1,4 @@
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
 
@@ -18,6 +19,8 @@ public sealed class WorkspaceSession {
     private Guid? _persistedSelectedPlanId;
 
     public FactoryWorkspace Workspace { get; }
+    public DefinitionSource Definition { get; }
+    public SupportedGameMetadata GameMetadata => Definition.Metadata;
     public string RootPath => _repository.RootPath;
     public IReadOnlyList<WorkspacePlanEntry> PlanEntries => _planEntries;
     public IReadOnlyList<PlanLoadResult> TrashedPlans => _trashedPlans;
@@ -39,6 +42,7 @@ public sealed class WorkspaceSession {
     private WorkspaceSession(WorkspaceRepository repository, WorkspaceLoadResult loaded) {
         _repository = repository;
         Workspace = loaded.Workspace;
+        Definition = loaded.Definition;
         _persistedSelectedPlanId = loaded.SelectedPlanId;
         SelectedPlanId = loaded.SelectedPlanId;
 
@@ -303,10 +307,10 @@ public sealed class WorkspaceSession {
 
     public void SaveFactoryAs(string destinationPath) {
         RequireSavedPlans();
-        _repository.CloneWorkspace(destinationPath, Workspace.Game, WorkspaceCloneMode.Copy);
+        _repository.CopyWorkspace(destinationPath);
     }
 
-    public void RetargetFactory(string destinationPath, GameReference targetGame) {
+    public void RetargetFactory(string destinationPath, DownloadedDefinition target) {
         RequireSavedPlans();
 
         if (_planEntries.Any(entry => entry is UnavailablePlanEntry)) {
@@ -315,7 +319,7 @@ public sealed class WorkspaceSession {
             );
         }
 
-        _repository.CloneWorkspace(destinationPath, targetGame, WorkspaceCloneMode.Retarget);
+        _repository.RetargetWorkspace(destinationPath, target);
     }
 
     public int Autosave(AutosaveOptions options) {
@@ -544,7 +548,7 @@ public sealed class WorkspaceSession {
             .Select(entry => entry.Viewport)
             .ToArray();
 
-        _repository.SaveManifest(Workspace, _persistedSelectedPlanId, viewports);
+        _repository.SaveManifest(Workspace, Definition, _persistedSelectedPlanId, viewports);
     }
 
     private IReadOnlyList<PlanSession> ImportPlans(IReadOnlyList<Plan> sourcePlans) {

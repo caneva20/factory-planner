@@ -1,3 +1,4 @@
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Serialization;
 
@@ -6,10 +7,11 @@ namespace FactoryPlanner.Persistence;
 public static class WorkspaceManifestSerializer {
     public static string Serialize(
         FactoryWorkspace workspace,
+        DefinitionSource definition,
         Guid? selectedPlanId,
         IReadOnlyList<PlanViewportState> planViewports
     ) {
-        return JsonSerialization.Serialize(ToDocument(workspace, selectedPlanId, planViewports));
+        return JsonSerialization.Serialize(ToDocument(workspace, definition, selectedPlanId, planViewports));
     }
 
     public static WorkspaceManifestState Deserialize(string json) {
@@ -18,6 +20,7 @@ public static class WorkspaceManifestSerializer {
 
     public static WorkspaceManifestDocument ToDocument(
         FactoryWorkspace workspace,
+        DefinitionSource definition,
         Guid? selectedPlanId,
         IReadOnlyList<PlanViewportState> planViewports
     ) {
@@ -29,6 +32,15 @@ public static class WorkspaceManifestSerializer {
                 GameId = workspace.Game.GameId,
                 VersionId = workspace.Game.VersionId,
                 VariantId = workspace.Game.VariantId
+            },
+            Definition = new DefinitionSourceDocument {
+                RepositoryId = definition.RepositoryId,
+                RepositoryUrl = definition.RepositoryUrl,
+                Revision = definition.Revision,
+                Sha256 = definition.Sha256,
+                GameName = definition.Metadata.GameName,
+                VersionName = definition.Metadata.VersionName,
+                VariantName = definition.Metadata.VariantName
             },
             PlanIds = workspace.ReferencedPlanIds.ToArray(),
             SelectedPlanId = selectedPlanId,
@@ -54,7 +66,21 @@ public static class WorkspaceManifestSerializer {
             RequireText(document.Game.VariantId, "A game variant identity is required.")
         );
 
+        var source = document.Definition;
+
         return new WorkspaceManifestState {
+            Definition = new DefinitionSource {
+                RepositoryId = source.RepositoryId,
+                RepositoryUrl = source.RepositoryUrl,
+                Revision = source.Revision,
+                Sha256 = source.Sha256,
+                Metadata = new SupportedGameMetadata(
+                    game,
+                    source.GameName,
+                    source.VersionName,
+                    source.VariantName
+                )
+            },
             Workspace = new FactoryWorkspace(
                 document.Id,
                 RequireText(document.Name, "A factory name is required."),
@@ -86,6 +112,19 @@ public static class WorkspaceManifestSerializer {
         RequireText(document.Game.GameId, "A game identity is required.");
         RequireText(document.Game.VersionId, "A game version identity is required.");
         RequireText(document.Game.VariantId, "A game variant identity is required.");
+
+        var source = document.Definition;
+
+        RequireText(source.RepositoryId, "A definition repository identity is required.");
+        RequireText(source.RepositoryUrl, "A definition repository location is required.");
+        RequireText(source.Sha256, "A definition hash is required.");
+        RequireText(source.GameName, "A game name is required.");
+        RequireText(source.VersionName, "A game version name is required.");
+        RequireText(source.VariantName, "A game variant name is required.");
+
+        if (source.Revision < 1) {
+            throw new InvalidDataException("A definition revision must be positive.");
+        }
 
         if (document.PlanIds.Any(planId => planId == Guid.Empty)) {
             throw new InvalidDataException("A referenced plan identity cannot be empty.");

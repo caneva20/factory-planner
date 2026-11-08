@@ -24,7 +24,7 @@
               "type": "object",
               "required": ["id", "name", "variants"],
               "properties": {
-                "id": { "$ref": "#/$defs/slug" },
+                "id": { "$ref": "#/$defs/versionId" },
                 "name": { "type": "string", "minLength": 1 },
                 "variants": {
                   "type": "array",
@@ -57,6 +57,7 @@
   },
   "$defs": {
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "versionId": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" },
     "location": { "type": "string", "minLength": 1 },
     "features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
   }

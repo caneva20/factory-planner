@@ -1,3 +1,4 @@
+using FactoryPlanner.Tests.Support;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -24,9 +25,8 @@ public sealed class HomeInteractionTests : IDisposable {
         var settings = new SettingsService(Path.Combine(_temporaryPath, "settings"));
         var errors = new List<string>();
         var viewModel = new HomeViewModel(
-            new WorkspaceApplication(GameCatalog.Default),
+            new WorkspaceApplication(TestDefinitions.Source),
             settings,
-            GameCatalog.Default.SupportedGames,
             _ => Task.FromResult<string?>(factoryPath),
             (title, _) => {
                 errors.Add(title);
@@ -75,13 +75,12 @@ public sealed class HomeInteractionTests : IDisposable {
     [AvaloniaFact]
     public async Task RecentsSplitTheLatestFactoryFromTheFilterableList() {
         var settings = new SettingsService(Path.Combine(_temporaryPath, "settings"));
-        var application = new WorkspaceApplication(GameCatalog.Default);
-        var game = GameCatalog.Default.SupportedGames[0].Game;
+        var application = new WorkspaceApplication(TestDefinitions.Source);
+        var game = TestDefinitions.Games[0].Game;
         var shown = new List<string>();
         var viewModel = new HomeViewModel(
             application,
             settings,
-            GameCatalog.Default.SupportedGames,
             _ => Task.FromResult<string?>(null),
             (_, _) => Task.CompletedTask,
             path => {
@@ -126,9 +125,8 @@ public sealed class HomeInteractionTests : IDisposable {
         var settings = new SettingsService(Path.Combine(_temporaryPath, "settings"));
         settings.RecordRecentFactory(Path.Combine(_temporaryPath, "gone"), "Gone");
         var viewModel = new HomeViewModel(
-            new WorkspaceApplication(GameCatalog.Default),
+            new WorkspaceApplication(TestDefinitions.Source),
             settings,
-            GameCatalog.Default.SupportedGames,
             _ => Task.FromResult<string?>(null),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask

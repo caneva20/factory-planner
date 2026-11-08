@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
-using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
@@ -31,7 +30,6 @@ public partial class HomeView : UserControl {
         _viewModel = new HomeViewModel(
             workspaceApplication,
             settingsService,
-            GameCatalog.Default.SupportedGames,
             SelectFolder,
             (title, message) => WorkspaceOperationErrors.Show(this, title, message),
             ShowInFolder

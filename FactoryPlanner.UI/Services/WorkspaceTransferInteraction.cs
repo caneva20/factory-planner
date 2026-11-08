@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using FactoryPlanner.Models;
-using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Views;
 using System;
@@ -56,16 +55,12 @@ internal sealed class WorkspaceTransferInteraction : IWorkspaceTransferInteracti
         return folders.Count == 0 ? null : GetLocalPath(folders[0], "factory destination");
     }
 
-    public Task<GameReference?> SelectRetargetGame(Control source, GameReference currentGame) {
-        var choices = GameCatalog.Default.SupportedGames
-            .Where(metadata => metadata.Game.GameId == currentGame.GameId && metadata.Game != currentGame)
-            .ToArray();
-
-        if (choices.Length == 0) {
-            throw new InvalidOperationException("No other supported version or variant is available for this game.");
-        }
-
-        return DialogService.Show<GameReference?>(source, new RetargetFactoryDialog(currentGame, choices));
+    public Task<GameReference?> SelectRetargetGame(
+        Control source,
+        SupportedGameMetadata current,
+        IReadOnlyList<SupportedGameMetadata> choices
+    ) {
+        return DialogService.Show<GameReference?>(source, new RetargetFactoryDialog(current, choices));
     }
 
     public Task<IReadOnlyList<Guid>?> SelectSourcePlans(

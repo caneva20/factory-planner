@@ -106,7 +106,7 @@ An icon is an SVG or PNG file of at most 64 KiB. The app downloads icons with th
 
 ## Identity and stability
 
-- Every `id` is a slug: lowercase letters, digits, and single hyphens.
+- Every `id` is a slug: lowercase letters, digits, and single hyphens. A game version id may also contain dots, such as `1.0` or `0.8.3`.
 - IDs are unique within their list: items, machines, recipes.
 - An ID must never be reused for something else. Renaming the display name is fine. Removing an entry is fine. Reusing its ID for a different recipe is not, because saved plans refer to it.
 

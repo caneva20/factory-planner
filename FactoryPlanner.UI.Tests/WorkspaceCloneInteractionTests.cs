@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
@@ -36,7 +37,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
         Assert.Equal(PlanSessionState.Saved, source.SelectedPlan.State);
         Assert.Same(source, application.ActiveWorkspace);
         Assert.Equal("Saved before copy", WorkspaceSession.Open(
-            new WorkspaceRepository(destinationPath, GameCatalog.Default)
+            new WorkspaceRepository(destinationPath)
         ).SelectedPlan!.Plan.Nodes[0].Label);
         Assert.Equal(Path.GetFullPath(destinationPath), Assert.Single(settings.RecentFactories).Path);
         Assert.Collection(
@@ -113,11 +114,11 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
         plan.Nodes.Add(new Node("Original", default));
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", SourceGame);
         workspace.AddPlan(plan);
-        var repository = new WorkspaceRepository(sourcePath, GameCatalog.Default);
+        var repository = new WorkspaceRepository(sourcePath);
         repository.SavePlan(plan);
-        repository.SaveManifest(workspace, plan.Id, []);
+        repository.SaveTestManifest(workspace, plan.Id, []);
 
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var source = application.OpenFactory(sourcePath);
         var settings = new SettingsService(CreatePath($"settings-{sourceDirectoryName}")) {
             AutosaveEnabled = false
@@ -158,7 +159,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
             return Task.FromResult(DestinationPath);
         }
 
-        public Task<GameReference?> SelectRetargetGame(Control source, GameReference currentGame) {
+        public Task<GameReference?> SelectRetargetGame(Control source, SupportedGameMetadata current, IReadOnlyList<SupportedGameMetadata> choices) {
             return Task.FromResult(RetargetGame);
         }
 

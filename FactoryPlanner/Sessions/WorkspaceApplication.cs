@@ -1,27 +1,38 @@
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
-using FactoryPlanner.Services;
 
 namespace FactoryPlanner.Sessions;
 
 public abstract record FactoryLocationInspection;
 
-public sealed record AvailableFactoryLocation(string Name, GameReference Game, int PlanCount)
+public sealed record AvailableFactoryLocation(string Name, SupportedGameMetadata Metadata, int PlanCount)
     : FactoryLocationInspection;
 
 public sealed record UnavailableFactoryLocation(string Reason) : FactoryLocationInspection;
 
 public sealed class WorkspaceApplication {
-    private readonly GameCatalog _gameCatalog;
+    private readonly IGameDefinitionSource _definitions;
 
     public WorkspaceSession? ActiveWorkspace { get; private set; }
 
-    public WorkspaceApplication(GameCatalog gameCatalog) {
-        _gameCatalog = gameCatalog;
+    public WorkspaceApplication(IGameDefinitionSource definitions) {
+        _definitions = definitions;
+    }
+
+    public Task<IReadOnlyList<SupportedGameMetadata>> ListGamesAsync(CancellationToken cancellationToken = default) {
+        return _definitions.ListGamesAsync(cancellationToken);
+    }
+
+    public Task<DownloadedDefinition> DownloadDefinitionAsync(
+        GameReference game,
+        CancellationToken cancellationToken = default
+    ) {
+        return _definitions.DownloadAsync(game, cancellationToken);
     }
 
     public void ValidateFactoryLocation(string path) {
-        new WorkspaceRepository(path, _gameCatalog).ValidateCreateLocation();
+        new WorkspaceRepository(path).ValidateCreateLocation();
     }
 
     public FactoryLocationInspection InspectFactory(string path) {
@@ -30,13 +41,13 @@ public sealed class WorkspaceApplication {
         }
 
         try {
-            var manifest = new WorkspaceRepository(path, _gameCatalog).LoadManifest();
+            var manifest = new WorkspaceRepository(path).LoadManifest();
 
             var workspace = manifest.Workspace;
 
             return new AvailableFactoryLocation(
                 workspace.Name,
-                workspace.Game,
+                manifest.Definition.Metadata,
                 workspace.ReferencedPlanIds.Count
             );
         } catch (FileNotFoundException) {
@@ -48,7 +59,7 @@ public sealed class WorkspaceApplication {
 
     public FactoryPreview LoadFactoryPreview(string path) {
         try {
-            var repository = new WorkspaceRepository(path, _gameCatalog);
+            var repository = new WorkspaceRepository(path);
             var manifest = repository.LoadManifest();
             var plans = manifest.Workspace.ReferencedPlanIds
                 .Select(planId => repository.LoadPlan(planId, manifest.Workspace.Game))
@@ -67,21 +78,22 @@ public sealed class WorkspaceApplication {
         }
     }
 
-    public WorkspaceSession CreateFactory(string path, string name, GameReference game) {
-        if (!_gameCatalog.Supports(game)) {
-            throw new NotSupportedException(
-                $"Game {game.GameId}/{game.VersionId}/{game.VariantId} is not supported."
-            );
-        }
-
-        var repository = new WorkspaceRepository(path, _gameCatalog);
+    public async Task<WorkspaceSession> CreateFactoryAsync(
+        string path,
+        string name,
+        GameReference game,
+        CancellationToken cancellationToken = default
+    ) {
+        var repository = new WorkspaceRepository(path);
         repository.ValidateCreateLocation();
 
         if (ActiveWorkspace != null) {
             throw new InvalidOperationException("Close the active factory before creating another one.");
         }
 
-        repository.Create(new FactoryWorkspace(Guid.NewGuid(), name, game));
+        var definition = await _definitions.DownloadAsync(game, cancellationToken);
+
+        repository.Create(new FactoryWorkspace(Guid.NewGuid(), name, game), definition);
 
         return ActiveWorkspace = WorkspaceSession.Open(repository);
     }
@@ -105,7 +117,7 @@ public sealed class WorkspaceApplication {
             return null;
         }
 
-        var repository = new WorkspaceRepository(path, _gameCatalog);
+        var repository = new WorkspaceRepository(path);
 
         if (ActiveWorkspace != null && PathsEqual(ActiveWorkspace.RootPath, repository.RootPath)) {
             ApplyUnsavedChoice(ActiveWorkspace, choice);
@@ -120,7 +132,7 @@ public sealed class WorkspaceApplication {
     }
 
     private WorkspaceSession OpenWorkspace(string path) {
-        var repository = new WorkspaceRepository(path, _gameCatalog);
+        var repository = new WorkspaceRepository(path);
 
         return WorkspaceSession.Open(repository);
     }

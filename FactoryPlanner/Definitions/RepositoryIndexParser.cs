@@ -86,7 +86,7 @@ public static class RepositoryIndexParser {
     ) {
         var path = $"{game.Id}/{version.Id}";
 
-        DefinitionRules.RequireSlug(version.Id, "Version id");
+        DefinitionRules.RequireVersionId(version.Id, "Version id");
         DefinitionRules.RequireText(version.Name, $"Version '{path}' name");
 
         if (version.Variants.Count == 0) {

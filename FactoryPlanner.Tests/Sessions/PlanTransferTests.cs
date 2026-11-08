@@ -1,4 +1,5 @@
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
@@ -12,10 +13,6 @@ public sealed class PlanTransferTests : IDisposable {
     private static readonly GameReference OtherGame = new("other-game", "1.0", "standard");
 
     private readonly List<string> _temporaryPaths = [];
-    private readonly GameCatalog _gameCatalog = new([
-        .. GameCatalog.Default.SupportedGames,
-        new SupportedGameMetadata(OtherGame, "Other Game", "1.0", "Standard")
-    ]);
 
     [Fact]
     public void ExportRequiresSavedContentAndWritesTheVersionedPlanDocument() {
@@ -183,13 +180,16 @@ public sealed class PlanTransferTests : IDisposable {
             workspace.AddPlan(plan);
         }
 
-        var repository = new WorkspaceRepository(CreateTemporaryPath(pathName), _gameCatalog);
+        var repository = new WorkspaceRepository(CreateTemporaryPath(pathName));
+        var definition = TestDefinitions.For(game);
+
+        repository.Create(workspace, definition);
 
         foreach (var plan in plans) {
             repository.SavePlan(plan);
         }
 
-        repository.SaveManifest(workspace, plans.FirstOrDefault()?.Id, []);
+        repository.SaveTestManifest(workspace, plans.FirstOrDefault()?.Id, []);
 
         return (repository, WorkspaceSession.Open(repository));
     }

@@ -12,7 +12,11 @@ public interface IWorkspaceTransferInteraction {
     Task<string?> SelectPlanExportDestination(Control source, string suggestedFileName);
     Task<string?> SelectSourceFactory(Control source);
     Task<string?> SelectFactoryDestination(Control source, string title);
-    Task<GameReference?> SelectRetargetGame(Control source, GameReference currentGame);
+    Task<GameReference?> SelectRetargetGame(
+        Control source,
+        SupportedGameMetadata current,
+        IReadOnlyList<SupportedGameMetadata> choices
+    );
 
     Task<IReadOnlyList<Guid>?> SelectSourcePlans(
         Control source,
