@@ -19,7 +19,7 @@ public sealed class WorkspaceSession {
     private Guid? _persistedSelectedPlanId;
 
     public FactoryWorkspace Workspace { get; }
-    public DefinitionSource Definition { get; }
+    public DefinitionSource Definition { get; private set; }
     public SupportedGameMetadata GameMetadata => Definition.Metadata;
     public string RootPath => _repository.RootPath;
     public IReadOnlyList<WorkspacePlanEntry> PlanEntries => _planEntries;
@@ -320,6 +320,29 @@ public sealed class WorkspaceSession {
         }
 
         _repository.RetargetWorkspace(destinationPath, target);
+    }
+
+    /// <returns>The update to <paramref name="latest"/>, or null when the factory already embeds that definition.</returns>
+    public DefinitionUpdate? PrepareDefinitionUpdate(DownloadedDefinition latest) {
+        if (latest.Game != Workspace.Game) {
+            throw new InvalidOperationException("The definition does not match the factory game.");
+        }
+
+        if (latest.Source.Sha256 == Definition.Sha256) {
+            return null;
+        }
+
+        return new DefinitionUpdate(
+            latest,
+            Definition.Revision,
+            DefinitionChanges.Between(_repository.LoadDefinition(), latest.Bundle.Definition)
+        );
+    }
+
+    public void ApplyDefinitionUpdate(DefinitionUpdate update) {
+        _repository.ReplaceDefinition(update.Target);
+        Definition = update.Target.Source;
+        PersistManifest();
     }
 
     public int Autosave(AutosaveOptions options) {

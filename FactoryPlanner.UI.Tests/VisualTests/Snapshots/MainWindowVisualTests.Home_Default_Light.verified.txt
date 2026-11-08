@@ -158,6 +158,19 @@
                             },
                             {
                               Type: MenuItem,
+                              Header: _Update Game Definition...,
+                              SelectedIndex: -1,
+                              Selection: {
+                                SingleSelect: true,
+                                SelectedIndex: -1,
+                                AnchorIndex: -1
+                              },
+                              SelectionMode: Single,
+                              IsEnabled: false,
+                              Name: UpdateDefinitionMenuItem
+                            },
+                            {
+                              Type: MenuItem,
                               Header: _Retarget Factory...,
                               SelectedIndex: -1,
                               Selection: {
@@ -390,6 +403,17 @@
                             {
                               Type: MenuItem,
                               Header: Autosave _Interval...,
+                              SelectedIndex: -1,
+                              Selection: {
+                                SingleSelect: true,
+                                SelectedIndex: -1,
+                                AnchorIndex: -1
+                              },
+                              SelectionMode: Single
+                            },
+                            {
+                              Type: MenuItem,
+                              Header: Definition _Repositories...,
                               SelectedIndex: -1,
                               Selection: {
                                 SingleSelect: true,
@@ -927,6 +951,48 @@
                   IsVisible: false
                 },
                 {
+                  Type: StackPanel,
+                  Spacing: 10.0,
+                  MaxWidth: 460.0,
+                  Margin: 24,
+                  HorizontalAlignment: Center,
+                  VerticalAlignment: Center,
+                  IsVisible: false,
+                  Children: [
+                    {
+                      Type: AppText,
+                      Text: Can't load game definitions
+                    },
+                    {
+                      Type: AppText,
+                      Text: ,
+                      TextWrapping: Wrap
+                    },
+                    {
+                      Type: StackPanel,
+                      Spacing: 6.0,
+                      Orientation: Horizontal,
+                      Margin: 0,8,0,0,
+                      Children: [
+                        {
+                          Type: AppButton,
+                          Command: {
+                            CanBeCanceled: false,
+                            IsCancellationRequested: false,
+                            IsRunning: false
+                          },
+                          Content: Retry
+                        },
+                        {
+                          Type: AppButton,
+                          Command: {},
+                          Content: Back
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
                   Type: Border,
                   Background: {
                     Type: SolidColorBrush,
@@ -1001,16 +1067,24 @@
             },
             DataContext: {
               FilterText: ,
+              RepositoryProblem: ,
               HasNoRecents: true,
               HasRecentList: false,
               HasNoMatches: false,
               IsCreatingFactory: false,
+              HasRepositoryProblem: false,
               IsShowingActions: true,
               BeginCreateFactoryCommand: {
                 CanBeCanceled: false,
                 IsCancellationRequested: false,
                 IsRunning: false
               },
+              RetryRepositoriesCommand: {
+                CanBeCanceled: false,
+                IsCancellationRequested: false,
+                IsRunning: false
+              },
+              DismissRepositoryProblemCommand: {},
               BeginOpenFactoryCommand: {
                 CanBeCanceled: false,
                 IsCancellationRequested: false,

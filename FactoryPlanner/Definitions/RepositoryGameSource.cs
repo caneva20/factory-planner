@@ -4,17 +4,23 @@ namespace FactoryPlanner.Definitions;
 
 public sealed class RepositoryGameSource(
     DefinitionRepositoryClient client,
-    string indexLocation,
+    Func<IReadOnlyList<string>> repositoryLocations,
     Version appVersion
 ) : IGameDefinitionSource {
-    public async Task<IReadOnlyList<SupportedGameMetadata>> ListGamesAsync(CancellationToken cancellationToken = default) {
-        var index = await client.LoadIndexAsync(indexLocation, cancellationToken);
+    public async Task<GameListing> ListGamesAsync(CancellationToken cancellationToken = default) {
+        var listings = await Task.WhenAll(
+            repositoryLocations().Select(location => ListRepositoryAsync(location, cancellationToken))
+        );
 
-        return Entries(index).Select(entry => entry.Metadata).ToArray();
+        return new GameListing(listings);
     }
 
-    public async Task<DownloadedDefinition> DownloadAsync(GameReference game, CancellationToken cancellationToken = default) {
-        var index = await client.LoadIndexAsync(indexLocation, cancellationToken);
+    public async Task<DownloadedDefinition> DownloadAsync(
+        string repositoryLocation,
+        GameReference game,
+        CancellationToken cancellationToken = default
+    ) {
+        var index = await client.LoadIndexAsync(repositoryLocation, cancellationToken);
         var entry = Entries(index).FirstOrDefault(candidate => candidate.Metadata.Game == game)
                     ?? throw new NotSupportedException($"Game {game.ToDisplayString()} is not available in the repository.");
 
@@ -28,6 +34,24 @@ public sealed class RepositoryGameSource(
         };
 
         return new DownloadedDefinition(source, bundle);
+    }
+
+    private async Task<RepositoryListing> ListRepositoryAsync(string location, CancellationToken cancellationToken) {
+        try {
+            var index = await client.LoadIndexAsync(location, cancellationToken);
+            var document = index.Document;
+
+            return new RepositoryListing {
+                Location = location,
+                Id = document.Id,
+                Name = document.Name,
+                Offerings = Entries(index)
+                    .Select(entry => new GameOffering(entry.Metadata, document.Id, document.Name, location))
+                    .ToArray()
+            };
+        } catch (Exception exception) when (exception is IOException or InvalidDataException or NotSupportedException or System.Text.Json.JsonException) {
+            return new RepositoryListing { Location = location, Error = exception.Message };
+        }
     }
 
     private IEnumerable<Entry> Entries(RepositoryIndex index) {

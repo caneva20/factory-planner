@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Serialization;
 using FactoryPlanner.Sessions;
 
@@ -85,6 +87,34 @@ public sealed class SettingsService {
 
     public IReadOnlyList<RecentFactory> RecentFactories => _settings.RecentFactories;
 
+    public IReadOnlyList<string> Repositories => _settings.Repositories;
+
+    /// <exception cref="InvalidDataException">The location is not a valid URL or path.</exception>
+    /// <returns>False when the repository is already configured.</returns>
+    public bool AddRepository(string location) {
+        location = location.Trim();
+        var resolved = LocationResolver.FromUserInput(location);
+
+        if (_settings.Repositories.Any(existing => existing == location || TryResolve(existing) == resolved)) {
+            return false;
+        }
+
+        _settings = _settings with { Repositories = [.. _settings.Repositories, location] };
+        Save();
+
+        return true;
+    }
+
+    public void RemoveRepository(string location) {
+        _settings = _settings with { Repositories = _settings.Repositories.Where(existing => existing != location).ToArray() };
+        Save();
+    }
+
+    public void ResetRepositories() {
+        _settings = _settings with { Repositories = SettingsData.DefaultRepositories };
+        Save();
+    }
+
     public SettingsService() : this(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "FactoryPlanner"
@@ -135,7 +165,8 @@ public sealed class SettingsService {
             }
 
             return settings with {
-                RecentFactories = RecentFactoryHistory.Normalize(settings.RecentFactories)
+                RecentFactories = RecentFactoryHistory.Normalize(settings.RecentFactories),
+                Repositories = NormalizeRepositories(settings.Repositories)
             };
         } catch (Exception exception) when (exception is IOException
                                                 or UnauthorizedAccessException
@@ -145,6 +176,23 @@ public sealed class SettingsService {
 
             return new SettingsData();
         }
+    }
+
+    private static Uri? TryResolve(string location) {
+        try {
+            return LocationResolver.FromUserInput(location);
+        } catch (InvalidDataException) {
+            return null;
+        }
+    }
+
+    private static IReadOnlyList<string> NormalizeRepositories(IReadOnlyList<string>? repositories) {
+        return repositories?
+                   .Where(location => !string.IsNullOrWhiteSpace(location))
+                   .Select(location => location.Trim())
+                   .Distinct()
+                   .ToArray()
+               ?? SettingsData.DefaultRepositories;
     }
 
     private void Save() {
@@ -162,5 +210,8 @@ public sealed class SettingsService {
         public bool AutosaveEnabled { get; init; } = true;
         public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];
+        public IReadOnlyList<string> Repositories { get; init; } = DefaultRepositories;
+
+        public static IReadOnlyList<string> DefaultRepositories { get; } = [DefaultRepository.IndexLocation];
     }
 }

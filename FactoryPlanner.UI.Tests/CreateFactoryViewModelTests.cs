@@ -1,3 +1,4 @@
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.UI.ViewModels;
 
@@ -13,9 +14,12 @@ public sealed class CreateFactoryViewModelTests {
     private static readonly SupportedGameMetadata NextVersion =
         new(new GameReference("sample-game", "2.0", "standard"), "Sample Game", "2.0", "Standard");
 
+    private static GameOffering Offer(SupportedGameMetadata metadata, string repository = "Official") =>
+        new(metadata, repository.ToLowerInvariant(), repository, $"file:///{repository.ToLowerInvariant()}.json");
+
     [Fact]
     public void SelectsOnlyChoicesAndResetsDependentSelections() {
-        var viewModel = CreateViewModel([Standard, Experimental, NextVersion], _ => Task.CompletedTask);
+        var viewModel = CreateViewModel([Offer(Standard), Offer(Experimental), Offer(NextVersion)], _ => Task.CompletedTask);
 
         Assert.Equal("sample-game", viewModel.SelectedGame?.Id);
         Assert.True(viewModel.IsVersionEnabled);
@@ -24,7 +28,7 @@ public sealed class CreateFactoryViewModelTests {
 
         viewModel.SelectedVersion = viewModel.VersionChoices.Single(version => version.Id == "2.0");
 
-        Assert.Equal(NextVersion, viewModel.SelectedVariant?.Metadata);
+        Assert.Equal(NextVersion, viewModel.SelectedVariant?.Offering.Metadata);
 
         viewModel.SelectedVersion = viewModel.VersionChoices.Single(version => version.Id == "1.0");
 
@@ -35,7 +39,7 @@ public sealed class CreateFactoryViewModelTests {
     [Fact]
     public async Task CreateValidatesFieldsInOrderBeforeCreating() {
         CreateFactoryResult? created = null;
-        var viewModel = CreateViewModel([Standard, Experimental], result => {
+        var viewModel = CreateViewModel([Offer(Standard), Offer(Experimental)], result => {
             created = result;
 
             return Task.CompletedTask;
@@ -51,17 +55,49 @@ public sealed class CreateFactoryViewModelTests {
         Assert.Empty(viewModel.FactoryNameError);
         Assert.Equal("Select a variant.", viewModel.VariantError);
 
-        viewModel.SelectedVariant = viewModel.VariantChoices.Single(variant => variant.Metadata == Experimental);
+        viewModel.SelectedVariant = viewModel.VariantChoices.Single(variant => variant.Offering.Metadata == Experimental);
         await viewModel.CreateCommand.ExecuteAsync(null);
 
         Assert.Empty(viewModel.VariantError);
-        Assert.Equal(new CreateFactoryResult("/factories/main", "Main Base", Experimental.Game), created);
+        Assert.Equal(new CreateFactoryResult("/factories/main", "Main Base", Offer(Experimental)), created);
+    }
+
+    [Fact]
+    public void LabelsVariantsWithTheirRepositoryOnlyWhenARepositoryDuplicatesThem() {
+        var viewModel = CreateViewModel(
+            [Offer(Standard, "Official"), Offer(Standard, "Community"), Offer(Experimental, "Official")],
+            _ => Task.CompletedTask
+        );
+
+        viewModel.SelectedVersion = viewModel.VersionChoices.Single();
+
+        Assert.Equal(
+            ["Standard (Official)", "Standard (Community)", "Experimental"],
+            viewModel.VariantChoices.Select(variant => variant.DisplayName)
+        );
+    }
+
+    [Fact]
+    public async Task CreateReportsTheRepositoryTheUserPicked() {
+        CreateFactoryResult? created = null;
+        var viewModel = CreateViewModel([Offer(Standard, "Official"), Offer(Standard, "Community")], result => {
+            created = result;
+
+            return Task.CompletedTask;
+        });
+        viewModel.FactoryName = "Main";
+        viewModel.SelectedVersion = viewModel.VersionChoices.Single();
+        viewModel.SelectedVariant = viewModel.VariantChoices.Single(variant => variant.Offering.RepositoryName == "Community");
+
+        await viewModel.CreateCommand.ExecuteAsync(null);
+
+        Assert.Equal("Community", created?.Offering.RepositoryName);
     }
 
     private static CreateFactoryViewModel CreateViewModel(
-        IReadOnlyList<SupportedGameMetadata> games,
+        IReadOnlyList<GameOffering> games,
         Func<CreateFactoryResult, Task> create
     ) {
-        return new CreateFactoryViewModel("/factories/main", games, create, () => { });
+        return new CreateFactoryViewModel("/factories/main", games, string.Empty, create, () => { });
     }
 }

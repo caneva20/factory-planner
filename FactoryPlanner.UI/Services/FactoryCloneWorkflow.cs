@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using System;
@@ -64,9 +65,9 @@ internal sealed class FactoryCloneWorkflow {
         string destinationPath;
 
         try {
-            var targetGame = await SelectRetargetGame(workspace);
+            var target = await SelectRetargetOffering(workspace);
 
-            if (targetGame == null) {
+            if (target == null) {
                 return;
             }
 
@@ -79,7 +80,7 @@ internal sealed class FactoryCloneWorkflow {
             destinationPath = selectedDestination;
             workspace.RetargetFactory(
                 destinationPath,
-                await _workspaceApplication.DownloadDefinitionAsync(targetGame)
+                await _workspaceApplication.DownloadDefinitionAsync(target)
             );
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             await TransferInteraction.ShowInformation(_owner, "Unable to Retarget Factory", exception.Message);
@@ -90,17 +91,25 @@ internal sealed class FactoryCloneWorkflow {
         await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Retargeted");
     }
 
-    private async Task<GameReference?> SelectRetargetGame(WorkspaceSession workspace) {
+    private async Task<GameOffering?> SelectRetargetOffering(WorkspaceSession workspace) {
         var current = workspace.GameMetadata;
-        var choices = (await _workspaceApplication.ListGamesAsync())
-            .Where(metadata => metadata.Game.GameId == current.Game.GameId && metadata.Game != current.Game)
+        var choices = (await _workspaceApplication.ListGamesAsync()).Offerings
+            .Where(offering => offering.Game.GameId == current.Game.GameId && offering.Game != current.Game)
+            .OrderByDescending(offering => offering.RepositoryId == workspace.Definition.RepositoryId)
+            .DistinctBy(offering => offering.Game)
             .ToArray();
 
         if (choices.Length == 0) {
             throw new InvalidOperationException("No other supported version or variant is available for this game.");
         }
 
-        return await TransferInteraction.SelectRetargetGame(_owner, current, choices);
+        var selected = await TransferInteraction.SelectRetargetGame(
+            _owner,
+            current,
+            choices.Select(offering => offering.Metadata).ToArray()
+        );
+
+        return choices.FirstOrDefault(offering => offering.Game == selected);
     }
 
     private async Task<bool> SavePlansBeforeClone(WorkspaceSession workspace, string operation) {

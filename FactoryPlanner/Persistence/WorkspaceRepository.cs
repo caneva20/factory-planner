@@ -351,6 +351,42 @@ public sealed class WorkspaceRepository {
         }
     }
 
+    /// <summary>Swaps in a newer definition and its icons, restoring the old icons if the swap fails.</summary>
+    internal void ReplaceDefinition(DownloadedDefinition definition) {
+        ValidateDefinition(LoadManifest().Workspace.Game, definition);
+
+        var stagingPath = Path.Combine(RootPath, $".definition.{Guid.NewGuid():N}.staging");
+        var iconsPath = Path.Combine(RootPath, IconsDirectoryName);
+        var retiredIconsPath = Path.Combine(stagingPath, "retired-icons");
+        var stagedIconsPath = Path.Combine(stagingPath, IconsDirectoryName);
+        var iconsRetired = false;
+
+        try {
+            var staging = new WorkspaceRepository(stagingPath);
+            staging.WriteDefinition(definition);
+            Directory.CreateDirectory(stagedIconsPath);
+
+            if (Directory.Exists(iconsPath)) {
+                Directory.Move(iconsPath, retiredIconsPath);
+                iconsRetired = true;
+            }
+
+            Directory.Move(stagedIconsPath, iconsPath);
+            File.Move(Path.Combine(stagingPath, DefinitionFileName), Path.Combine(RootPath, DefinitionFileName), true);
+        } catch {
+            if (iconsRetired && !Directory.Exists(iconsPath)) {
+                Directory.Move(retiredIconsPath, iconsPath);
+            } else if (iconsRetired) {
+                TryDeleteDirectory(iconsPath);
+                Directory.Move(retiredIconsPath, iconsPath);
+            }
+
+            throw;
+        } finally {
+            TryDeleteDirectory(stagingPath);
+        }
+    }
+
     private void CopyDefinition(WorkspaceRepository destination) {
         File.Copy(
             Path.Combine(RootPath, DefinitionFileName),

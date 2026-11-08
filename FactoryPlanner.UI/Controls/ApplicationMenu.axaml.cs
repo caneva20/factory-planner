@@ -24,6 +24,8 @@ public partial class ApplicationMenu : UserControl {
     public event Action? SaveAllRequested;
     public event Action? SaveFactoryAsRequested;
     public event Action? RetargetFactoryRequested;
+    public event Action? UpdateDefinitionRequested;
+    public event Action? RepositoriesRequested;
     public event Action? ImportPlanRequested;
     public event Action? ImportFromFactoryRequested;
     public event Action<bool>? AutosaveEnabledChanged;
@@ -55,6 +57,14 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnSaveFactoryAsClick(object? sender, RoutedEventArgs e) {
         SaveFactoryAsRequested?.Invoke();
+    }
+
+    private void OnUpdateDefinitionClick(object? sender, RoutedEventArgs e) {
+        UpdateDefinitionRequested?.Invoke();
+    }
+
+    private void OnRepositoriesClick(object? sender, RoutedEventArgs e) {
+        RepositoriesRequested?.Invoke();
     }
 
     private void OnRetargetFactoryClick(object? sender, RoutedEventArgs e) {
@@ -126,6 +136,7 @@ public partial class ApplicationMenu : UserControl {
         CloseFactoryMenuItem.IsEnabled = isOpen;
         SaveFactoryAsMenuItem.IsEnabled = isOpen;
         RetargetFactoryMenuItem.IsEnabled = isOpen;
+        UpdateDefinitionMenuItem.IsEnabled = isOpen;
         ImportPlanMenuItem.IsEnabled = isOpen;
         ImportFromFactoryMenuItem.IsEnabled = isOpen;
     }

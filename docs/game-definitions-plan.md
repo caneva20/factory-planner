@@ -7,7 +7,7 @@ Factory Planner has no built-in game data. Definitions come from external reposi
 - The app ships only the URL of a default repository index. It bundles no definitions.
 - An index is a JSON file at a URL or local path. It lists games, versions, and variants, each pointing to a definition file with its revision, SHA-256, and minimum app version.
 - There is one definition file per game, version, and variant. Definitions are data only.
-- Repository identity is the `id` declared in the index. The app warns about duplicate IDs across configured repositories.
+- Repository identity is the `id` declared in the index. The repository settings dialog warns about duplicate IDs and games offered by several repositories. Create Factory lists every offering and labels duplicates with the repository name.
 - Creating a factory copies the definition and its icons into the factory folder (`definition.json`, `icons/`). The manifest records the repository ID, URL, revision, and hash.
 - The repository catalog is only a download source. A factory never depends on it after creation.
 - Updating a factory to a newer revision is an explicit user action. The app does not pin cached revisions per factory.
@@ -32,7 +32,7 @@ Factory Planner has no built-in game data. Definitions come from external reposi
 2. **B. Model, parser, and validator.** Records in `FactoryPlanner` for index and definition. Parsing, semantic checks, `requiredFeatures` and `minAppVersion` handling. Tests load the schema fixtures.
 3. **C. Repository client and cache.** Fetch index and definitions from URL or local path, verify SHA-256, download icons, cache downloads, report unreachable state. Depends on B.
 4. **D. Factory-embedded definitions.** Replace `GameCatalog`. Write `definition.json` and `icons/` on creation. Record the source in the manifest. Update open, Save Factory As, and retargeting. Rework Create Factory to list games from the repository index. Depends on B and C.
-5. **E. Repository settings and updates.** Manage configured repositories, show duplicate-ID warnings and the unreachable state on Home, and update a factory to a newer revision. Depends on D.
+5. **E. Repository settings and updates.** Manage configured repositories, show duplicate warnings in settings and the unreachable state on Home, and update a factory in place to a newer revision after a diff summary and confirmation. Depends on D.
 6. **F. Editor recipe and machine data.** Let nodes pick machines and recipes from the embedded definition. Bump the plan document schema. Depends on D.
 7. **#41. Processor integration.** Build requests from plans and definitions with the v0.1.0 outlet contract. Depends on F. It does not wait for `factory-graph#1`, which changes the outlet contract later.
 

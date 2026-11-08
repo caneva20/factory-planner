@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
@@ -18,6 +19,7 @@ public sealed partial class HomeViewModel : ViewModelBase {
     private readonly Func<string, string, Task> _showError;
     private readonly Func<string, Task> _showInFolder;
     private IReadOnlyList<RecentFactoryItemViewModel> _otherRecents = [];
+    private string? _pendingFactoryFolder;
 
     public event Action<WorkspaceSession>? WorkspaceOpened;
 
@@ -50,11 +52,17 @@ public sealed partial class HomeViewModel : ViewModelBase {
     [NotifyPropertyChangedFor(nameof(IsShowingActions))]
     public partial CreateFactoryViewModel? CreateFactoryForm { get; private set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRepositoryProblem))]
+    [NotifyPropertyChangedFor(nameof(IsShowingActions))]
+    public partial string RepositoryProblem { get; private set; } = string.Empty;
+
     public bool HasNoRecents => Continue == null && _otherRecents.Count == 0;
     public bool HasRecentList => _otherRecents.Count > 0;
     public bool HasNoMatches => HasRecentList && Recents.Count == 0;
     public bool IsCreatingFactory => CreateFactoryForm != null;
-    public bool IsShowingActions => !IsCreatingFactory;
+    public bool HasRepositoryProblem => RepositoryProblem.Length > 0;
+    public bool IsShowingActions => !IsCreatingFactory && !HasRepositoryProblem;
 
     public void Activate() {
         ShowActions();
@@ -71,11 +79,65 @@ public sealed partial class HomeViewModel : ViewModelBase {
 
         try {
             _workspaceApplication.ValidateFactoryLocation(path);
-            var supportedGames = await _workspaceApplication.ListGamesAsync();
-            CreateFactoryForm = new CreateFactoryViewModel(path, supportedGames, CreateFactory, ShowActions);
+            await ShowCreateFactoryForm(path);
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             await _showError("Unable to Create Factory", exception.Message);
         }
+    }
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task RetryRepositories() {
+        if (_pendingFactoryFolder is not { } path) {
+            return;
+        }
+
+        try {
+            await ShowCreateFactoryForm(path);
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await _showError("Unable to Create Factory", exception.Message);
+        }
+    }
+
+    [RelayCommand]
+    private void DismissRepositoryProblem() => ShowActions();
+
+    private async Task ShowCreateFactoryForm(string path) {
+        var listing = await _workspaceApplication.ListGamesAsync();
+
+        if (listing.Offerings.Count == 0) {
+            _pendingFactoryFolder = path;
+            RepositoryProblem = DescribeEmptyListing(listing);
+
+            return;
+        }
+
+        RepositoryProblem = string.Empty;
+        CreateFactoryForm = new CreateFactoryViewModel(
+            path,
+            listing.Offerings,
+            listing.Failures.Count == 0
+                ? string.Empty
+                : $"Some repositories could not be read:{Environment.NewLine}{DescribeFailures(listing)}",
+            CreateFactory,
+            ShowActions
+        );
+    }
+
+    private static string DescribeEmptyListing(GameListing listing) {
+        if (listing.Repositories.Count == 0) {
+            return "No definition repositories are configured. Add one under Options > Definition Repositories.";
+        }
+
+        return listing.Failures.Count == 0
+            ? "The configured repositories offer no games this version of Factory Planner supports."
+            : DescribeFailures(listing);
+    }
+
+    private static string DescribeFailures(GameListing listing) {
+        return string.Join(
+            Environment.NewLine,
+            listing.Failures.Select(failure => $"{failure.Location}: {failure.Error}")
+        );
     }
 
     [RelayCommand(AllowConcurrentExecutions = true)]
@@ -100,7 +162,7 @@ public sealed partial class HomeViewModel : ViewModelBase {
 
     private async Task CreateFactory(CreateFactoryResult result) {
         try {
-            var workspace = await _workspaceApplication.CreateFactoryAsync(result.Path, result.Name, result.Game);
+            var workspace = await _workspaceApplication.CreateFactoryAsync(result.Path, result.Name, result.Offering);
             _settingsService.RecordRecentFactory(result.Path, workspace.Workspace.Name);
             ShowActions();
             WorkspaceOpened?.Invoke(workspace);
@@ -111,6 +173,8 @@ public sealed partial class HomeViewModel : ViewModelBase {
 
     private void ShowActions() {
         CreateFactoryForm = null;
+        RepositoryProblem = string.Empty;
+        _pendingFactoryFolder = null;
     }
 
     private void ForgetRecentFactory(string path) {

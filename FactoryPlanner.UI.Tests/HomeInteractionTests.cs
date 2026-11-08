@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using FactoryPlanner.Definitions;
+using FactoryPlanner.Models;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Controls;
@@ -135,6 +137,91 @@ public sealed class HomeInteractionTests : IDisposable {
         Assert.Null(viewModel.Continue);
         Assert.False(viewModel.HasNoRecents);
         Assert.Equal("The factory folder is missing.", Assert.Single(viewModel.Recents).UnavailableReason);
+    }
+
+    [AvaloniaFact]
+    public async Task UnreachableRepositoriesShowAProblemAndRetryOpensTheForm() {
+        var factoryPath = Path.Combine(_temporaryPath, "factory");
+        Directory.CreateDirectory(factoryPath);
+        var source = new ToggleableSource(TestDefinitions.Source) { Reachable = false };
+        var viewModel = new HomeViewModel(
+            new WorkspaceApplication(source),
+            new SettingsService(Path.Combine(_temporaryPath, "settings")),
+            _ => Task.FromResult<string?>(factoryPath),
+            (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask
+        );
+
+        await viewModel.BeginCreateFactory();
+
+        Assert.True(viewModel.HasRepositoryProblem);
+        Assert.Contains("down.example", viewModel.RepositoryProblem);
+        Assert.False(viewModel.IsShowingActions);
+        Assert.Null(viewModel.CreateFactoryForm);
+
+        source.Reachable = true;
+        await viewModel.RetryRepositoriesCommand.ExecuteAsync(null);
+
+        Assert.False(viewModel.HasRepositoryProblem);
+        Assert.NotNull(viewModel.CreateFactoryForm);
+    }
+
+    [AvaloniaFact]
+    public async Task BackFromTheProblemReturnsToTheActions() {
+        var factoryPath = Path.Combine(_temporaryPath, "factory");
+        Directory.CreateDirectory(factoryPath);
+        var viewModel = new HomeViewModel(
+            new WorkspaceApplication(new ToggleableSource(TestDefinitions.Source) { Reachable = false }),
+            new SettingsService(Path.Combine(_temporaryPath, "settings")),
+            _ => Task.FromResult<string?>(factoryPath),
+            (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask
+        );
+        await viewModel.BeginCreateFactory();
+
+        viewModel.DismissRepositoryProblemCommand.Execute(null);
+
+        Assert.False(viewModel.HasRepositoryProblem);
+        Assert.True(viewModel.IsShowingActions);
+    }
+
+    [AvaloniaFact]
+    public async Task APartiallyUnreachableListingStillOpensTheFormWithANotice() {
+        var factoryPath = Path.Combine(_temporaryPath, "factory");
+        Directory.CreateDirectory(factoryPath);
+        var viewModel = new HomeViewModel(
+            new WorkspaceApplication(new ToggleableSource(TestDefinitions.Source) { Reachable = true, ExtraFailure = true }),
+            new SettingsService(Path.Combine(_temporaryPath, "settings")),
+            _ => Task.FromResult<string?>(factoryPath),
+            (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask
+        );
+
+        await viewModel.BeginCreateFactory();
+
+        Assert.False(viewModel.HasRepositoryProblem);
+        Assert.True(viewModel.CreateFactoryForm?.HasRepositoryNotice);
+        Assert.Contains("down.example", viewModel.CreateFactoryForm!.RepositoryNotice);
+    }
+
+    private sealed class ToggleableSource(IGameDefinitionSource inner) : IGameDefinitionSource {
+        public bool Reachable { get; set; }
+        public bool ExtraFailure { get; set; }
+
+        public async Task<GameListing> ListGamesAsync(CancellationToken cancellationToken = default) {
+            var down = new RepositoryListing { Location = "https://down.example/index.json", Error = "Unreachable." };
+
+            if (!Reachable) {
+                return new GameListing([down]);
+            }
+
+            var listing = await inner.ListGamesAsync(cancellationToken);
+
+            return ExtraFailure ? new GameListing([.. listing.Repositories, down]) : listing;
+        }
+
+        public Task<DownloadedDefinition> DownloadAsync(string repositoryLocation, GameReference game, CancellationToken cancellationToken = default) =>
+            inner.DownloadAsync(repositoryLocation, game, cancellationToken);
     }
 
     private static CreateFactoryPanel? FindCreateFactoryPanel(HomeView view) {
