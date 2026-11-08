@@ -18,6 +18,8 @@ public partial class HomeView : UserControl {
 
     public event Action<WorkspaceSession>? WorkspaceOpened;
 
+    public Func<string, Task<string?>>? FolderPicker { get; set; }
+
     public HomeView() {
         InitializeComponent();
     }
@@ -74,6 +76,10 @@ public partial class HomeView : UserControl {
     }
 
     private async Task<string?> SelectFolder(string title) {
+        if (FolderPicker != null) {
+            return await FolderPicker(title);
+        }
+
         var storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider
                               ?? throw new InvalidOperationException("Home has no storage provider.");
 
