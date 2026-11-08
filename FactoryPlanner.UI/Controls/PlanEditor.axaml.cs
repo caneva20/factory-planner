@@ -893,11 +893,19 @@ public partial class PlanEditor : UserControl, IDisposable {
         if (isHovered) {
             SetPortPending(_targetPort, false);
             _targetPort = port;
-            SetPortPending(port, true);
+            SetPortPending(port, CanConnectToSource(port));
         } else if (_targetPort == port) {
             SetPortPending(port, false);
             _targetPort = null;
         }
+    }
+
+    private bool CanConnectToSource(IPort target) {
+        return (_sourcePort, target) switch {
+            (IInputPort input, IOutputPort output) => NodeConnectionService.CanConnect(output, input),
+            (IOutputPort output, IInputPort input) => NodeConnectionService.CanConnect(output, input),
+            _ => false
+        };
     }
 
     private void SetPortPending(IPort? port, bool isPending) {
@@ -930,11 +938,11 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
 
         switch (_sourcePort) {
-            case IInputPort inputPort when _targetPort is IOutputPort targetOutput:
+            case IInputPort inputPort when _targetPort is IOutputPort targetOutput && CanConnectToSource(targetOutput):
                 UpdateConnection(targetOutput, inputPort);
 
                 break;
-            case IOutputPort outputPort when _targetPort is IInputPort targetInput:
+            case IOutputPort outputPort when _targetPort is IInputPort targetInput && CanConnectToSource(targetInput):
                 UpdateConnection(outputPort, targetInput);
 
                 break;
