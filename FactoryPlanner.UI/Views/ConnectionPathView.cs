@@ -4,37 +4,114 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using static FactoryPlanner.UI.EditorConstants;
 
 namespace FactoryPlanner.UI.Views;
 
 internal sealed class ConnectionPathView : Path {
+    private const double ArrowHalfLength = 3d;
+    private const double ArrowHalfWidth = 4d;
+    private const double MinimumArrowedLength = 48d;
+
+    private static readonly Color[] ItemPalette = [
+        Color.FromRgb(0xE0, 0x83, 0x3A),
+        Color.FromRgb(0x2B, 0xA4, 0x9A),
+        Color.FromRgb(0x8B, 0x6F, 0xD6),
+        Color.FromRgb(0xD4, 0x58, 0x7A),
+        Color.FromRgb(0x7D, 0xAE, 0x2E),
+        Color.FromRgb(0x3E, 0x8E, 0xDB),
+        Color.FromRgb(0xD4, 0xA1, 0x2A),
+        Color.FromRgb(0x2A, 0xA7, 0xC9)
+    ];
+
+    private string? _itemKey;
+
     public ConnectionPathView() {
         ZIndex = -1;
-        StrokeThickness = 1.5;
+        StrokeThickness = 2.5;
         StrokeLineCap = PenLineCap.Round;
         StrokeJoin = PenLineJoin.Round;
         Opacity = .9;
         ActualThemeVariantChanged += (_, _) => UpdateStroke();
     }
 
-    public void Draw(Point start, Point end, ConnectionStyle style) {
+    public string? ItemKey
+    {
+        get => _itemKey;
+        set
+        {
+            _itemKey = value;
+            UpdateStroke();
+        }
+    }
+
+    public void Draw(Point start, PortSide startSide, Point end, PortSide endSide, ConnectionStyle style) {
         UpdateStroke();
-        Data = style switch {
-            ConnectionStyle.Orthogonal => CreateOrthogonalGeometry(start, end),
-            ConnectionStyle.Curved => CreateCurvedGeometry(start, end),
+
+        var startDirection = startSide.Outward();
+        var endDirection = endSide.Outward();
+        var route = style switch {
+            ConnectionStyle.Orthogonal => CreateOrthogonalGeometry(start, startDirection, end, endDirection),
+            ConnectionStyle.Curved => CreateCurvedGeometry(start, startDirection, end, endDirection),
             _ => throw new ArgumentOutOfRangeException(nameof(style), style, null)
         };
+
+        Data = AddDirectionArrow(route);
     }
 
     private void UpdateStroke() {
+        if (_itemKey != null) {
+            Stroke = new SolidColorBrush(GetItemColor(_itemKey));
+
+            return;
+        }
+
         if (this.TryFindResource("EditorConnectionBrush", ActualThemeVariant, out var resource) && resource is IBrush brush) {
             Stroke = brush;
         }
     }
 
-    private static Geometry CreateCurvedGeometry(Point start, Point end) {
-        var distance = Math.Abs(start.X - end.X);
+    private static Color GetItemColor(string key) {
+        var hash = 0;
+
+        foreach (var character in key) {
+            hash = (hash * 31 + character) & 0x7FFFFFFF;
+        }
+
+        return ItemPalette[hash % ItemPalette.Length];
+    }
+
+    private static Geometry AddDirectionArrow(Geometry route) {
+        var length = route.ContourLength;
+
+        if (length < MinimumArrowedLength
+            || !route.TryGetPointAndTangentAtDistance(length / 2, out var middle, out var tangent)) {
+            return route;
+        }
+
+        var normal = new Vector(-tangent.Y, tangent.X);
+        var tip = middle + tangent * ArrowHalfLength;
+        var tail = middle - tangent * ArrowHalfLength;
+
+        var arrow = new PathGeometry {
+            Figures = [
+                new PathFigure {
+                    StartPoint = tail + normal * ArrowHalfWidth,
+                    IsClosed = false,
+                    Segments = [
+                        new LineSegment { Point = tip },
+                        new LineSegment { Point = tail - normal * ArrowHalfWidth }
+                    ]
+                }
+            ]
+        };
+
+        return new GeometryGroup { Children = [route, arrow] };
+    }
+
+    private static Geometry CreateCurvedGeometry(Point start, Vector startDirection, Point end, Vector endDirection) {
+        var distance = startDirection.X != 0 ? Math.Abs(start.X - end.X) : Math.Abs(start.Y - end.Y);
         var extension = Math.Clamp(distance * ConnectionExtensionRatio, GridSpacing / 2, MaximumConnectionExtension);
 
         return new PathGeometry {
@@ -44,8 +121,8 @@ internal sealed class ConnectionPathView : Path {
                     IsClosed = false,
                     Segments = [
                         new BezierSegment {
-                            Point1 = new Point(start.X + extension, start.Y),
-                            Point2 = new Point(end.X - extension, end.Y),
+                            Point1 = start + startDirection * extension,
+                            Point2 = end + endDirection * extension,
                             Point3 = end
                         }
                     ]
@@ -54,13 +131,36 @@ internal sealed class ConnectionPathView : Path {
         };
     }
 
-    private static Geometry CreateOrthogonalGeometry(Point start, Point end) {
-        var horizontalDistance = end.X - start.X;
+    private static Geometry CreateOrthogonalGeometry(Point start, Vector startDirection, Point end, Vector endDirection) {
+        var isStartVertical = startDirection.Y != 0;
+        var isEndVertical = endDirection.Y != 0;
+
+        if (isStartVertical && isEndVertical) {
+            // Route as a horizontal flow in the transposed plane. Down-to-top wires become right-to-left.
+            var transposed = CreateOpposedFlowPoints(Transpose(start), Transpose(end), startDirection.Y > 0);
+
+            return CreateRoundedPolyline(transposed.Select(Transpose));
+        }
+
+        if (!isStartVertical && !isEndVertical) {
+            return CreateRoundedPolyline(CreateOpposedFlowPoints(start, end, startDirection.X > 0));
+        }
+
+        var startLead = start + startDirection * GridSpacing;
+        var endLead = end + endDirection * GridSpacing;
+        var corner = isStartVertical ? new Point(endLead.X, startLead.Y) : new Point(startLead.X, endLead.Y);
+
+        return CreateRoundedPolyline([start, startLead, corner, endLead, end]);
+    }
+
+    private static List<Point> CreateOpposedFlowPoints(Point start, Point end, bool flowsForward) {
+        var sign = flowsForward ? 1d : -1d;
+        var horizontalDistance = (end.X - start.X) * sign;
         var leadLength = horizontalDistance >= 0
             ? Math.Min(GridSpacing, horizontalDistance / 2)
             : GridSpacing;
-        var startLead = new Point(start.X + leadLength, start.Y);
-        var endLead = new Point(end.X - leadLength, end.Y);
+        var startLead = new Point(start.X + leadLength * sign, start.Y);
+        var endLead = new Point(end.X - leadLength * sign, end.Y);
         var points = new List<Point> { start, startLead };
 
         if (horizontalDistance >= 0) {
@@ -81,8 +181,10 @@ internal sealed class ConnectionPathView : Path {
         points.Add(endLead);
         points.Add(end);
 
-        return CreateRoundedPolyline(points);
+        return points;
     }
+
+    private static Point Transpose(Point point) => new(point.Y, point.X);
 
     private static Geometry CreateRoundedPolyline(IEnumerable<Point> points) {
         var simplified = new List<Point>();

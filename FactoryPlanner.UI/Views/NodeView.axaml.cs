@@ -1,21 +1,18 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.VisualTree;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace FactoryPlanner.UI.Views;
 
 public partial class NodeView : UserControl {
-    private const double NodeWidth = 250d;
-    private const double NodeCardHorizontalMargin = 50d;
-    private const double MinimumNodeHeight = 125d;
-    private const double PortRowHeight = 25d;
-    private const double PortVerticalPadding = 25d;
-    private const double InputPortAnchorX = 4d;
+    private const decimal MaximumMachineCount = 1_000_000m;
 
     private bool _isDragging;
     private Point _dragStartPoint;
@@ -24,7 +21,8 @@ public partial class NodeView : UserControl {
 
     private Visual? _parentCanvas;
 
-    private readonly Dictionary<IPort, Visual> _portElements = [];
+    private readonly Dictionary<IPort, NodePortView> _portViews = [];
+    private readonly HashSet<IPort> _connectedPorts = [];
 
     public static readonly StyledProperty<Node> NodeProperty = AvaloniaProperty.Register<NodeView, Node>(nameof(Node));
 
@@ -34,22 +32,7 @@ public partial class NodeView : UserControl {
         set
         {
             SetValue(NodeProperty, value);
-            MainIcon.Data = EditorIconRegistry.Resolve(value.IconId);
-            DetailText.Text = value.Detail;
-            DetailBadge.IsVisible = !string.IsNullOrWhiteSpace(value.Detail);
-
-            InputConnectionsGrid.Children.Clear();
-            OutputConnectionsGrid.Children.Clear();
-            _portElements.Clear();
-
-            DrawPorts(InputConnectionsGrid, value.InputPorts, true);
-            DrawPorts(OutputConnectionsGrid, value.OutputPorts, false);
-
-            var nodeHeight = GetNodeHeight(value);
-            NodeRoot.Height = nodeHeight;
-
-            AlignPortsToGrid(InputConnectionsGrid, value.InputPorts.Count, nodeHeight);
-            AlignPortsToGrid(OutputConnectionsGrid, value.OutputPorts.Count, nodeHeight);
+            Rebuild();
         }
     }
 
@@ -80,12 +63,7 @@ public partial class NodeView : UserControl {
         set
         {
             SetValue(IsSelectedProperty, value);
-
-            if (value) {
-                NodeCard.Classes.Add("selected");
-            } else {
-                NodeCard.Classes.Remove("selected");
-            }
+            NodeRoot.Classes.Set("selected", value);
         }
     }
 
@@ -98,12 +76,7 @@ public partial class NodeView : UserControl {
         set
         {
             SetValue(IsTargetedProperty, value);
-
-            if (value) {
-                NodeCard.Classes.Add("targeted");
-            } else {
-                NodeCard.Classes.Remove("targeted");
-            }
+            NodeRoot.Classes.Set("targeted", value);
         }
     }
 
@@ -134,35 +107,59 @@ public partial class NodeView : UserControl {
         set => SetValue(OnPortHoverChangedProperty, value);
     }
 
-    public NodeView() {
-        InitializeComponent();
-        NodeRoot.Width = NodeWidth;
+    public static readonly StyledProperty<Action?> OnMachineCountChangedProperty =
+        AvaloniaProperty.Register<NodeView, Action?>(nameof(OnMachineCountChanged));
+
+    public Action? OnMachineCountChanged
+    {
+        get => GetValue(OnMachineCountChangedProperty);
+        set => SetValue(OnMachineCountChangedProperty, value);
     }
 
-    internal static Size GetNodeSize(Node node) => new(NodeWidth, GetNodeHeight(node));
+    public NodeView() {
+        InitializeComponent();
 
-    internal static Rect GetNodeBodyBounds(Node node) => new(
-        NodeCardHorizontalMargin,
-        0,
-        NodeWidth - NodeCardHorizontalMargin * 2,
-        GetNodeHeight(node)
-    );
-
-    internal static Point GetPortAnchorOffset(Node node, IPort port) {
-        var (index, portCount, x) = port switch {
-            IInputPort inputPort => (node.InputPorts.IndexOf(inputPort), node.InputPorts.Count, InputPortAnchorX),
-            IOutputPort outputPort => (node.OutputPorts.IndexOf(outputPort), node.OutputPorts.Count, NodeWidth),
-            _ => (-1, 0, 0d)
+        CountBox.LostFocus += (_, _) => CommitMachineCount();
+        CountBox.KeyDown += (_, e) => {
+            if (e.Key == Key.Enter) {
+                CommitMachineCount();
+                e.Handled = true;
+            }
         };
+    }
 
-        if (index < 0) {
-            throw new ArgumentException("The port does not belong to the node", nameof(port));
+    public void Rebuild() {
+        var node = Node;
+        var size = NodeLayout.GetSize(node);
+
+        NodeRoot.Width = size.Width;
+        NodeRoot.Height = size.Height;
+
+        ApplyOrientation(node.Orientation);
+        ApplyMachine(node.Machine);
+        ToolTip.SetTip(NodeCard, node.Label);
+        CountBox.Text = FormatMachineCount(node.MachineCount);
+
+        InputPanel.Children.Clear();
+        OutputPanel.Children.Clear();
+        _portViews.Clear();
+
+        DrawPorts(InputPanel, node.InputPorts, true, PortSideExtensions.InputSide(node.Orientation));
+        DrawPorts(OutputPanel, node.OutputPorts, false, PortSideExtensions.OutputSide(node.Orientation));
+
+        RequestPortPositionUpdate();
+    }
+
+    internal void SetPortConnected(IPort port, bool isConnected) {
+        if (isConnected) {
+            _connectedPorts.Add(port);
+        } else {
+            _connectedPorts.Remove(port);
         }
 
-        var nodeHeight = GetNodeHeight(node);
-        var firstAnchor = GetFirstPortAnchor(portCount, nodeHeight);
-
-        return new Point(x, firstAnchor + index * PortRowHeight);
+        if (_portViews.TryGetValue(port, out var portView)) {
+            portView.IsConnected = isConnected;
+        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) {
@@ -191,6 +188,10 @@ public partial class NodeView : UserControl {
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         if (e.Source is Visual source && (source is NodePortView || source.FindAncestorOfType<NodePortView>() != null)) {
             // The event can't be captured if NodePortView has 'noticed' this event
+            return;
+        }
+
+        if (e.Source is Visual editable && (editable is TextBox || editable.FindAncestorOfType<TextBox>() != null)) {
             return;
         }
 
@@ -252,7 +253,8 @@ public partial class NodeView : UserControl {
             return;
         }
 
-        foreach (var (port, element) in _portElements) {
+        foreach (var (port, portView) in _portViews) {
+            var element = portView.AnchorElement;
             var portBasePosition = element.TranslatePoint(new Point(0, 0), _parentCanvas);
 
             if (portBasePosition == null)
@@ -267,41 +269,83 @@ public partial class NodeView : UserControl {
         }
     }
 
-    private void DrawPorts<T>(StackPanel panel, List<T> ports, bool isInput) where T : IPort {
+    private void DrawPorts<T>(StackPanel panel, List<T> ports, bool isInput, PortSide side) where T : IPort {
         foreach (var port in ports) {
             var portView = new NodePortView {
                 ProductName = port.Name,
                 IconId = port.IconId,
                 ValueLabel = port.ValueLabel,
                 IsInput = isInput,
+                IsConnected = _connectedPorts.Contains(port),
+                Side = side,
                 OnPressed = () => OnPortPressed(port),
                 OnHoverChanged = isHovered => OnPortHoverChanged(port, isHovered)
             };
 
+            if (side is PortSide.Top or PortSide.Bottom) {
+                portView.VerticalAlignment = side == PortSide.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
+            }
+
             panel.Children.Add(portView);
-            _portElements.Add(port, portView.AnchorElement);
+            _portViews.Add(port, portView);
         }
     }
 
-    private static void AlignPortsToGrid(StackPanel panel, int portCount, double nodeHeight) {
-        if (portCount == 0) {
-            panel.Margin = default;
-            return;
+    private void ApplyOrientation(NodeOrientation orientation) {
+        var isHorizontal = orientation == NodeOrientation.Horizontal;
+
+        CardGrid.RowDefinitions = RowDefinitions.Parse(isHorizontal ? "Auto,*,Auto" : "Auto,Auto,*,Auto,Auto");
+        CardGrid.ColumnDefinitions = ColumnDefinitions.Parse(isHorizontal ? "Auto,*,Auto" : "*");
+
+        InputPanel.Orientation = isHorizontal ? Orientation.Vertical : Orientation.Horizontal;
+        OutputPanel.Orientation = InputPanel.Orientation;
+        InputPanel.Height = OutputPanel.Height = isHorizontal ? double.NaN : NodeLayout.PortStripHeight;
+
+        InputPanel.HorizontalAlignment = isHorizontal ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        InputPanel.VerticalAlignment = isHorizontal ? VerticalAlignment.Center : VerticalAlignment.Top;
+        OutputPanel.HorizontalAlignment = isHorizontal ? HorizontalAlignment.Right : HorizontalAlignment.Center;
+        OutputPanel.VerticalAlignment = isHorizontal ? VerticalAlignment.Center : VerticalAlignment.Bottom;
+
+        Place(HeaderBar, isHorizontal ? 0 : 1, 0, isHorizontal ? 3 : 1);
+        Place(InputPanel, isHorizontal ? 1 : 0, 0, 1);
+        Place(TileHost, isHorizontal ? 1 : 2, isHorizontal ? 1 : 0, 1);
+        Place(OutputPanel, isHorizontal ? 1 : 4, isHorizontal ? 2 : 0, 1);
+        Place(FooterBar, isHorizontal ? 2 : 3, 0, isHorizontal ? 3 : 1);
+
+        HeaderBar.BorderThickness = isHorizontal ? default : new Thickness(0, 1, 0, 0);
+        FooterBar.BorderThickness = isHorizontal ? new Thickness(0, 1, 0, 0) : new Thickness(0, 1, 0, 1);
+    }
+
+    private static void Place(Control control, int row, int column, int columnSpan) {
+        Grid.SetRow(control, row);
+        Grid.SetColumn(control, column);
+        Grid.SetColumnSpan(control, columnSpan);
+    }
+
+    private void ApplyMachine(NodeMachine? machine) {
+        var isVacant = machine == null;
+
+        NodeRoot.Classes.Set("empty", isVacant);
+        MachineTile.Classes.Set("vacant", isVacant);
+        TileOutline.IsVisible = isVacant;
+        CardOutline.IsVisible = isVacant;
+
+        HeaderText.Text = machine?.Name ?? "No machine";
+        MachineIcon.Data = isVacant ? EditorIconRegistry.PlusGeometry : EditorIconRegistry.Resolve(machine!.IconId ?? "machine");
+    }
+
+    private void CommitMachineCount() {
+        if (
+            decimal.TryParse(CountBox.Text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var count)
+            && count is > 0 and <= MaximumMachineCount
+            && count != Node.MachineCount
+        ) {
+            Node.MachineCount = count;
+            OnMachineCountChanged?.Invoke();
         }
 
-        var firstAnchor = GetFirstPortAnchor(portCount, nodeHeight);
-        panel.Margin = new Thickness(0, firstAnchor - PortRowHeight / 2, 0, 0);
+        CountBox.Text = FormatMachineCount(Node.MachineCount);
     }
 
-    private static double GetNodeHeight(Node node) {
-        var portRows = Math.Max(node.InputPorts.Count, node.OutputPorts.Count);
-
-        return Math.Max(MinimumNodeHeight, portRows * PortRowHeight + PortVerticalPadding);
-    }
-
-    private static double GetFirstPortAnchor(int portCount, double nodeHeight) {
-        var centeredTop = (nodeHeight - portCount * PortRowHeight) / 2;
-
-        return Math.Round((centeredTop + PortRowHeight / 2) / EditorConstants.GridSpacing) * EditorConstants.GridSpacing;
-    }
+    private static string FormatMachineCount(decimal count) => count.ToString("0.####", CultureInfo.InvariantCulture);
 }

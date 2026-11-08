@@ -130,7 +130,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
 
         var bounds = _nodeViews.Keys
-            .Select(node => new Rect(node.Position.X, node.Position.Y, NodeView.GetNodeSize(node).Width, NodeView.GetNodeSize(node).Height))
+            .Select(node => new Rect(new Point(node.Position.X, node.Position.Y), NodeLayout.GetSize(node)))
             .Aggregate((union, rect) => union.Union(rect));
 
         NodeViewport.FitTo(bounds, FitPadding);
@@ -206,7 +206,8 @@ public partial class PlanEditor : UserControl, IDisposable {
                 MoveNode(node, view, new Position(position.X, position.Y));
             },
             OnPortPressed = StartDrawingConnection,
-            OnPortHoverChanged = SetPortTarget
+            OnPortHoverChanged = SetPortTarget,
+            OnMachineCountChanged = MarkDirty
         };
 
         AddCanvasChild(view);
@@ -241,7 +242,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             OutputPorts = [new OutputPort("New node output port")]
         };
 
-        var size = NodeView.GetNodeSize(node);
+        var size = NodeLayout.GetSize(node);
         node.Position = ApplyGridSnapping(
             new Position(pointerPosition.X - size.Width / 2, pointerPosition.Y - size.Height / 2)
         );
@@ -418,14 +419,9 @@ public partial class PlanEditor : UserControl, IDisposable {
             new Position(_selectionStart.X, _selectionStart.Y),
             new Position(selectionEnd.X, selectionEnd.Y),
             _nodeViews.Select(pair => {
-                var bounds = NodeView.GetNodeBodyBounds(pair.Key);
+                var size = NodeLayout.GetSize(pair.Key);
 
-                return new NodeSelectionBounds(
-                    pair.Key,
-                    new Position(pair.Key.Position.X + bounds.X, pair.Key.Position.Y + bounds.Y),
-                    bounds.Width,
-                    bounds.Height
-                );
+                return new NodeSelectionBounds(pair.Key, pair.Key.Position, size.Width, size.Height);
             }),
             _selectionBaseline
         );
@@ -446,6 +442,16 @@ public partial class PlanEditor : UserControl, IDisposable {
     protected override void OnKeyDown(KeyEventArgs e) {
         base.OnKeyDown(e);
 
+        if (e.Source is TextBox) {
+            return;
+        }
+
+        if (e.Key == Key.R && e.KeyModifiers == KeyModifiers.None && _selectionService.SelectedNodes.Count > 0) {
+            RotateNodes(_selectionService.SelectedNodes);
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.Delete && RemoveNodes(_selectionService.SelectedNodes)) {
             e.Handled = true;
             return;
@@ -460,6 +466,35 @@ public partial class PlanEditor : UserControl, IDisposable {
             FitToContent();
             e.Handled = true;
         }
+    }
+
+    private void RotateNodes(IEnumerable<Node> nodes) {
+        var affectedGroups = new HashSet<NodeGroup>();
+
+        foreach (var node in nodes.Distinct().ToList()) {
+            if (!_nodeViews.TryGetValue(node, out var view)) {
+                continue;
+            }
+
+            node.Orientation = node.Orientation == NodeOrientation.Horizontal
+                ? NodeOrientation.Vertical
+                : NodeOrientation.Horizontal;
+            view.Rebuild();
+
+            foreach (var (connection, path) in _paths.Where(pair => pair.Key.InputNode == node || pair.Key.OutputNode == node)) {
+                UpdateConnection(connection, path);
+            }
+
+            if (_nodeGroupService.GetGroup(node) is { } group) {
+                affectedGroups.Add(group);
+            }
+        }
+
+        foreach (var group in affectedGroups) {
+            UpdateGroupBounds(group);
+        }
+
+        MarkDirty();
     }
 
     private bool RemoveNodes(IEnumerable<Node> nodes) {
@@ -557,8 +592,8 @@ public partial class PlanEditor : UserControl, IDisposable {
     private static Rect GetGroupBounds(NodeGroup group) {
         var left = group.Nodes.Min(node => node.Position.X);
         var top = group.Nodes.Min(node => node.Position.Y);
-        var right = group.Nodes.Max(node => node.Position.X + NodeView.GetNodeSize(node).Width);
-        var bottom = group.Nodes.Max(node => node.Position.Y + NodeView.GetNodeSize(node).Height);
+        var right = group.Nodes.Max(node => node.Position.X + NodeLayout.GetSize(node).Width);
+        var bottom = group.Nodes.Max(node => node.Position.Y + NodeLayout.GetSize(node).Height);
 
         return new Rect(
             left - GroupPadding,
@@ -575,6 +610,12 @@ public partial class PlanEditor : UserControl, IDisposable {
                 InputGesture = new KeyGesture(Key.Delete),
                 IsVisible = () => _selectionService.Target is Node,
                 Execute = () => RemoveNodes(GetContextActionNodes())
+            },
+            new EditorContextMenuAction {
+                Header = "Ro_tate node",
+                InputGesture = new KeyGesture(Key.R),
+                IsVisible = () => _selectionService.Target is Node,
+                Execute = () => RotateNodes(GetContextActionNodes())
             },
             new EditorContextMenuSeparator {
                 IsVisible = () => _selectionService.Target is Node
@@ -687,11 +728,24 @@ public partial class PlanEditor : UserControl, IDisposable {
         var path = CreatePath();
         _paths.Add(connection, path);
         UpdateConnection(connection, path);
+        RefreshPortConnectionState(connection);
     }
 
     private void RemoveConnectionPath(NodeConnection connection) {
         if (_paths.Remove(connection, out var path)) {
             NodeCanvas.Children.Remove(path);
+            RefreshPortConnectionState(connection);
+        }
+    }
+
+    private void RefreshPortConnectionState(NodeConnection connection) {
+        RefreshPortConnectionState(connection.OutputNode, connection.OutputPort);
+        RefreshPortConnectionState(connection.InputNode, connection.InputPort);
+    }
+
+    private void RefreshPortConnectionState(Node node, IPort port) {
+        if (_nodeViews.TryGetValue(node, out var view)) {
+            view.SetPortConnected(port, _paths.Keys.Any(x => x.OutputPort == port || x.InputPort == port));
         }
     }
 
@@ -711,11 +765,14 @@ public partial class PlanEditor : UserControl, IDisposable {
             return;
         }
 
-        UpdateConnection(start.Value, end.Value, path);
-    }
-
-    private void UpdateConnection(Point start, Point end, ConnectionPathView path) {
-        path.Draw(start, end, _connectionStyle);
+        path.ItemKey = connection.OutputPort.IconId ?? connection.OutputPort.Name;
+        path.Draw(
+            start.Value,
+            PortSideExtensions.OutputSide(connection.OutputNode.Orientation),
+            end.Value,
+            PortSideExtensions.InputSide(connection.InputNode.Orientation),
+            _connectionStyle
+        );
     }
 
     private Point? GetPortPosition(IPort port) {
@@ -755,13 +812,20 @@ public partial class PlanEditor : UserControl, IDisposable {
             return;
         }
 
-        var positions = _sourcePort switch {
-            IInputPort inputPort => (start: pointerPosition, end: _portPositions[inputPort]),
-            IOutputPort outputPort => (start: _portPositions[outputPort], end: pointerPosition),
-            _ => throw new InvalidOperationException("Invalid state")
-        };
+        switch (_sourcePort) {
+            case IInputPort inputPort:
+                var inputSide = PortSideExtensions.InputSide(_nodeService.GetNodeFromPort(inputPort)!.Orientation);
+                _draggingPath.Draw(pointerPosition, inputSide.Opposite(), _portPositions[inputPort], inputSide, _connectionStyle);
 
-        _draggingPath.Draw(positions.start, positions.end, _connectionStyle);
+                break;
+            case IOutputPort outputPort:
+                var outputSide = PortSideExtensions.OutputSide(_nodeService.GetNodeFromPort(outputPort)!.Orientation);
+                _draggingPath.Draw(_portPositions[outputPort], outputSide, pointerPosition, outputSide.Opposite(), _connectionStyle);
+
+                break;
+            default:
+                throw new InvalidOperationException("Invalid state");
+        }
     }
 
     private void SetPortTarget(IPort port, bool isHovered) {
@@ -811,7 +875,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
                 inputNode.Position = GetAnchoredNodePosition(
                     _targetPosition.Value,
-                    NodeView.GetPortAnchorOffset(inputNode, inputNode.OutputPorts[0])
+                    NodeLayout.GetPortAnchorOffset(inputNode, inputNode.OutputPorts[0])
                 );
 
                 _nodeService.Add(inputNode);
@@ -828,7 +892,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
                 outputNode.Position = GetAnchoredNodePosition(
                     _targetPosition.Value,
-                    NodeView.GetPortAnchorOffset(outputNode, outputNode.InputPorts[0])
+                    NodeLayout.GetPortAnchorOffset(outputNode, outputNode.InputPorts[0])
                 );
 
                 _nodeService.Add(outputNode);

@@ -1,11 +1,18 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
 using System;
 
 namespace FactoryPlanner.UI.Views;
 
 public partial class NodePortView : UserControl {
+    internal const double SlotSize = 28d;
+    internal const double SlotInset = 5d;
+    internal const double SlotSpacing = 3d;
+
+    private const double DotRadius = 5d;
+
     public static readonly StyledProperty<string> ProductNameProperty =
         AvaloniaProperty.Register<NodePortView, string>(nameof(ProductName));
 
@@ -51,17 +58,27 @@ public partial class NodePortView : UserControl {
         set
         {
             SetValue(IsInputProperty, value);
-            Classes.Remove("input");
-            Classes.Remove("output");
-            Classes.Add(value ? "input" : "output");
-            ConnectionAnchor.HorizontalAlignment = value
-                ? Avalonia.Layout.HorizontalAlignment.Left
-                : Avalonia.Layout.HorizontalAlignment.Right;
-            ConnectionAnchor.Margin = value ? new Thickness(3, 0, 0, 0) : new Thickness(0, 0, -1, 0);
-            IconArea.HorizontalAlignment = value ? Avalonia.Layout.HorizontalAlignment.Right : Avalonia.Layout.HorizontalAlignment.Left;
-            ValueArea.HorizontalAlignment = value ? Avalonia.Layout.HorizontalAlignment.Left : Avalonia.Layout.HorizontalAlignment.Right;
-            ValueText.HorizontalAlignment = value ? Avalonia.Layout.HorizontalAlignment.Right : Avalonia.Layout.HorizontalAlignment.Left;
+            Classes.Set("input", value);
+            Classes.Set("output", !value);
         }
+    }
+
+    public static readonly StyledProperty<bool> IsConnectedProperty =
+        AvaloniaProperty.Register<NodePortView, bool>(nameof(IsConnected));
+
+    public bool IsConnected
+    {
+        get => GetValue(IsConnectedProperty);
+        set
+        {
+            SetValue(IsConnectedProperty, value);
+            Classes.Set("free", !value);
+        }
+    }
+
+    internal PortSide Side
+    {
+        set => ApplySide(value);
     }
 
     public static readonly StyledProperty<Action> OnPressedProperty = AvaloniaProperty.Register<NodePortView, Action>(nameof(OnPressed));
@@ -83,9 +100,10 @@ public partial class NodePortView : UserControl {
 
     public NodePortView() {
         InitializeComponent();
+        IsConnected = false;
     }
 
-    public Visual AnchorElement => ConnectionAnchor;
+    public Visual AnchorElement => Dot;
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) {
@@ -106,5 +124,41 @@ public partial class NodePortView : UserControl {
 
     protected override void OnPointerExited(PointerEventArgs e) {
         OnHoverChanged(false);
+    }
+
+    private void ApplySide(PortSide side) {
+        var isHorizontal = side is PortSide.Left or PortSide.Right;
+        var extent = SlotSize + SlotInset;
+
+        Width = isHorizontal ? extent : SlotSize;
+        Height = isHorizontal ? SlotSize : extent;
+
+        Slot.HorizontalAlignment = side switch {
+            PortSide.Left => HorizontalAlignment.Right,
+            PortSide.Right => HorizontalAlignment.Left,
+            _ => HorizontalAlignment.Center
+        };
+        Slot.VerticalAlignment = side switch {
+            PortSide.Top => VerticalAlignment.Bottom,
+            PortSide.Bottom => VerticalAlignment.Top,
+            _ => VerticalAlignment.Center
+        };
+
+        Dot.HorizontalAlignment = side switch {
+            PortSide.Left => HorizontalAlignment.Left,
+            PortSide.Right => HorizontalAlignment.Right,
+            _ => HorizontalAlignment.Center
+        };
+        Dot.VerticalAlignment = side switch {
+            PortSide.Top => VerticalAlignment.Top,
+            PortSide.Bottom => VerticalAlignment.Bottom,
+            _ => VerticalAlignment.Center
+        };
+        Dot.Margin = side switch {
+            PortSide.Left => new Thickness(-DotRadius, 0, 0, 0),
+            PortSide.Right => new Thickness(0, 0, -DotRadius, 0),
+            PortSide.Top => new Thickness(0, -DotRadius, 0, 0),
+            _ => new Thickness(0, 0, 0, -DotRadius)
+        };
     }
 }
