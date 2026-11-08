@@ -61,7 +61,7 @@ public sealed class GridSettingsTests : IDisposable {
     }
 
     [AvaloniaFact]
-    public void MenuApplyUpdatesMountedEditor_NewEditors_WhileCancelKeepsSettings() {
+    public void MenuApplyUpdatesMountedEditorAndNewEditors_WhileCancelKeepsSettings() {
         var settings = LoadSettings();
         settings.AutosaveEnabled = false;
         var app = new WorkspaceApplication(TestDefinitions.Source);

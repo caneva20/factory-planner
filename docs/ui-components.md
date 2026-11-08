@@ -211,6 +211,16 @@ Use `MetadataField` for a label/value pair. Use `WorkspaceMetadataSummary` with 
 
 ## Specialized Controls
 
+Editor nodes use `NodeLayout` for body bounds, port placement, and wire anchors on
+the fixed 25 px grid. `NodePortView` places tabs on the flow sides and keeps
+labels and icons upright.
+Display existing port `ValueLabel` strings without calculating replacement rates.
+`R` cycles flow right, down, left, and up. Persisted `Horizontal` and `Vertical`
+values retain their rightward and downward meanings; node positions remain the
+unsnapped top-left of the complete node bounds. Rotation changes those bounds
+without moving the stored position. Wires use `ConnectionPathView` and the user's
+selected connection style.
+
 Do not replace these controls with generic application primitives:
 
 | Control or pattern | Reason |

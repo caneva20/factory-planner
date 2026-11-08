@@ -12,11 +12,6 @@
     Margin: 24,
     Children: [
       {
-        Type: AppText,
-        Text: Applies to the editor and node design preview.,
-        TextWrapping: Wrap
-      },
-      {
         Type: Label,
         Target: {
           Type: NumericUpDown,
@@ -65,6 +60,6 @@
     ]
   },
   Width: 360.0,
-  Height: 230.0,
+  Height: 203.0,
   IsVisible: true
 }

@@ -9,6 +9,23 @@ namespace FactoryPlanner.Tests.Serialization;
 public sealed class PlanDocumentSerializerTests {
     private static readonly GameReference PlanGame = new("sample-game", "2.0", "experimental");
 
+    [Theory]
+    [InlineData(NodeOrientation.Horizontal, "horizontal")]
+    [InlineData(NodeOrientation.Vertical, "vertical")]
+    [InlineData(NodeOrientation.Left, "left")]
+    [InlineData(NodeOrientation.Up, "up")]
+    public void OrientationsRoundTripWithoutMovingNodes(NodeOrientation orientation, string serializedName) {
+        var plan = CreatePlan();
+        var node = plan.Nodes[0];
+        node.Orientation = orientation;
+        var json = PlanDocumentSerializer.Serialize(plan);
+        var stored = JsonNode.Parse(json)!["nodes"]![0]!["orientation"]!.GetValue<string>();
+        Assert.Equal(serializedName, stored, ignoreCase: true);
+        var restored = PlanDocumentSerializer.Deserialize(json).Nodes[0];
+        Assert.Equal(orientation, restored.Orientation);
+        Assert.Equal(node.Position, restored.Position);
+    }
+
     [Fact]
     public void CompleteEditorGraphRoundTrips() {
         var original = CreatePlan();
