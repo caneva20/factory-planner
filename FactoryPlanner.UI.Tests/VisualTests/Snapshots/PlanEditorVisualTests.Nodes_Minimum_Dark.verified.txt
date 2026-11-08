@@ -1,0 +1,3443 @@
+﻿{
+  Type: Window,
+  WindowState: Normal,
+  Content: {
+    Type: WorkspaceView,
+    Content: {
+      Type: Grid,
+      Children: [
+        {
+          Type: WorkspaceSidebar,
+          Content: {
+            Type: Grid,
+            Children: [
+              {
+                Type: Border,
+                Background: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 32,
+                    G: 33,
+                    B: 36
+                  }
+                },
+                BorderBrush: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 50,
+                    G: 52,
+                    B: 58
+                  }
+                },
+                BorderThickness: 0,0,1,0,
+                Child: {
+                  Type: StackPanel,
+                  Margin: 0,6,0,0,
+                  Children: [
+                    {
+                      Type: NavigationRailItem,
+                      Content: {
+                        Type: IconButton,
+                        Command: {},
+                        Content: {
+                          Type: Grid,
+                          Width: 44.0,
+                          Height: 44.0,
+                          Children: [
+                            {
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 2.0,
+                              Height: 24.0,
+                              HorizontalAlignment: Left,
+                              VerticalAlignment: Center,
+                              IsVisible: true
+                            },
+                            {
+                              Type: AppIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 18.0,
+                              Height: 18.0
+                            }
+                          ]
+                        },
+                        __AvaloniaReserved::Classes::active: true
+                      },
+                      Name: Root
+                    },
+                    {
+                      Type: NavigationRailItem,
+                      Content: {
+                        Type: IconButton,
+                        Command: {},
+                        Content: {
+                          Type: Grid,
+                          Width: 44.0,
+                          Height: 44.0,
+                          Children: [
+                            {
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 2.0,
+                              Height: 24.0,
+                              HorizontalAlignment: Left,
+                              VerticalAlignment: Center,
+                              IsVisible: false
+                            },
+                            {
+                              Type: AppIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 146,
+                                  G: 149,
+                                  B: 157
+                                }
+                              },
+                              Width: 18.0,
+                              Height: 18.0
+                            }
+                          ]
+                        },
+                        __AvaloniaReserved::Classes::active: false
+                      },
+                      Name: Root
+                    },
+                    {
+                      Type: NavigationRailItem,
+                      Content: {
+                        Type: IconButton,
+                        Command: {},
+                        Content: {
+                          Type: Grid,
+                          Width: 44.0,
+                          Height: 44.0,
+                          Children: [
+                            {
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 2.0,
+                              Height: 24.0,
+                              HorizontalAlignment: Left,
+                              VerticalAlignment: Center,
+                              IsVisible: false
+                            },
+                            {
+                              Type: AppIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 146,
+                                  G: 149,
+                                  B: 157
+                                }
+                              },
+                              Width: 18.0,
+                              Height: 18.0
+                            }
+                          ]
+                        },
+                        __AvaloniaReserved::Classes::active: false
+                      },
+                      Name: Root
+                    },
+                    {
+                      Type: NavigationRailItem,
+                      Content: {
+                        Type: IconButton,
+                        Command: {},
+                        Content: {
+                          Type: Grid,
+                          Width: 44.0,
+                          Height: 44.0,
+                          Children: [
+                            {
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 8,
+                                  G: 123,
+                                  B: 255
+                                }
+                              },
+                              Width: 2.0,
+                              Height: 24.0,
+                              HorizontalAlignment: Left,
+                              VerticalAlignment: Center,
+                              IsVisible: false
+                            },
+                            {
+                              Type: AppIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 146,
+                                  G: 149,
+                                  B: 157
+                                }
+                              },
+                              Width: 18.0,
+                              Height: 18.0
+                            }
+                          ]
+                        },
+                        __AvaloniaReserved::Classes::active: false
+                      },
+                      Name: Root
+                    }
+                  ]
+                }
+              },
+              {
+                Type: Border,
+                Background: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 37,
+                    G: 38,
+                    B: 41
+                  }
+                },
+                BorderBrush: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 50,
+                    G: 52,
+                    B: 58
+                  }
+                },
+                BorderThickness: 0,0,1,0,
+                Child: {
+                  Type: Grid,
+                  Children: [
+                    {
+                      Type: Grid,
+                      IsVisible: true,
+                      Children: [
+                        {
+                          Type: SectionHeader,
+                          Content: {
+                            Type: Grid,
+                            MinHeight: 28.0,
+                            Children: [
+                              {
+                                Type: AppText,
+                                Text: Plans,
+                                VerticalAlignment: Center
+                              },
+                              {
+                                Type: ContentPresenter,
+                                Content: {
+                                  Type: AppButton,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 5.0,
+                                    Orientation: Horizontal,
+                                    Children: [
+                                      {
+                                        Type: AppIcon,
+                                        Data: {
+                                          Type: StreamGeometry
+                                        },
+                                        Foreground: {
+                                          Type: SolidColorBrush,
+                                          Color: {
+                                            A: 255,
+                                            R: 244,
+                                            G: 244,
+                                            B: 245
+                                          }
+                                        },
+                                        Width: 12.0,
+                                        Height: 12.0
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        FontSize: 11.0,
+                                        FontWeight: DemiBold,
+                                        Text: New plan,
+                                        VerticalAlignment: Center
+                                      }
+                                    ]
+                                  }
+                                },
+                                HorizontalAlignment: Right,
+                                VerticalAlignment: Center
+                              }
+                            ]
+                          },
+                          Margin: 12,9,8,7,
+                          Name: Root
+                        },
+                        {
+                          Type: Grid,
+                          Row: 1,
+                          Children: [
+                            {
+                              Type: EmptyState,
+                              Content: {
+                                Type: StackPanel,
+                                Spacing: 7.0,
+                                HorizontalAlignment: Stretch,
+                                Children: [
+                                  {
+                                    Type: TextBlock
+                                  },
+                                  {
+                                    Type: TextBlock
+                                  }
+                                ]
+                              },
+                              Margin: 14,16,14,16,
+                              IsVisible: false
+                            },
+                            {
+                              Type: ScrollViewer,
+                              HorizontalScrollBarVisibility: Disabled,
+                              Content: {
+                                Type: ItemsControl,
+                                ItemsSource: [
+                                  {
+                                    DisplayName: Smelting line,
+                                    IsSelected: true,
+                                    State: Draft,
+                                    IsMismatch: false,
+                                    Preview: {
+                                      Nodes: [
+                                        {
+                                          X: 50.0,
+                                          Y: 75.0
+                                        },
+                                        {
+                                          X: 250.0,
+                                          Y: 75.0
+                                        },
+                                        {
+                                          X: 250.0,
+                                          Y: 225.0
+                                        },
+                                        {
+                                          X: 450.0,
+                                          Y: 300.0
+                                        },
+                                        {
+                                          X: 650.0,
+                                          Y: 440.0
+                                        }
+                                      ],
+                                      Connections: [
+                                        {
+                                          InputNodeIndex: 1
+                                        },
+                                        {
+                                          OutputNodeIndex: 1,
+                                          InputNodeIndex: 3
+                                        },
+                                        {
+                                          OutputNodeIndex: 2,
+                                          InputNodeIndex: 3
+                                        },
+                                        {
+                                          OutputNodeIndex: 3,
+                                          InputNodeIndex: 4
+                                        }
+                                      ]
+                                    },
+                                    Detail: 5 nodes,
+                                    IsAvailable: true,
+                                    IsUnavailable: false,
+                                    SelectCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RenameCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    TrashCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    ExportCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RetryCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    RemoveReferenceCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    }
+                                  }
+                                ],
+                                ItemTemplate: {
+                                  DataType: PlanSidebarItemViewModel,
+                                  Content: {}
+                                },
+                                Margin: 6,0,6,10,
+                                Name: PlansList
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      Type: Grid,
+                      IsVisible: false,
+                      Children: [
+                        {
+                          Type: SectionHeader,
+                          Content: {
+                            Type: Grid,
+                            MinHeight: 28.0,
+                            Children: [
+                              {
+                                Type: AppText,
+                                Text: Trash,
+                                VerticalAlignment: Center
+                              },
+                              {
+                                Type: ContentPresenter,
+                                HorizontalAlignment: Right,
+                                VerticalAlignment: Center
+                              }
+                            ]
+                          },
+                          Margin: 14,15,14,10,
+                          Name: Root
+                        },
+                        {
+                          Type: Grid,
+                          Row: 1,
+                          Children: [
+                            {
+                              Type: EmptyState,
+                              Content: {
+                                Type: StackPanel,
+                                Spacing: 7.0,
+                                HorizontalAlignment: Stretch,
+                                Children: [
+                                  {
+                                    Type: TextBlock
+                                  },
+                                  {
+                                    Type: TextBlock
+                                  }
+                                ]
+                              },
+                              Margin: 14,16,14,16,
+                              IsVisible: true
+                            },
+                            {
+                              Type: ScrollViewer,
+                              HorizontalScrollBarVisibility: Disabled,
+                              Content: {
+                                Type: ItemsControl,
+                                ItemTemplate: {
+                                  DataType: TrashSidebarItemViewModel,
+                                  Content: {}
+                                },
+                                Margin: 8,0,8,10,
+                                Name: TrashList
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      Type: ScrollViewer,
+                      HorizontalScrollBarVisibility: Disabled,
+                      Content: {
+                        Type: StackPanel,
+                        Spacing: 10.0,
+                        Margin: 14,
+                        Children: [
+                          {
+                            Type: SectionHeader,
+                            Content: {
+                              Type: Grid,
+                              MinHeight: 28.0,
+                              Children: [
+                                {
+                                  Type: AppText,
+                                  Text: Factory Settings,
+                                  VerticalAlignment: Center
+                                },
+                                {
+                                  Type: ContentPresenter,
+                                  HorizontalAlignment: Right,
+                                  VerticalAlignment: Center
+                                }
+                              ]
+                            },
+                            Margin: 0,1,0,8,
+                            Name: Root
+                          },
+                          {
+                            Type: WorkspaceMetadataSummary,
+                            Content: {
+                              Type: StackPanel,
+                              Spacing: 10.0,
+                              Children: [
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: NAME
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Node Workspace,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: true
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: AppButton,
+                                  Command: {
+                                    CanBeCanceled: false,
+                                    IsCancellationRequested: false,
+                                    IsRunning: false
+                                  },
+                                  Content: Rename Factory,
+                                  HorizontalAlignment: Left
+                                },
+                                {
+                                  Type: Border,
+                                  Background: {
+                                    Type: SolidColorBrush,
+                                    Color: {
+                                      A: 255,
+                                      R: 50,
+                                      G: 52,
+                                      B: 58
+                                    }
+                                  },
+                                  Height: 1.0,
+                                  Margin: 0,5,0,5
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: GAME
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Sample Game,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: VERSION
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: 1.0,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: MetadataField,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 10.0,
+                                    Children: [
+                                      {
+                                        Type: AppText,
+                                        Text: VARIANT
+                                      },
+                                      {
+                                        Type: AppText,
+                                        Text: Standard,
+                                        TextWrapping: Wrap,
+                                        __AvaloniaReserved::Classes::primary: false
+                                      }
+                                    ]
+                                  },
+                                  Name: Root
+                                },
+                                {
+                                  Type: InlineNotice,
+                                  Content: {
+                                    Type: Border,
+                                    Child: {
+                                      Type: TextBlock
+                                    }
+                                  },
+                                  IsVisible: false
+                                }
+                              ]
+                            },
+                            DataContext: {
+                              DisplayName: Node Workspace,
+                              GameName: Sample Game,
+                              VersionName: 1.0,
+                              VariantName: Standard,
+                              ShowMismatch: false,
+                              RenameLabel: Rename Factory,
+                              RenameCommand: {
+                                CanBeCanceled: false,
+                                IsCancellationRequested: false,
+                                IsRunning: false
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      IsVisible: false
+                    },
+                    {
+                      Type: ScrollViewer,
+                      HorizontalScrollBarVisibility: Disabled,
+                      Content: {
+                        Type: StackPanel,
+                        Spacing: 10.0,
+                        Margin: 14,
+                        Children: [
+                          {
+                            Type: SectionHeader,
+                            Content: {
+                              Type: Grid,
+                              MinHeight: 28.0,
+                              Children: [
+                                {
+                                  Type: AppText,
+                                  Text: Plan Settings,
+                                  VerticalAlignment: Center
+                                },
+                                {
+                                  Type: ContentPresenter,
+                                  HorizontalAlignment: Right,
+                                  VerticalAlignment: Center
+                                }
+                              ]
+                            },
+                            Margin: 0,1,0,8,
+                            Name: Root
+                          },
+                          {
+                            Type: EmptyState,
+                            Content: {
+                              Type: StackPanel,
+                              Spacing: 7.0,
+                              HorizontalAlignment: Stretch,
+                              Children: [
+                                {
+                                  Type: TextBlock
+                                },
+                                {
+                                  Type: TextBlock
+                                }
+                              ]
+                            },
+                            IsVisible: false
+                          },
+                          {
+                            Type: Panel,
+                            IsVisible: true,
+                            Children: [
+                              {
+                                Type: WorkspaceMetadataSummary,
+                                Content: {
+                                  Type: StackPanel,
+                                  Spacing: 10.0,
+                                  Children: [
+                                    {
+                                      Type: MetadataField,
+                                      Content: {
+                                        Type: StackPanel,
+                                        Spacing: 10.0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: NAME
+                                          },
+                                          {
+                                            Type: AppText,
+                                            Text: Smelting line,
+                                            TextWrapping: Wrap,
+                                            __AvaloniaReserved::Classes::primary: true
+                                          }
+                                        ]
+                                      },
+                                      Name: Root
+                                    },
+                                    {
+                                      Type: AppButton,
+                                      Command: {
+                                        CanBeCanceled: false,
+                                        IsCancellationRequested: false,
+                                        IsRunning: false
+                                      },
+                                      Content: Rename Plan,
+                                      HorizontalAlignment: Left
+                                    },
+                                    {
+                                      Type: Border,
+                                      Background: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 50,
+                                          G: 52,
+                                          B: 58
+                                        }
+                                      },
+                                      Height: 1.0,
+                                      Margin: 0,5,0,5
+                                    },
+                                    {
+                                      Type: MetadataField,
+                                      Content: {
+                                        Type: StackPanel,
+                                        Spacing: 10.0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: GAME
+                                          },
+                                          {
+                                            Type: AppText,
+                                            Text: Sample Game,
+                                            TextWrapping: Wrap,
+                                            __AvaloniaReserved::Classes::primary: false
+                                          }
+                                        ]
+                                      },
+                                      Name: Root
+                                    },
+                                    {
+                                      Type: MetadataField,
+                                      Content: {
+                                        Type: StackPanel,
+                                        Spacing: 10.0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: VERSION
+                                          },
+                                          {
+                                            Type: AppText,
+                                            Text: 1.0,
+                                            TextWrapping: Wrap,
+                                            __AvaloniaReserved::Classes::primary: false
+                                          }
+                                        ]
+                                      },
+                                      Name: Root
+                                    },
+                                    {
+                                      Type: MetadataField,
+                                      Content: {
+                                        Type: StackPanel,
+                                        Spacing: 10.0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: VARIANT
+                                          },
+                                          {
+                                            Type: AppText,
+                                            Text: Standard,
+                                            TextWrapping: Wrap,
+                                            __AvaloniaReserved::Classes::primary: false
+                                          }
+                                        ]
+                                      },
+                                      Name: Root
+                                    },
+                                    {
+                                      Type: InlineNotice,
+                                      Content: {
+                                        Type: Border,
+                                        Child: {
+                                          Type: TextBlock
+                                        }
+                                      },
+                                      IsVisible: false
+                                    }
+                                  ]
+                                },
+                                DataContext: {
+                                  DisplayName: Smelting line,
+                                  GameName: Sample Game,
+                                  VersionName: 1.0,
+                                  VariantName: Standard,
+                                  ShowMismatch: false,
+                                  RenameLabel: Rename Plan,
+                                  RenameCommand: {
+                                    CanBeCanceled: false,
+                                    IsCancellationRequested: false,
+                                    IsRunning: false
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      IsVisible: false
+                    }
+                  ]
+                },
+                Width: 216.0,
+                IsVisible: true
+              }
+            ]
+          },
+          DataContext: {
+            FactorySettings: {
+              DisplayName: Node Workspace,
+              GameName: Sample Game,
+              VersionName: 1.0,
+              VariantName: Standard,
+              ShowMismatch: false,
+              RenameLabel: Rename Factory,
+              RenameCommand: {
+                CanBeCanceled: false,
+                IsCancellationRequested: false,
+                IsRunning: false
+              }
+            },
+            PlanSettings: {
+              DisplayName: Smelting line,
+              GameName: Sample Game,
+              VersionName: 1.0,
+              VariantName: Standard,
+              ShowMismatch: false,
+              RenameLabel: Rename Plan,
+              RenameCommand: {
+                CanBeCanceled: false,
+                IsCancellationRequested: false,
+                IsRunning: false
+              }
+            },
+            Plans: [
+              {
+                DisplayName: Smelting line,
+                IsSelected: true,
+                State: Draft,
+                IsMismatch: false,
+                Preview: {
+                  Nodes: [
+                    {
+                      X: 50.0,
+                      Y: 75.0
+                    },
+                    {
+                      X: 250.0,
+                      Y: 75.0
+                    },
+                    {
+                      X: 250.0,
+                      Y: 225.0
+                    },
+                    {
+                      X: 450.0,
+                      Y: 300.0
+                    },
+                    {
+                      X: 650.0,
+                      Y: 440.0
+                    }
+                  ],
+                  Connections: [
+                    {
+                      InputNodeIndex: 1
+                    },
+                    {
+                      OutputNodeIndex: 1,
+                      InputNodeIndex: 3
+                    },
+                    {
+                      OutputNodeIndex: 2,
+                      InputNodeIndex: 3
+                    },
+                    {
+                      OutputNodeIndex: 3,
+                      InputNodeIndex: 4
+                    }
+                  ]
+                },
+                Detail: 5 nodes,
+                IsAvailable: true,
+                IsUnavailable: false,
+                SelectCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RenameCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                TrashCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                ExportCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RetryCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                RemoveReferenceCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                }
+              }
+            ],
+            HasSelectedPlan: true,
+            HasNoPlans: false,
+            HasNoTrash: true,
+            HasNoSelectedPlan: false,
+            IsActivityPanelVisible: true,
+            IsPlansActive: true,
+            IsTrashActive: false,
+            IsFactorySettingsActive: false,
+            IsPlanSettingsActive: false,
+            ShowPlansCommand: {},
+            ShowTrashCommand: {},
+            ShowFactorySettingsCommand: {},
+            ShowPlanSettingsCommand: {}
+          },
+          Name: Sidebar
+        },
+        {
+          Type: Grid,
+          Column: 1,
+          Children: [
+            {
+              Type: InlineNotice,
+              Content: {
+                Type: Border,
+                Child: {
+                  Type: TextBlock
+                }
+              },
+              IsVisible: false
+            },
+            {
+              Type: Grid,
+              Row: 1,
+              Background: {
+                Type: SolidColorBrush,
+                Color: {
+                  A: 255,
+                  R: 43,
+                  G: 43,
+                  B: 43
+                }
+              },
+              Children: [
+                {
+                  Type: ContentControl,
+                  Content: {
+                    Type: PlanEditor,
+                    Content: {
+                      Type: Grid,
+                      Children: [
+                        {
+                          Type: GridCanvas,
+                          Child: {
+                            Type: Canvas,
+                            Background: Transparent,
+                            ContextMenu: {
+                              Type: EditorContextMenu,
+                              SelectedIndex: -1,
+                              Selection: {
+                                SingleSelect: true,
+                                SelectedIndex: -1,
+                                AnchorIndex: -1
+                              },
+                              SelectionMode: Single,
+                              Name: EditorContextMenu
+                            },
+                            RenderTransform: {
+                              Type: MatrixTransform,
+                              Matrix: {
+                                IsIdentity: true,
+                                HasInverse: true,
+                                M11: 1.0,
+                                M22: 1.0,
+                                M33: 1.0
+                              }
+                            },
+                            RenderTransformOrigin: {},
+                            Name: NodeCanvas,
+                            Children: [
+                              {
+                                Type: NodeView,
+                                Content: {
+                                  Type: Grid,
+                                  Width: 150.0,
+                                  Height: 100.0,
+                                  ClipToBounds: false,
+                                  Name: NodeRoot,
+                                  Children: [
+                                    {
+                                      Type: Border,
+                                      CornerRadius: 7,7,7,7,
+                                      Child: {
+                                        Type: Grid,
+                                        Name: CardGrid,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,
+                                            Child: {
+                                              Type: TextBlock,
+                                              FontSize: 11.0,
+                                              FontWeight: DemiBold,
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255,
+                                                  R: 146,
+                                                  G: 149,
+                                                  B: 157
+                                                }
+                                              },
+                                              Text: Miner,
+                                              TextTrimming: {},
+                                              VerticalAlignment: Center,
+                                              Name: HeaderText
+                                            },
+                                            Padding: 8,0,8,0,
+                                            Height: 18.0,
+                                            Name: HeaderBar
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Left,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: InputPanel
+                                          },
+                                          {
+                                            Type: Grid,
+                                            Column: 1,
+                                            Row: 1,
+                                            ColumnSpan: 1,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            Name: TileHost,
+                                            Children: [
+                                              {
+                                                Type: Border,
+                                                CornerRadius: 8,8,8,8,
+                                                Child: {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Name: MachineIcon
+                                                },
+                                                Width: 52.0,
+                                                Height: 52.0,
+                                                Name: MachineTile
+                                              },
+                                              {
+                                                Type: Rectangle,
+                                                RadiusX: 8.0,
+                                                RadiusY: 8.0,
+                                                IsVisible: false,
+                                                Name: TileOutline
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Right,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: OutputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            Text: 60,
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: true,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Left,
+                                                      VerticalAlignment: Center,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: 0,0,-5,0,
+                                                      HorizontalAlignment: Right,
+                                                      VerticalAlignment: Center,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 33.0,
+                                                Height: 28.0,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,1,0,0,
+                                            Child: {
+                                              Type: Grid,
+                                              Children: [
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 1.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      Text: ×
+                                                    },
+                                                    {
+                                                      Type: TextBox,
+                                                      Text: 2,
+                                                      Name: CountBox
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  Type: Border,
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 85,
+                                                      G: 93,
+                                                      B: 104
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,0,0,0,
+                                                  Child: {
+                                                    Type: StackPanel,
+                                                    Spacing: 2.0,
+                                                    Orientation: Horizontal,
+                                                    HorizontalAlignment: Center,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: —,
+                                                        Name: OutputText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: /min
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            Height: 22.0,
+                                            Name: FooterBar
+                                          }
+                                        ]
+                                      },
+                                      Name: NodeCard
+                                    },
+                                    {
+                                      Type: Rectangle,
+                                      RadiusX: 7.0,
+                                      RadiusY: 7.0,
+                                      IsVisible: false,
+                                      Name: CardOutline
+                                    }
+                                  ]
+                                },
+                                ClipToBounds: false
+                              },
+                              {
+                                Type: NodeView,
+                                Content: {
+                                  Type: Grid,
+                                  Width: 150.0,
+                                  Height: 100.0,
+                                  ClipToBounds: false,
+                                  Name: NodeRoot,
+                                  Children: [
+                                    {
+                                      Type: Border,
+                                      CornerRadius: 7,7,7,7,
+                                      Child: {
+                                        Type: Grid,
+                                        Name: CardGrid,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,
+                                            Child: {
+                                              Type: TextBlock,
+                                              FontSize: 11.0,
+                                              FontWeight: DemiBold,
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255,
+                                                  R: 146,
+                                                  G: 149,
+                                                  B: 157
+                                                }
+                                              },
+                                              Text: Smelter,
+                                              TextTrimming: {},
+                                              VerticalAlignment: Center,
+                                              Name: HeaderText
+                                            },
+                                            Padding: 8,0,8,0,
+                                            Height: 18.0,
+                                            Name: HeaderBar
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Left,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: InputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            Text: 60,
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: true,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Right,
+                                                      VerticalAlignment: Center,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: -5,0,0,0,
+                                                      HorizontalAlignment: Left,
+                                                      VerticalAlignment: Center,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 33.0,
+                                                Height: 28.0,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Grid,
+                                            Column: 1,
+                                            Row: 1,
+                                            ColumnSpan: 1,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            Name: TileHost,
+                                            Children: [
+                                              {
+                                                Type: Border,
+                                                CornerRadius: 8,8,8,8,
+                                                Child: {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Name: MachineIcon
+                                                },
+                                                Width: 52.0,
+                                                Height: 52.0,
+                                                Name: MachineTile
+                                              },
+                                              {
+                                                Type: Rectangle,
+                                                RadiusX: 8.0,
+                                                RadiusY: 8.0,
+                                                IsVisible: false,
+                                                Name: TileOutline
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Right,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: OutputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            Text: 30,
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: true,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Left,
+                                                      VerticalAlignment: Center,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: 0,0,-5,0,
+                                                      HorizontalAlignment: Right,
+                                                      VerticalAlignment: Center,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 33.0,
+                                                Height: 28.0,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,1,0,0,
+                                            Child: {
+                                              Type: Grid,
+                                              Children: [
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 1.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      Text: ×
+                                                    },
+                                                    {
+                                                      Type: TextBox,
+                                                      Text: 1.5,
+                                                      Name: CountBox
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  Type: Border,
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 85,
+                                                      G: 93,
+                                                      B: 104
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,0,0,0,
+                                                  Child: {
+                                                    Type: StackPanel,
+                                                    Spacing: 2.0,
+                                                    Orientation: Horizontal,
+                                                    HorizontalAlignment: Center,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: —,
+                                                        Name: OutputText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: /min
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            Height: 22.0,
+                                            Name: FooterBar
+                                          }
+                                        ]
+                                      },
+                                      Name: NodeCard
+                                    },
+                                    {
+                                      Type: Rectangle,
+                                      RadiusX: 7.0,
+                                      RadiusY: 7.0,
+                                      IsVisible: false,
+                                      Name: CardOutline
+                                    }
+                                  ]
+                                },
+                                ClipToBounds: false
+                              },
+                              {
+                                Type: NodeView,
+                                Content: {
+                                  Type: Grid,
+                                  Width: 150.0,
+                                  Height: 100.0,
+                                  ClipToBounds: false,
+                                  Name: NodeRoot,
+                                  Children: [
+                                    {
+                                      Type: Border,
+                                      CornerRadius: 7,7,7,7,
+                                      Child: {
+                                        Type: Grid,
+                                        Name: CardGrid,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,
+                                            Child: {
+                                              Type: TextBlock,
+                                              FontSize: 11.0,
+                                              FontWeight: DemiBold,
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255,
+                                                  R: 146,
+                                                  G: 149,
+                                                  B: 157
+                                                }
+                                              },
+                                              Text: Gear press,
+                                              TextTrimming: {},
+                                              VerticalAlignment: Center,
+                                              Name: HeaderText
+                                            },
+                                            Padding: 8,0,8,0,
+                                            Height: 18.0,
+                                            Name: HeaderBar
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Left,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: InputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            Text: 15,
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: true,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Right,
+                                                      VerticalAlignment: Center,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: -5,0,0,0,
+                                                      HorizontalAlignment: Left,
+                                                      VerticalAlignment: Center,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 33.0,
+                                                Height: 28.0,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Grid,
+                                            Column: 1,
+                                            Row: 1,
+                                            ColumnSpan: 1,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            Name: TileHost,
+                                            Children: [
+                                              {
+                                                Type: Border,
+                                                CornerRadius: 8,8,8,8,
+                                                Child: {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Name: MachineIcon
+                                                },
+                                                Width: 52.0,
+                                                Height: 52.0,
+                                                Name: MachineTile
+                                              },
+                                              {
+                                                Type: Rectangle,
+                                                RadiusX: 8.0,
+                                                RadiusY: 8.0,
+                                                IsVisible: false,
+                                                Name: TileOutline
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Right,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: OutputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            Text: 15,
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: true,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Left,
+                                                      VerticalAlignment: Center,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: 0,0,-5,0,
+                                                      HorizontalAlignment: Right,
+                                                      VerticalAlignment: Center,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 33.0,
+                                                Height: 28.0,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,1,0,0,
+                                            Child: {
+                                              Type: Grid,
+                                              Children: [
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 1.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      Text: ×
+                                                    },
+                                                    {
+                                                      Type: TextBox,
+                                                      Text: 1,
+                                                      Name: CountBox
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  Type: Border,
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 85,
+                                                      G: 93,
+                                                      B: 104
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,0,0,0,
+                                                  Child: {
+                                                    Type: StackPanel,
+                                                    Spacing: 2.0,
+                                                    Orientation: Horizontal,
+                                                    HorizontalAlignment: Center,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: —,
+                                                        Name: OutputText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: /min
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            Height: 22.0,
+                                            Name: FooterBar
+                                          }
+                                        ]
+                                      },
+                                      Name: NodeCard
+                                    },
+                                    {
+                                      Type: Rectangle,
+                                      RadiusX: 7.0,
+                                      RadiusY: 7.0,
+                                      IsVisible: false,
+                                      Name: CardOutline
+                                    }
+                                  ]
+                                },
+                                ClipToBounds: false
+                              },
+                              {
+                                Type: NodeView,
+                                Content: {
+                                  Type: Grid,
+                                  Width: 125.0,
+                                  Height: 175.0,
+                                  ClipToBounds: false,
+                                  Name: NodeRoot,
+                                  Children: [
+                                    {
+                                      Type: Border,
+                                      CornerRadius: 7,7,7,7,
+                                      Child: {
+                                        Type: Grid,
+                                        Name: CardGrid,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,1,0,0,
+                                            Child: {
+                                              Type: TextBlock,
+                                              FontSize: 11.0,
+                                              FontWeight: DemiBold,
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255,
+                                                  R: 146,
+                                                  G: 149,
+                                                  B: 157
+                                                }
+                                              },
+                                              Text: Assembler,
+                                              TextTrimming: {},
+                                              VerticalAlignment: Center,
+                                              Name: HeaderText
+                                            },
+                                            Padding: 8,0,8,0,
+                                            Height: 18.0,
+                                            Name: HeaderBar
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Horizontal,
+                                            Height: 36.0,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Top,
+                                            ClipToBounds: false,
+                                            Name: InputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            Text: 30,
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: true,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Center,
+                                                      VerticalAlignment: Bottom,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: 0,-5,0,0,
+                                                      HorizontalAlignment: Center,
+                                                      VerticalAlignment: Top,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 28.0,
+                                                Height: 33.0,
+                                                VerticalAlignment: Top,
+                                                ClipToBounds: false
+                                              },
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            Text: 15,
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: true,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Center,
+                                                      VerticalAlignment: Bottom,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: 0,-5,0,0,
+                                                      HorizontalAlignment: Center,
+                                                      VerticalAlignment: Top,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 28.0,
+                                                Height: 33.0,
+                                                VerticalAlignment: Top,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Grid,
+                                            Column: 0,
+                                            Row: 2,
+                                            ColumnSpan: 1,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            Name: TileHost,
+                                            Children: [
+                                              {
+                                                Type: Border,
+                                                CornerRadius: 8,8,8,8,
+                                                Child: {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Name: MachineIcon
+                                                },
+                                                Width: 52.0,
+                                                Height: 52.0,
+                                                Name: MachineTile
+                                              },
+                                              {
+                                                Type: Rectangle,
+                                                RadiusX: 8.0,
+                                                RadiusY: 8.0,
+                                                IsVisible: false,
+                                                Name: TileOutline
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Horizontal,
+                                            Height: 36.0,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Bottom,
+                                            ClipToBounds: false,
+                                            Name: OutputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            Text: 10,
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: true,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Center,
+                                                      VerticalAlignment: Top,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: 0,0,0,-5,
+                                                      HorizontalAlignment: Center,
+                                                      VerticalAlignment: Bottom,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 28.0,
+                                                Height: 33.0,
+                                                VerticalAlignment: Bottom,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,1,0,1,
+                                            Child: {
+                                              Type: Grid,
+                                              Children: [
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 1.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      Text: ×
+                                                    },
+                                                    {
+                                                      Type: TextBox,
+                                                      Text: 1,
+                                                      Name: CountBox
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  Type: Border,
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 85,
+                                                      G: 93,
+                                                      B: 104
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,0,0,0,
+                                                  Child: {
+                                                    Type: StackPanel,
+                                                    Spacing: 2.0,
+                                                    Orientation: Horizontal,
+                                                    HorizontalAlignment: Center,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: —,
+                                                        Name: OutputText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: /min
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            Height: 22.0,
+                                            Name: FooterBar
+                                          }
+                                        ]
+                                      },
+                                      Name: NodeCard
+                                    },
+                                    {
+                                      Type: Rectangle,
+                                      RadiusX: 7.0,
+                                      RadiusY: 7.0,
+                                      IsVisible: false,
+                                      Name: CardOutline
+                                    }
+                                  ]
+                                },
+                                ClipToBounds: false
+                              },
+                              {
+                                Type: NodeView,
+                                Content: {
+                                  Type: Grid,
+                                  Width: 150.0,
+                                  Height: 100.0,
+                                  ClipToBounds: false,
+                                  Name: NodeRoot,
+                                  Children: [
+                                    {
+                                      Type: Border,
+                                      CornerRadius: 7,7,7,7,
+                                      Child: {
+                                        Type: Grid,
+                                        Name: CardGrid,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,
+                                            Child: {
+                                              Type: TextBlock,
+                                              FontSize: 11.0,
+                                              FontWeight: DemiBold,
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255,
+                                                  R: 146,
+                                                  G: 149,
+                                                  B: 157
+                                                }
+                                              },
+                                              Text: No machine,
+                                              TextTrimming: {},
+                                              VerticalAlignment: Center,
+                                              Name: HeaderText
+                                            },
+                                            Padding: 8,0,8,0,
+                                            Height: 18.0,
+                                            Name: HeaderBar
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Left,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: InputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 38,
+                                                          G: 39,
+                                                          B: 43
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 227,
+                                                                G: 233,
+                                                                B: 240
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 244,
+                                                                G: 244,
+                                                                B: 245
+                                                              }
+                                                            },
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: false,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Right,
+                                                      VerticalAlignment: Center,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: -5,0,0,0,
+                                                      HorizontalAlignment: Left,
+                                                      VerticalAlignment: Center,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 33.0,
+                                                Height: 28.0,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Grid,
+                                            Column: 1,
+                                            Row: 1,
+                                            ColumnSpan: 1,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            Name: TileHost,
+                                            Children: [
+                                              {
+                                                Type: Border,
+                                                CornerRadius: 8,8,8,8,
+                                                Child: {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Name: MachineIcon
+                                                },
+                                                Width: 52.0,
+                                                Height: 52.0,
+                                                Name: MachineTile
+                                              },
+                                              {
+                                                Type: Rectangle,
+                                                RadiusX: 8.0,
+                                                RadiusY: 8.0,
+                                                IsVisible: true,
+                                                Name: TileOutline
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Right,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: OutputPanel
+                                          },
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 85,
+                                                G: 93,
+                                                B: 104
+                                              }
+                                            },
+                                            BorderThickness: 0,1,0,0,
+                                            Child: {
+                                              Type: Grid,
+                                              Children: [
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 1.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      Text: ×
+                                                    },
+                                                    {
+                                                      Type: TextBox,
+                                                      Text: 1,
+                                                      Name: CountBox
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  Type: Border,
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 85,
+                                                      G: 93,
+                                                      B: 104
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,0,0,0,
+                                                  Child: {
+                                                    Type: StackPanel,
+                                                    Spacing: 2.0,
+                                                    Orientation: Horizontal,
+                                                    HorizontalAlignment: Center,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: —,
+                                                        Name: OutputText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: /min
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            Height: 22.0,
+                                            Name: FooterBar
+                                          }
+                                        ]
+                                      },
+                                      Name: NodeCard
+                                    },
+                                    {
+                                      Type: Rectangle,
+                                      RadiusX: 7.0,
+                                      RadiusY: 7.0,
+                                      IsVisible: true,
+                                      Name: CardOutline
+                                    }
+                                  ]
+                                },
+                                ClipToBounds: false
+                              },
+                              {
+                                Type: ConnectionPathView,
+                                Data: {
+                                  Type: GeometryGroup,
+                                  Children: [
+                                    {
+                                      Type: PathGeometry,
+                                      Figures: [
+                                        {
+                                          Type: PathFigure,
+                                          IsClosed: false,
+                                          Segments: [
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 251.0,
+                                                Y: 123.0
+                                              }
+                                            }
+                                          ],
+                                          StartPoint: {
+                                            X: 199.0,
+                                            Y: 123.0
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      Type: PathGeometry,
+                                      Figures: [
+                                        {
+                                          Type: PathFigure,
+                                          IsClosed: false,
+                                          Segments: [
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 228.0,
+                                                Y: 123.0
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 222.0,
+                                                Y: 119.0
+                                              }
+                                            }
+                                          ],
+                                          StartPoint: {
+                                            X: 222.0,
+                                            Y: 127.0
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                Stroke: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 255,
+                                    R: 224,
+                                    G: 131,
+                                    B: 58
+                                  },
+                                  Opacity: 1.0
+                                },
+                                StrokeThickness: 2.5,
+                                StrokeLineCap: Round,
+                                StrokeJoin: Round,
+                                Opacity: 0.9,
+                                ZIndex: -1
+                              },
+                              {
+                                Type: ConnectionPathView,
+                                Data: {
+                                  Type: GeometryGroup,
+                                  Children: [
+                                    {
+                                      Type: PathGeometry,
+                                      Figures: [
+                                        {
+                                          Type: PathFigure,
+                                          IsClosed: false,
+                                          Segments: [
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 415.25,
+                                                Y: 123.0
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 424.0,
+                                                Y: 123.0
+                                              },
+                                              Point2: {
+                                                X: 424.0,
+                                                Y: 131.75
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 424.0,
+                                                Y: 267.25
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 424.0,
+                                                Y: 276.0
+                                              },
+                                              Point2: {
+                                                X: 432.75,
+                                                Y: 276.0
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 488.25,
+                                                Y: 276.0
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 497.0,
+                                                Y: 276.0
+                                              },
+                                              Point2: {
+                                                X: 497.0,
+                                                Y: 284.75
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 497.0,
+                                                Y: 301.0
+                                              }
+                                            }
+                                          ],
+                                          StartPoint: {
+                                            X: 399.0,
+                                            Y: 123.0
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      Type: PathGeometry,
+                                      Figures: [
+                                        {
+                                          Type: PathFigure,
+                                          IsClosed: false,
+                                          Segments: [
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 424.0,
+                                                Y: 237.30577087402344
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 428.0,
+                                                Y: 231.30577087402344
+                                              }
+                                            }
+                                          ],
+                                          StartPoint: {
+                                            X: 420.0,
+                                            Y: 231.30577087402344
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                Stroke: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 255,
+                                    R: 224,
+                                    G: 131,
+                                    B: 58
+                                  },
+                                  Opacity: 1.0
+                                },
+                                StrokeThickness: 2.5,
+                                StrokeLineCap: Round,
+                                StrokeJoin: Round,
+                                Opacity: 0.9,
+                                ZIndex: -1
+                              },
+                              {
+                                Type: ConnectionPathView,
+                                Data: {
+                                  Type: GeometryGroup,
+                                  Children: [
+                                    {
+                                      Type: PathGeometry,
+                                      Figures: [
+                                        {
+                                          Type: PathFigure,
+                                          IsClosed: false,
+                                          Segments: [
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 422.5,
+                                                Y: 273.0
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 424.0,
+                                                Y: 273.0
+                                              },
+                                              Point2: {
+                                                X: 424.0,
+                                                Y: 274.5
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 424.0,
+                                                Y: 274.5
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 424.0,
+                                                Y: 276.0
+                                              },
+                                              Point2: {
+                                                X: 425.5,
+                                                Y: 276.0
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 519.25,
+                                                Y: 276.0
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 528.0,
+                                                Y: 276.0
+                                              },
+                                              Point2: {
+                                                X: 528.0,
+                                                Y: 284.75
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 528.0,
+                                                Y: 301.0
+                                              }
+                                            }
+                                          ],
+                                          StartPoint: {
+                                            X: 399.0,
+                                            Y: 273.0
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      Type: PathGeometry,
+                                      Figures: [
+                                        {
+                                          Type: PathFigure,
+                                          IsClosed: false,
+                                          Segments: [
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 476.6844787597656,
+                                                Y: 276.0
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 470.6844787597656,
+                                                Y: 272.0
+                                              }
+                                            }
+                                          ],
+                                          StartPoint: {
+                                            X: 470.6844787597656,
+                                            Y: 280.0
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                Stroke: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 255,
+                                    R: 42,
+                                    G: 167,
+                                    B: 201
+                                  },
+                                  Opacity: 1.0
+                                },
+                                StrokeThickness: 2.5,
+                                StrokeLineCap: Round,
+                                StrokeJoin: Round,
+                                Opacity: 0.9,
+                                ZIndex: -1
+                              },
+                              {
+                                Type: ConnectionPathView,
+                                Data: {
+                                  Type: GeometryGroup,
+                                  Children: [
+                                    {
+                                      Type: PathGeometry,
+                                      Figures: [
+                                        {
+                                          Type: PathFigure,
+                                          IsClosed: false,
+                                          Segments: [
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 513.0,
+                                                Y: 490.25
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 513.0,
+                                                Y: 499.0
+                                              },
+                                              Point2: {
+                                                X: 521.75,
+                                                Y: 499.0
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 620.5,
+                                                Y: 499.0
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 626.0,
+                                                Y: 499.0
+                                              },
+                                              Point2: {
+                                                X: 626.0,
+                                                Y: 493.5
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 626.0,
+                                                Y: 493.5
+                                              }
+                                            },
+                                            {
+                                              Type: QuadraticBezierSegment,
+                                              Point1: {
+                                                X: 626.0,
+                                                Y: 488.0
+                                              },
+                                              Point2: {
+                                                X: 631.5,
+                                                Y: 488.0
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 651.0,
+                                                Y: 488.0
+                                              }
+                                            }
+                                          ],
+                                          StartPoint: {
+                                            X: 513.0,
+                                            Y: 474.0
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      Type: PathGeometry,
+                                      Figures: [
+                                        {
+                                          Type: PathFigure,
+                                          IsClosed: false,
+                                          Segments: [
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 577.3904418945312,
+                                                Y: 499.0
+                                              }
+                                            },
+                                            {
+                                              Type: LineSegment,
+                                              Point: {
+                                                X: 571.3904418945312,
+                                                Y: 495.0
+                                              }
+                                            }
+                                          ],
+                                          StartPoint: {
+                                            X: 571.3904418945312,
+                                            Y: 503.0
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                Stroke: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 255,
+                                    R: 43,
+                                    G: 164,
+                                    B: 154
+                                  },
+                                  Opacity: 1.0
+                                },
+                                StrokeThickness: 2.5,
+                                StrokeLineCap: Round,
+                                StrokeJoin: Round,
+                                Opacity: 0.9,
+                                ZIndex: -1
+                              },
+                              {
+                                Type: Border,
+                                Background: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 48,
+                                    R: 112,
+                                    G: 175,
+                                    B: 255
+                                  }
+                                },
+                                BorderBrush: {
+                                  Type: SolidColorBrush,
+                                  Color: {
+                                    A: 255,
+                                    R: 112,
+                                    G: 175,
+                                    B: 255
+                                  }
+                                },
+                                BorderThickness: 2,
+                                IsHitTestVisible: false,
+                                IsVisible: false,
+                                Name: SelectionArea
+                              }
+                            ]
+                          },
+                          ClipToBounds: true,
+                          Name: NodeViewport
+                        },
+                        {
+                          Type: CanvasReadout,
+                          Content: {
+                            Type: StackPanel,
+                            Spacing: 14.0,
+                            Orientation: Horizontal,
+                            Margin: 14,0,0,10,
+                            Children: [
+                              {
+                                Type: StackPanel,
+                                Spacing: 14.0,
+                                Orientation: Horizontal,
+                                IsVisible: true,
+                                Name: PositionItem,
+                                Children: [
+                                  {
+                                    Type: TextBlock,
+                                    Text: X 0,
+                                    MinWidth: 60.0,
+                                    Name: PositionXText
+                                  },
+                                  {
+                                    Type: TextBlock,
+                                    Text: Y 0,
+                                    MinWidth: 60.0,
+                                    Name: PositionYText
+                                  }
+                                ]
+                              },
+                              {
+                                Type: TextBlock,
+                                Text: Cell 0, 0,
+                                MinWidth: 60.0,
+                                IsVisible: true,
+                                Name: CellText
+                              }
+                            ]
+                          },
+                          IsHitTestVisible: false,
+                          HorizontalAlignment: Left,
+                          VerticalAlignment: Bottom,
+                          Name: Readout
+                        },
+                        {
+                          Type: CanvasZoomStrip,
+                          Content: {
+                            Type: Border,
+                            Background: {
+                              Type: SolidColorBrush,
+                              Color: {
+                                A: 255,
+                                R: 32,
+                                G: 33,
+                                B: 37
+                              }
+                            },
+                            BorderBrush: {
+                              Type: SolidColorBrush,
+                              Color: {
+                                A: 255,
+                                R: 50,
+                                G: 52,
+                                B: 58
+                              }
+                            },
+                            BorderThickness: 1,
+                            CornerRadius: 6,6,6,6,
+                            Child: {
+                              Type: StackPanel,
+                              Children: [
+                                {
+                                  Type: IconButton,
+                                  Content: {
+                                    Type: AppIcon,
+                                    Data: {
+                                      Type: StreamGeometry
+                                    },
+                                    Width: 14.0,
+                                    Height: 14.0
+                                  },
+                                  IsEnabled: true,
+                                  Name: ZoomInButton
+                                },
+                                {
+                                  Type: Button,
+                                  Content: 100%,
+                                  Name: ZoomLevelButton
+                                },
+                                {
+                                  Type: IconButton,
+                                  Content: {
+                                    Type: AppIcon,
+                                    Data: {
+                                      Type: StreamGeometry
+                                    },
+                                    Width: 14.0,
+                                    Height: 14.0
+                                  },
+                                  IsEnabled: true,
+                                  Name: ZoomOutButton
+                                },
+                                {
+                                  Type: Border
+                                },
+                                {
+                                  Type: IconButton,
+                                  Content: {
+                                    Type: AppIcon,
+                                    Data: {
+                                      Type: StreamGeometry
+                                    },
+                                    Width: 14.0,
+                                    Height: 14.0
+                                  }
+                                },
+                                {
+                                  Type: IconButton,
+                                  Content: {
+                                    Type: AppIcon,
+                                    Data: {
+                                      Type: StreamGeometry
+                                    },
+                                    Width: 14.0,
+                                    Height: 14.0
+                                  },
+                                  Name: GridButton
+                                }
+                              ]
+                            },
+                            ClipToBounds: true
+                          },
+                          Margin: 0,0,12,0,
+                          HorizontalAlignment: Right,
+                          VerticalAlignment: Center,
+                          Name: ZoomStrip
+                        }
+                      ]
+                    },
+                    Focusable: true
+                  },
+                  Name: EditorHost
+                },
+                {
+                  Type: EmptyState,
+                  Content: {
+                    Type: StackPanel,
+                    Spacing: 7.0,
+                    HorizontalAlignment: Stretch,
+                    Children: [
+                      {
+                        Type: TextBlock
+                      },
+                      {
+                        Type: TextBlock
+                      }
+                    ]
+                  },
+                  Width: 320.0,
+                  HorizontalAlignment: Center,
+                  VerticalAlignment: Center,
+                  IsVisible: false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    DataContext: {
+      IsPlanEmpty: false,
+      IsMismatch: false,
+      MismatchMessage: 
+    }
+  },
+  Width: 720.0,
+  Height: 480.0,
+  IsVisible: true
+}

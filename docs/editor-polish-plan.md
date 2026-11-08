@@ -12,7 +12,7 @@ Make the plan editor screen read as one coherent desktop tool: Plans panel, canv
 | --- | --- |
 | Plans panel | Redo. Mockup: `plans-panel.html`. |
 | Canvas controls (zoom, fit, coordinates) | Redo. Mockup: `canvas-controls.html`. |
-| Machine nodes | Node model is still in progress. Mockup: `nodes-ports.html`. |
+| Machine nodes | Implemented, uncommitted. Group output shows a `—` placeholder until rate data exists. Mockup: `nodes-ports.html`. |
 
 ## Decisions
 

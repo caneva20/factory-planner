@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Persistence;
@@ -31,6 +32,9 @@ public sealed class PlanDocumentSerializerTests {
         Assert.Equal("Source", restoredSource.Label);
         Assert.Equal("source-icon", restoredSource.IconId);
         Assert.Equal("Produces items", restoredSource.Detail);
+        Assert.Equal(new NodeMachine("smelter", "Smelter") { IconId = "smelter-icon" }, restoredSource.Machine);
+        Assert.Equal(1.5m, restoredSource.MachineCount);
+        Assert.Equal(NodeOrientation.Vertical, restoredSource.Orientation);
         Assert.Equal(10.5, restoredSource.Position.X);
         Assert.Equal(-20.25, restoredSource.Position.Y);
         Assert.Equal(["Primary", "Byproduct"], restoredSource.OutputPorts.Select(port => port.Name));
@@ -91,6 +95,32 @@ public sealed class PlanDocumentSerializerTests {
         Assert.Empty(node.InputPorts);
         Assert.Empty(node.OutputPorts);
         Assert.Empty(group.NodeIds);
+    }
+
+    [Fact]
+    public void NodesWithoutMachineSettingsUseDefaults() {
+        var plan = new Plan(Guid.NewGuid(), "Legacy plan", PlanGame);
+        plan.Nodes.Add(new Node(Guid.NewGuid(), "Legacy", new Position(0, 0)));
+
+        var json = PlanDocumentSerializer.Serialize(plan);
+        var node = JsonNode.Parse(json)!["nodes"]![0]!.AsObject();
+        node.Remove("machine");
+        node.Remove("machineCount");
+        node.Remove("orientation");
+
+        var restored = PlanDocumentSerializer.Deserialize(node.Root.ToJsonString()).Nodes[0];
+
+        Assert.Null(restored.Machine);
+        Assert.Equal(1m, restored.MachineCount);
+        Assert.Equal(NodeOrientation.Horizontal, restored.Orientation);
+    }
+
+    [Fact]
+    public void NonPositiveMachineCountIsRejected() {
+        var plan = new Plan(Guid.NewGuid(), "Plan", PlanGame);
+        plan.Nodes.Add(new Node(Guid.NewGuid(), "Node", new Position(0, 0)) { MachineCount = 0 });
+
+        Assert.Throws<InvalidDataException>(() => PlanDocumentSerializer.Serialize(plan));
     }
 
     [Theory]
@@ -209,6 +239,9 @@ public sealed class PlanDocumentSerializerTests {
         var source = new Node(Guid.NewGuid(), "Source", new Position(10.5, -20.25)) {
             IconId = "source-icon",
             Detail = "Produces items",
+            Machine = new NodeMachine("smelter", "Smelter") { IconId = "smelter-icon" },
+            MachineCount = 1.5m,
+            Orientation = NodeOrientation.Vertical,
             OutputPorts = [
                 new OutputPort(Guid.NewGuid(), "Primary") {
                     IconId = "item-icon",

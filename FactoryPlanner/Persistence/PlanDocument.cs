@@ -26,8 +26,17 @@ public sealed record NodeDocument {
     public string? IconId { get; init; }
     public string? Detail { get; init; }
     public required PositionDocument Position { get; init; }
+    public MachineDocument? Machine { get; init; }
+    public decimal MachineCount { get; init; } = 1;
+    public NodeOrientation Orientation { get; init; }
     public IReadOnlyList<PortDocument> InputPorts { get; init; } = [];
     public IReadOnlyList<PortDocument> OutputPorts { get; init; } = [];
+}
+
+public sealed record MachineDocument {
+    public required string Id { get; init; }
+    public required string Name { get; init; }
+    public string? IconId { get; init; }
 }
 
 public sealed record PositionDocument {

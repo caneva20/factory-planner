@@ -8,6 +8,9 @@ public class Node : IEditorItem {
     public string? IconId { get; set; }
     public string? Detail { get; set; }
     public Position Position { get; set; }
+    public NodeMachine? Machine { get; set; }
+    public decimal MachineCount { get; set; } = 1;
+    public NodeOrientation Orientation { get; set; }
     public List<IInputPort> InputPorts { get; init; } = [];
     public List<IOutputPort> OutputPorts { get; init; } = [];
 

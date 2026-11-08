@@ -24,6 +24,7 @@ public static class PlanDocumentSerializer {
             RegisterId(editorIds, node.Id, "node");
             RequireText(node.Label, "A node label is required.");
             RequireFinitePosition(node.Position);
+            RequireMachineSettings(node.MachineCount, node.Orientation);
 
             if (!nodes.Add(node)) {
                 throw new InvalidDataException($"Node '{node.Id}' appears more than once.");
@@ -62,6 +63,15 @@ public static class PlanDocumentSerializer {
                     X = node.Position.X,
                     Y = node.Position.Y
                 },
+                Machine = node.Machine is { } machine
+                    ? new MachineDocument {
+                        Id = RequireText(machine.Id, "A machine identity is required."),
+                        Name = RequireText(machine.Name, "A machine name is required."),
+                        IconId = machine.IconId
+                    }
+                    : null,
+                MachineCount = node.MachineCount,
+                Orientation = node.Orientation,
                 InputPorts = inputDocuments,
                 OutputPorts = outputDocuments
             };
@@ -169,6 +179,7 @@ public static class PlanDocumentSerializer {
             RegisterId(editorIds, nodeDocument.Id, "node");
             var position = nodeDocument.Position;
             RequireFinitePosition(new Position(position.X, position.Y));
+            RequireMachineSettings(nodeDocument.MachineCount, nodeDocument.Orientation);
 
             var node = new Node(
                 nodeDocument.Id,
@@ -177,6 +188,14 @@ public static class PlanDocumentSerializer {
             ) {
                 IconId = nodeDocument.IconId,
                 Detail = nodeDocument.Detail,
+                Machine = nodeDocument.Machine is { } machine
+                    ? new NodeMachine(
+                        RequireText(machine.Id, "A machine identity is required."),
+                        RequireText(machine.Name, "A machine name is required.")
+                    ) { IconId = machine.IconId }
+                    : null,
+                MachineCount = nodeDocument.MachineCount,
+                Orientation = nodeDocument.Orientation,
                 InputPorts = nodeDocument.InputPorts.Select(portDocument => {
                     RegisterId(editorIds, portDocument.Id, "port");
 
@@ -292,6 +311,16 @@ public static class PlanDocumentSerializer {
         return value.AsSpan().Trim().Length > 0
             ? value
             : throw new InvalidDataException(message);
+    }
+
+    private static void RequireMachineSettings(decimal machineCount, NodeOrientation orientation) {
+        if (machineCount <= 0) {
+            throw new InvalidDataException("A machine count must be greater than zero.");
+        }
+
+        if (!Enum.IsDefined(orientation)) {
+            throw new InvalidDataException("A node has an invalid orientation.");
+        }
     }
 
     private static void RequireFinitePosition(Position position) {

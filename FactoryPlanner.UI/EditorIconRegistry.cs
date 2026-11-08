@@ -17,6 +17,8 @@ internal static class EditorIconRegistry {
         ["fluid"] = "M12,2C12,2 5,10 5,15A7,7 0 0,0 19,15C19,10 12,2 12,2M9,16C9.5,18 11,19 13,19C15,19 16.5,18 17,16C16,19 14,20 12,20C9.5,20 8,18.5 9,16Z"
     };
 
+    public static Geometry PlusGeometry { get; } = StreamGeometry.Parse("M11,4H13V11H20V13H13V20H11V13H4V11H11Z");
+
     public static Geometry Resolve(string? iconId) {
         var data = iconId != null && Icons.TryGetValue(iconId, out var icon) ? icon : FallbackIcon;
         return StreamGeometry.Parse(data);

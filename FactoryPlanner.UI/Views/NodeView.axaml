@@ -8,70 +8,155 @@
              x:Class="FactoryPlanner.UI.Views.NodeView">
 
     <UserControl.Styles>
-        <Style Selector="Border.node-card">
+        <Style Selector="Grid.node-root Border.node-card">
             <Setter Property="BorderBrush" Value="{DynamicResource NodeBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BoxShadow" Value="0 3 8 0 #30000000" />
         </Style>
-        <Style Selector="Border.node-card.selected">
+        <Style Selector="Grid.node-root.empty Border.node-card">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Grid.node-root.selected Border.node-card">
             <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
             <Setter Property="BoxShadow" Value="{DynamicResource NodeSelectedBoxShadow}" />
         </Style>
-        <Style Selector="Border.node-card.targeted">
+        <Style Selector="Grid.node-root.targeted Border.node-card">
             <Setter Property="BorderBrush" Value="{DynamicResource EditorTargetBorderBrush}" />
+        </Style>
+
+        <Style Selector="Rectangle.dashed-outline">
+            <Setter Property="Stroke" Value="{DynamicResource AppMutedForegroundBrush}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeDashArray" Value="3,3" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <Style Selector="Grid.node-root.selected Rectangle.card-outline">
+            <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
+        </Style>
+        <Style Selector="Grid.node-root.targeted Rectangle.card-outline">
+            <Setter Property="Stroke" Value="{DynamicResource EditorTargetBorderBrush}" />
+        </Style>
+
+        <Style Selector="Border.machine-tile">
+            <Setter Property="Background" Value="{DynamicResource AppAccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="Border.machine-tile PathIcon">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+        </Style>
+        <Style Selector="Border.machine-tile.vacant PathIcon">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+        </Style>
+        <Style Selector="Border.machine-tile.vacant">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+
+        <Style Selector="TextBlock.footer-text">
+            <Setter Property="FontFamily" Value="Monospace" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.footer-unit">
+            <Setter Property="FontSize" Value="9.5" />
+            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBox.count-box">
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="FontFamily" Value="Monospace" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <Style Selector="TextBox.count-box:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
         </Style>
     </UserControl.Styles>
 
-    <Grid x:Name="NodeRoot" ClipToBounds="False">
+    <Grid x:Name="NodeRoot" Classes="node-root" ClipToBounds="False">
         <Border x:Name="NodeCard"
                 Classes="node-card"
-                Margin="50,0"
-                Background="{DynamicResource NodeBackgroundBrush}"
-                CornerRadius="2">
-            <Grid Margin="31,10" RowDefinitions="Auto,*,Auto" RowSpacing="4">
-                <PathIcon x:Name="MainIcon"
-                          Grid.Row="1"
-                          Width="42"
-                          Height="42"
-                          HorizontalAlignment="Center"
-                          VerticalAlignment="Center"
-                          Foreground="{DynamicResource NodeIconForegroundBrush}" />
-
-                <TextBlock Grid.Row="0"
-                           Text="{Binding Node.Label, RelativeSource={RelativeSource AncestorType=v:NodeView}}"
-                           HorizontalAlignment="Center"
-                           MaxWidth="88"
-                           FontSize="13"
-                           FontWeight="SemiBold"
-                           TextAlignment="Center"
-                           TextTrimming="CharacterEllipsis"
-                           Foreground="{DynamicResource NodeTitleForegroundBrush}" />
-
-                <Border x:Name="DetailBadge"
-                        Grid.Row="2"
-                        MaxWidth="94"
+                CornerRadius="7">
+            <Grid x:Name="CardGrid">
+                <Border x:Name="HeaderBar"
                         Height="18"
-                        Padding="7,1"
-                        CornerRadius="2"
-                        HorizontalAlignment="Center"
-                        Background="{DynamicResource NodeDetailBackgroundBrush}">
-                    <TextBlock x:Name="DetailText"
-                               FontSize="10"
-                               TextAlignment="Center"
+                        Padding="8,0"
+                        BorderBrush="{DynamicResource NodeBorderBrush}">
+                    <TextBlock x:Name="HeaderText"
+                               VerticalAlignment="Center"
+                               FontSize="11"
+                               FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis"
-                               Foreground="{DynamicResource NodeDetailForegroundBrush}" />
+                               Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                </Border>
+
+                <StackPanel x:Name="InputPanel" Spacing="3" ClipToBounds="False" />
+
+                <Grid x:Name="TileHost" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border x:Name="MachineTile"
+                            Classes="machine-tile"
+                            Width="52"
+                            Height="52"
+                            CornerRadius="8">
+                        <PathIcon x:Name="MachineIcon" />
+                    </Border>
+                    <Rectangle x:Name="TileOutline"
+                               Classes="dashed-outline"
+                               RadiusX="8"
+                               RadiusY="8" />
+                </Grid>
+
+                <StackPanel x:Name="OutputPanel" Spacing="3" ClipToBounds="False" />
+
+                <Border x:Name="FooterBar"
+                        Height="22"
+                        BorderBrush="{DynamicResource NodeBorderBrush}">
+                    <Grid ColumnDefinitions="*,1.6*">
+                        <StackPanel Grid.Column="0"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Spacing="1">
+                            <TextBlock Classes="footer-unit" Text="×" />
+                            <TextBox x:Name="CountBox"
+                                     Classes="count-box"
+                                     ToolTip.Tip="Machine count" />
+                        </StackPanel>
+                        <Border Grid.Column="1"
+                                BorderThickness="1,0,0,0"
+                                BorderBrush="{DynamicResource NodeBorderBrush}">
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        Spacing="2"
+                                        ToolTip.Tip="Group output">
+                                <TextBlock x:Name="OutputText" Classes="footer-text" Text="—" />
+                                <TextBlock Classes="footer-unit" Text="/min" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </Border>
             </Grid>
         </Border>
 
-        <StackPanel x:Name="InputConnectionsGrid"
-                    Width="62"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top" />
-
-        <StackPanel x:Name="OutputConnectionsGrid"
-                    Width="62"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top" />
+        <Rectangle x:Name="CardOutline"
+                   Classes="dashed-outline card-outline"
+                   RadiusX="7"
+                   RadiusY="7" />
     </Grid>
 </UserControl>
