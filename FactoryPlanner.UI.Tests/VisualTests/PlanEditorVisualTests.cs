@@ -5,6 +5,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
@@ -76,8 +77,8 @@ public sealed class PlanEditorVisualTests {
             "Node Workspace",
             FactoryGame
         );
-        var repository = new WorkspaceRepository(path, GameCatalog.Default);
-        repository.SaveManifest(workspace, null, []);
+        var repository = new WorkspaceRepository(path);
+        repository.SaveTestManifest(workspace, null, []);
 
         var session = WorkspaceSession.Open(repository);
         AddMachineGraph(session.CreateDraft("Smelting line").Plan);

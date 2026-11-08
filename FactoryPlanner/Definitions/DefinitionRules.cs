@@ -9,6 +9,9 @@ internal static partial class DefinitionRules {
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
     private static partial Regex SlugPattern();
 
+    [GeneratedRegex("^[a-z0-9]+([.-][a-z0-9]+)*$")]
+    private static partial Regex VersionIdPattern();
+
     [GeneratedRegex("^[0-9a-f]{64}$")]
     private static partial Regex Sha256Pattern();
 
@@ -33,6 +36,12 @@ internal static partial class DefinitionRules {
     public static void RequireSlug(string value, string what) {
         if (!SlugPattern().IsMatch(value)) {
             throw new InvalidDataException($"{what} '{value}' is not a valid identifier.");
+        }
+    }
+
+    public static void RequireVersionId(string value, string what) {
+        if (!VersionIdPattern().IsMatch(value)) {
+            throw new InvalidDataException($"{what} '{value}' is not a valid version identifier.");
         }
     }
 

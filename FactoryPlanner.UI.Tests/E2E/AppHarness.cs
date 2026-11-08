@@ -1,3 +1,4 @@
+using FactoryPlanner.Tests.Support;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -28,7 +29,7 @@ public sealed class AppHarness : IDisposable {
         Directory.CreateDirectory(FactoriesDirectory);
 
         Settings = new SettingsService(SettingsDirectory);
-        Application = new WorkspaceApplication(GameCatalog.Default);
+        Application = new WorkspaceApplication(TestDefinitions.Source);
         Window = new MainWindow(Application, new AppearanceService(Settings), Settings) {
             Width = width,
             Height = height

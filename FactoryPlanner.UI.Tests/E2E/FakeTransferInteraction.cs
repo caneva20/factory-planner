@@ -28,7 +28,7 @@ public sealed class FakeTransferInteraction : IWorkspaceTransferInteraction {
 
     public Task<string?> SelectFactoryDestination(Control source, string title) => Task.FromResult(FactoryDestination);
 
-    public Task<GameReference?> SelectRetargetGame(Control source, GameReference currentGame) =>
+    public Task<GameReference?> SelectRetargetGame(Control source, SupportedGameMetadata current, IReadOnlyList<SupportedGameMetadata> choices) =>
         Task.FromResult<GameReference?>(null);
 
     public Task<IReadOnlyList<Guid>?> SelectSourcePlans(Control source, FactoryPlanImportPreview preview) =>

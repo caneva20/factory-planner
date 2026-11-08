@@ -1,4 +1,6 @@
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
@@ -13,15 +15,54 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     [Fact]
     public void CreateFactoryUsesTheExactEmptyFolderAndOpensIt() {
         var path = CreateTemporaryPath();
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
 
         var session = application.CreateFactory(path, "Factory", FactoryGame);
 
         Assert.Same(session, application.ActiveWorkspace);
-        Assert.Equal(Path.GetFullPath(path), new WorkspaceRepository(path, GameCatalog.Default).RootPath);
+        Assert.Equal(Path.GetFullPath(path), new WorkspaceRepository(path).RootPath);
         Assert.True(File.Exists(Path.Combine(path, WorkspaceRepository.ManifestFileName)));
         Assert.Equal("Factory", session.Workspace.Name);
         Assert.Empty(session.PlanEntries);
+    }
+
+    [Fact]
+    public async Task CreateFactoryEmbedsTheDefinitionAndItsIcons() {
+        var path = CreateTemporaryPath();
+        var icon = new DefinitionIcon(IconFormat.Svg, "<svg/>"u8.ToArray());
+        var definition = TestDefinitions.For(
+            FactoryGame,
+            icons: new Dictionary<string, DefinitionIcon> { ["icons/ore.svg"] = icon }
+        );
+        var application = new WorkspaceApplication(new InMemoryGameDefinitionSource([definition]));
+
+        var session = await application.CreateFactoryAsync(path, "Factory", FactoryGame);
+
+        Assert.Equal(definition.Bundle.Content, File.ReadAllBytes(Path.Combine(path, WorkspaceRepository.DefinitionFileName)));
+        Assert.Equal(
+            icon.Content,
+            File.ReadAllBytes(Path.Combine(path, WorkspaceRepository.IconsDirectoryName, EmbeddedIcons.FileName("icons/ore.svg", IconFormat.Svg)))
+        );
+        Assert.Equal(definition.Source, session.Definition);
+
+        var reopened = new WorkspaceRepository(path).Load();
+
+        Assert.Equal(definition.Source, reopened.Definition);
+    }
+
+    [Fact]
+    public async Task CreateFactoryFailsWhenTheGameIsNotInTheRepository() {
+        var path = CreateTemporaryPath();
+        var application = new WorkspaceApplication(TestDefinitions.Source);
+
+        await Assert.ThrowsAsync<NotSupportedException>(() => application.CreateFactoryAsync(
+            path,
+            "Factory",
+            new GameReference("missing-game", "1.0", "standard")
+        ));
+
+        Assert.Empty(Directory.EnumerateFileSystemEntries(path));
+        Assert.Null(application.ActiveWorkspace);
     }
 
     [Fact]
@@ -30,7 +71,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         var nonEmptyPath = CreateTemporaryPath();
         File.WriteAllText(Path.Combine(nonEmptyPath, "existing.txt"), "content");
 
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(activePath, "Active", FactoryGame);
 
         Assert.Throws<InvalidOperationException>(() =>
@@ -46,7 +87,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         var emptyPath = CreateTemporaryPath();
         var nonEmptyPath = CreateTemporaryPath();
         File.WriteAllText(Path.Combine(nonEmptyPath, "existing.txt"), "content");
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
 
         application.ValidateFactoryLocation(emptyPath);
 
@@ -61,7 +102,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     public void OpenFailureDoesNotReplaceTheActiveWorkspace() {
         var activePath = CreateTemporaryPath();
         var invalidPath = CreateTemporaryPath();
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(activePath, "Active", FactoryGame);
 
         Assert.Throws<FileNotFoundException>(() => application.OpenFactory(invalidPath));
@@ -75,10 +116,10 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         var plan = new Plan(Guid.NewGuid(), "Plan", FactoryGame);
         workspace.AddPlan(plan);
 
-        var repository = new WorkspaceRepository(path, GameCatalog.Default);
+        var repository = new WorkspaceRepository(path);
         repository.SavePlan(plan);
 
-        repository.SaveManifest(workspace, plan.Id, [
+        repository.SaveTestManifest(workspace, plan.Id, [
             new PlanViewportState {
                 PlanId = plan.Id,
                 PanX = 80,
@@ -87,7 +128,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
             }
         ]);
 
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var session = application.OpenFactory(path);
 
         Assert.Same(session, application.ActiveWorkspace);
@@ -103,15 +144,15 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Inspected", FactoryGame);
         workspace.AddPlan(new Plan(Guid.NewGuid(), "First", FactoryGame));
         workspace.AddPlan(new Plan(Guid.NewGuid(), "Second", FactoryGame));
-        new WorkspaceRepository(path, GameCatalog.Default).SaveManifest(workspace, null, []);
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        new WorkspaceRepository(path).SaveTestManifest(workspace, null, []);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
 
         var inspection = Assert.IsType<AvailableFactoryLocation>(
             application.InspectFactory(path)
         );
 
         Assert.Equal("Inspected", inspection.Name);
-        Assert.Equal(FactoryGame, inspection.Game);
+        Assert.Equal(FactoryGame, inspection.Metadata.Game);
         Assert.Equal(2, inspection.PlanCount);
         Assert.Null(application.ActiveWorkspace);
     }
@@ -119,7 +160,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     [Fact]
     public void LoadFactoryPreviewReadsPlanNamesAndTheSelectedPlanGraph() {
         var path = CreateTemporaryPath();
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var session = application.CreateFactory(path, "Preview", FactoryGame);
         var first = session.CreateDraft("First");
         var second = session.CreateDraft("Second");
@@ -142,7 +183,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     [Fact]
     public void LoadFactoryPreviewSkipsUnreadablePlansAndMissingFolders() {
         var path = CreateTemporaryPath();
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var session = application.CreateFactory(path, "Preview", FactoryGame);
         var broken = session.CreateDraft("Broken");
         session.CreateDraft("Good");
@@ -171,13 +212,14 @@ public sealed class WorkspaceApplicationTests : IDisposable {
             new GameReference("sample-game", "9.9", "standard")
         );
 
-        new WorkspaceRepository(unsupportedPath, GameCatalog.Default).SaveManifest(
+        new WorkspaceRepository(unsupportedPath).SaveTestManifest(
             unsupportedWorkspace,
             null,
-            []
+            [],
+            TestDefinitions.For(FactoryGame)
         );
 
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
 
         var missing = Assert.IsType<UnavailableFactoryLocation>(
             application.InspectFactory(missingPath)
@@ -188,7 +230,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         );
 
         Assert.Contains("missing", missing.Reason, StringComparison.OrdinalIgnoreCase);
-        Assert.Equal("Game sample-game/9.9/standard is not supported.", unsupported.Reason);
+        Assert.Equal("The embedded definition does not match the factory game.", unsupported.Reason);
         Assert.Null(application.ActiveWorkspace);
     }
 
@@ -196,7 +238,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     public void SwitchFactoryLoadsTheDestinationBeforeDiscardingTheCurrentWorkspace() {
         var activePath = CreateTemporaryPath();
         var invalidPath = CreateTemporaryPath();
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(activePath, "Active", FactoryGame);
         var draft = active.CreateDraft("Draft");
 
@@ -213,7 +255,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     public void SwitchFactoryAppliesSaveDiscardAndCancelChoices() {
         var saveSourcePath = CreateTemporaryPath();
         var saveDestinationPath = CreateStoredFactory("Save Destination");
-        var saveApplication = new WorkspaceApplication(GameCatalog.Default);
+        var saveApplication = new WorkspaceApplication(TestDefinitions.Source);
         var saveSource = saveApplication.CreateFactory(saveSourcePath, "Save Source", FactoryGame);
         var savedDraft = saveSource.CreateDraft("Saved Draft");
 
@@ -228,7 +270,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         Assert.Same(saveDestination, saveApplication.ActiveWorkspace);
         Assert.Equal("Save Destination", saveDestination!.Workspace.Name);
         Assert.IsType<LoadedPlanResult>(
-            new WorkspaceRepository(saveSourcePath, GameCatalog.Default).LoadPlan(
+            new WorkspaceRepository(saveSourcePath).LoadPlan(
                 savedDraft.Plan.Id,
                 FactoryGame
             )
@@ -236,7 +278,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
 
         var discardSourcePath = CreateTemporaryPath();
         var discardDestinationPath = CreateStoredFactory("Discard Destination");
-        var discardApplication = new WorkspaceApplication(GameCatalog.Default);
+        var discardApplication = new WorkspaceApplication(TestDefinitions.Source);
         var discardSource = discardApplication.CreateFactory(
             discardSourcePath,
             "Discard Source",
@@ -259,7 +301,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     public void SwitchFactoryKeepsTheCurrentWorkspaceWhenSavingFails() {
         var activePath = CreateTemporaryPath();
         var destinationPath = CreateStoredFactory("Destination");
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(activePath, "Active", FactoryGame);
         active.CreateDraft("Draft");
 
@@ -277,7 +319,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     [Fact]
     public void SwitchFactoryReusesTheCurrentSessionForTheSameFolder() {
         var path = CreateTemporaryPath();
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(path, "Factory", FactoryGame);
         var draft = active.CreateDraft("Draft");
 
@@ -287,7 +329,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         Assert.Same(active, application.ActiveWorkspace);
         Assert.False(active.HasUnsavedChanges);
         Assert.IsType<LoadedPlanResult>(
-            new WorkspaceRepository(path, GameCatalog.Default).LoadPlan(draft.Plan.Id, FactoryGame)
+            new WorkspaceRepository(path).LoadPlan(draft.Plan.Id, FactoryGame)
         );
     }
 
@@ -295,7 +337,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     public void OpenFactoryCannotBypassSwitchingWhileAFactoryIsActive() {
         var activePath = CreateTemporaryPath();
         var destinationPath = CreateStoredFactory("Destination");
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(activePath, "Active", FactoryGame);
 
         Assert.Throws<InvalidOperationException>(() => application.OpenFactory(destinationPath));
@@ -306,7 +348,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     [Fact]
     public void CloseFactoryAppliesTheUnsavedChoice() {
         var path = CreateTemporaryPath();
-        var application = new WorkspaceApplication(GameCatalog.Default);
+        var application = new WorkspaceApplication(TestDefinitions.Source);
         var session = application.CreateFactory(path, "Factory", FactoryGame);
 
         application.CloseFactory(UnsavedChangesChoice.Cancel);
@@ -340,7 +382,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     private string CreateStoredFactory(string name) {
         var path = CreateTemporaryPath();
         var workspace = new FactoryWorkspace(Guid.NewGuid(), name, FactoryGame);
-        new WorkspaceRepository(path, GameCatalog.Default).SaveManifest(workspace, null, []);
+        new WorkspaceRepository(path).SaveTestManifest(workspace, null, []);
 
         return path;
     }

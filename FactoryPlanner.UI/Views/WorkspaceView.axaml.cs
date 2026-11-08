@@ -137,7 +137,7 @@ public partial class WorkspaceView : UserControl {
 
         HeaderStateChanged?.Invoke(new WorkspaceHeaderState(
             workspace.Workspace.Name,
-            GetGameName(workspace.Workspace.Game),
+            workspace.GameMetadata.GameName,
             selectedPlan?.Plan.Name
         ));
     }
@@ -267,11 +267,6 @@ public partial class WorkspaceView : UserControl {
         EditorHost.Content = null;
         editor.Dispose();
         _planEditor = null;
-    }
-
-    private static string GetGameName(GameReference game) {
-        return GameCatalog.Default.Find(game)?.GameName
-            ?? throw new InvalidOperationException("The active factory game is not supported.");
     }
 
     private SettingsService SettingsService => _settingsService

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
@@ -20,11 +21,11 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
         workspace.AddPlan(available);
         workspace.AddPlan(missing);
 
-        var repository = new WorkspaceRepository(originalPath, GameCatalog.Default);
+        var repository = new WorkspaceRepository(originalPath);
         repository.SavePlan(available);
         repository.SaveTrashedPlan(trashed);
 
-        repository.SaveManifest(workspace, available.Id, [
+        repository.SaveTestManifest(workspace, available.Id, [
             new PlanViewportState {
                 PlanId = available.Id,
                 PanX = 125.5,
@@ -57,7 +58,7 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
         Directory.Delete(relocatedPath);
         Directory.Move(originalPath, relocatedPath);
 
-        var restored = new WorkspaceRepository(relocatedPath, GameCatalog.Default).Load();
+        var restored = new WorkspaceRepository(relocatedPath).Load();
 
         Assert.Equal(workspace.Id, restored.Workspace.Id);
         Assert.Equal(workspace.Name, restored.Workspace.Name);
@@ -95,11 +96,6 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
         var missing = CreatePlan("Missing", FactoryGame);
         var malformed = CreatePlan("Malformed", FactoryGame);
 
-        var unsupported = CreatePlan(
-            "Unsupported",
-            new GameReference("sample-game", "9.9", "standard")
-        );
-
         var crossGameReference = CreatePlan("Cross-game reference", FactoryGame);
 
         foreach (var plan in new[] {
@@ -107,17 +103,15 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
                      versionMismatch,
                      missing,
                      malformed,
-                     unsupported,
                      crossGameReference
                  }) {
             workspace.AddPlan(plan);
         }
 
-        var repository = new WorkspaceRepository(workspacePath, GameCatalog.Default);
-        repository.SaveManifest(workspace, valid.Id, []);
+        var repository = new WorkspaceRepository(workspacePath);
+        repository.SaveTestManifest(workspace, valid.Id, []);
         repository.SavePlan(valid);
         repository.SavePlan(versionMismatch);
-        repository.SavePlan(unsupported);
 
         repository.SavePlan(new Plan(
             crossGameReference.Id,
@@ -138,7 +132,6 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
                 versionMismatch.Id,
                 missing.Id,
                 malformed.Id,
-                unsupported.Id,
                 crossGameReference.Id
             ],
             restored.ActivePlans.Select(result => result.PlanId)
@@ -151,8 +144,7 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
         var malformedResult = Assert.IsType<UnavailablePlanResult>(restored.ActivePlans[3]);
         Assert.Equal(malformed.Id, malformedResult.PlanId);
         Assert.NotEmpty(malformedResult.Reason);
-        AssertUnavailable(restored.ActivePlans[4], unsupported.Id, "not supported");
-        AssertUnavailable(restored.ActivePlans[5], crossGameReference.Id, "same game");
+        AssertUnavailable(restored.ActivePlans[4], crossGameReference.Id, "same game");
     }
 
     [Fact]
@@ -161,8 +153,8 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
         var valid = CreatePlan("Valid trash", FactoryGame);
         var malformedId = Guid.NewGuid();
-        var repository = new WorkspaceRepository(workspacePath, GameCatalog.Default);
-        repository.SaveManifest(workspace, null, []);
+        var repository = new WorkspaceRepository(workspacePath);
+        repository.SaveTestManifest(workspace, null, []);
         repository.SaveTrashedPlan(valid);
 
         File.WriteAllText(
@@ -188,16 +180,31 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
     }
 
     [Fact]
-    public void UnsupportedFactoryContextIsRejectedBeforePlansLoad() {
+    public void EmbeddedDefinitionMustMatchTheFactoryGame() {
         var workspacePath = CreateTemporaryPath();
-        var unsupportedGame = new GameReference("sample-game", "9.9", "standard");
-        var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", unsupportedGame);
-        var repository = new WorkspaceRepository(workspacePath, GameCatalog.Default);
-        repository.SaveManifest(workspace, null, []);
+        var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
+        var repository = new WorkspaceRepository(workspacePath);
+        repository.SaveTestManifest(
+            workspace,
+            null,
+            [],
+            TestDefinitions.For(new GameReference("sample-game", "9.9", "standard"))
+        );
 
-        var exception = Assert.Throws<NotSupportedException>(() => repository.Load());
+        var exception = Assert.Throws<InvalidDataException>(() => repository.Load());
 
-        Assert.Contains("sample-game/9.9/standard", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("does not match", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MissingEmbeddedDefinitionIsRejected() {
+        var workspacePath = CreateTemporaryPath();
+        var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
+        var repository = new WorkspaceRepository(workspacePath);
+        repository.SaveTestManifest(workspace, null, []);
+        File.Delete(Path.Combine(workspacePath, WorkspaceRepository.DefinitionFileName));
+
+        Assert.Throws<InvalidDataException>(() => repository.Load());
     }
 
     [Fact]
@@ -207,8 +214,8 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
         var plan = CreatePlan("Plan", FactoryGame);
         workspace.AddPlan(plan);
 
-        var repository = new WorkspaceRepository(workspacePath, GameCatalog.Default);
-        repository.SaveManifest(workspace, plan.Id, []);
+        var repository = new WorkspaceRepository(workspacePath);
+        repository.SaveTestManifest(workspace, plan.Id, []);
         repository.SavePlan(plan);
 
         var manifestPath = Path.Combine(workspacePath, WorkspaceRepository.ManifestFileName);
@@ -216,7 +223,7 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
         var originalManifest = File.ReadAllText(manifestPath);
         var originalPlan = File.ReadAllText(planPath);
 
-        Assert.Throws<InvalidDataException>(() => repository.SaveManifest(
+        Assert.Throws<InvalidDataException>(() => repository.SaveTestManifest(
             workspace,
             Guid.NewGuid(),
             []
@@ -246,7 +253,7 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
         var manifestPath = Path.Combine(workspacePath, WorkspaceRepository.ManifestFileName);
         File.WriteAllText(manifestPath, "{ not valid json");
 
-        var repository = new WorkspaceRepository(workspacePath, GameCatalog.Default);
+        var repository = new WorkspaceRepository(workspacePath);
         Assert.Throws<JsonException>(() => repository.Load());
 
         var document = new WorkspaceManifestDocument {
@@ -257,6 +264,15 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
                 GameId = FactoryGame.GameId,
                 VersionId = FactoryGame.VersionId,
                 VariantId = FactoryGame.VariantId
+            },
+            Definition = new DefinitionSourceDocument {
+                RepositoryId = "repository",
+                RepositoryUrl = "file:///index.json",
+                Revision = 1,
+                Sha256 = "hash",
+                GameName = "Game",
+                VersionName = "1.0",
+                VariantName = "Standard"
             }
         };
 
@@ -271,12 +287,14 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
 
         Assert.Throws<InvalidDataException>(() => WorkspaceManifestSerializer.ToDocument(
             workspace,
+            TestDefinitions.For(FactoryGame).Source,
             Guid.NewGuid(),
             []
         ));
 
         Assert.Throws<InvalidDataException>(() => WorkspaceManifestSerializer.ToDocument(
             workspace,
+            TestDefinitions.For(FactoryGame).Source,
             planId,
             [
                 new PlanViewportState {
@@ -290,6 +308,7 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
 
         Assert.Throws<InvalidDataException>(() => WorkspaceManifestSerializer.ToDocument(
             workspace,
+            TestDefinitions.For(FactoryGame).Source,
             planId,
             [
                 new PlanViewportState {

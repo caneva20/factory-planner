@@ -22,7 +22,7 @@ public static class GameDefinitionParser {
         DefinitionRules.RequireFeatures(document.RequiredFeatures, subject);
         DefinitionRules.RequireRevision(document.Revision, "Revision");
         DefinitionRules.RequireSlug(document.Game.Id, "Game id");
-        DefinitionRules.RequireSlug(document.Game.Version, "Game version");
+        DefinitionRules.RequireVersionId(document.Game.Version, "Game version");
         DefinitionRules.RequireSlug(document.Game.Variant, "Game variant");
 
         ValidateItems(document.Items);

@@ -1,10 +1,13 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using FactoryPlanner.Services;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Views;
 using FactoryPlanner.UI.Services;
+using System;
+using System.IO;
+using System.Net.Http;
 
 namespace FactoryPlanner.UI;
 
@@ -16,7 +19,20 @@ public partial class App : Application {
     public App() {
         _settingsService = new SettingsService();
         _appearanceService = new AppearanceService(_settingsService);
-        _workspaceApplication = new WorkspaceApplication(GameCatalog.Default);
+        _workspaceApplication = new WorkspaceApplication(CreateDefinitionSource(_settingsService));
+    }
+
+    private static RepositoryGameSource CreateDefinitionSource(SettingsService settingsService) {
+        var client = new DefinitionRepositoryClient(
+            new ContentReader(new HttpClient()),
+            new FileDefinitionCache(Path.Combine(settingsService.SettingsDirectory, "definitions"))
+        );
+
+        return new RepositoryGameSource(
+            client,
+            DefaultRepository.IndexLocation,
+            typeof(App).Assembly.GetName().Version ?? new Version(0, 0)
+        );
     }
 
     public override void Initialize() {

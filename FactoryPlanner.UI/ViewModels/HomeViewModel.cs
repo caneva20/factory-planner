@@ -14,7 +14,6 @@ namespace FactoryPlanner.UI.ViewModels;
 public sealed partial class HomeViewModel : ViewModelBase {
     private readonly WorkspaceApplication _workspaceApplication;
     private readonly SettingsService _settingsService;
-    private readonly IReadOnlyList<SupportedGameMetadata> _supportedGames;
     private readonly Func<string, Task<string?>> _selectFolder;
     private readonly Func<string, string, Task> _showError;
     private readonly Func<string, Task> _showInFolder;
@@ -25,14 +24,12 @@ public sealed partial class HomeViewModel : ViewModelBase {
     public HomeViewModel(
         WorkspaceApplication workspaceApplication,
         SettingsService settingsService,
-        IReadOnlyList<SupportedGameMetadata> supportedGames,
         Func<string, Task<string?>> selectFolder,
         Func<string, string, Task> showError,
         Func<string, Task> showInFolder
     ) {
         _workspaceApplication = workspaceApplication;
         _settingsService = settingsService;
-        _supportedGames = supportedGames;
         _selectFolder = selectFolder;
         _showError = showError;
         _showInFolder = showInFolder;
@@ -74,7 +71,8 @@ public sealed partial class HomeViewModel : ViewModelBase {
 
         try {
             _workspaceApplication.ValidateFactoryLocation(path);
-            CreateFactoryForm = new CreateFactoryViewModel(path, _supportedGames, CreateFactory, ShowActions);
+            var supportedGames = await _workspaceApplication.ListGamesAsync();
+            CreateFactoryForm = new CreateFactoryViewModel(path, supportedGames, CreateFactory, ShowActions);
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             await _showError("Unable to Create Factory", exception.Message);
         }
@@ -102,7 +100,7 @@ public sealed partial class HomeViewModel : ViewModelBase {
 
     private async Task CreateFactory(CreateFactoryResult result) {
         try {
-            var workspace = _workspaceApplication.CreateFactory(result.Path, result.Name, result.Game);
+            var workspace = await _workspaceApplication.CreateFactoryAsync(result.Path, result.Name, result.Game);
             _settingsService.RecordRecentFactory(result.Path, workspace.Workspace.Name);
             ShowActions();
             WorkspaceOpened?.Invoke(workspace);
@@ -153,9 +151,9 @@ public sealed partial class HomeViewModel : ViewModelBase {
                 recent.Path,
                 available.Name,
                 lastOpened,
-                FormatGame(available.Game),
+                FormatGame(available.Metadata),
                 available.PlanCount,
-                CreateGameBrush(available.Game),
+                CreateGameBrush(available.Metadata.Game),
                 null,
                 OpenFactory,
                 ForgetRecentFactory,
@@ -177,12 +175,8 @@ public sealed partial class HomeViewModel : ViewModelBase {
         };
     }
 
-    private string FormatGame(GameReference game) {
-        var metadata = _supportedGames.FirstOrDefault(supported => supported.Game == game);
-
-        return metadata == null
-            ? game.GameId
-            : $"{metadata.GameName} {metadata.VersionName} {metadata.VariantName}";
+    private static string FormatGame(SupportedGameMetadata metadata) {
+        return $"{metadata.GameName} {metadata.VersionName} {metadata.VariantName}";
     }
 
     private static IBrush CreateGameBrush(GameReference game) {

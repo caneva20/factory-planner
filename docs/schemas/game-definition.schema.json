@@ -17,7 +17,7 @@
       "required": ["id", "version", "variant"],
       "properties": {
         "id": { "$ref": "#/$defs/slug" },
-        "version": { "$ref": "#/$defs/slug" },
+        "version": { "$ref": "#/$defs/versionId" },
         "variant": { "$ref": "#/$defs/slug" }
       }
     },
@@ -71,6 +71,7 @@
   },
   "$defs": {
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "versionId": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" },
     "location": { "type": "string", "minLength": 1 },
     "stack": {
       "type": "object",

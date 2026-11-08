@@ -1,6 +1,5 @@
 using Avalonia.Interactivity;
 using FactoryPlanner.Models;
-using FactoryPlanner.Services;
 using FactoryPlanner.UI.Controls;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,11 +12,11 @@ public partial class RetargetFactoryDialog : DialogWindow {
     }
 
     public RetargetFactoryDialog(
-        GameReference currentGame,
+        SupportedGameMetadata current,
         IReadOnlyList<SupportedGameMetadata> choices
     ) : this() {
         Title = "Retarget Factory";
-        CurrentContextText.Text = $"Current: {FormatGame(currentGame)}";
+        CurrentContextText.Text = $"Current: {current.VersionName} / {current.VariantName}";
         var targetChoices = choices.Select(metadata => new TargetChoice(
             metadata.Game,
             $"{metadata.VersionName} / {metadata.VariantName}"
@@ -41,14 +40,6 @@ public partial class RetargetFactoryDialog : DialogWindow {
 
     private void OnCancelClick(object? sender, RoutedEventArgs e) {
         Close(null);
-    }
-
-    private static string FormatGame(GameReference game) {
-        var metadata = GameCatalog.Default.Find(game);
-
-        return metadata == null
-            ? $"{game.VersionId} / {game.VariantId}"
-            : $"{metadata.VersionName} / {metadata.VariantName}";
     }
 
     private sealed record TargetChoice(GameReference Game, string DisplayName) {

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using FactoryPlanner.Models;
+using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
@@ -59,7 +60,7 @@ public sealed class MainWindowVisualTests {
             }
 
             var window = new MainWindow(
-                new WorkspaceApplication(GameCatalog.Default),
+                new WorkspaceApplication(TestDefinitions.Source),
                 new AppearanceService(settingsService),
                 settingsService
             ) {
@@ -94,8 +95,8 @@ public sealed class MainWindowVisualTests {
     private static void SeedRecentFactories(SettingsService settingsService) {
         var root = Path.Combine(Path.GetTempPath(), "factory-planner-visual-home");
         ResetDirectory(root);
-        var application = new WorkspaceApplication(GameCatalog.Default);
-        var games = GameCatalog.Default.SupportedGames;
+        var application = new WorkspaceApplication(TestDefinitions.Source);
+        var games = TestDefinitions.Games;
         var factories = new[] {
             ("Old Save Archive", 0, 1, true),
             ("Orbital Test Bench", 1, 0, false),

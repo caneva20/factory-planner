@@ -23,6 +23,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\FactoryPlanner.UI\FactoryPlanner.UI.csproj" />
+        <Compile Include="..\FactoryPlanner.Tests\Support\TestDefinitions.cs" Link="Support\TestDefinitions.cs" />
     </ItemGroup>
 
 </Project>

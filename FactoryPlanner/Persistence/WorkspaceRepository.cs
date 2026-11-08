@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
-using FactoryPlanner.Services;
 
 namespace FactoryPlanner.Persistence;
 
@@ -14,18 +14,17 @@ public sealed class WorkspaceRepository {
     public const string ManifestFileName = "factory.json";
     public const string PlansDirectoryName = "plans";
     public const string TrashDirectoryName = "trash";
-
-    private readonly GameCatalog _gameCatalog;
+    public const string DefinitionFileName = "definition.json";
+    public const string IconsDirectoryName = "icons";
 
     public string RootPath { get; }
 
-    public WorkspaceRepository(string workspacePath, GameCatalog gameCatalog) {
+    public WorkspaceRepository(string workspacePath) {
         if (string.IsNullOrWhiteSpace(workspacePath)) {
             throw new ArgumentException("A workspace path is required.", nameof(workspacePath));
         }
 
         RootPath = Path.GetFullPath(workspacePath);
-        _gameCatalog = gameCatalog;
     }
 
     public WorkspaceLoadResult Load() {
@@ -41,6 +40,7 @@ public sealed class WorkspaceRepository {
 
         return new WorkspaceLoadResult {
             Workspace = manifest.Workspace,
+            Definition = manifest.Definition,
             SelectedPlanId = manifest.SelectedPlanId,
             PlanViewports = manifest.PlanViewports,
             ActivePlans = activePlans,
@@ -52,19 +52,30 @@ public sealed class WorkspaceRepository {
         var manifestJson = File.ReadAllText(Path.Combine(RootPath, ManifestFileName));
         var manifest = WorkspaceManifestSerializer.Deserialize(manifestJson);
 
-        if (!_gameCatalog.Supports(manifest.Workspace.Game)) {
-            throw new NotSupportedException(
-                $"Game {FormatGame(manifest.Workspace.Game)} is not supported."
-            );
+        var game = manifest.Workspace.Game;
+        var definitionGame = LoadDefinition().Game;
+
+        if (definitionGame.Id != game.GameId || definitionGame.Version != game.VersionId || definitionGame.Variant != game.VariantId) {
+            throw new InvalidDataException("The embedded definition does not match the factory game.");
         }
 
         return manifest;
     }
 
-    public void Create(FactoryWorkspace workspace) {
-        ValidateCreateLocation();
+    public GameDefinitionDocument LoadDefinition() {
+        var path = Path.Combine(RootPath, DefinitionFileName);
 
-        SaveManifest(workspace, null, []);
+        return File.Exists(path)
+            ? GameDefinitionParser.Parse(File.ReadAllText(path))
+            : throw new InvalidDataException("The factory definition is missing.");
+    }
+
+    public void Create(FactoryWorkspace workspace, DownloadedDefinition definition) {
+        ValidateCreateLocation();
+        ValidateDefinition(workspace.Game, definition);
+
+        WriteDefinition(definition);
+        SaveManifest(workspace, definition.Source, null, []);
     }
 
     public void ValidateCreateLocation() {
@@ -82,19 +93,11 @@ public sealed class WorkspaceRepository {
     }
 
     public Plan LoadPlanDocument(string path) {
-        var plan = PlanDocumentSerializer.Deserialize(File.ReadAllText(path));
-
-        if (!_gameCatalog.Supports(plan.Game)) {
-            throw new NotSupportedException(
-                $"Game {FormatGame(plan.Game)} is not supported."
-            );
-        }
-
-        return plan;
+        return PlanDocumentSerializer.Deserialize(File.ReadAllText(path));
     }
 
     public WorkspaceLoadResult LoadWorkspace(string path) {
-        return new WorkspaceRepository(path, _gameCatalog).Load();
+        return new WorkspaceRepository(path).Load();
     }
 
     public IReadOnlyList<PlanLoadResult> LoadTrash(GameReference factoryGame) {
@@ -119,10 +122,11 @@ public sealed class WorkspaceRepository {
 
     public void SaveManifest(
         FactoryWorkspace workspace,
+        DefinitionSource definition,
         Guid? selectedPlanId,
         IReadOnlyList<PlanViewportState> planViewports
     ) {
-        var json = WorkspaceManifestSerializer.Serialize(workspace, selectedPlanId, planViewports);
+        var json = WorkspaceManifestSerializer.Serialize(workspace, definition, selectedPlanId, planViewports);
 
         Directory.CreateDirectory(RootPath);
         Directory.CreateDirectory(Path.Combine(RootPath, PlansDirectoryName));
@@ -150,15 +154,44 @@ public sealed class WorkspaceRepository {
         File.Delete(GetPlanPath(PlansDirectoryName, planId));
     }
 
-    internal void CloneWorkspace(
-        string destinationPath,
-        GameReference targetGame,
-        WorkspaceCloneMode mode
-    ) {
-        var sourceManifest = LoadManifest();
-        ValidateClone(sourceManifest.Workspace.Game, targetGame, mode);
+    internal void CopyWorkspace(string destinationPath) {
+        var source = LoadManifest();
 
-        var destinationRepository = new WorkspaceRepository(destinationPath, _gameCatalog);
+        CloneWorkspace(
+            destinationPath,
+            source,
+            WorkspaceCloneMode.Copy,
+            source.Workspace.Game,
+            source.Definition,
+            destination => CopyDefinition(destination)
+        );
+    }
+
+    internal void RetargetWorkspace(string destinationPath, DownloadedDefinition target) {
+        var source = LoadManifest();
+
+        ValidateDefinition(target.Game, target);
+        ValidateRetarget(source.Workspace.Game, target.Game);
+
+        CloneWorkspace(
+            destinationPath,
+            source,
+            WorkspaceCloneMode.Retarget,
+            target.Game,
+            target.Source,
+            destination => destination.WriteDefinition(target)
+        );
+    }
+
+    private void CloneWorkspace(
+        string destinationPath,
+        WorkspaceManifestState sourceManifest,
+        WorkspaceCloneMode mode,
+        GameReference targetGame,
+        DefinitionSource targetSource,
+        Action<WorkspaceRepository> writeDefinition
+    ) {
+        var destinationRepository = new WorkspaceRepository(destinationPath);
         destinationRepository.ValidateCreateLocation();
 
         if (PathsEqual(RootPath, destinationRepository.RootPath)) {
@@ -168,7 +201,7 @@ public sealed class WorkspaceRepository {
         var stagingPath = CreateStagingPath(destinationRepository.RootPath);
 
         try {
-            var stagingRepository = new WorkspaceRepository(stagingPath, _gameCatalog);
+            var stagingRepository = new WorkspaceRepository(stagingPath);
             var clonedWorkspace = new FactoryWorkspace(
                 Guid.NewGuid(),
                 sourceManifest.Workspace.Name,
@@ -176,8 +209,10 @@ public sealed class WorkspaceRepository {
                 sourceManifest.Workspace.ReferencedPlanIds
             );
 
+            writeDefinition(stagingRepository);
             stagingRepository.SaveManifest(
                 clonedWorkspace,
+                targetSource,
                 sourceManifest.SelectedPlanId,
                 sourceManifest.PlanViewports
             );
@@ -216,12 +251,6 @@ public sealed class WorkspaceRepository {
 
             if (plan.Game.GameId != factoryGame.GameId) {
                 throw new InvalidDataException("A plan must target the same game as its factory.");
-            }
-
-            if (!_gameCatalog.Supports(plan.Game)) {
-                throw new NotSupportedException(
-                    $"Game {FormatGame(plan.Game)} is not supported."
-                );
             }
 
             return new LoadedPlanResult(plan);
@@ -296,25 +325,48 @@ public sealed class WorkspaceRepository {
         }
     }
 
-    private void ValidateClone(
-        GameReference sourceGame,
-        GameReference targetGame,
-        WorkspaceCloneMode mode
-    ) {
-        if (!_gameCatalog.Supports(targetGame)) {
-            throw new NotSupportedException($"Game {FormatGame(targetGame)} is not supported.");
-        }
-
+    private static void ValidateRetarget(GameReference sourceGame, GameReference targetGame) {
         if (targetGame.GameId != sourceGame.GameId) {
             throw new InvalidOperationException("A factory can only be retargeted within the same game.");
         }
 
-        if (mode == WorkspaceCloneMode.Copy && targetGame != sourceGame) {
-            throw new InvalidOperationException("A factory copy must keep the source game context.");
+        if (targetGame == sourceGame) {
+            throw new InvalidOperationException("Choose a different version or variant.");
+        }
+    }
+
+    private static void ValidateDefinition(GameReference game, DownloadedDefinition definition) {
+        if (definition.Game != game) {
+            throw new InvalidOperationException("The definition does not match the factory game.");
+        }
+    }
+
+    private void WriteDefinition(DownloadedDefinition definition) {
+        var iconsPath = Path.Combine(RootPath, IconsDirectoryName);
+
+        WriteSafely(Path.Combine(RootPath, DefinitionFileName), definition.Bundle.Content);
+
+        foreach (var (location, icon) in definition.Bundle.Icons) {
+            WriteSafely(Path.Combine(iconsPath, EmbeddedIcons.FileName(location, icon.Format)), icon.Content);
+        }
+    }
+
+    private void CopyDefinition(WorkspaceRepository destination) {
+        File.Copy(
+            Path.Combine(RootPath, DefinitionFileName),
+            Path.Combine(Directory.CreateDirectory(destination.RootPath).FullName, DefinitionFileName)
+        );
+
+        var sourceIconsPath = Path.Combine(RootPath, IconsDirectoryName);
+
+        if (!Directory.Exists(sourceIconsPath)) {
+            return;
         }
 
-        if (mode == WorkspaceCloneMode.Retarget && targetGame == sourceGame) {
-            throw new InvalidOperationException("Choose a different version or variant.");
+        var destinationIconsPath = Directory.CreateDirectory(Path.Combine(destination.RootPath, IconsDirectoryName)).FullName;
+
+        foreach (var sourcePath in Directory.EnumerateFiles(sourceIconsPath, "*", SearchOption.TopDirectoryOnly)) {
+            File.Copy(sourcePath, Path.Combine(destinationIconsPath, Path.GetFileName(sourcePath)));
         }
     }
 
@@ -387,11 +439,11 @@ public sealed class WorkspaceRepository {
             : exception.Message;
     }
 
-    private static string FormatGame(GameReference game) {
-        return $"{game.GameId}/{game.VersionId}/{game.VariantId}";
+    private static void WriteSafely(string destinationPath, string contents) {
+        WriteSafely(destinationPath, new UTF8Encoding(false).GetBytes(contents));
     }
 
-    private static void WriteSafely(string destinationPath, string contents) {
+    private static void WriteSafely(string destinationPath, byte[] contents) {
         var directoryPath = Path.GetDirectoryName(destinationPath)
                             ?? throw new InvalidOperationException("The destination has no parent directory.");
 
@@ -403,7 +455,7 @@ public sealed class WorkspaceRepository {
         );
 
         try {
-            File.WriteAllText(temporaryPath, contents, new UTF8Encoding(false));
+            File.WriteAllBytes(temporaryPath, contents);
             File.Move(temporaryPath, destinationPath, true);
         } finally {
             try {
