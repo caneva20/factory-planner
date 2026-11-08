@@ -28,6 +28,8 @@ public sealed class WorkspaceSession {
     public Guid? SelectedPlanId { get; private set; }
     public PlanSession? SelectedPlan => FindAvailable(SelectedPlanId)?.Session;
 
+    public DefinitionIcon? LoadIcon(string location) => _repository.LoadIcon(location);
+
     public bool IsPlanMismatched(Guid planId) {
         return IsPlanMismatched(GetAvailable(planId).Session.Plan);
     }

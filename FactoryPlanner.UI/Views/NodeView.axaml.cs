@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
+using FactoryPlanner.UI.Controls;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -327,8 +328,8 @@ public partial class NodeView : UserControl {
         NodeRoot.Classes.Set("errored", node.Error != null);
         CardOutline.IsVisible = isVacant;
 
-        RecipeIcon.Data = isVacant ? EditorIconRegistry.PlusGeometry : EditorIconRegistry.Resolve(node.IconId);
-        MachineIcon.Data = EditorIconRegistry.Resolve(machine?.IconId ?? "machine");
+        EditorIcon.Apply(RecipeIcon, isVacant ? EditorIconRegistry.PlusKey : node.IconId);
+        EditorIcon.Apply(MachineIcon, machine?.IconId ?? "machine");
         MachineName.Text = machine?.Name ?? "Choose recipe";
         RecipeName.Text = node.Label;
         Avalonia.Automation.AutomationProperties.SetName(TileHost, $"Choose recipe: {node.Label}");

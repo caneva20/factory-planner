@@ -51,6 +51,7 @@ public partial class WorkspaceView : UserControl {
         ReleasePlanEditor();
         _workspace = workspace;
         _boundPlanSession = null;
+        EditorIconLibrary.Current = new EditorIconLibrary(workspace.LoadIcon);
         Sidebar.LoadWorkspace(workspace);
 
         RestartAutosave();
@@ -62,6 +63,7 @@ public partial class WorkspaceView : UserControl {
         ReleasePlanEditor();
         _workspace = null;
         _boundPlanSession = null;
+        EditorIconLibrary.Current = EditorIconLibrary.Empty;
         Sidebar.UnloadWorkspace();
         SaveStateChanged?.Invoke(false, false);
     }

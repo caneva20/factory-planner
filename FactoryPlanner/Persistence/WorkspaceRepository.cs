@@ -70,6 +70,23 @@ public sealed class WorkspaceRepository {
             : throw new InvalidDataException("The factory definition is missing.");
     }
 
+    /// <returns>The embedded icon the definition names by <paramref name="location"/>, or null when it was not embedded or cannot be read.</returns>
+    public DefinitionIcon? LoadIcon(string location) {
+        foreach (var format in Enum.GetValues<IconFormat>()) {
+            var path = Path.Combine(RootPath, IconsDirectoryName, EmbeddedIcons.FileName(location, format));
+
+            try {
+                if (File.Exists(path)) {
+                    return new DefinitionIcon(format, File.ReadAllBytes(path));
+                }
+            } catch (IOException) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
     public void Create(FactoryWorkspace workspace, DownloadedDefinition definition) {
         ValidateCreateLocation();
         ValidateDefinition(workspace.Game, definition);

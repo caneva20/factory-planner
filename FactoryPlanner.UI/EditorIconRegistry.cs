@@ -7,6 +7,7 @@ internal static class EditorIconRegistry {
     private const string FallbackIcon = "M12,2A10,10 0 1,0 12,22A10,10 0 1,0 12,2M11,7H13V9H11V7M11,11H13V17H11V11Z";
 
     private static readonly IReadOnlyDictionary<string, string> Icons = new Dictionary<string, string> {
+        [PlusKey] = "M11,4H13V11H20V13H13V20H11V13H4V11H11Z",
         ["machine"] = "M5,4H19V8H21V20H3V8H5V4M7,6V9H17V6H7M6,12V17H10V12H6M13,12V17H18V12H13Z",
         ["furnace"] = "M7,2H17L19,7V20A2,2 0 0,1 17,22H7A2,2 0 0,1 5,20V7L7,2M9,4L8,7H16L15,4H9M12,10C12,10 8,14 8,17A4,4 0 0,0 16,17C16,14 12,10 12,10Z",
         ["assembler"] = "M9,2H15V5H19A2,2 0 0,1 21,7V18A2,2 0 0,1 19,20H5A2,2 0 0,1 3,18V7A2,2 0 0,1 5,5H9V2M7,9V16H17V9H7M9,11H15V14H9V11Z",
@@ -17,7 +18,8 @@ internal static class EditorIconRegistry {
         ["fluid"] = "M12,2C12,2 5,10 5,15A7,7 0 0,0 19,15C19,10 12,2 12,2M9,16C9.5,18 11,19 13,19C15,19 16.5,18 17,16C16,19 14,20 12,20C9.5,20 8,18.5 9,16Z"
     };
 
-    public static Geometry PlusGeometry { get; } = StreamGeometry.Parse("M11,4H13V11H20V13H13V20H11V13H4V11H11Z");
+    /// <summary>The glyph for the placeholder on a node that has no recipe yet.</summary>
+    public const string PlusKey = "+";
 
     public static Geometry Resolve(string? iconId) {
         var data = iconId != null && Icons.TryGetValue(iconId, out var icon) ? icon : FallbackIcon;
