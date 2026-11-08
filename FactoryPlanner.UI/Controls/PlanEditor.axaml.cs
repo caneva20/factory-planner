@@ -295,8 +295,9 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private async void ChangeRecipe(Node node) {
-        var view = _nodeViews[node];
-        var tile = view.FindControl<Control>("TileHost")!;
+        if (!_nodeViews.TryGetValue(node, out var view)) return;
+
+        var tile = view.TileHost;
         var anchor = tile.TranslatePoint(new Point(tile.Bounds.Width, tile.Bounds.Height / 2), this) ?? default;
         if (await PickRecipe(_recipes.Choices, anchor, "Change recipe", $"Current: {node.Label}") is not { } choice
             || _disposed || !_nodeViews.ContainsKey(node)) {
