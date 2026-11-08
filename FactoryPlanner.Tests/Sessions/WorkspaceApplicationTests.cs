@@ -27,6 +27,26 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
+    public async Task EmbeddedIconsCanBeLoadedByTheLocationTheDefinitionNames() {
+        var path = CreateTemporaryPath();
+        var svg = new DefinitionIcon(IconFormat.Svg, "<svg/>"u8.ToArray());
+        var png = new DefinitionIcon(IconFormat.Png, [0x89, 0x50, 0x4E, 0x47]);
+        var definition = TestDefinitions.For(
+            FactoryGame,
+            icons: new Dictionary<string, DefinitionIcon> { ["icons/ore.svg"] = svg, ["icons/plate.png"] = png }
+        );
+        var application = new WorkspaceApplication(new InMemoryGameDefinitionSource([definition]));
+
+        var session = await application.CreateFactoryAsync(path, "Factory", InMemoryGameDefinitionSource.OfferingOf(definition));
+
+        Assert.Equal(svg.Format, session.LoadIcon("icons/ore.svg")?.Format);
+        Assert.Equal(svg.Content, session.LoadIcon("icons/ore.svg")?.Content);
+        Assert.Equal(png.Format, session.LoadIcon("icons/plate.png")?.Format);
+        Assert.Equal(png.Content, session.LoadIcon("icons/plate.png")?.Content);
+        Assert.Null(session.LoadIcon("icons/missing.png"));
+    }
+
+    [Fact]
     public async Task CreateFactoryEmbedsTheDefinitionAndItsIcons() {
         var path = CreateTemporaryPath();
         var icon = new DefinitionIcon(IconFormat.Svg, "<svg/>"u8.ToArray());

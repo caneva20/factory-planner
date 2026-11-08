@@ -1,0 +1,85 @@
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using FactoryPlanner.Definitions;
+using SkiaSharp;
+using Svg.Skia;
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace FactoryPlanner.UI;
+
+internal abstract record EditorIconContent {
+    public sealed record Glyph(Geometry Geometry) : EditorIconContent;
+
+    public sealed record Picture(Bitmap Image) : EditorIconContent;
+}
+
+/// <summary>Resolves the icon a definition names to an embedded image, falling back to a built-in glyph.</summary>
+internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader) {
+    private const int SvgRasterSize = 128;
+
+    private readonly Dictionary<string, EditorIconContent> _cache = [];
+
+    public static EditorIconLibrary Empty { get; } = new(_ => null);
+
+    /// <summary>The icons of the open factory; replaced whenever a factory is opened or closed.</summary>
+    public static EditorIconLibrary Current { get; set; } = Empty;
+
+    public EditorIconContent Resolve(string? iconId) {
+        if (iconId is null) {
+            return Glyph(null);
+        }
+
+        if (!_cache.TryGetValue(iconId, out var content)) {
+            content = LoadPicture(iconId) ?? Glyph(iconId);
+            _cache[iconId] = content;
+        }
+
+        return content;
+    }
+
+    private static EditorIconContent Glyph(string? iconId) => new EditorIconContent.Glyph(EditorIconRegistry.Resolve(iconId));
+
+    private EditorIconContent? LoadPicture(string location) {
+        if (loader(location) is not { } icon) {
+            return null;
+        }
+
+        try {
+            using var stream = icon.Format == IconFormat.Svg ? RasterizeSvg(icon.Content) : new MemoryStream(icon.Content);
+
+            return new EditorIconContent.Picture(new Bitmap(stream));
+        } catch (Exception exception) when (exception is ArgumentException or InvalidDataException or InvalidOperationException) {
+            return null;
+        }
+    }
+
+    private static MemoryStream RasterizeSvg(byte[] content) {
+        using var svg = new SKSvg();
+
+        using var source = new MemoryStream(content);
+
+        if (svg.Load(source) is not { } picture || picture.CullRect.Width <= 0 || picture.CullRect.Height <= 0) {
+            throw new InvalidDataException("The SVG has no drawable area.");
+        }
+
+        var scale = SvgRasterSize / Math.Max(picture.CullRect.Width, picture.CullRect.Height);
+        var width = Math.Max(1, (int)Math.Ceiling(picture.CullRect.Width * scale));
+        var height = Math.Max(1, (int)Math.Ceiling(picture.CullRect.Height * scale));
+
+        using var surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
+        surface.Canvas.Clear(SKColors.Transparent);
+        surface.Canvas.Scale(scale);
+        surface.Canvas.Translate(-picture.CullRect.Left, -picture.CullRect.Top);
+        surface.Canvas.DrawPicture(picture);
+
+        using var image = surface.Snapshot();
+        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
+        var output = new MemoryStream();
+        data.SaveTo(output);
+        output.Position = 0;
+
+        return output;
+    }
+}

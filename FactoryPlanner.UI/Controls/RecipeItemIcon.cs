@@ -16,12 +16,12 @@ public sealed class RecipeItemIcon : PathIcon {
     }
 
     public RecipeItemIcon() {
-        Data = EditorIconRegistry.Resolve(null);
+        EditorIcon.Apply(this, null);
         this.Bind(ForegroundProperty, this.GetResourceObservable("NodeIconForegroundBrush"));
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
         base.OnPropertyChanged(change);
-        if (change.Property == IconIdProperty) Data = EditorIconRegistry.Resolve(IconId);
+        if (change.Property == IconIdProperty) EditorIcon.Apply(this, IconId);
     }
 }

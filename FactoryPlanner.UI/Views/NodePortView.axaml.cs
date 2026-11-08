@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using FactoryPlanner.UI.Controls;
 using System;
 
 namespace FactoryPlanner.UI.Views;
@@ -32,7 +33,7 @@ public partial class NodePortView : UserControl {
         set
         {
             SetValue(IconIdProperty, value);
-            ProductIcon.Data = EditorIconRegistry.Resolve(value);
+            EditorIcon.Apply(ProductIcon, value);
         }
     }
 
