@@ -71,6 +71,22 @@ public sealed class CanvasEditingTests {
     }
 
     [AvaloniaFact]
+    public void PortsOfDifferentItemsCannotBeConnected() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(250, 250), "Press");
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var views = NodeViews(app);
+        var ports = views.SelectMany(view => view.GetVisualDescendants().OfType<NodePortView>()).ToList();
+        var output = ports.First(port => !port.IsInput && port.GetVisualAncestors().Contains(views[0]));
+        var input = ports.First(port => port.IsInput && port.GetVisualAncestors().Contains(views[1]));
+
+        app.Drag(CenterOf(app, output), CenterOf(app, input));
+
+        Assert.Empty(Plan(app).Connections);
+        Assert.Equal(2, Plan(app).Nodes.Count);
+    }
+
+    [AvaloniaFact]
     public void DroppingAConnectionOnTheCanvasOffersOnlyMatchingRecipes() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(550, 250), "Press");

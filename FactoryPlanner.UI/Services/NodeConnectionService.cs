@@ -1,5 +1,6 @@
 ﻿using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
+using FactoryPlanner.Models.Ports;
 using FactoryPlanner.UI.Utils;
 using System;
 using System.Collections.Generic;
@@ -31,6 +32,12 @@ public class NodeConnectionService {
         nodeService.OnNodeRemoved += RemoveConnections;
     }
 
+    public static bool CanConnect(IOutputPort outputPort, IInputPort inputPort) {
+        return outputPort is NodePort { ItemId: { } outputItem }
+               && inputPort is NodePort { ItemId: { } inputItem }
+               && outputItem == inputItem;
+    }
+
     public bool AddConnection(NodeConnection connection) {
         if (Connections.Contains(connection)) {
             return false;
@@ -47,7 +54,7 @@ public class NodeConnectionService {
         var outputNode = _nodeService.GetNodeFromPort(outputPort);
         var inputNode = _nodeService.GetNodeFromPort(inputPort);
 
-        if (outputNode == null || inputNode == null) {
+        if (outputNode == null || inputNode == null || !CanConnect(outputPort, inputPort)) {
             return;
         }
 
