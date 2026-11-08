@@ -212,7 +212,7 @@ public sealed class CanvasEditingTests {
     [AvaloniaFact]
     public void DisablingSnapToGridLetsNodesLandOffTheGrid() {
         using var app = OpenEditor();
-        app.InvokeMenuItem("SnapToGridMenuItem");
+        app.Settings.SnapToGrid = false;
         AddNodeAt(app, new Point(313, 307));
         var node = Plan(app).Nodes[0];
         var center = CenterOf(app, NodeViews(app)[0]);

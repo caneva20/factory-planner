@@ -68,8 +68,6 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             window.Show();
             var strip = view.GetVisualDescendants().OfType<CanvasZoomStrip>().Single();
             var zoomLabel = strip.FindControl<Button>("ZoomLevelButton")!;
-            var gridToggles = new List<bool>();
-            view.GridVisibilityChanged += gridToggles.Add;
 
             strip.GetVisualDescendants().OfType<IconButton>()
                 .Single(button => button.Label.StartsWith("Fit"))
@@ -79,7 +77,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
             Assert.NotEqual("100%", zoomLabel.Content);
-            Assert.Equal([false], gridToggles);
+            Assert.False(new SettingsService(Path.Combine(_temporaryPath, "settings")).ShowGrid);
         } finally {
             view.UnloadWorkspace();
             window.Close();

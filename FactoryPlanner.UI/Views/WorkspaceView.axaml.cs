@@ -23,17 +23,13 @@ public partial class WorkspaceView : UserControl {
     private readonly WorkspaceViewModel _viewModel = new();
 
     private SettingsService? _settingsService;
+    private AutosaveOptions? _appliedAutosave;
     private WorkspaceSession? _workspace;
     private PlanEditor? _planEditor;
     private PlanSession? _boundPlanSession;
-    private bool _isGridVisible = true;
-    private bool _isSnapToGrid = true;
-    private bool _showPosition = true;
-    private bool _showCells = true;
 
     public event Action<bool, bool>? SaveStateChanged;
     public event Action<WorkspaceHeaderState>? HeaderStateChanged;
-    public event Action<bool>? GridVisibilityChanged;
 
     public WorkspaceView() {
         InitializeComponent();
@@ -44,6 +40,7 @@ public partial class WorkspaceView : UserControl {
 
     public void Configure(SettingsService settingsService) {
         _settingsService = settingsService;
+        _settingsService.PreferencesChanged += OnPreferencesChanged;
         RestartAutosave();
     }
 
@@ -94,23 +91,6 @@ public partial class WorkspaceView : UserControl {
         }
     }
 
-    public void SetAutosaveEnabled(bool enabled) {
-        SettingsService.AutosaveEnabled = enabled;
-        RestartAutosave();
-    }
-
-    public async void ChangeAutosaveInterval() {
-        var dialog = new AutosaveIntervalDialog(SettingsService.AutosaveIntervalMinutes);
-        var interval = await DialogService.Show<int?>(this, dialog);
-
-        if (interval == null) {
-            return;
-        }
-
-        SettingsService.AutosaveIntervalMinutes = interval.Value;
-        RestartAutosave();
-    }
-
     private void Refresh() {
         var workspace = _workspace;
 
@@ -147,36 +127,6 @@ public partial class WorkspaceView : UserControl {
     public Task CreatePlan() => Sidebar.CreatePlan();
     public Task ImportPlan() => Sidebar.ImportPlan();
     public Task ImportFromFactory() => Sidebar.ImportFromFactory();
-
-    public void SetGridAppearance(double strength, bool showMajorLines) =>
-        _planEditor?.SetGridAppearance(strength, showMajorLines);
-
-    public void SetGridVisible(bool value) {
-        _isGridVisible = value;
-        _planEditor?.SetGridVisible(value);
-    }
-
-    private void OnGridToggleRequested() {
-        SetGridVisible(!_isGridVisible);
-        GridVisibilityChanged?.Invoke(_isGridVisible);
-    }
-
-    public void SetSnapToGrid(bool value) {
-        _isSnapToGrid = value;
-        _planEditor?.SetSnapToGrid(value);
-    }
-
-    public void ShowPosition(bool value) {
-        _showPosition = value;
-        _planEditor?.ShowPosition(value);
-    }
-
-    public void ShowCells(bool value) {
-        _showCells = value;
-        _planEditor?.ShowCells(value);
-    }
-
-    public void SetConnectionStyle(ConnectionStyle style) => _planEditor?.SetConnectionStyle(style);
 
     public void SetViewport(PlanViewportState viewport) => _planEditor?.SetViewport(viewport);
 
@@ -223,7 +173,14 @@ public partial class WorkspaceView : UserControl {
         }
     }
 
+    private void OnPreferencesChanged() {
+        if (SettingsService.AutosaveOptions != _appliedAutosave) {
+            RestartAutosave();
+        }
+    }
+
     private void RestartAutosave() {
+        _appliedAutosave = SettingsService.AutosaveOptions;
         _autosaveTimer.Stop();
         _autosaveTimer.Interval = TimeSpan.FromMinutes(SettingsService.AutosaveIntervalMinutes);
 
@@ -250,11 +207,6 @@ public partial class WorkspaceView : UserControl {
         _planEditor = editor;
         editor.ContentChanged += OnContentChanged;
         editor.ViewportChanged += OnViewportChanged;
-        editor.GridToggleRequested += OnGridToggleRequested;
-        editor.SetGridVisible(_isGridVisible);
-        editor.SetSnapToGrid(_isSnapToGrid);
-        editor.ShowPosition(_showPosition);
-        editor.ShowCells(_showCells);
         EditorHost.Content = editor;
         Dispatcher.UIThread.Post(() => editor.Focus());
     }
@@ -268,7 +220,6 @@ public partial class WorkspaceView : UserControl {
 
         editor.ContentChanged -= OnContentChanged;
         editor.ViewportChanged -= OnViewportChanged;
-        editor.GridToggleRequested -= OnGridToggleRequested;
         EditorHost.Content = null;
         editor.Dispose();
         _planEditor = null;

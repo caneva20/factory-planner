@@ -216,6 +216,24 @@
                             },
                             {
                               Type: MenuItem,
+                              InputGesture: {
+                                Key: OemComma,
+                                KeyModifiers: Control
+                              },
+                              Header: _Settings,
+                              SelectedIndex: -1,
+                              Selection: {
+                                SingleSelect: true,
+                                SelectedIndex: -1,
+                                AnchorIndex: -1
+                              },
+                              SelectionMode: Single
+                            },
+                            {
+                              Type: Separator
+                            },
+                            {
+                              Type: MenuItem,
                               Header: E_xit,
                               SelectedIndex: -1,
                               Selection: {
@@ -224,305 +242,6 @@
                                 AnchorIndex: -1
                               },
                               SelectionMode: Single
-                            }
-                          ],
-                          SingleSelect: true,
-                          SelectedIndex: -1,
-                          AnchorIndex: -1
-                        },
-                        SelectionMode: Single,
-                        AppliedItemContainerTheme: {
-                          Type: ControlTheme
-                        },
-                        CornerRadius: 0,0,0,0,
-                        Padding: 12,0,12,0
-                      },
-                      {
-                        Type: MenuItem,
-                        Header: _View,
-                        SelectedIndex: -1,
-                        Selection: {
-                          Source: [
-                            {
-                              Type: MenuItem,
-                              Header: _Canvas,
-                              SelectedIndex: -1,
-                              Selection: {
-                                Source: [
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: CheckBox,
-                                    IsChecked: true,
-                                    Header: Show _Grid,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: ShowGridMenuItem
-                                  },
-                                  {
-                                    Type: MenuItem,
-                                    Header: Grid _Settings...,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single
-                                  },
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: CheckBox,
-                                    IsChecked: true,
-                                    Header: _Snap to Grid,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: SnapToGridMenuItem
-                                  }
-                                ],
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single
-                            },
-                            {
-                              Type: MenuItem,
-                              Header: _Connection Style,
-                              SelectedIndex: -1,
-                              Selection: {
-                                Source: [
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: Radio,
-                                    IsChecked: true,
-                                    GroupName: ConnectionStyle,
-                                    Header: _Orthogonal,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: OrthogonalConnectionMenuItem
-                                  },
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: Radio,
-                                    IsChecked: false,
-                                    GroupName: ConnectionStyle,
-                                    Header: _Auto-routed orthogonal,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: AutoRoutedConnectionMenuItem
-                                  },
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: Radio,
-                                    IsChecked: false,
-                                    GroupName: ConnectionStyle,
-                                    Header: _Curved,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: CurvedConnectionMenuItem
-                                  }
-                                ],
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single
-                            },
-                            {
-                              Type: MenuItem,
-                              Header: _Status,
-                              SelectedIndex: -1,
-                              Selection: {
-                                Source: [
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: CheckBox,
-                                    IsChecked: true,
-                                    Header: Show _Position,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: ShowPositionMenuItem
-                                  },
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: CheckBox,
-                                    IsChecked: true,
-                                    Header: Show _Cells,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: ShowCellsMenuItem
-                                  }
-                                ],
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single
-                            }
-                          ],
-                          SingleSelect: true,
-                          SelectedIndex: -1,
-                          AnchorIndex: -1
-                        },
-                        SelectionMode: Single,
-                        AppliedItemContainerTheme: {
-                          Type: ControlTheme
-                        },
-                        CornerRadius: 0,0,0,0,
-                        Padding: 12,0,12,0
-                      },
-                      {
-                        Type: MenuItem,
-                        Header: _Options,
-                        SelectedIndex: -1,
-                        Selection: {
-                          Source: [
-                            {
-                              Type: MenuItem,
-                              ToggleType: CheckBox,
-                              IsChecked: true,
-                              Header: _Autosave,
-                              SelectedIndex: -1,
-                              Selection: {
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single,
-                              Name: AutosaveEnabledMenuItem
-                            },
-                            {
-                              Type: MenuItem,
-                              Header: Autosave _Interval...,
-                              SelectedIndex: -1,
-                              Selection: {
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single
-                            },
-                            {
-                              Type: MenuItem,
-                              Header: Definition _Repositories...,
-                              SelectedIndex: -1,
-                              Selection: {
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single
-                            },
-                            {
-                              Type: Separator
-                            },
-                            {
-                              Type: MenuItem,
-                              Header: _Appearance,
-                              SelectedIndex: -1,
-                              Selection: {
-                                Source: [
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: Radio,
-                                    IsChecked: true,
-                                    GroupName: Appearance,
-                                    Header: _Auto,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: AutoAppearanceMenuItem
-                                  },
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: Radio,
-                                    IsChecked: false,
-                                    GroupName: Appearance,
-                                    Header: _Light,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: LightAppearanceMenuItem
-                                  },
-                                  {
-                                    Type: MenuItem,
-                                    ToggleType: Radio,
-                                    IsChecked: false,
-                                    GroupName: Appearance,
-                                    Header: _Dark,
-                                    SelectedIndex: -1,
-                                    Selection: {
-                                      SingleSelect: true,
-                                      SelectedIndex: -1,
-                                      AnchorIndex: -1
-                                    },
-                                    SelectionMode: Single,
-                                    Name: DarkAppearanceMenuItem
-                                  }
-                                ],
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single
-                            },
-                            {
-                              Type: Separator
-                            },
-                            {
-                              Type: MenuItem,
-                              Header: Open Settings _Folder,
-                              SelectedIndex: -1,
-                              Selection: {
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single,
-                              Name: OpenSettingsFolderMenuItem
                             }
                           ],
                           SingleSelect: true,
@@ -632,6 +351,83 @@
                 Type: StackPanel,
                 Orientation: Horizontal,
                 Children: [
+                  {
+                    Type: ComboBox,
+                    SelectedIndex: 0,
+                    SelectedItem: {
+                      Type: ComboBoxItem,
+                      Content: Auto theme
+                    },
+                    SelectedItems: [
+                      {
+                        Type: ComboBoxItem,
+                        Content: Auto theme
+                      }
+                    ],
+                    Selection: {
+                      WritableSelectedItems: [
+                        {
+                          Type: ComboBoxItem,
+                          Content: Auto theme
+                        }
+                      ],
+                      Source: [
+                        {
+                          Type: ComboBoxItem,
+                          Content: Auto theme
+                        },
+                        {
+                          Type: ComboBoxItem,
+                          Content: Light theme
+                        },
+                        {
+                          Type: ComboBoxItem,
+                          Content: Dark theme
+                        }
+                      ],
+                      SingleSelect: true,
+                      SelectedIndexes: [
+                        0
+                      ],
+                      SelectedItem: {
+                        Type: ComboBoxItem,
+                        Content: Auto theme
+                      },
+                      SelectedItems: [
+                        {
+                          Type: ComboBoxItem,
+                          Content: Auto theme
+                        }
+                      ],
+                      Count: 1
+                    },
+                    SelectionMode: Single,
+                    Name: AppearanceSelect
+                  },
+                  {
+                    Type: IconButton,
+                    Content: {
+                      Type: AppIcon,
+                      Data: {
+                        Type: StreamGeometry
+                      },
+                      Foreground: {
+                        Type: SolidColorBrush,
+                        Color: {
+                          A: 255,
+                          R: 104,
+                          G: 113,
+                          B: 128
+                        }
+                      },
+                      Width: 14.0,
+                      Height: 14.0
+                    },
+                    CornerRadius: 0,0,0,0,
+                    Width: 36.0,
+                    Height: 31.0,
+                    Name: SettingsButton
+                  },
                   {
                     Type: IconButton,
                     Content: {

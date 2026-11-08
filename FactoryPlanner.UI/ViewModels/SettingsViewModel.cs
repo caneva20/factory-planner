@@ -1,0 +1,113 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Services;
+using System;
+using System.Collections.Generic;
+
+namespace FactoryPlanner.UI.ViewModels;
+
+public sealed record SettingsOption(object Value, string Label);
+
+public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
+    private readonly SettingsService _settings;
+
+    public SettingsViewModel(WorkspaceApplication workspaceApplication, SettingsService settings) {
+        _settings = settings;
+        Repositories = new RepositorySettingsViewModel(workspaceApplication, settings);
+        _settings.PreferencesChanged += OnPreferencesChanged;
+    }
+
+    public RepositorySettingsViewModel Repositories { get; }
+
+    public IReadOnlyList<SettingsOption> AppearanceOptions { get; } = [
+        new(AppearanceMode.Auto, "Auto"),
+        new(AppearanceMode.Light, "Light"),
+        new(AppearanceMode.Dark, "Dark")
+    ];
+
+    public IReadOnlyList<SettingsOption> ConnectionStyleOptions { get; } = [
+        new(ConnectionStyle.Orthogonal, "Orthogonal"),
+        new(ConnectionStyle.AutoRoutedOrthogonal, "Auto-routed orthogonal"),
+        new(ConnectionStyle.Curved, "Curved")
+    ];
+
+    public string SettingsDirectory => _settings.SettingsDirectory;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsGeneralPage), nameof(IsCanvasPage), nameof(IsDefinitionsPage), nameof(IsAdvancedPage))]
+    public partial int SelectedPage { get; set; }
+
+    public bool IsGeneralPage => SelectedPage == 0;
+    public bool IsCanvasPage => SelectedPage == 1;
+    public bool IsDefinitionsPage => SelectedPage == 2;
+    public bool IsAdvancedPage => SelectedPage == 3;
+
+    public AppearanceMode Appearance
+    {
+        get => _settings.Appearance;
+        set => _settings.Appearance = value;
+    }
+
+    public bool AutosaveEnabled
+    {
+        get => _settings.AutosaveEnabled;
+        set => _settings.AutosaveEnabled = value;
+    }
+
+    public decimal? AutosaveIntervalMinutes
+    {
+        get => _settings.AutosaveIntervalMinutes;
+        set
+        {
+            if (value is { } minutes) {
+                _settings.AutosaveIntervalMinutes = (int)minutes;
+            }
+        }
+    }
+
+    public bool ShowGrid
+    {
+        get => _settings.ShowGrid;
+        set => _settings.ShowGrid = value;
+    }
+
+    public bool SnapToGrid
+    {
+        get => _settings.SnapToGrid;
+        set => _settings.SnapToGrid = value;
+    }
+
+    public double GridStrengthPercent
+    {
+        get => Math.Round(_settings.GridStrength * 100);
+        set => _settings.GridStrength = value / 100;
+    }
+
+    public bool ShowMajorGridLines
+    {
+        get => _settings.ShowMajorGridLines;
+        set => _settings.ShowMajorGridLines = value;
+    }
+
+    public ConnectionStyle ConnectionStyle
+    {
+        get => _settings.ConnectionStyle;
+        set => _settings.ConnectionStyle = value;
+    }
+
+    public bool ShowPosition
+    {
+        get => _settings.ShowPosition;
+        set => _settings.ShowPosition = value;
+    }
+
+    public bool ShowCells
+    {
+        get => _settings.ShowCells;
+        set => _settings.ShowCells = value;
+    }
+
+    public void Dispose() => _settings.PreferencesChanged -= OnPreferencesChanged;
+
+    private void OnPreferencesChanged() => OnPropertyChanged(string.Empty);
+}

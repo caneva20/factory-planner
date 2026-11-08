@@ -17,6 +17,9 @@ public sealed class SettingsService {
 
     private SettingsData _settings;
 
+    /// <summary>Raised after an appearance, autosave, grid, connection or status-readout preference changes.</summary>
+    public event Action? PreferencesChanged;
+
     public AppearanceMode Appearance
     {
         get => _settings.Appearance;
@@ -30,8 +33,7 @@ public sealed class SettingsService {
                 return;
             }
 
-            _settings = _settings with { Appearance = value };
-            Save();
+            UpdatePreference(_settings with { Appearance = value });
         }
     }
 
@@ -48,8 +50,7 @@ public sealed class SettingsService {
                 return;
             }
 
-            _settings = _settings with { ConnectionStyle = value };
-            Save();
+            UpdatePreference(_settings with { ConnectionStyle = value });
         }
     }
 
@@ -63,8 +64,7 @@ public sealed class SettingsService {
             }
 
             if (_settings.GridStrength == value) return;
-            _settings = _settings with { GridStrength = value };
-            Save();
+            UpdatePreference(_settings with { GridStrength = value });
         }
     }
 
@@ -74,8 +74,47 @@ public sealed class SettingsService {
         set
         {
             if (_settings.ShowMajorGridLines == value) return;
-            _settings = _settings with { ShowMajorGridLines = value };
-            Save();
+            UpdatePreference(_settings with { ShowMajorGridLines = value });
+        }
+    }
+
+    public bool ShowGrid
+    {
+        get => _settings.ShowGrid;
+        set
+        {
+            if (_settings.ShowGrid == value) return;
+            UpdatePreference(_settings with { ShowGrid = value });
+        }
+    }
+
+    public bool SnapToGrid
+    {
+        get => _settings.SnapToGrid;
+        set
+        {
+            if (_settings.SnapToGrid == value) return;
+            UpdatePreference(_settings with { SnapToGrid = value });
+        }
+    }
+
+    public bool ShowPosition
+    {
+        get => _settings.ShowPosition;
+        set
+        {
+            if (_settings.ShowPosition == value) return;
+            UpdatePreference(_settings with { ShowPosition = value });
+        }
+    }
+
+    public bool ShowCells
+    {
+        get => _settings.ShowCells;
+        set
+        {
+            if (_settings.ShowCells == value) return;
+            UpdatePreference(_settings with { ShowCells = value });
         }
     }
 
@@ -88,8 +127,7 @@ public sealed class SettingsService {
                 return;
             }
 
-            _settings = _settings with { AutosaveEnabled = value };
-            Save();
+            UpdatePreference(_settings with { AutosaveEnabled = value });
         }
     }
 
@@ -104,8 +142,7 @@ public sealed class SettingsService {
                 return;
             }
 
-            _settings = _settings with { AutosaveIntervalMinutes = value };
-            Save();
+            UpdatePreference(_settings with { AutosaveIntervalMinutes = value });
         }
     }
 
@@ -223,6 +260,12 @@ public sealed class SettingsService {
                ?? SettingsData.DefaultRepositories;
     }
 
+    private void UpdatePreference(SettingsData updated) {
+        _settings = updated;
+        Save();
+        PreferencesChanged?.Invoke();
+    }
+
     private void Save() {
         try {
             Directory.CreateDirectory(SettingsDirectory);
@@ -237,6 +280,10 @@ public sealed class SettingsService {
         public ConnectionStyle ConnectionStyle { get; init; } = ConnectionStyle.Orthogonal;
         public double GridStrength { get; init; } = EditorConstants.DefaultGridStrength;
         public bool ShowMajorGridLines { get; init; } = true;
+        public bool ShowGrid { get; init; } = true;
+        public bool SnapToGrid { get; init; } = true;
+        public bool ShowPosition { get; init; } = true;
+        public bool ShowCells { get; init; } = true;
         public bool AutosaveEnabled { get; init; } = true;
         public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];

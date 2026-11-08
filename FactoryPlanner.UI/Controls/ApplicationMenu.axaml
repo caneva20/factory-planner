@@ -43,83 +43,11 @@
                       IsEnabled="False"
                       Click="OnImportFromFactoryClick" />
             <Separator />
+            <MenuItem Header="_Settings"
+                      InputGesture="Ctrl+OemComma"
+                      Click="OnSettingsClick" />
+            <Separator />
             <MenuItem Header="E_xit" Click="OnExitClick" />
-        </MenuItem>
-        <MenuItem Header="_View" Padding="12,0" CornerRadius="0">
-            <MenuItem Header="_Canvas">
-                <MenuItem x:Name="ShowGridMenuItem"
-                          Header="Show _Grid"
-                          ToggleType="CheckBox"
-                          IsChecked="True"
-                          Click="OnShowGridClick" />
-                <MenuItem Header="Grid _Settings..." Click="OnGridSettingsClick" />
-                <MenuItem x:Name="SnapToGridMenuItem"
-                          Header="_Snap to Grid"
-                          ToggleType="CheckBox"
-                          IsChecked="True"
-                           Click="OnSnapToGridClick" />
-            </MenuItem>
-            <MenuItem Header="_Connection Style">
-                <MenuItem x:Name="OrthogonalConnectionMenuItem"
-                          Header="_Orthogonal"
-                          ToggleType="Radio"
-                          GroupName="ConnectionStyle"
-                          Click="OnOrthogonalConnectionClick" />
-                <MenuItem x:Name="AutoRoutedConnectionMenuItem"
-                          Header="_Auto-routed orthogonal"
-                          ToggleType="Radio"
-                          GroupName="ConnectionStyle"
-                          Click="OnAutoRoutedConnectionClick" />
-                <MenuItem x:Name="CurvedConnectionMenuItem"
-                          Header="_Curved"
-                          ToggleType="Radio"
-                          GroupName="ConnectionStyle"
-                          Click="OnCurvedConnectionClick" />
-            </MenuItem>
-            <MenuItem Header="_Status">
-                <MenuItem x:Name="ShowPositionMenuItem"
-                          Header="Show _Position"
-                          ToggleType="CheckBox"
-                          IsChecked="True"
-                          Click="OnShowPositionClick" />
-                <MenuItem x:Name="ShowCellsMenuItem"
-                          Header="Show _Cells"
-                          ToggleType="CheckBox"
-                          IsChecked="True"
-                          Click="OnShowCellsClick" />
-            </MenuItem>
-        </MenuItem>
-        <MenuItem Header="_Options" Padding="12,0" CornerRadius="0">
-            <MenuItem x:Name="AutosaveEnabledMenuItem"
-                      Header="_Autosave"
-                      ToggleType="CheckBox"
-                      Click="OnAutosaveEnabledClick" />
-            <MenuItem Header="Autosave _Interval..."
-                      Click="OnAutosaveIntervalClick" />
-            <MenuItem Header="Definition _Repositories..."
-                      Click="OnRepositoriesClick" />
-            <Separator />
-            <MenuItem Header="_Appearance">
-                <MenuItem x:Name="AutoAppearanceMenuItem"
-                          Header="_Auto"
-                          ToggleType="Radio"
-                          GroupName="Appearance"
-                          Click="OnAutoAppearanceClick" />
-                <MenuItem x:Name="LightAppearanceMenuItem"
-                          Header="_Light"
-                          ToggleType="Radio"
-                          GroupName="Appearance"
-                          Click="OnLightAppearanceClick" />
-                <MenuItem x:Name="DarkAppearanceMenuItem"
-                          Header="_Dark"
-                          ToggleType="Radio"
-                          GroupName="Appearance"
-                          Click="OnDarkAppearanceClick" />
-            </MenuItem>
-            <Separator />
-            <MenuItem x:Name="OpenSettingsFolderMenuItem"
-                      Header="Open Settings _Folder"
-                      Click="OnOpenSettingsFolderClick" />
         </MenuItem>
         <MenuItem Header="_Help" Padding="12,0" CornerRadius="0">
             <MenuItem Header="_Help" Click="OnHelpClick" />

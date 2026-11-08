@@ -31,6 +31,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     private readonly NodeGroupService _nodeGroupService;
     private readonly PlanSession _planSession;
     private readonly RecipeCatalog _recipes;
+    private readonly SettingsService _settingsService;
 
     private readonly Dictionary<NodeConnection, ConnectionPathView> _paths = [];
     private readonly Dictionary<IPort, Point> _portPositions = [];
@@ -51,11 +52,11 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     public event Action? ContentChanged;
     public event Action<double, double, double>? ViewportChanged;
-    public event Action? GridToggleRequested;
 
     public PlanEditor(PlanSession planSession, RecipeCatalog recipes, SettingsService settingsService) {
         _planSession = planSession;
         _recipes = recipes;
+        _settingsService = settingsService;
         _nodeService = new NodeService { Nodes = planSession.Plan.Nodes };
         _nodeConnectionService = new NodeConnectionService(_nodeService) {
             Connections = planSession.Plan.Connections
@@ -70,7 +71,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         ZoomStrip.ResetZoomRequested += NodeViewport.ResetZoom;
         ZoomStrip.ZoomInRequested += NodeViewport.ZoomIn;
         ZoomStrip.FitRequested += FitToContent;
-        ZoomStrip.GridToggleRequested += () => GridToggleRequested?.Invoke();
+        ZoomStrip.GridToggleRequested += () => _settingsService.ShowGrid = !_settingsService.ShowGrid;
         NodeViewport.ZoomChanged += ZoomStrip.UpdateZoom;
         NodeViewport.ZoomChanged += _ => {
             ClearConnectionHover();
@@ -91,7 +92,8 @@ public partial class PlanEditor : UserControl, IDisposable {
         ZoomStrip.UpdateZoom(NodeViewport.Zoom);
 
         _connectionStyle = settingsService.ConnectionStyle;
-        SetGridAppearance(settingsService.GridStrength, settingsService.ShowMajorGridLines);
+        ApplySettings();
+        _settingsService.PreferencesChanged += ApplySettings;
         _selectionService.SelectionChanged += UpdateSelection;
         RegisterContextMenuActions(editorContextMenuService);
         EditorContextMenu.Use(editorContextMenuService);
@@ -135,6 +137,18 @@ public partial class PlanEditor : UserControl, IDisposable {
         _nodeConnectionService.OnConnectionRemoved += OnConnectionRemoved;
     }
 
+    private void ApplySettings() {
+        SetGridAppearance(_settingsService.GridStrength, _settingsService.ShowMajorGridLines);
+        SetGridVisible(_settingsService.ShowGrid);
+        SetSnapToGrid(_settingsService.SnapToGrid);
+        ShowPosition(_settingsService.ShowPosition);
+        ShowCells(_settingsService.ShowCells);
+
+        if (_connectionStyle != _settingsService.ConnectionStyle) {
+            SetConnectionStyle(_settingsService.ConnectionStyle);
+        }
+    }
+
     public void SetGridAppearance(double strength, bool showMajorLines) {
         NodeViewport.GridStrength = strength;
         NodeViewport.ShowMajorGridLines = showMajorLines;
@@ -174,6 +188,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     public void Dispose() {
         _disposed = true;
+        _settingsService.PreferencesChanged -= ApplySettings;
         CompleteRecipePicker(null);
         _selectionService.SelectionChanged -= UpdateSelection;
         _nodeGroupService.GroupAdded -= AddGroup;

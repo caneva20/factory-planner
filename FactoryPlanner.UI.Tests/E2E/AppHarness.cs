@@ -30,7 +30,8 @@ public sealed class AppHarness : IDisposable {
 
         Settings = new SettingsService(SettingsDirectory);
         Application = new WorkspaceApplication(TestDefinitions.Source);
-        Window = new MainWindow(Application, new AppearanceService(Settings), Settings) {
+        _ = new AppearanceService(Settings);
+        Window = new MainWindow(Application, Settings) {
             Width = width,
             Height = height
         };

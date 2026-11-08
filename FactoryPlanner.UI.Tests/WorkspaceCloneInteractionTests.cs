@@ -123,7 +123,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
         var settings = new SettingsService(CreatePath($"settings-{sourceDirectoryName}")) {
             AutosaveEnabled = false
         };
-        var window = new MainWindow(application, new AppearanceService(settings), settings);
+        var window = new MainWindow(application, settings);
 
         return (window, application, settings, source);
     }

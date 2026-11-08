@@ -1,0 +1,896 @@
+﻿{
+  Type: SettingsWindow,
+  SizeToContent: Manual,
+  WindowDecorations: BorderOnly,
+  ShowInTaskbar: false,
+  WindowState: Normal,
+  Title: Settings,
+  WindowStartupLocation: CenterOwner,
+  CanResize: false,
+  ActualThemeVariant: Dark,
+  RequestedThemeVariant: Dark,
+  Content: {
+    Type: Border,
+    Background: {
+      Type: SolidColorBrush,
+      Color: {
+        A: 255,
+        R: 48,
+        G: 56,
+        B: 62
+      }
+    },
+    BorderBrush: {
+      Type: SolidColorBrush,
+      Color: {
+        A: 255,
+        R: 79,
+        G: 89,
+        B: 97
+      }
+    },
+    BorderThickness: 3,
+    Child: {
+      Type: Grid,
+      Children: [
+        {
+          Type: Border,
+          Background: {
+            Type: SolidColorBrush,
+            Color: {
+              A: 255,
+              R: 57,
+              G: 67,
+              B: 75
+            }
+          },
+          BorderBrush: #ff11181d,
+          BorderThickness: 0,0,0,1,
+          Child: {
+            Type: Grid,
+            Margin: 11,0,4,0,
+            Children: [
+              {
+                Type: AppIcon,
+                Data: {
+                  Type: StreamGeometry
+                },
+                Foreground: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 186,
+                    G: 197,
+                    B: 205
+                  }
+                },
+                Width: 14.0,
+                Height: 14.0
+              },
+              {
+                Type: TextBlock,
+                FontSize: 13.0,
+                FontWeight: DemiBold,
+                Text: Settings,
+                Margin: 9,0,0,0,
+                VerticalAlignment: Center
+              },
+              {
+                Type: IconButton,
+                Content: {
+                  Type: AppIcon,
+                  Data: {
+                    Type: StreamGeometry
+                  },
+                  Foreground: {
+                    Type: SolidColorBrush,
+                    Color: {
+                      A: 255,
+                      R: 186,
+                      G: 197,
+                      B: 205
+                    }
+                  },
+                  Width: 9.0,
+                  Height: 9.0
+                },
+                CornerRadius: 3,3,3,3,
+                Width: 28.0,
+                Height: 28.0
+              }
+            ]
+          }
+        },
+        {
+          Type: Border,
+          Background: {
+            Type: SolidColorBrush,
+            Color: {
+              A: 255,
+              R: 32,
+              G: 40,
+              B: 46
+            }
+          },
+          BorderBrush: {
+            Type: SolidColorBrush,
+            Color: {
+              A: 255,
+              R: 19,
+              G: 27,
+              B: 32
+            }
+          },
+          BorderThickness: 1,
+          Child: {
+            Type: Grid,
+            Children: [
+              {
+                Type: Border,
+                BorderBrush: #ff121a20,
+                BorderThickness: 0,0,1,0,
+                Child: {
+                  Type: ListBox,
+                  SelectedIndex: 3,
+                  SelectedItem: {
+                    Type: ListBoxItem,
+                    Content: Advanced
+                  },
+                  SelectedItems: [
+                    {
+                      Type: ListBoxItem,
+                      Content: Advanced
+                    }
+                  ],
+                  Selection: {
+                    WritableSelectedItems: [
+                      {
+                        Type: ListBoxItem,
+                        Content: Advanced
+                      }
+                    ],
+                    Source: [
+                      {
+                        Type: ListBoxItem,
+                        Content: General
+                      },
+                      {
+                        Type: ListBoxItem,
+                        Content: Canvas
+                      },
+                      {
+                        Type: ListBoxItem,
+                        Content: Definitions
+                      },
+                      {
+                        Type: ListBoxItem,
+                        Content: Advanced
+                      }
+                    ],
+                    SingleSelect: true,
+                    SelectedIndex: 3,
+                    SelectedIndexes: [
+                      3
+                    ],
+                    SelectedItem: {
+                      Type: ListBoxItem,
+                      Content: Advanced
+                    },
+                    SelectedItems: [
+                      {
+                        Type: ListBoxItem,
+                        Content: Advanced
+                      }
+                    ],
+                    AnchorIndex: 3,
+                    Count: 1
+                  },
+                  SelectionMode: Single
+                }
+              },
+              {
+                Type: ScrollViewer,
+                HorizontalScrollBarVisibility: Disabled,
+                Content: {
+                  Type: Panel,
+                  Margin: 28,24,28,28,
+                  Children: [
+                    {
+                      Type: StackPanel,
+                      IsVisible: false,
+                      Children: [
+                        {
+                          Type: TextBlock,
+                          Text: General
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Appearance,
+                          Margin: 0,0,0,6
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Theme
+                              },
+                              {
+                                Type: ListBox,
+                                SelectedIndex: 0,
+                                SelectedItem: {
+                                  Value: Auto,
+                                  Label: Auto
+                                },
+                                SelectedValueBinding: {
+                                  FallbackValue: {},
+                                  Path: {},
+                                  Source: {},
+                                  TargetNullValue: {}
+                                },
+                                SelectedItems: [
+                                  {
+                                    Value: Auto,
+                                    Label: Auto
+                                  }
+                                ],
+                                Selection: {
+                                  WritableSelectedItems: [
+                                    {
+                                      Value: Auto,
+                                      Label: Auto
+                                    }
+                                  ],
+                                  Source: [
+                                    {
+                                      Value: Auto,
+                                      Label: Auto
+                                    },
+                                    {
+                                      Value: Light,
+                                      Label: Light
+                                    },
+                                    {
+                                      Value: Dark,
+                                      Label: Dark
+                                    }
+                                  ],
+                                  SingleSelect: true,
+                                  SelectedIndexes: [
+                                    0
+                                  ],
+                                  SelectedItem: {
+                                    Value: Auto,
+                                    Label: Auto
+                                  },
+                                  SelectedItems: [
+                                    {
+                                      Value: Auto,
+                                      Label: Auto
+                                    }
+                                  ],
+                                  Count: 1
+                                },
+                                SelectionMode: Single,
+                                ItemsPanel: {
+                                  Content: {}
+                                },
+                                ItemsSource: [
+                                  {
+                                    Value: Auto,
+                                    Label: Auto
+                                  },
+                                  {
+                                    Value: Light,
+                                    Label: Light
+                                  },
+                                  {
+                                    Value: Dark,
+                                    Label: Dark
+                                  }
+                                ],
+                                ItemTemplate: {
+                                  DataType: SettingsOption,
+                                  Content: {}
+                                }
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Saving
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Autosave
+                              },
+                              {
+                                Type: ToggleSwitch,
+                                OffContent: ,
+                                OnContent: ,
+                                IsChecked: true,
+                                Name: AutosaveToggle
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            ColumnSpacing: 8.0,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Save interval
+                              },
+                              {
+                                Type: NumericUpDown,
+                                ShowButtonSpinner: false,
+                                FormatString: 0,
+                                Increment: 1.0,
+                                Maximum: 1440.0,
+                                Minimum: 1.0,
+                                Value: 2.0,
+                                FontSize: 12.0,
+                                Padding: 9,5,9,5,
+                                IsEnabled: true,
+                                Width: 66.0,
+                                Name: IntervalInput
+                              },
+                              {
+                                Type: TextBlock,
+                                Text: min
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      Type: StackPanel,
+                      IsVisible: false,
+                      Children: [
+                        {
+                          Type: TextBlock,
+                          Text: Canvas
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Grid,
+                          Margin: 0,0,0,6
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Show grid
+                              },
+                              {
+                                Type: ToggleSwitch,
+                                OffContent: ,
+                                OnContent: ,
+                                IsChecked: true,
+                                Name: ShowGridToggle
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Snap to grid
+                              },
+                              {
+                                Type: ToggleSwitch,
+                                OffContent: ,
+                                OnContent: ,
+                                IsChecked: true,
+                                Name: SnapToggle
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            ColumnSpacing: 10.0,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Grid strength
+                              },
+                              {
+                                Type: Slider,
+                                IsSnapToTickEnabled: true,
+                                TickFrequency: 5.0,
+                                Minimum: 0.0,
+                                Maximum: 100.0,
+                                Value: 50.0,
+                                Width: 118.0,
+                                VerticalAlignment: Center
+                              },
+                              {
+                                Type: TextBlock,
+                                Text: 50%,
+                                HorizontalAlignment: Right
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Emphasize every fifth line
+                              },
+                              {
+                                Type: ToggleSwitch,
+                                OffContent: ,
+                                OnContent: ,
+                                IsChecked: true
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Connections
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Connection style
+                              },
+                              {
+                                Type: ComboBox,
+                                SelectedIndex: 0,
+                                SelectedItem: {
+                                  Value: Orthogonal,
+                                  Label: Orthogonal
+                                },
+                                SelectedValueBinding: {
+                                  FallbackValue: {},
+                                  Path: {},
+                                  Source: {},
+                                  TargetNullValue: {}
+                                },
+                                SelectedItems: [
+                                  {
+                                    Value: Orthogonal,
+                                    Label: Orthogonal
+                                  }
+                                ],
+                                Selection: {
+                                  WritableSelectedItems: [
+                                    {
+                                      Value: Orthogonal,
+                                      Label: Orthogonal
+                                    }
+                                  ],
+                                  Source: [
+                                    {
+                                      Value: Orthogonal,
+                                      Label: Orthogonal
+                                    },
+                                    {
+                                      Value: AutoRoutedOrthogonal,
+                                      Label: Auto-routed orthogonal
+                                    },
+                                    {
+                                      Value: Curved,
+                                      Label: Curved
+                                    }
+                                  ],
+                                  SingleSelect: true,
+                                  SelectedIndexes: [
+                                    0
+                                  ],
+                                  SelectedItem: {
+                                    Value: Orthogonal,
+                                    Label: Orthogonal
+                                  },
+                                  SelectedItems: [
+                                    {
+                                      Value: Orthogonal,
+                                      Label: Orthogonal
+                                    }
+                                  ],
+                                  Count: 1
+                                },
+                                SelectionMode: Single,
+                                ItemsSource: [
+                                  {
+                                    Value: Orthogonal,
+                                    Label: Orthogonal
+                                  },
+                                  {
+                                    Value: AutoRoutedOrthogonal,
+                                    Label: Auto-routed orthogonal
+                                  },
+                                  {
+                                    Value: Curved,
+                                    Label: Curved
+                                  }
+                                ],
+                                ItemTemplate: {
+                                  DataType: SettingsOption,
+                                  Content: {}
+                                },
+                                FontSize: 12.0,
+                                Width: 200.0
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Readouts
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Show position
+                              },
+                              {
+                                Type: ToggleSwitch,
+                                OffContent: ,
+                                OnContent: ,
+                                IsChecked: true
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Show cells
+                              },
+                              {
+                                Type: ToggleSwitch,
+                                OffContent: ,
+                                OnContent: ,
+                                IsChecked: true
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      Type: StackPanel,
+                      IsVisible: false,
+                      Children: [
+                        {
+                          Type: StackPanel,
+                          DataContext: {
+                            Repositories: [
+                              {
+                                Location: file:///test/index.json,
+                                Title: test-repository,
+                                Summary: Offers 3 game variants,
+                                Error: ,
+                                HasError: false,
+                                IsReachable: true,
+                                RemoveCommand: {}
+                              }
+                            ],
+                            Warnings: ,
+                            NewLocation: ,
+                            LocationError: ,
+                            IsLoading: false,
+                            HasWarnings: false,
+                            HasNoRepositories: false,
+                            RefreshCommand: {
+                              CanBeCanceled: false,
+                              IsCancellationRequested: false,
+                              IsRunning: false
+                            },
+                            AddCommand: {
+                              CanBeCanceled: false,
+                              IsCancellationRequested: false,
+                              IsRunning: false
+                            },
+                            ResetCommand: {
+                              CanBeCanceled: false,
+                              IsCancellationRequested: false,
+                              IsRunning: false
+                            }
+                          },
+                          Children: [
+                            {
+                              Type: TextBlock,
+                              Text: Definitions
+                            },
+                            {
+                              Type: Grid,
+                              Margin: 0,0,0,6,
+                              Children: [
+                                {
+                                  Type: TextBlock,
+                                  Text: Repositories,
+                                  Margin: 0,
+                                  VerticalAlignment: Center
+                                },
+                                {
+                                  Type: Button,
+                                  Command: {
+                                    CanBeCanceled: false,
+                                    IsCancellationRequested: false,
+                                    IsRunning: false
+                                  },
+                                  Content: Restore default,
+                                  Padding: 0,5,0,5,
+                                  MinHeight: 0.0
+                                }
+                              ]
+                            },
+                            {
+                              Type: ItemsControl,
+                              ItemsSource: [
+                                {
+                                  Location: file:///test/index.json,
+                                  Title: test-repository,
+                                  Summary: Offers 3 game variants,
+                                  Error: ,
+                                  HasError: false,
+                                  IsReachable: true,
+                                  RemoveCommand: {}
+                                }
+                              ],
+                              ItemTemplate: {
+                                DataType: RepositoryRowViewModel,
+                                Content: {}
+                              }
+                            },
+                            {
+                              Type: TextBlock,
+                              Padding: 0,18,0,18,
+                              FontSize: 12.0,
+                              Text: No repositories configured. Add a URL or a local path below.,
+                              TextWrapping: Wrap,
+                              IsVisible: false
+                            },
+                            {
+                              Type: TextBlock,
+                              Padding: 0,18,0,18,
+                              FontSize: 12.0,
+                              Text: Checking repositories…,
+                              IsVisible: false
+                            },
+                            {
+                              Type: TextBlock,
+                              FontSize: 11.0,
+                              Foreground: #ffffc0b6,
+                              Text: ,
+                              TextWrapping: Wrap,
+                              IsVisible: false
+                            },
+                            {
+                              Type: ActionInputField,
+                              Content: {
+                                Type: StackPanel,
+                                Spacing: 8.0,
+                                Children: [
+                                  {
+                                    Type: TextBlock,
+                                    FontSize: 12.0,
+                                    Text: Add repository
+                                  },
+                                  {
+                                    Type: Grid,
+                                    ColumnSpacing: 8.0,
+                                    Children: [
+                                      {
+                                        Type: TextBox,
+                                        Text: ,
+                                        PlaceholderText: https://example.com/index.json or /path/to/index.json
+                                      },
+                                      {
+                                        Type: Button,
+                                        Command: {
+                                          CanBeCanceled: false,
+                                          IsCancellationRequested: false,
+                                          IsRunning: false
+                                        },
+                                        Content: Add
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    Type: ValidationMessage,
+                                    Text: ,
+                                    TextWrapping: Wrap,
+                                    IsVisible: false
+                                  }
+                                ]
+                              },
+                              Margin: 0,24,0,0,
+                              Name: Root
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      Type: StackPanel,
+                      IsVisible: true,
+                      Children: [
+                        {
+                          Type: TextBlock,
+                          Text: Advanced
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Local settings,
+                          Margin: 0,0,0,6
+                        },
+                        {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Settings folder
+                              },
+                              {
+                                Type: Button,
+                                Content: Open folder
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          Type: TextBlock,
+                          FontFamily: monospace,
+                          Text: {TempPath}settings-window-visual,
+                          TextWrapping: Wrap,
+                          Margin: 0,10,0,0
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          Margin: 0,8,0,0
+        }
+      ]
+    },
+    Padding: 6
+  },
+  Background: {
+    Type: SolidColorBrush,
+    Color: {
+      A: 255,
+      R: 48,
+      G: 56,
+      B: 62
+    }
+  },
+  Foreground: {
+    Type: SolidColorBrush,
+    Color: {
+      A: 255,
+      R: 237,
+      G: 240,
+      B: 241
+    }
+  },
+  Width: 760.0,
+  Height: 520.0,
+  IsVisible: true,
+  DataContext: {
+    Repositories: {
+      Repositories: [
+        {
+          Location: file:///test/index.json,
+          Title: test-repository,
+          Summary: Offers 3 game variants,
+          Error: ,
+          HasError: false,
+          IsReachable: true,
+          RemoveCommand: {}
+        }
+      ],
+      Warnings: ,
+      NewLocation: ,
+      LocationError: ,
+      IsLoading: false,
+      HasWarnings: false,
+      HasNoRepositories: false,
+      RefreshCommand: {
+        CanBeCanceled: false,
+        IsCancellationRequested: false,
+        IsRunning: false
+      },
+      AddCommand: {
+        CanBeCanceled: false,
+        IsCancellationRequested: false,
+        IsRunning: false
+      },
+      ResetCommand: {
+        CanBeCanceled: false,
+        IsCancellationRequested: false,
+        IsRunning: false
+      }
+    },
+    AppearanceOptions: [
+      {
+        Value: Auto,
+        Label: Auto
+      },
+      {
+        Value: Light,
+        Label: Light
+      },
+      {
+        Value: Dark,
+        Label: Dark
+      }
+    ],
+    ConnectionStyleOptions: [
+      {
+        Value: Orthogonal,
+        Label: Orthogonal
+      },
+      {
+        Value: AutoRoutedOrthogonal,
+        Label: Auto-routed orthogonal
+      },
+      {
+        Value: Curved,
+        Label: Curved
+      }
+    ],
+    SettingsDirectory: {TempPath}settings-window-visual,
+    SelectedPage: 3,
+    IsGeneralPage: false,
+    IsCanvasPage: false,
+    IsDefinitionsPage: false,
+    IsAdvancedPage: true,
+    AutosaveEnabled: true,
+    AutosaveIntervalMinutes: 2.0,
+    ShowGrid: true,
+    SnapToGrid: true,
+    GridStrengthPercent: 50.0,
+    ShowMajorGridLines: true,
+    ShowPosition: true,
+    ShowCells: true
+  },
+  ActualThemeVariant: Dark,
+  RequestedThemeVariant: Dark
+}
