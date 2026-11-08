@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.Views;
 
@@ -119,6 +120,30 @@ public sealed class AppHarness : IDisposable {
         Settle();
     }
 
+    public void DoubleClick(Point windowPoint) {
+        Window.MouseMove(windowPoint);
+
+        for (var click = 0; click < 2; click++) {
+            Window.MouseDown(windowPoint, MouseButton.Left);
+            Window.MouseUp(windowPoint, MouseButton.Left);
+        }
+
+        Settle();
+    }
+
+    public void Drag(Point from, Point to, RawInputModifiers modifiers = RawInputModifiers.None) {
+        Window.MouseMove(from, modifiers);
+        Window.MouseDown(from, MouseButton.Left, modifiers);
+
+        // Intermediate moves mimic a real drag so gesture thresholds are crossed.
+        for (var step = 1; step <= 4; step++) {
+            Window.MouseMove(from + (to - from) * (step / 4d), modifiers);
+        }
+
+        Window.MouseUp(to, MouseButton.Left, modifiers);
+        Settle();
+    }
+
     public void Type(string text) {
         Window.KeyTextInput(text);
         Settle();
@@ -128,6 +153,38 @@ public sealed class AppHarness : IDisposable {
         Window.KeyPressQwerty(ToPhysicalKey(key), modifiers);
         Window.KeyReleaseQwerty(ToPhysicalKey(key), modifiers);
         Settle();
+    }
+
+    /// <summary>Creates a plan in the open workspace through the New Plan dialog.</summary>
+    public void CreatePlan(string name) {
+        Press(Key.N, RawInputModifiers.Control);
+        Type(name);
+        Click(FindByText<AppButton>("Create", Dialog));
+    }
+
+    private void SelectFirstChoices() {
+        // Choosing a game or version repopulates the dependent lists, so repeat until stable.
+        for (var pass = 0; pass < 3; pass++) {
+            foreach (var choice in Window.GetVisualDescendants().OfType<ComboBox>()) {
+                if (choice.IsEffectivelyEnabled && choice.SelectedItem == null) {
+                    choice.SelectedIndex = 0;
+                    Settle();
+                }
+            }
+        }
+    }
+
+    /// <summary>Creates a factory through the Home screen and opens its workspace.</summary>
+    public void CreateFactory(string name) {
+        PickedFolder = Path.Combine(FactoriesDirectory, name.ToLowerInvariant());
+        Click(FindByText<AppButton>("New factory…"));
+
+        Click(FindTextBox("My New Factory"));
+        Type(name);
+
+        SelectFirstChoices();
+
+        Click(FindByText<AppButton>("Create Factory"));
     }
 
     public static void Settle() => Dispatcher.UIThread.RunJobs();
