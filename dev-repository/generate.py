@@ -30,6 +30,18 @@ def box(body: str, tower: str) -> str:
     return svg(f'<rect x="8" y="22" width="48" height="30" rx="3" fill="{body}"/><rect x="26" y="8" width="12" height="16" fill="{tower}"/>')
 
 
+def badge(color: str) -> str:
+    return svg(f'<rect x="6" y="6" width="52" height="52" rx="12" fill="{color}"/><path d="M16 32 H42 M32 20 L44 32 L32 44" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def with_badges(content: dict, colors: dict) -> tuple:
+    """Gives each listed recipe a badge icon and returns the content plus the badge files."""
+    recipes = [{**r, "icon": f"icons/recipe-{r['id']}.svg"} if r["id"] in colors else r for r in content["recipes"]]
+    files = {f"recipe-{id}.svg": badge(color) for id, color in colors.items()}
+
+    return {**content, "recipes": recipes}, files
+
+
 def png(path: Path, size: int, color: tuple, shape: str) -> None:
     rows = bytearray()
     center, radius = (size - 1) / 2, size * 0.42
@@ -118,6 +130,12 @@ DEMO_VANILLA = {
     ],
 }
 
+DEMO_VANILLA, DEMO_BADGES = with_badges(DEMO_VANILLA, {
+    "iron-ingot": "#6b7f95", "copper-ingot": "#a8552a", "iron-plate": "#4f8fd9", "copper-wire": "#e0955f",
+    "concrete": "#8a8a8a", "circuit": "#2fa88a",
+})
+DEMO_SVG.update(DEMO_BADGES)
+
 DEMO_SIMPLE = {
     "items": [
         {"id": "iron-ore", "name": "Iron Ore", "icon": "icons/iron-ore.svg"},
@@ -136,14 +154,15 @@ TINY = {
     "recipes": [recipe("plank", "Plank", ["saw"], 1, [("wood", 1)], [("plank", 2)])],
 }
 
-TINY_SVG = {"wood.svg": blob("#7a5230", "#a5784a")}
+TINY, TINY_BADGES = with_badges(TINY, {"plank": "#c29a62"})
+TINY_SVG = {"wood.svg": blob("#7a5230", "#a5784a"), **TINY_BADGES}
 TINY_PNG = {"plank.png": ((0xc2, 0x9a, 0x62), "square")}
 
 # (game id, game name, version id, version name, [(variant id, variant name, content, revision)], svg icons, png icons)
 GAMES = [
     ("demo-game", "Demo game", "1-0", "1.0",
-     [("vanilla", "Vanilla", DEMO_VANILLA, 2), ("simple", "Simple", DEMO_SIMPLE, 1)], DEMO_SVG, DEMO_PNG),
-    ("tiny-game", "Tiny game", "1-0", "1.0", [("base", "Base", TINY, 1)], TINY_SVG, TINY_PNG),
+     [("vanilla", "Vanilla", DEMO_VANILLA, 3), ("simple", "Simple", DEMO_SIMPLE, 1)], DEMO_SVG, DEMO_PNG),
+    ("tiny-game", "Tiny game", "1-0", "1.0", [("base", "Base", TINY, 2)], TINY_SVG, TINY_PNG),
 ]
 
 
