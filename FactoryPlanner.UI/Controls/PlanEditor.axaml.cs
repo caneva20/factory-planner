@@ -533,9 +533,13 @@ public partial class PlanEditor : UserControl, IDisposable {
                 continue;
             }
 
-            node.Orientation = node.Orientation == NodeOrientation.Horizontal
-                ? NodeOrientation.Vertical
-                : NodeOrientation.Horizontal;
+            node.Orientation = node.Orientation switch {
+                NodeOrientation.Horizontal => NodeOrientation.Vertical,
+                NodeOrientation.Vertical => NodeOrientation.Left,
+                NodeOrientation.Left => NodeOrientation.Up,
+                NodeOrientation.Up => NodeOrientation.Horizontal,
+                _ => throw new ArgumentOutOfRangeException(nameof(node.Orientation))
+            };
             RefreshNodeView(node);
 
             if (_nodeGroupService.GetGroup(node) is { } group) {

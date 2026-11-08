@@ -5,7 +5,6 @@
                        Width="360"
                        Title="Grid Settings">
     <controls:DialogBody Spacing="12">
-        <controls:AppText Text="Applies to the editor and node design preview." TextWrapping="Wrap" />
         <Label Content="Grid strength (%)" Target="{Binding #StrengthInput}" Padding="0" />
         <NumericUpDown x:Name="StrengthInput"
                        Classes="field-control"

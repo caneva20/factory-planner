@@ -53,7 +53,7 @@ public sealed class CanvasEditingTests {
     public void ClickingTheNodeIconChangesItsRecipeAndDropsStaleConnections() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(250, 250));
-        AddNodeAt(app, new Point(550, 250), "Press");
+        AddNodeAt(app, new Point(750, 250), "Press");
         var views = NodeViews(app);
         var ports = views.SelectMany(view => view.GetVisualDescendants().OfType<NodePortView>()).ToList();
         var output = ports.First(port => !port.IsInput && port.GetVisualAncestors().Contains(views[0]));
@@ -120,22 +120,21 @@ public sealed class CanvasEditingTests {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(300, 300));
         var node = Plan(app).Nodes[0];
-        var initial = node.Orientation;
-
         app.Click(NodeViews(app)[0].FindControl<Control>("HeaderBar")!);
-        app.Press(Key.R);
-
-        Assert.NotEqual(initial, node.Orientation);
+        foreach (var expected in new[] { NodeOrientation.Vertical, NodeOrientation.Left, NodeOrientation.Up, NodeOrientation.Horizontal }) {
+            app.Press(Key.R);
+            Assert.Equal(expected, node.Orientation);
+        }
     }
 
     [AvaloniaFact]
     public void DragSelectingNodesAndPressingCtrlGGroupsThem() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(300, 300));
-        AddNodeAt(app, new Point(500, 300));
+        AddNodeAt(app, new Point(800, 300));
 
         var origin = CanvasPoint(app, new Point(200, 200));
-        app.Drag(origin, CanvasPoint(app, new Point(700, 450)));
+        app.Drag(origin, CanvasPoint(app, new Point(1250, 550)));
         app.Press(Key.G, RawInputModifiers.Control);
 
         var group = Assert.Single(Plan(app).Groups);
@@ -146,7 +145,7 @@ public sealed class CanvasEditingTests {
     public void SavedNodesSurviveClosingAndReopeningTheFactory() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(300, 300));
-        AddNodeAt(app, new Point(500, 300));
+        AddNodeAt(app, new Point(800, 300));
         var positions = Plan(app).Nodes.Select(node => node.Position).ToList();
 
         app.Press(Key.S, RawInputModifiers.Control);
@@ -158,12 +157,21 @@ public sealed class CanvasEditingTests {
         Assert.Equal(2, NodeViews(app).Count);
     }
 
-    [AvaloniaFact]
-    public void DraggingFromAnOutputPortToAnInputPortConnectsTheNodes() {
+    [AvaloniaTheory]
+    [InlineData(NodeOrientation.Horizontal)]
+    [InlineData(NodeOrientation.Vertical)]
+    [InlineData(NodeOrientation.Left)]
+    [InlineData(NodeOrientation.Up)]
+    public void DraggingFromAnOutputPortToAnInputPortConnectsTheNodes(NodeOrientation orientation) {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(250, 250));
-        AddNodeAt(app, new Point(550, 250), "Press");
+        AddNodeAt(app, new Point(750, 250), "Press");
         var views = NodeViews(app);
+        foreach (var view in views) {
+            view.Node.Orientation = orientation;
+            view.Rebuild();
+        }
+        AppHarness.Settle();
         var ports = views.SelectMany(view => view.GetVisualDescendants().OfType<NodePortView>()).ToList();
         var output = ports.First(port => !port.IsInput && port.GetVisualAncestors().Contains(views[0]));
         var input = ports.First(port => port.IsInput && port.GetVisualAncestors().Contains(views[1]));
@@ -171,6 +179,18 @@ public sealed class CanvasEditingTests {
         app.Drag(CenterOf(app, output), CenterOf(app, input));
 
         Assert.Single(Plan(app).Connections);
+    }
+
+    [AvaloniaFact]
+    public void MachineCountEditsCommitWithoutOpeningTheRecipePicker() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(300, 300));
+        var count = NodeViews(app)[0].FindControl<TextBox>("CountBox")!;
+        app.Click(count);
+        count.Text = "2.5";
+        app.Click(NodeViews(app)[0].FindControl<Control>("HeaderBar")!);
+        Assert.Equal(2.5m, Plan(app).Nodes[0].MachineCount);
+        Assert.Empty(app.Window.OwnedWindows);
     }
 
     [AvaloniaFact]
@@ -201,6 +221,9 @@ public sealed class CanvasEditingTests {
 
     private static AppHarness OpenEditor() {
         var app = new AppHarness();
+        app.Window.Width = 1600;
+        app.Window.Height = 1000;
+        AppHarness.Settle();
         app.CreateFactory("Alpha");
         app.CreatePlan("Main");
 
