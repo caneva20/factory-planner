@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/caneva20/factory-planner/master/docs/schemas/game-definition.schema.json",
+  "title": "Factory Planner game definition",
+  "type": "object",
+  "required": ["schemaVersion", "revision", "game", "rateUnit", "items", "machines", "recipes"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "revision": { "type": "integer", "minimum": 1 },
+    "requiredFeatures": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "game": {
+      "type": "object",
+      "required": ["id", "version", "variant"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "version": { "$ref": "#/$defs/slug" },
+        "variant": { "$ref": "#/$defs/slug" }
+      }
+    },
+    "rateUnit": { "enum": ["second", "minute", "hour"] },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "icon": { "$ref": "#/$defs/location" }
+        }
+      }
+    },
+    "machines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "icon": { "$ref": "#/$defs/location" },
+          "speed": { "type": "number", "exclusiveMinimum": 0, "default": 1 }
+        }
+      }
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "machineIds", "duration", "inputs", "outputs"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "icon": { "$ref": "#/$defs/location" },
+          "machineIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/slug" }
+          },
+          "duration": { "type": "number", "exclusiveMinimum": 0 },
+          "inputs": { "type": "array", "items": { "$ref": "#/$defs/stack" } },
+          "outputs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/stack" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "location": { "type": "string", "minLength": 1 },
+    "stack": {
+      "type": "object",
+      "required": ["itemId", "amount"],
+      "properties": {
+        "itemId": { "$ref": "#/$defs/slug" },
+        "amount": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    }
+  }
+}

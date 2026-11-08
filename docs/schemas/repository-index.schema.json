@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/caneva20/factory-planner/master/docs/schemas/repository-index.schema.json",
+  "title": "Factory Planner repository index",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "games"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "$ref": "#/$defs/slug" },
+    "name": { "type": "string", "minLength": 1 },
+    "requiredFeatures": { "$ref": "#/$defs/features" },
+    "games": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "versions"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "icon": { "$ref": "#/$defs/location" },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "variants"],
+              "properties": {
+                "id": { "$ref": "#/$defs/slug" },
+                "name": { "type": "string", "minLength": 1 },
+                "variants": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "required": ["id", "name", "definition"],
+                    "properties": {
+                      "id": { "$ref": "#/$defs/slug" },
+                      "name": { "type": "string", "minLength": 1 },
+                      "definition": {
+                        "type": "object",
+                        "required": ["url", "revision", "sha256"],
+                        "properties": {
+                          "url": { "$ref": "#/$defs/location" },
+                          "revision": { "type": "integer", "minimum": 1 },
+                          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                          "minAppVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "location": { "type": "string", "minLength": 1 },
+    "features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+  }
+}

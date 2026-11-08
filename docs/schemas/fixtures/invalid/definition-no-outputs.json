@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": { "id": "sample", "version": "1-0", "variant": "vanilla" },
+  "rateUnit": "minute",
+  "items": [],
+  "machines": [{ "id": "smelter", "name": "Smelter" }],
+  "recipes": [
+    { "id": "r", "name": "R", "machineIds": ["smelter"], "duration": 2, "inputs": [], "outputs": [] }
+  ]
+}
