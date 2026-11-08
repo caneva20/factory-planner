@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
+using FactoryPlanner.UI.Controls;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Tests.Support;
@@ -28,10 +30,14 @@ public sealed class PlanEditorVisualTests {
     [AvaloniaFact]
     public Task Nodes_Minimum_Dark() => VerifyEditor(720, 480, ThemeVariant.Dark);
 
+    [AvaloniaFact]
+    public Task Nodes_Detail_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark, detail: true);
+
     private static async Task VerifyEditor(
         double width,
         double height,
         ThemeVariant theme,
+        bool detail = false,
         [CallerMemberName] string testName = ""
     ) {
         var application = Application.Current
@@ -58,6 +64,22 @@ public sealed class PlanEditorVisualTests {
                 Height = height,
                 Content = view
             };
+
+            window.Show();
+            window.UpdateLayout();
+            view.GetVisualDescendants().OfType<PlanEditor>().Single().FitToContent();
+            if (detail) {
+                var node = view.GetVisualDescendants().OfType<NodeView>()
+                    .Single(nodeView => nodeView.Node.Label == "Smelt iron");
+                node.Node.InputPorts[0].ValueLabel = "2032";
+                node.Node.OutputPorts[0].ValueLabel = "1016";
+                node.Rebuild();
+                node.IsSelected = true;
+                node.SetPortConnected(node.Node.OutputPorts[0], false);
+                node.SetPortPending(node.Node.OutputPorts[0], true);
+                view.GetVisualDescendants().OfType<GridCanvas>().Single().SetViewport(-450, 100, 1);
+            }
+            window.UpdateLayout();
 
             await Verify(window)
                 .UseDirectory("Snapshots")
@@ -95,13 +117,15 @@ public sealed class PlanEditorVisualTests {
 
         var miner = Create("miner", "mine-iron", new Position(50, 75));
         miner.MachineCount = 2;
-        var smelter = Create("smelter", "smelt-iron", new Position(250, 75));
+        var smelter = Create("smelter", "smelt-iron", new Position(575, 75));
         smelter.MachineCount = 1.5m;
-        var gearPress = Create("gear-press", "press-gear", new Position(250, 225));
-        var assembler = Create("assembler", "assemble-part", new Position(450, 300));
+        var gearPress = Create("gear-press", "press-gear", new Position(575, 425));
+        gearPress.Orientation = NodeOrientation.Left;
+        var assembler = Create("assembler", "assemble-part", new Position(1100, 75));
         assembler.Orientation = NodeOrientation.Vertical;
-        var storage = Create("storage", "store-part", new Position(650, 440));
-        var unknown = new Node("removed-machine", "removed-recipe", new Position(50, 250));
+        var storage = Create("storage", "store-part", new Position(1100, 525));
+        storage.Orientation = NodeOrientation.Up;
+        var unknown = new Node("removed-machine", "removed-recipe", new Position(50, 425));
 
         plan.Nodes.AddRange([miner, smelter, gearPress, assembler, storage, unknown]);
         plan.Connections.Add(new NodeConnection(miner, miner.OutputPorts[0], smelter, smelter.InputPorts[0]));

@@ -2,16 +2,13 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
 using System;
 
 namespace FactoryPlanner.UI.Views;
 
 public partial class NodePortView : UserControl {
-    internal const double SlotSize = 28d;
-    internal const double SlotInset = 5d;
-    internal const double SlotSpacing = 3d;
-
-    private const double DotRadius = 5d;
+    private PortSide _side;
 
     public static readonly StyledProperty<string> ProductNameProperty =
         AvaloniaProperty.Register<NodePortView, string>(nameof(ProductName));
@@ -19,7 +16,11 @@ public partial class NodePortView : UserControl {
     public string ProductName
     {
         get => GetValue(ProductNameProperty);
-        set => SetValue(ProductNameProperty, value);
+        set {
+            SetValue(ProductNameProperty, value);
+            ProductText.Text = value;
+            Avalonia.Automation.AutomationProperties.SetName(this, value);
+        }
     }
 
     public static readonly StyledProperty<string?> IconIdProperty =
@@ -81,6 +82,25 @@ public partial class NodePortView : UserControl {
         set => ApplySide(value);
     }
 
+    public static readonly StyledProperty<IBrush> ItemBrushProperty =
+        AvaloniaProperty.Register<NodePortView, IBrush>(nameof(ItemBrush), Brushes.Gray);
+
+    public IBrush ItemBrush {
+        get => GetValue(ItemBrushProperty);
+        set => SetValue(ItemBrushProperty, value);
+    }
+
+    public static readonly StyledProperty<bool> IsPendingProperty =
+        AvaloniaProperty.Register<NodePortView, bool>(nameof(IsPending));
+
+    public bool IsPending {
+        get => GetValue(IsPendingProperty);
+        set {
+            SetValue(IsPendingProperty, value);
+            Classes.Set("pending", value);
+        }
+    }
+
     public static readonly StyledProperty<Action> OnPressedProperty = AvaloniaProperty.Register<NodePortView, Action>(nameof(OnPressed));
 
     public Action OnPressed
@@ -103,7 +123,20 @@ public partial class NodePortView : UserControl {
         IsConnected = false;
     }
 
-    public Visual AnchorElement => Dot;
+    internal Point AnchorOffset => _side switch {
+        PortSide.Left => new Point(0, Height / 2),
+        PortSide.Right => new Point(Width, Height / 2),
+        PortSide.Top => new Point(Width / 2, 0),
+        _ => new Point(Width / 2, Height)
+    };
+
+    protected override void OnKeyDown(KeyEventArgs e) {
+        base.OnKeyDown(e);
+        if (e.Key is Key.Enter or Key.Space) {
+            OnPressed();
+            e.Handled = true;
+        }
+    }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed) {
@@ -127,38 +160,33 @@ public partial class NodePortView : UserControl {
     }
 
     private void ApplySide(PortSide side) {
-        var isHorizontal = side is PortSide.Left or PortSide.Right;
-        var extent = SlotSize + SlotInset;
-
-        Width = isHorizontal ? extent : SlotSize;
-        Height = isHorizontal ? SlotSize : extent;
-
-        Slot.HorizontalAlignment = side switch {
-            PortSide.Left => HorizontalAlignment.Right,
-            PortSide.Right => HorizontalAlignment.Left,
-            _ => HorizontalAlignment.Center
+        _side = side;
+        var vertical = side is PortSide.Top or PortSide.Bottom;
+        Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
+        Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
+        Outline.Data = new RectangleGeometry(new Rect(1, 1, Width - 2, Height - 2), 4, 4);
+        PortContent.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
+        PortContent.Spacing = 4;
+        PortCopy.Width = vertical ? Width - 12 : 63;
+        PortContent.Margin = side switch {
+            PortSide.Left => new Thickness(6, 0, 25, 0),
+            PortSide.Right => new Thickness(25, 0, 6, 0),
+            PortSide.Top => new Thickness(0, 6, 0, 25),
+            _ => new Thickness(0, 25, 0, 6)
         };
-        Slot.VerticalAlignment = side switch {
-            PortSide.Top => VerticalAlignment.Bottom,
-            PortSide.Bottom => VerticalAlignment.Top,
-            _ => VerticalAlignment.Center
-        };
-
-        Dot.HorizontalAlignment = side switch {
+        Socket.Width = vertical ? 16 : 10;
+        Socket.Height = vertical ? 10 : 16;
+        Socket.HorizontalAlignment = side switch {
             PortSide.Left => HorizontalAlignment.Left,
             PortSide.Right => HorizontalAlignment.Right,
             _ => HorizontalAlignment.Center
         };
-        Dot.VerticalAlignment = side switch {
+        Socket.VerticalAlignment = side switch {
             PortSide.Top => VerticalAlignment.Top,
             PortSide.Bottom => VerticalAlignment.Bottom,
             _ => VerticalAlignment.Center
         };
-        Dot.Margin = side switch {
-            PortSide.Left => new Thickness(-DotRadius, 0, 0, 0),
-            PortSide.Right => new Thickness(0, 0, -DotRadius, 0),
-            PortSide.Top => new Thickness(0, -DotRadius, 0, 0),
-            _ => new Thickness(0, 0, 0, -DotRadius)
-        };
+        var outward = side.Outward();
+        Socket.RenderTransform = new TranslateTransform(outward.X * 5, outward.Y * 5);
     }
 }

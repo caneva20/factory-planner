@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.VisualTree;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
+using FactoryPlanner.Models.Ports;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -140,8 +141,12 @@ public partial class NodeView : UserControl {
 
         NodeRoot.Width = size.Width;
         NodeRoot.Height = size.Height;
+        InputPanel.Width = OutputPanel.Width = size.Width;
+        InputPanel.Height = OutputPanel.Height = size.Height;
 
-        ApplyOrientation(node.Orientation);
+        var body = NodeLayout.GetBodyBounds(node);
+        PlaceBody(NodeCard, body);
+        PlaceBody(CardOutline, body);
         ApplyMachine(node);
         ToolTip.SetTip(NodeCard, node.Error ?? node.Label);
         CountBox.Text = FormatMachineCount(node.MachineCount);
@@ -165,6 +170,12 @@ public partial class NodeView : UserControl {
 
         if (_portViews.TryGetValue(port, out var portView)) {
             portView.IsConnected = isConnected;
+        }
+    }
+
+    internal void SetPortPending(IPort port, bool isPending) {
+        if (_portViews.TryGetValue(port, out var portView)) {
+            portView.IsPending = isPending;
         }
     }
 
@@ -269,25 +280,20 @@ public partial class NodeView : UserControl {
         }
 
         foreach (var (port, portView) in _portViews) {
-            var element = portView.AnchorElement;
-            var portBasePosition = element.TranslatePoint(new Point(0, 0), _parentCanvas);
+            var portBasePosition = portView.TranslatePoint(portView.AnchorOffset, _parentCanvas);
 
             if (portBasePosition == null)
                 continue;
 
-            var portPosition = new Point(
-                portBasePosition.Value.X + element.Bounds.Width / 2,
-                portBasePosition.Value.Y + element.Bounds.Height / 2
-            );
-
-            OnPortPositionUpdated(port, portPosition);
+            OnPortPositionUpdated(port, portBasePosition.Value);
         }
     }
 
-    private void DrawPorts<T>(StackPanel panel, List<T> ports, bool isInput, PortSide side) where T : IPort {
+    private void DrawPorts<T>(Canvas panel, List<T> ports, bool isInput, PortSide side) where T : IPort {
         foreach (var port in ports) {
             var portView = new NodePortView {
                 ProductName = port.Name,
+                ItemBrush = new Avalonia.Media.SolidColorBrush(ItemColors.ForKey((port as NodePort)?.ItemId ?? port.Name)),
                 IconId = port.IconId,
                 ValueLabel = port.ValueLabel,
                 IsInput = isInput,
@@ -297,44 +303,20 @@ public partial class NodeView : UserControl {
                 OnHoverChanged = isHovered => OnPortHoverChanged(port, isHovered)
             };
 
-            if (side is PortSide.Top or PortSide.Bottom) {
-                portView.VerticalAlignment = side == PortSide.Top ? VerticalAlignment.Top : VerticalAlignment.Bottom;
-            }
+            var bounds = NodeLayout.GetPortBounds(Node, port);
+            Canvas.SetLeft(portView, bounds.X);
+            Canvas.SetTop(portView, bounds.Y);
 
             panel.Children.Add(portView);
             _portViews.Add(port, portView);
         }
     }
 
-    private void ApplyOrientation(NodeOrientation orientation) {
-        var isHorizontal = orientation == NodeOrientation.Horizontal;
-
-        CardGrid.RowDefinitions = RowDefinitions.Parse(isHorizontal ? "Auto,*,Auto" : "Auto,Auto,*,Auto,Auto");
-        CardGrid.ColumnDefinitions = ColumnDefinitions.Parse(isHorizontal ? "Auto,*,Auto" : "*");
-
-        InputPanel.Orientation = isHorizontal ? Orientation.Vertical : Orientation.Horizontal;
-        OutputPanel.Orientation = InputPanel.Orientation;
-        InputPanel.Height = OutputPanel.Height = isHorizontal ? double.NaN : NodeLayout.PortStripHeight;
-
-        InputPanel.HorizontalAlignment = isHorizontal ? HorizontalAlignment.Left : HorizontalAlignment.Center;
-        InputPanel.VerticalAlignment = isHorizontal ? VerticalAlignment.Center : VerticalAlignment.Top;
-        OutputPanel.HorizontalAlignment = isHorizontal ? HorizontalAlignment.Right : HorizontalAlignment.Center;
-        OutputPanel.VerticalAlignment = isHorizontal ? VerticalAlignment.Center : VerticalAlignment.Bottom;
-
-        Place(HeaderBar, isHorizontal ? 0 : 1, 0, isHorizontal ? 3 : 1);
-        Place(InputPanel, isHorizontal ? 1 : 0, 0, 1);
-        Place(TileHost, isHorizontal ? 1 : 2, isHorizontal ? 1 : 0, 1);
-        Place(OutputPanel, isHorizontal ? 1 : 4, isHorizontal ? 2 : 0, 1);
-        Place(FooterBar, isHorizontal ? 2 : 3, 0, isHorizontal ? 3 : 1);
-
-        HeaderBar.BorderThickness = isHorizontal ? default : new Thickness(0, 1, 0, 0);
-        FooterBar.BorderThickness = isHorizontal ? new Thickness(0, 1, 0, 0) : new Thickness(0, 1, 0, 1);
-    }
-
-    private static void Place(Control control, int row, int column, int columnSpan) {
-        Grid.SetRow(control, row);
-        Grid.SetColumn(control, column);
-        Grid.SetColumnSpan(control, columnSpan);
+    private static void PlaceBody(Control control, Rect bounds) {
+        Canvas.SetLeft(control, bounds.X);
+        Canvas.SetTop(control, bounds.Y);
+        control.Width = bounds.Width;
+        control.Height = bounds.Height;
     }
 
     private void ApplyMachine(Node node) {
@@ -343,12 +325,13 @@ public partial class NodeView : UserControl {
 
         NodeRoot.Classes.Set("empty", isVacant);
         NodeRoot.Classes.Set("errored", node.Error != null);
-        MachineTile.Classes.Set("vacant", isVacant);
-        TileOutline.IsVisible = isVacant;
         CardOutline.IsVisible = isVacant;
 
-        HeaderText.Text = machine?.Name ?? node.Error ?? "";
-        MachineIcon.Data = isVacant ? EditorIconRegistry.PlusGeometry : EditorIconRegistry.Resolve(machine!.IconId ?? "machine");
+        RecipeIcon.Data = isVacant ? EditorIconRegistry.PlusGeometry : EditorIconRegistry.Resolve(node.IconId);
+        MachineIcon.Data = EditorIconRegistry.Resolve(machine?.IconId ?? "machine");
+        MachineName.Text = machine?.Name ?? "Choose recipe";
+        RecipeName.Text = node.Label;
+        Avalonia.Automation.AutomationProperties.SetName(TileHost, $"Choose recipe: {node.Label}");
     }
 
     private void CommitMachineCount() {

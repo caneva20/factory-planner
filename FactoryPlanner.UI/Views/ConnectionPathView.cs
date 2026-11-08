@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using System;
 using System.Collections.Generic;
@@ -9,29 +8,19 @@ using static FactoryPlanner.UI.EditorConstants;
 
 namespace FactoryPlanner.UI.Views;
 
-internal sealed class ConnectionPathView : Path {
+internal sealed class ConnectionPathView : Control {
     private const double ArrowHalfLength = 3d;
     private const double ArrowHalfWidth = 4d;
     private const double MinimumArrowedLength = 48d;
 
-    private static readonly Color[] ItemPalette = [
-        Color.FromRgb(0xE0, 0x83, 0x3A),
-        Color.FromRgb(0x2B, 0xA4, 0x9A),
-        Color.FromRgb(0x8B, 0x6F, 0xD6),
-        Color.FromRgb(0xD4, 0x58, 0x7A),
-        Color.FromRgb(0x7D, 0xAE, 0x2E),
-        Color.FromRgb(0x3E, 0x8E, 0xDB),
-        Color.FromRgb(0xD4, 0xA1, 0x2A),
-        Color.FromRgb(0x2A, 0xA7, 0xC9)
-    ];
-
     private string? _itemKey;
+    private Geometry? _route;
+    private Geometry? _arrow;
+    private IBrush _stroke = Brushes.Gray;
 
     public ConnectionPathView() {
         ZIndex = -1;
-        StrokeThickness = 2.5;
-        StrokeLineCap = PenLineCap.Round;
-        StrokeJoin = PenLineJoin.Round;
+        IsHitTestVisible = false;
         Opacity = .9;
         ActualThemeVariantChanged += (_, _) => UpdateStroke();
     }
@@ -57,37 +46,45 @@ internal sealed class ConnectionPathView : Path {
             _ => throw new ArgumentOutOfRangeException(nameof(style), style, null)
         };
 
-        Data = AddDirectionArrow(route);
+        _route = route;
+        _arrow = CreateDirectionArrow(route);
+        InvalidateMeasure();
+        InvalidateVisual();
     }
+
+    public override void Render(DrawingContext context) {
+        if (_route == null) {
+            return;
+        }
+        context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 7), _route);
+        using (context.PushOpacity(.45)) {
+            context.DrawGeometry(null, new Pen(_stroke, 1.5), _route);
+        }
+        context.DrawGeometry(null, new Pen(_stroke, 3, new DashStyle([1d, 7d / 3], 0), PenLineCap.Round), _route);
+        if (_arrow != null) {
+            context.DrawGeometry(null, new Pen(_stroke, 2.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), _arrow);
+        }
+    }
+
+    protected override Size MeasureOverride(Size availableSize) => _route is { } route
+        ? new Size(Math.Max(0, route.Bounds.Right + 4), Math.Max(0, route.Bounds.Bottom + 4))
+        : default;
 
     private void UpdateStroke() {
         if (_itemKey != null) {
-            Stroke = new SolidColorBrush(GetItemColor(_itemKey));
-
-            return;
+            _stroke = new SolidColorBrush(ItemColors.ForKey(_itemKey));
+        } else if (this.TryFindResource("EditorConnectionBrush", ActualThemeVariant, out var resource) && resource is IBrush brush) {
+            _stroke = brush;
         }
-
-        if (this.TryFindResource("EditorConnectionBrush", ActualThemeVariant, out var resource) && resource is IBrush brush) {
-            Stroke = brush;
-        }
+        InvalidateVisual();
     }
 
-    private static Color GetItemColor(string key) {
-        var hash = 0;
-
-        foreach (var character in key) {
-            hash = (hash * 31 + character) & 0x7FFFFFFF;
-        }
-
-        return ItemPalette[hash % ItemPalette.Length];
-    }
-
-    private static Geometry AddDirectionArrow(Geometry route) {
+    private static Geometry? CreateDirectionArrow(Geometry route) {
         var length = route.ContourLength;
 
         if (length < MinimumArrowedLength
             || !route.TryGetPointAndTangentAtDistance(length / 2, out var middle, out var tangent)) {
-            return route;
+            return null;
         }
 
         var normal = new Vector(-tangent.Y, tangent.X);
@@ -107,7 +104,7 @@ internal sealed class ConnectionPathView : Path {
             ]
         };
 
-        return new GeometryGroup { Children = [route, arrow] };
+        return arrow;
     }
 
     private static Geometry CreateCurvedGeometry(Point start, Vector startDirection, Point end, Vector endDirection) {

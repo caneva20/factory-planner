@@ -25,9 +25,13 @@ internal static class PortSideExtensions {
         _ => PortSide.Top
     };
 
-    public static PortSide InputSide(NodeOrientation orientation) =>
-        orientation == NodeOrientation.Horizontal ? PortSide.Left : PortSide.Top;
+    public static PortSide InputSide(NodeOrientation orientation) => OutputSide(orientation).Opposite();
 
-    public static PortSide OutputSide(NodeOrientation orientation) =>
-        orientation == NodeOrientation.Horizontal ? PortSide.Right : PortSide.Bottom;
+    public static PortSide OutputSide(NodeOrientation orientation) => orientation switch {
+        NodeOrientation.Horizontal => PortSide.Right,
+        NodeOrientation.Vertical => PortSide.Bottom,
+        NodeOrientation.Left => PortSide.Left,
+        NodeOrientation.Up => PortSide.Top,
+        _ => throw new System.ArgumentOutOfRangeException(nameof(orientation))
+    };
 }
