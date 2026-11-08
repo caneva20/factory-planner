@@ -1,0 +1,136 @@
+# Game definitions contract
+
+Factory Planner has no built-in game data. It reads games, items, machines, and recipes from external repositories. This document defines the two file formats and the rules that apply to them. Both formats have JSON Schemas in `docs/schemas/`:
+
+- `repository-index.schema.json`
+- `game-definition.schema.json`
+
+Schemas cover structure only. The rules under "Semantic rules" need code checks, which the app and the definitions repository CI both run.
+
+## Repository index
+
+An index is a JSON file at a URL or a local path. It lists games and points to definition files. It holds no recipes.
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "official",
+  "name": "Official definitions",
+  "games": [
+    {
+      "id": "satisfactory",
+      "name": "Satisfactory",
+      "versions": [
+        {
+          "id": "1-0",
+          "name": "1.0",
+          "variants": [
+            {
+              "id": "vanilla",
+              "name": "Vanilla",
+              "definition": {
+                "url": "satisfactory/1-0/vanilla.json",
+                "revision": 3,
+                "sha256": "<64 lowercase hex characters>",
+                "minAppVersion": "0.5.0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `id` is the repository identity. The app warns when two configured repositories declare the same `id`.
+- `definition.url` and every `icon` may be relative. Relative locations resolve against the file that contains them.
+- `definition.revision` and `sha256` must match the definition file. The app rejects a download whose hash differs.
+- `minAppVersion` is optional. The app hides entries that need a newer version.
+- `requiredFeatures` is optional. The app ignores an index that lists a feature it does not know.
+
+## Game definition
+
+One file per game, version, and variant. Data only, no scripts.
+
+```json
+{
+  "schemaVersion": 1,
+  "revision": 3,
+  "game": { "id": "satisfactory", "version": "1-0", "variant": "vanilla" },
+  "rateUnit": "minute",
+  "items": [
+    { "id": "iron-ore", "name": "Iron Ore", "icon": "icons/iron-ore.svg" },
+    { "id": "iron-ingot", "name": "Iron Ingot", "icon": "icons/iron-ingot.svg" }
+  ],
+  "machines": [
+    { "id": "smelter", "name": "Smelter", "speed": 1 }
+  ],
+  "recipes": [
+    {
+      "id": "iron-ingot",
+      "name": "Iron Ingot",
+      "machineIds": ["smelter"],
+      "duration": 2,
+      "inputs": [{ "itemId": "iron-ore", "amount": 1 }],
+      "outputs": [{ "itemId": "iron-ingot", "amount": 1 }]
+    }
+  ]
+}
+```
+
+### Fields
+
+- `revision` is an integer that grows with every published change to the file.
+- `game` must match the index entry that points to the file.
+- `rateUnit` is the unit the app shows rates in: `second`, `minute`, or `hour`.
+- `duration` is the time of one craft, in seconds.
+- `inputs` and `outputs` are amounts per craft. `outputs` needs at least one entry.
+- `machines[].speed` multiplies crafting speed. It defaults to 1.
+- `icon` is optional on items, machines, and recipes.
+
+### Conversion to processor values
+
+The processor takes recipe amounts per activity unit and an activity rate per machine. For a recipe run on a machine:
+
+```
+activity rate per machine = machine speed / recipe duration   (crafts per second)
+machine count             = activity / activity rate per machine
+```
+
+Recipe amounts are passed through unchanged. The app converts crafts per second to `rateUnit` only for display.
+
+## Icons
+
+An icon is an SVG or PNG file of at most 64 KiB. The app downloads icons with the definition and stores them in the factory folder. A missing, oversized, or undecodable icon falls back to the generic icon. The definition hash does not cover icon files.
+
+## Identity and stability
+
+- Every `id` is a slug: lowercase letters, digits, and single hyphens.
+- IDs are unique within their list: items, machines, recipes.
+- An ID must never be reused for something else. Renaming the display name is fine. Removing an entry is fine. Reusing its ID for a different recipe is not, because saved plans refer to it.
+
+## Evolution
+
+- Loaders ignore unknown optional fields.
+- `requiredFeatures` lists features a file needs. A loader that does not know every listed feature refuses the file and tells the user to update the app.
+- A breaking change bumps `schemaVersion`.
+- Entries are objects, so fields such as overclocking, modules, power, or fixed-rate machines can be added later without breaking old files.
+
+## Semantic rules
+
+The schema cannot express these. The app and the definitions CI must enforce them:
+
+1. IDs are unique per list.
+2. Every `itemId` in a recipe exists in `items`.
+3. Every `machineIds` entry exists in `machines`.
+4. `game` matches the index entry.
+5. `sha256` and `revision` in the index match the file.
+6. Relative locations stay inside the repository root. They never contain `..` segments that leave it.
+
+## Fixtures
+
+`docs/schemas/fixtures/` holds files that the schema tests load:
+
+- `valid/` must pass.
+- `invalid/` must fail, one defect per file.

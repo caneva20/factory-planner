@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "official",
+  "name": "Official definitions",
+  "games": [
+    {
+      "id": "sample",
+      "name": "Sample",
+      "versions": [
+        {
+          "id": "1-0",
+          "name": "1.0",
+          "variants": [
+            {
+              "id": "vanilla",
+              "name": "Vanilla",
+              "definition": { "url": "x.json", "revision": 1, "sha256": "ABC" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
