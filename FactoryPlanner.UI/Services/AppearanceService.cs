@@ -17,21 +17,13 @@ public sealed class AppearanceService {
 
     public AppearanceService(SettingsService settingsService) {
         _settingsService = settingsService;
+        _settingsService.PreferencesChanged += ApplyCurrentMode;
     }
 
     public void ApplyCurrentMode() {
         if (Application.Current != null) {
             Application.Current.RequestedThemeVariant = ToThemeVariant(CurrentMode);
         }
-    }
-
-    public void SetMode(AppearanceMode mode) {
-        if (CurrentMode == mode) {
-            return;
-        }
-
-        _settingsService.Appearance = mode;
-        ApplyCurrentMode();
     }
 
     private static ThemeVariant ToThemeVariant(AppearanceMode mode) {

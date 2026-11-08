@@ -6,13 +6,13 @@ using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Views;
 
 //TODO: Split this into dedicated services, make this coordinate only
 public partial class MainWindow : Window {
-    private readonly AppearanceService _appearanceService;
     private readonly SettingsService _settingsService;
     private readonly WorkspaceApplication _workspaceApplication;
     private readonly FactoryCloneWorkflow _cloneWorkflow;
@@ -29,13 +29,8 @@ public partial class MainWindow : Window {
         }
     }
 
-    public MainWindow(
-        WorkspaceApplication workspaceApplication,
-        AppearanceService appearanceService,
-        SettingsService settingsService
-    ) {
+    public MainWindow(WorkspaceApplication workspaceApplication, SettingsService settingsService) {
         _workspaceApplication = workspaceApplication;
-        _appearanceService = appearanceService;
         _settingsService = settingsService;
 
         InitializeComponent();
@@ -57,41 +52,24 @@ public partial class MainWindow : Window {
         WorkspaceScreen.Configure(_settingsService);
         WorkspaceScreen.SaveStateChanged += MainMenu.SetSaveState;
         WorkspaceScreen.HeaderStateChanged += state => TitleBar.Header = state;
+        TitleBar.Configure(_settingsService);
+        TitleBar.SettingsRequested += OnSettingsRequested;
     }
 
     private void ConfigureMenu() {
-        MainMenu.SetAppearanceMode(_appearanceService.CurrentMode);
-        MainMenu.SetConnectionStyle(_settingsService.ConnectionStyle);
-        MainMenu.SetSettingsDirectory(_settingsService.SettingsDirectory);
-        MainMenu.SetAutosaveEnabled(_settingsService.AutosaveEnabled);
         MainMenu.SetSaveState(false, false);
         MainMenu.SetWorkspaceOpen(false);
 
-        MainMenu.AppearanceModeChanged += _appearanceService.SetMode;
-
-        MainMenu.ConnectionStyleChanged += style => {
-            _settingsService.ConnectionStyle = style;
-            WorkspaceScreen.SetConnectionStyle(style);
-        };
-
-        MainMenu.ShowGridChanged += WorkspaceScreen.SetGridVisible;
-        MainMenu.GridSettingsRequested += OnGridSettingsRequested;
-        WorkspaceScreen.GridVisibilityChanged += MainMenu.SetShowGrid;
-        MainMenu.SnapToGridChanged += WorkspaceScreen.SetSnapToGrid;
-        MainMenu.ShowPositionChanged += WorkspaceScreen.ShowPosition;
-        MainMenu.ShowCellsChanged += WorkspaceScreen.ShowCells;
         MainMenu.SaveRequested += WorkspaceScreen.SaveSelectedPlan;
         MainMenu.SaveAllRequested += WorkspaceScreen.SaveAll;
         MainMenu.SaveFactoryAsRequested += OnSaveFactoryAsRequested;
         MainMenu.RetargetFactoryRequested += OnRetargetFactoryRequested;
         MainMenu.UpdateDefinitionRequested += OnUpdateDefinitionRequested;
-        MainMenu.RepositoriesRequested += OnRepositoriesRequested;
+        MainMenu.SettingsRequested += OnSettingsRequested;
         MainMenu.ImportPlanRequested += OnImportPlanRequested;
         MainMenu.ImportFromFactoryRequested += OnImportFromFactoryRequested;
         MainMenu.OpenFactoryRequested += OnOpenFactoryRequested;
         MainMenu.CloseFactoryRequested += OnCloseFactoryRequested;
-        MainMenu.AutosaveEnabledChanged += WorkspaceScreen.SetAutosaveEnabled;
-        MainMenu.AutosaveIntervalRequested += WorkspaceScreen.ChangeAutosaveInterval;
     }
 
     private void ShowActiveWorkspace(WorkspaceSession workspace) {
@@ -189,21 +167,13 @@ public partial class MainWindow : Window {
         await UpdateDefinition();
     }
 
-    private async void OnGridSettingsRequested() {
-        var dialog = new GridSettingsDialog(_settingsService.GridStrength, _settingsService.ShowMajorGridLines);
-        var result = await DialogService.Show<(double Strength, bool ShowMajorLines)?>(this, dialog);
-        if (result is not { } appearance) return;
+    private async void OnSettingsRequested() {
+        if (OwnedWindows.OfType<SettingsWindow>().Any()) {
+            return;
+        }
 
-        _settingsService.GridStrength = appearance.Strength;
-        _settingsService.ShowMajorGridLines = appearance.ShowMajorLines;
-        WorkspaceScreen.SetGridAppearance(appearance.Strength, appearance.ShowMajorLines);
-    }
-
-    private async void OnRepositoriesRequested() {
-        await DialogService.Show<object?>(
-            this,
-            new RepositorySettingsDialog(new RepositorySettingsViewModel(_workspaceApplication, _settingsService))
-        );
+        var viewModel = new SettingsViewModel(_workspaceApplication, _settingsService);
+        await DialogService.Show<object?>(this, new SettingsWindow(viewModel));
     }
 
     public Task UpdateDefinition() => _definitionUpdateWorkflow.Run();
@@ -223,6 +193,11 @@ public partial class MainWindow : Window {
     private async void OnKeyDown(object? sender, KeyEventArgs e) {
         //TODO: We should add a better way to handle shortcuts
         switch (e.Key, e.KeyModifiers) {
+            case (Key.OemComma, KeyModifiers.Control):
+                e.Handled = true;
+                OnSettingsRequested();
+
+                break;
             case (Key.N, KeyModifiers.Control):
                 e.Handled = true;
 

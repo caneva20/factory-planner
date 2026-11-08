@@ -44,7 +44,6 @@ public partial class App : Application {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
             desktop.MainWindow = new MainWindow(
                 _workspaceApplication,
-                _appearanceService,
                 _settingsService
             );
         }

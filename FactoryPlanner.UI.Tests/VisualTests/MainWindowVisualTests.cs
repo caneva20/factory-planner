@@ -61,7 +61,6 @@ public sealed class MainWindowVisualTests {
 
             var window = new MainWindow(
                 new WorkspaceApplication(TestDefinitions.Source),
-                new AppearanceService(settingsService),
                 settingsService
             ) {
                 Width = width,

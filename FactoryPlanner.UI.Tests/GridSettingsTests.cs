@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FactoryPlanner.Sessions;
@@ -26,6 +25,24 @@ public sealed class GridSettingsTests : IDisposable {
         Assert.False(legacy.AutosaveEnabled);
         Assert.Equal(.5, legacy.GridStrength);
         Assert.True(legacy.ShowMajorGridLines);
+    }
+
+    [Fact]
+    public void CanvasPreferencesDefaultOnPersistAndNotifyOnChange() {
+        var settings = LoadSettings();
+        var notifications = 0;
+        settings.PreferencesChanged += () => notifications++;
+        Assert.True(settings.ShowGrid && settings.SnapToGrid && settings.ShowPosition && settings.ShowCells);
+
+        settings.ShowGrid = false;
+        settings.SnapToGrid = false;
+        settings.ShowPosition = false;
+        settings.ShowCells = false;
+        settings.ShowCells = false;
+
+        var reloaded = LoadSettings();
+        Assert.False(reloaded.ShowGrid || reloaded.SnapToGrid || reloaded.ShowPosition || reloaded.ShowCells);
+        Assert.Equal(4, notifications);
     }
 
     [Theory]
@@ -61,11 +78,11 @@ public sealed class GridSettingsTests : IDisposable {
     }
 
     [AvaloniaFact]
-    public void MenuApplyUpdatesMountedEditorAndNewEditors_WhileCancelKeepsSettings() {
+    public void SettingsUpdateMountedEditorAndNewEditors_AndHeaderOpensSettingsWindow() {
         var settings = LoadSettings();
         settings.AutosaveEnabled = false;
         var app = new WorkspaceApplication(TestDefinitions.Source);
-        var window = new MainWindow(app, new AppearanceService(settings), settings);
+        var window = new MainWindow(app, settings);
         window.Show();
         try {
             var session = app.CreateFactory(Path.Combine(_directory, "factory"), "Grid test", TestDefinitions.Standard);
@@ -80,20 +97,8 @@ public sealed class GridSettingsTests : IDisposable {
             var grid = editor.FindControl<GridCanvas>("NodeViewport")!;
             Assert.Equal(.5, grid.GridStrength);
 
-            var menu = window.GetVisualDescendants().OfType<ApplicationMenu>().Single();
-            var viewMenu = menu.GetLogicalDescendants().OfType<MenuItem>().Single(item => Equals(item.Header, "_View"));
-            var canvasMenu = viewMenu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "_Canvas"));
-            var entries = canvasMenu.Items.OfType<MenuItem>().ToArray();
-            Assert.Equal("Show _Grid", entries[0].Header);
-            Assert.Equal("Grid _Settings...", entries[1].Header);
-
-            entries[1].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            var dialog = Assert.Single(window.OwnedWindows.OfType<GridSettingsDialog>());
-            Assert.Equal(50m, dialog.FindControl<NumericUpDown>("StrengthInput")!.Value);
-            dialog.FindControl<NumericUpDown>("StrengthInput")!.Value = 80;
-            dialog.FindControl<CheckBox>("MajorLinesInput")!.IsChecked = false;
-            ClickButton(dialog, "Apply");
-            Dispatcher.UIThread.RunJobs();
+            settings.GridStrength = .8;
+            settings.ShowMajorGridLines = false;
 
             Assert.Same(editor, workspace.GetVisualDescendants().OfType<PlanEditor>().Single());
             Assert.Equal(.8, grid.GridStrength);
@@ -102,14 +107,12 @@ public sealed class GridSettingsTests : IDisposable {
             Assert.False(LoadSettings().ShowMajorGridLines);
             Assert.Equal(wasDirty, session.SelectedPlan!.IsDirty);
 
-            entries[1].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            dialog = Assert.Single(window.OwnedWindows.OfType<GridSettingsDialog>());
-            Assert.Equal(80m, dialog.FindControl<NumericUpDown>("StrengthInput")!.Value);
-            dialog.FindControl<NumericUpDown>("StrengthInput")!.Value = 10;
-            ClickButton(dialog, "Cancel");
+            window.GetVisualDescendants().OfType<IconButton>()
+                .Single(button => button.Label.StartsWith("Settings"))
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var dialog = Assert.Single(window.OwnedWindows.OfType<SettingsWindow>());
+            dialog.Close();
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal(.8, grid.GridStrength);
-            Assert.Equal(.8, LoadSettings().GridStrength);
 
             session.CreateDraft("Second plan");
             workspace.LoadWorkspace(session);
@@ -124,10 +127,6 @@ public sealed class GridSettingsTests : IDisposable {
             window.Close();
         }
     }
-
-    private static void ClickButton(Control control, string content) =>
-        control.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, content))
-            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
 
     public void Dispose() {
         if (Directory.Exists(_directory)) Directory.Delete(_directory, true);
