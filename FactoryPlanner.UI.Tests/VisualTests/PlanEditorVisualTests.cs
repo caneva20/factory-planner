@@ -149,7 +149,7 @@ public sealed class PlanEditorVisualTests {
                     Dispatcher.UIThread.RunJobs();
                 }
                 if (pickerState == "replacement") {
-                    Click(Center(node.FindControl<Control>("TileHost")!));
+                    Click(Center(node.TileHost));
                 } else if (pickerState == "connection") {
                     var port = node.GetVisualDescendants().OfType<NodePortView>().First(port => !port.IsInput);
                     var from = Center(port);
@@ -160,8 +160,11 @@ public sealed class PlanEditorVisualTests {
                     window.MouseUp(to, MouseButton.Left);
                 } else {
                     var anchor = editor.TranslatePoint(new Point(editor.Bounds.Width - 20, editor.Bounds.Height - 20), window)!.Value;
-                    Click(anchor);
-                    Click(anchor);
+                    window.MouseMove(anchor);
+                    for (var click = 0; click < 2; click++) {
+                        window.MouseDown(anchor, MouseButton.Left);
+                        window.MouseUp(anchor, MouseButton.Left);
+                    }
                 }
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();

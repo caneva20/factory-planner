@@ -85,7 +85,7 @@ public partial class PlanEditor {
         var bounds = GetRecipePickerBounds(_pickerAnchor, Bounds.Size, picker.Model.PreviewEnabled);
         picker.Width = bounds.Width;
         picker.Height = bounds.Height;
-        picker.FindControl<Border>("PreviewPanel")!.Width = Math.Max(0, (bounds.Width - 20) * .4);
+        picker.PreviewPanel.Width = Math.Max(0, (bounds.Width - 20) * .4);
         Canvas.SetLeft(picker, bounds.X);
         Canvas.SetTop(picker, bounds.Y);
     }
