@@ -321,6 +321,21 @@
                                     ToggleType: Radio,
                                     IsChecked: false,
                                     GroupName: ConnectionStyle,
+                                    Header: _Auto-routed orthogonal,
+                                    SelectedIndex: -1,
+                                    Selection: {
+                                      SingleSelect: true,
+                                      SelectedIndex: -1,
+                                      AnchorIndex: -1
+                                    },
+                                    SelectionMode: Single,
+                                    Name: AutoRoutedConnectionMenuItem
+                                  },
+                                  {
+                                    Type: MenuItem,
+                                    ToggleType: Radio,
+                                    IsChecked: false,
+                                    GroupName: ConnectionStyle,
                                     Header: _Curved,
                                     SelectedIndex: -1,
                                     Selection: {

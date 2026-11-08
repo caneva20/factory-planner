@@ -124,6 +124,7 @@ public partial class ApplicationMenu : UserControl {
     public void SetConnectionStyle(ConnectionStyle style) {
         OrthogonalConnectionMenuItem.IsChecked = style == ConnectionStyle.Orthogonal;
         CurvedConnectionMenuItem.IsChecked = style == ConnectionStyle.Curved;
+        AutoRoutedConnectionMenuItem.IsChecked = style == ConnectionStyle.AutoRoutedOrthogonal;
     }
 
     public void SetAutosaveEnabled(bool enabled) {
@@ -150,6 +151,10 @@ public partial class ApplicationMenu : UserControl {
 
     private void OnCurvedConnectionClick(object? sender, RoutedEventArgs e) {
         ConnectionStyleChanged?.Invoke(ConnectionStyle.Curved);
+    }
+
+    private void OnAutoRoutedConnectionClick(object? sender, RoutedEventArgs e) {
+        ConnectionStyleChanged?.Invoke(ConnectionStyle.AutoRoutedOrthogonal);
     }
 
     private void OnAutoAppearanceClick(object? sender, RoutedEventArgs e) {
@@ -208,6 +213,10 @@ public partial class ApplicationMenu : UserControl {
             Right-drag or middle-drag to pan the grid. Use the mouse wheel to zoom.
 
             Drag from a port to a compatible port to create or remove a connection. Release on empty grid space to create a connected node.
+
+            Hover a connection to highlight it and show its control points. Click the highlighted path to add a point, then drag points to change the route. Right-click a point to remove it immediately, or focus it and press Delete.
+
+            Auto-routed orthogonal connections follow grid lanes, avoid nodes, and prefer unoccupied stretches. Overlap remains possible when needed. Ports and manual control points keep their exact positions.
             """
         );
     }

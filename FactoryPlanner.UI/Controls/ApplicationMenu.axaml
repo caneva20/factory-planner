@@ -65,6 +65,11 @@
                           ToggleType="Radio"
                           GroupName="ConnectionStyle"
                           Click="OnOrthogonalConnectionClick" />
+                <MenuItem x:Name="AutoRoutedConnectionMenuItem"
+                          Header="_Auto-routed orthogonal"
+                          ToggleType="Radio"
+                          GroupName="ConnectionStyle"
+                          Click="OnAutoRoutedConnectionClick" />
                 <MenuItem x:Name="CurvedConnectionMenuItem"
                           Header="_Curved"
                           ToggleType="Radio"

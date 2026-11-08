@@ -3,6 +3,8 @@
 namespace FactoryPlanner.Models;
 
 public class NodeConnection {
+    public List<Position> Waypoints { get; } = [];
+
     public Node InputNode { get; }
     public int InputIndex { get; }
     public IInputPort InputPort { get; set; }

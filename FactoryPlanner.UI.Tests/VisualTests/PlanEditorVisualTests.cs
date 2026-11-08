@@ -2,6 +2,8 @@ using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -33,11 +35,26 @@ public sealed class PlanEditorVisualTests {
     [AvaloniaFact]
     public Task Nodes_Detail_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark, detail: true);
 
+    [AvaloniaFact]
+    public Task Connections_Routed_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark,
+        connectionStyle: ConnectionStyle.AutoRoutedOrthogonal, waypoints: true);
+
+    [AvaloniaFact]
+    public Task Connections_Curved_Light() => VerifyEditor(1100, 720, ThemeVariant.Light,
+        connectionStyle: ConnectionStyle.Curved, waypoints: true);
+
+    [AvaloniaFact]
+    public Task Connections_Hover_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark,
+        connectionStyle: ConnectionStyle.AutoRoutedOrthogonal, waypoints: true, hover: true);
+
     private static async Task VerifyEditor(
         double width,
         double height,
         ThemeVariant theme,
         bool detail = false,
+        ConnectionStyle connectionStyle = ConnectionStyle.Orthogonal,
+        bool waypoints = false,
+        bool hover = false,
         [CallerMemberName] string testName = ""
     ) {
         var application = Application.Current
@@ -53,11 +70,15 @@ public sealed class PlanEditorVisualTests {
 
         try {
             var settingsService = new SettingsService(settingsDirectory) {
-                AutosaveEnabled = false
+                AutosaveEnabled = false,
+                ConnectionStyle = connectionStyle
             };
             view = new WorkspaceView();
             view.Configure(settingsService);
-            view.LoadWorkspace(CreateWorkspace(workspaceDirectory));
+            var workspace = CreateWorkspace(workspaceDirectory);
+            var controlPoint = new Point(475, 350);
+            if (waypoints) workspace.SelectedPlan!.Plan.Connections[0].Waypoints.Add(new Position(controlPoint.X, controlPoint.Y));
+            view.LoadWorkspace(workspace);
 
             var window = new Window {
                 Width = width,
@@ -80,6 +101,22 @@ public sealed class PlanEditorVisualTests {
                 view.GetVisualDescendants().OfType<GridCanvas>().Single().SetViewport(-450, 100, 1);
             }
             window.UpdateLayout();
+
+            Dispatcher.UIThread.RunJobs();
+            if (waypoints) {
+                var viewport = view.GetVisualDescendants().OfType<GridCanvas>().Single();
+                if (hover) {
+                    var path = view.GetVisualDescendants().OfType<ConnectionPathView>().First();
+                    var segment = path.RoutingPoints.Zip(path.RoutingPoints.Skip(1))
+                        .MaxBy(pair => Math.Abs(pair.Second.X - pair.First.X) + Math.Abs(pair.Second.Y - pair.First.Y));
+                    controlPoint = segment.First + (segment.Second - segment.First) / 2;
+                }
+                var screenPoint = viewport.TranslatePoint(new Point(controlPoint.X * viewport.Zoom + viewport.PanOffset.X,
+                    controlPoint.Y * viewport.Zoom + viewport.PanOffset.Y), window)!.Value;
+                window.MouseMove(screenPoint);
+                if (!hover) window.MouseMove(new Point(1050, 650));
+                window.UpdateLayout();
+            }
 
             await Verify(window)
                 .UseDirectory("Snapshots")
@@ -110,10 +147,12 @@ public sealed class PlanEditorVisualTests {
     }
 
     private static void AddMachineGraph(Plan plan, RecipeCatalog recipes) {
-        Node Create(string machineId, string recipeId, Position position) => recipes.CreateNode(
-            recipes.Choices.Single(choice => choice.MachineId == machineId && choice.RecipeId == recipeId),
-            position
-        );
+        var nextNodeId = 1;
+        Node Create(string machineId, string recipeId, Position position) {
+            var node = new Node(Guid.Parse($"20000000-0000-0000-0000-{nextNodeId++:D12}"), machineId, recipeId, position);
+            recipes.ChangeRecipe(node, recipes.Choices.Single(choice => choice.MachineId == machineId && choice.RecipeId == recipeId));
+            return node;
+        }
 
         var miner = Create("miner", "mine-iron", new Position(50, 75));
         miner.MachineCount = 2;

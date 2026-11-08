@@ -9,6 +9,41 @@ namespace FactoryPlanner.Tests.Serialization;
 public sealed class PlanDocumentSerializerTests {
     private static readonly GameReference PlanGame = new("sample-game", "2.0", "experimental");
 
+    [Fact]
+    public void OrderedWaypointsRoundTripWithoutSharingMutableState() {
+        var plan = CreatePlan();
+        Position[] points = [new(-125.5, 20), new(0, -50), new(700, 200.25)];
+        plan.Connections[0].Waypoints.AddRange(points);
+
+        var restored = PlanDocumentSerializer.Deserialize(PlanDocumentSerializer.Serialize(plan));
+
+        Assert.Equal(points, restored.Connections[0].Waypoints);
+        restored.Connections[0].Waypoints.Clear();
+        Assert.Equal(points, plan.Connections[0].Waypoints);
+    }
+
+    [Fact]
+    public void LegacyConnectionsDefaultToNoWaypoints() {
+        var json = JsonNode.Parse(PlanDocumentSerializer.Serialize(CreatePlan()))!;
+        json["connections"]![0]!.AsObject().Remove("waypoints");
+        Assert.Empty(PlanDocumentSerializer.Deserialize(json.ToJsonString()).Connections[0].Waypoints);
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void NonFiniteWaypointCoordinatesAreRejected(double value) {
+        var plan = CreatePlan();
+        plan.Connections[0].Waypoints.Add(new Position(value, 0));
+        Assert.Throws<InvalidDataException>(() => PlanDocumentSerializer.Serialize(plan));
+        var document = PlanDocumentSerializer.ToDocument(CreatePlan());
+        var invalid = document with {
+            Connections = [document.Connections[0] with { Waypoints = [new PositionDocument { X = 0, Y = value }] }]
+        };
+        Assert.Throws<InvalidDataException>(() => PlanDocumentSerializer.FromDocument(invalid));
+    }
+
     [Theory]
     [InlineData(NodeOrientation.Horizontal, "horizontal")]
     [InlineData(NodeOrientation.Vertical, "vertical")]

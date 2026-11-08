@@ -4,6 +4,7 @@ using Avalonia.Media;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using FactoryPlanner.UI.Routing;
 using static FactoryPlanner.UI.EditorConstants;
 
 namespace FactoryPlanner.UI.Views;
@@ -17,6 +18,15 @@ internal sealed class ConnectionPathView : Control {
     private Geometry? _route;
     private Geometry? _arrow;
     private IBrush _stroke = Brushes.Gray;
+    private readonly List<Geometry> _legs = [];
+    public IReadOnlyList<Point> RoutingPoints { get; private set; } = [];
+    public Point? InsertionPreview { get; private set; }
+
+    public void SetInsertionPreview(Point? point) {
+        if (InsertionPreview == point) return;
+        InsertionPreview = point;
+        InvalidateVisual();
+    }
 
     public ConnectionPathView() {
         ZIndex = -1;
@@ -35,16 +45,50 @@ internal sealed class ConnectionPathView : Control {
         }
     }
 
-    public void Draw(Point start, PortSide startSide, Point end, PortSide endSide, ConnectionStyle style) {
+    public void Draw(Point start, PortSide startSide, Point end, PortSide endSide, ConnectionStyle style,
+        IReadOnlyList<Point>? waypoints = null, IReadOnlyList<Rect>? obstacles = null,
+        IReadOnlyList<IReadOnlyList<Point>>? occupiedRoutes = null) {
         UpdateStroke();
 
         var startDirection = startSide.Outward();
         var endDirection = endSide.Outward();
-        var route = style switch {
-            ConnectionStyle.Orthogonal => CreateOrthogonalGeometry(start, startDirection, end, endDirection),
-            ConnectionStyle.Curved => CreateCurvedGeometry(start, startDirection, end, endDirection),
-            _ => throw new ArgumentOutOfRangeException(nameof(style), style, null)
-        };
+        var anchors = new List<Point> { start };
+        anchors.AddRange(waypoints ?? []);
+        anchors.Add(end);
+        _legs.Clear();
+        var routingPoints = new List<Point>();
+        for (var i = 1; i < anchors.Count; i++) {
+            var a = anchors[i - 1];
+            var b = anchors[i];
+            var direction = Math.Abs(b.X - a.X) >= Math.Abs(b.Y - a.Y)
+                ? new Vector(b.X >= a.X ? 1 : -1, 0)
+                : new Vector(0, b.Y >= a.Y ? 1 : -1);
+            var outgoing = i == 1 ? startDirection : direction;
+            var incoming = i == anchors.Count - 1 ? endDirection : -direction;
+            Geometry leg;
+            if (style == ConnectionStyle.AutoRoutedOrthogonal) {
+                var leadStart = i == 1 ? a + outgoing * GridSpacing : a;
+                var leadEnd = i == anchors.Count - 1 ? b + incoming * GridSpacing : b;
+                var routed = OrthogonalRouter.Route(leadStart, leadEnd, obstacles ?? [], occupiedRoutes ?? []);
+                var points = new List<Point> { a };
+                points.AddRange(routed.Points);
+                points.Add(b);
+                routingPoints.AddRange(points);
+                leg = CreateRoundedPolyline(points);
+            } else {
+                leg = style switch {
+                    ConnectionStyle.Orthogonal => CreateOrthogonalGeometry(a, outgoing, b, incoming),
+                    ConnectionStyle.Curved => CreateCurvedGeometry(a, outgoing, b, incoming),
+                    _ => throw new ArgumentOutOfRangeException(nameof(style), style, null)
+                };
+            }
+            _legs.Add(leg);
+        }
+        RoutingPoints = routingPoints;
+        var route = new PathGeometry { Figures = [] };
+        foreach (var leg in _legs.Cast<PathGeometry>()) {
+            foreach (var figure in leg.Figures!) route.Figures.Add(figure);
+        }
 
         _route = route;
         _arrow = CreateDirectionArrow(route);
@@ -52,11 +96,41 @@ internal sealed class ConnectionPathView : Control {
         InvalidateVisual();
     }
 
+    public (int Leg, double Distance, Point Point)? HitTestRoute(Point position, double tolerance) {
+        (int Leg, double Distance, Point Point)? hit = null;
+        for (var leg = 0; leg < _legs.Count; leg++) {
+            var geometry = _legs[leg];
+            var length = geometry.ContourLength;
+            var steps = Math.Clamp((int)Math.Ceiling(length / Math.Max(2, tolerance / 2)), 1, 8192);
+            Point? previous = null;
+            for (var step = 0; step <= steps; step++) {
+                if (!geometry.TryGetPointAtDistance(length * step / steps, out var point)) continue;
+                var nearest = point;
+                if (previous is { } from) {
+                    var delta = point - from;
+                    var squaredLength = delta.X * delta.X + delta.Y * delta.Y;
+                    if (squaredLength > 0) {
+                        var offset = position - from;
+                        var fraction = Math.Clamp((offset.X * delta.X + offset.Y * delta.Y) / squaredLength, 0, 1);
+                        nearest = from + delta * fraction;
+                    }
+                }
+                previous = point;
+                var distance = Distance(nearest, position);
+                if (distance <= tolerance && (hit == null || distance < hit.Value.Distance)) hit = (leg, distance, nearest);
+            }
+        }
+        return hit;
+    }
+
     public override void Render(DrawingContext context) {
         if (_route == null) {
             return;
         }
         context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 7), _route);
+        if (InsertionPreview != null) {
+            context.DrawGeometry(null, new Pen(_stroke, 5), _route);
+        }
         using (context.PushOpacity(.45)) {
             context.DrawGeometry(null, new Pen(_stroke, 1.5), _route);
         }
@@ -64,6 +138,8 @@ internal sealed class ConnectionPathView : Control {
         if (_arrow != null) {
             context.DrawGeometry(null, new Pen(_stroke, 2.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), _arrow);
         }
+        if (InsertionPreview is { } preview)
+            context.DrawEllipse(Brushes.White, new Pen(_stroke, 2), preview, 6, 6);
     }
 
     protected override Size MeasureOverride(Size availableSize) => _route is { } route
@@ -132,14 +208,14 @@ internal sealed class ConnectionPathView : Control {
         var isStartVertical = startDirection.Y != 0;
         var isEndVertical = endDirection.Y != 0;
 
-        if (isStartVertical && isEndVertical) {
+        if (isStartVertical && isEndVertical && startDirection == -endDirection) {
             // Route as a horizontal flow in the transposed plane. Down-to-top wires become right-to-left.
             var transposed = CreateOpposedFlowPoints(Transpose(start), Transpose(end), startDirection.Y > 0);
 
             return CreateRoundedPolyline(transposed.Select(Transpose));
         }
 
-        if (!isStartVertical && !isEndVertical) {
+        if (!isStartVertical && !isEndVertical && startDirection == -endDirection) {
             return CreateRoundedPolyline(CreateOpposedFlowPoints(start, end, startDirection.X > 0));
         }
 
@@ -225,7 +301,8 @@ internal sealed class ConnectionPathView : Control {
         return Math.Abs(
             (second.X - first.X) * (third.Y - second.Y)
             - (second.Y - first.Y) * (third.X - second.X)
-        ) < .001;
+        ) < .001 && (second.X - first.X) * (third.X - second.X)
+            + (second.Y - first.Y) * (third.Y - second.Y) >= 0;
     }
 
     private static double Distance(Point first, Point second) {

@@ -41,6 +41,7 @@ public sealed record PortDocument {
 }
 
 public sealed record ConnectionDocument {
+    public IReadOnlyList<PositionDocument> Waypoints { get; init; } = [];
     public required Guid OutputNodeId { get; init; }
     public required Guid OutputPortId { get; init; }
     public required Guid InputNodeId { get; init; }
