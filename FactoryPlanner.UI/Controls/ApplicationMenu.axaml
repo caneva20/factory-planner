@@ -52,6 +52,7 @@
                           ToggleType="CheckBox"
                           IsChecked="True"
                           Click="OnShowGridClick" />
+                <MenuItem Header="Grid _Settings..." Click="OnGridSettingsClick" />
                 <MenuItem x:Name="SnapToGridMenuItem"
                           Header="_Snap to Grid"
                           ToggleType="CheckBox"

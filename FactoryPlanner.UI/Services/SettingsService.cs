@@ -53,6 +53,32 @@ public sealed class SettingsService {
         }
     }
 
+    public double GridStrength
+    {
+        get => _settings.GridStrength;
+        set
+        {
+            if (!double.IsFinite(value) || value < 0 || value > 1) {
+                throw new ArgumentOutOfRangeException(nameof(value), value, null);
+            }
+
+            if (_settings.GridStrength == value) return;
+            _settings = _settings with { GridStrength = value };
+            Save();
+        }
+    }
+
+    public bool ShowMajorGridLines
+    {
+        get => _settings.ShowMajorGridLines;
+        set
+        {
+            if (_settings.ShowMajorGridLines == value) return;
+            _settings = _settings with { ShowMajorGridLines = value };
+            Save();
+        }
+    }
+
     public bool AutosaveEnabled
     {
         get => _settings.AutosaveEnabled;
@@ -159,6 +185,8 @@ public sealed class SettingsService {
             if (settings == null
                 || !Enum.IsDefined(settings.Appearance)
                 || !Enum.IsDefined(settings.ConnectionStyle)
+                || !double.IsFinite(settings.GridStrength)
+                || settings.GridStrength < 0 || settings.GridStrength > 1
                 || settings.AutosaveIntervalMinutes <= 0
                ) {
                 return new SettingsData();
@@ -207,6 +235,8 @@ public sealed class SettingsService {
     private sealed record SettingsData {
         public AppearanceMode Appearance { get; init; } = AppearanceMode.Auto;
         public ConnectionStyle ConnectionStyle { get; init; } = ConnectionStyle.Orthogonal;
+        public double GridStrength { get; init; } = EditorConstants.DefaultGridStrength;
+        public bool ShowMajorGridLines { get; init; } = true;
         public bool AutosaveEnabled { get; init; } = true;
         public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];

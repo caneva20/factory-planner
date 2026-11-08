@@ -1,0 +1,20 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       x:Class="FactoryPlanner.UI.Views.GridSettingsDialog"
+                       Width="360"
+                       Title="Grid Settings">
+    <controls:DialogBody Spacing="12">
+        <controls:AppText Text="Applies to the editor and node design preview." TextWrapping="Wrap" />
+        <Label Content="Grid strength (%)" Target="{Binding #StrengthInput}" Padding="0" />
+        <NumericUpDown x:Name="StrengthInput"
+                       Classes="field-control"
+                       Minimum="0" Maximum="100" Increment="5"
+                       FormatString="0" />
+        <CheckBox x:Name="MajorLinesInput" Content="Emphasize every fifth grid line" />
+        <controls:DialogActions>
+            <controls:AppButton Variant="Secondary" Content="Cancel" Click="OnCancelClick" />
+            <controls:AppButton Variant="Primary" Content="Apply" IsDefault="True" Click="OnApplyClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
+</controls:DialogWindow>

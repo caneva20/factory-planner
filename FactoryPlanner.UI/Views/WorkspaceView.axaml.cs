@@ -146,6 +146,9 @@ public partial class WorkspaceView : UserControl {
     public Task ImportPlan() => Sidebar.ImportPlan();
     public Task ImportFromFactory() => Sidebar.ImportFromFactory();
 
+    public void SetGridAppearance(double strength, bool showMajorLines) =>
+        _planEditor?.SetGridAppearance(strength, showMajorLines);
+
     public void SetGridVisible(bool value) {
         _isGridVisible = value;
         _planEditor?.SetGridVisible(value);

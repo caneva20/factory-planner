@@ -30,6 +30,9 @@ public partial class ApplicationMenu : UserControl {
     public event Action? ImportFromFactoryRequested;
     public event Action<bool>? AutosaveEnabledChanged;
     public event Action? AutosaveIntervalRequested;
+    public event Action? GridSettingsRequested;
+
+    private void OnGridSettingsClick(object? sender, RoutedEventArgs e) => GridSettingsRequested?.Invoke();
 
     public ApplicationMenu() {
         InitializeComponent();

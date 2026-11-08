@@ -75,6 +75,7 @@ public partial class MainWindow : Window {
         };
 
         MainMenu.ShowGridChanged += WorkspaceScreen.SetGridVisible;
+        MainMenu.GridSettingsRequested += OnGridSettingsRequested;
         WorkspaceScreen.GridVisibilityChanged += MainMenu.SetShowGrid;
         MainMenu.SnapToGridChanged += WorkspaceScreen.SetSnapToGrid;
         MainMenu.ShowPositionChanged += WorkspaceScreen.ShowPosition;
@@ -186,6 +187,16 @@ public partial class MainWindow : Window {
 
     private async void OnUpdateDefinitionRequested() {
         await UpdateDefinition();
+    }
+
+    private async void OnGridSettingsRequested() {
+        var dialog = new GridSettingsDialog(_settingsService.GridStrength, _settingsService.ShowMajorGridLines);
+        var result = await DialogService.Show<(double Strength, bool ShowMajorLines)?>(this, dialog);
+        if (result is not { } appearance) return;
+
+        _settingsService.GridStrength = appearance.Strength;
+        _settingsService.ShowMajorGridLines = appearance.ShowMajorLines;
+        WorkspaceScreen.SetGridAppearance(appearance.Strength, appearance.ShowMajorLines);
     }
 
     private async void OnRepositoriesRequested() {

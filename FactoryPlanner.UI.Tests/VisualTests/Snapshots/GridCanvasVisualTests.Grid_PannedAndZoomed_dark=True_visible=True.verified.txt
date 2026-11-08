@@ -1,0 +1,11 @@
+﻿{
+  Type: Window,
+  WindowState: Normal,
+  Content: {
+    Type: GridCanvas,
+    ClipToBounds: true
+  },
+  Width: 400.0,
+  Height: 300.0,
+  IsVisible: true
+}

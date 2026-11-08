@@ -14,6 +14,13 @@ internal sealed class GridCanvas : Decorator {
     public static readonly StyledProperty<IBrush> GridBrushProperty =
         AvaloniaProperty.Register<GridCanvas, IBrush>(nameof(GridBrush), Brushes.Transparent);
 
+    public static readonly StyledProperty<double> GridStrengthProperty =
+        AvaloniaProperty.Register<GridCanvas, double>(nameof(GridStrength), EditorConstants.DefaultGridStrength,
+            validate: value => double.IsFinite(value) && value >= 0 && value <= 1);
+
+    public static readonly StyledProperty<bool> ShowMajorGridLinesProperty =
+        AvaloniaProperty.Register<GridCanvas, bool>(nameof(ShowMajorGridLines), true);
+
     private bool _isPanning;
     private Point _lastPanPosition;
     private Point _panOffset;
@@ -34,6 +41,18 @@ internal sealed class GridCanvas : Decorator {
     }
 
     public double Zoom { get; private set; } = EditorConstants.DefaultZoom;
+    public double GridStrength
+    {
+        get => GetValue(GridStrengthProperty);
+        set => SetValue(GridStrengthProperty, value);
+    }
+
+    public bool ShowMajorGridLines
+    {
+        get => GetValue(ShowMajorGridLinesProperty);
+        set => SetValue(ShowMajorGridLinesProperty, value);
+    }
+
     public Point PanOffset => _panOffset;
 
     public bool IsGridVisible
@@ -51,7 +70,7 @@ internal sealed class GridCanvas : Decorator {
     } = true;
 
     static GridCanvas() {
-        AffectsRender<GridCanvas>(BackgroundBrushProperty, GridBrushProperty);
+        AffectsRender<GridCanvas>(BackgroundBrushProperty, GridBrushProperty, GridStrengthProperty, ShowMajorGridLinesProperty);
     }
 
     public GridCanvas() {
@@ -120,9 +139,20 @@ internal sealed class GridCanvas : Decorator {
         }
 
         var gridSpacing = EditorConstants.GridSpacing * Zoom;
+        var gridPen = new Pen(GridBrush);
+        using (context.PushOpacity(GridStrength * 0.4)) {
+            DrawGrid(context, gridSpacing, gridPen);
+        }
+        if (ShowMajorGridLines) {
+            using (context.PushOpacity(GridStrength)) {
+                DrawGrid(context, gridSpacing * 5, gridPen);
+            }
+        }
+    }
+
+    private void DrawGrid(DrawingContext context, double gridSpacing, Pen gridPen) {
         var firstGridX = PositiveModulo(_panOffset.X, gridSpacing);
         var firstGridY = PositiveModulo(_panOffset.Y, gridSpacing);
-        var gridPen = new Pen(GridBrush);
 
         for (var x = firstGridX; x < Bounds.Width; x += gridSpacing) {
             context.DrawLine(gridPen, new Point(x, 0), new Point(x, Bounds.Height));
