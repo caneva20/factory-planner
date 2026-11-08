@@ -26,7 +26,7 @@ Turn the single global editor into a folder-based application that manages one a
 - A failed save keeps the current factory and window open and reports the failure.
 - Recents are deduplicated by normalized folder path and ordered by most recent successful open.
 - Missing, invalid, and unsupported recent factories remain visible with their reason and a non-destructive Forget action.
-- A structurally valid factory whose game/version/variant is absent from the current catalog does not open.
+- A structurally valid factory opens from its embedded game definition, even when no repository lists its game/version/variant. See `docs/game-definitions-plan.md`.
 
 ### Plans and navigation
 
@@ -64,7 +64,7 @@ Turn the single global editor into a folder-based application that manages one a
 ### Copy and transfer
 
 - Save Factory As, metadata retargeting, and plan export require relevant source plans to be saved first. Cancellation or save failure aborts the operation.
-- Save Factory As creates a complete independent copy in a new or empty folder, including trash and retained unavailable references.
+- Save Factory As creates a complete independent copy in a new or empty folder, including trash, retained unavailable references, and the embedded game definition.
 - A complete workspace copy gets a new factory ID and preserves plan and editor-item IDs.
 - Individual and Import From plan imports always assign new plan IDs and preserve internal editor-item IDs.
 - Plan export uses the same versioned plan document as internal storage.
@@ -75,7 +75,7 @@ Turn the single global editor into a folder-based application that manages one a
 ### Metadata retargeting
 
 - This epic supports metadata retargeting, not version-aware content migration.
-- Retargeting creates a new factory for another catalog-supported version/variant of the same game.
+- Retargeting creates a new factory for another repository-listed version/variant of the same game. It downloads and embeds the target definition.
 - It requires all source plans to be saved and available.
 - Every active plan is copied with the target game reference. Trash is not copied.
 - The destination gets a new factory ID and preserves plan and editor-item IDs.
