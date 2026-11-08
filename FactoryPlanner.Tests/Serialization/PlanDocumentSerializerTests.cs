@@ -29,15 +29,14 @@ public sealed class PlanDocumentSerializerTests {
         Assert.Equal(original.Nodes.Select(node => node.Id), restored.Nodes.Select(node => node.Id));
 
         var restoredSource = restored.Nodes[0];
-        Assert.Equal("Source", restoredSource.Label);
-        Assert.Equal("source-icon", restoredSource.IconId);
-        Assert.Equal("Produces items", restoredSource.Detail);
-        Assert.Equal(new NodeMachine("smelter", "Smelter") { IconId = "smelter-icon" }, restoredSource.Machine);
+        Assert.Equal("smelter", restoredSource.MachineId);
+        Assert.Equal("ingot", restoredSource.RecipeId);
+        Assert.Equal("", restoredSource.Label);
+        Assert.Null(restoredSource.Machine);
         Assert.Equal(1.5m, restoredSource.MachineCount);
         Assert.Equal(NodeOrientation.Vertical, restoredSource.Orientation);
         Assert.Equal(10.5, restoredSource.Position.X);
         Assert.Equal(-20.25, restoredSource.Position.Y);
-        Assert.Equal(["Primary", "Byproduct"], restoredSource.OutputPorts.Select(port => port.Name));
 
         Assert.Equal(
             original.Nodes[0].OutputPorts.Cast<OutputPort>().Select(port => port.Id),
@@ -46,8 +45,8 @@ public sealed class PlanDocumentSerializerTests {
 
         var restoredTarget = restored.Nodes[1];
         var restoredInput = Assert.IsType<InputPort>(restoredTarget.InputPorts[0]);
-        Assert.Equal("item-icon", restoredInput.IconId);
-        Assert.Equal("3 / cycle", restoredInput.ValueLabel);
+        Assert.Equal(original.Nodes[1].InputPorts.Cast<InputPort>().Single().Id, restoredInput.Id);
+        Assert.Equal("", restoredInput.Name);
 
         var connection = Assert.Single(restored.Connections);
         Assert.Same(restoredSource, connection.OutputNode);
@@ -79,7 +78,8 @@ public sealed class PlanDocumentSerializerTests {
 
         var node = new NodeDocument {
             Id = Guid.NewGuid(),
-            Label = "Node",
+            MachineId = "machine",
+            RecipeId = "recipe",
             Position = new PositionDocument { X = 0, Y = 0 }
         };
 
@@ -100,17 +100,15 @@ public sealed class PlanDocumentSerializerTests {
     [Fact]
     public void NodesWithoutMachineSettingsUseDefaults() {
         var plan = new Plan(Guid.NewGuid(), "Legacy plan", PlanGame);
-        plan.Nodes.Add(new Node(Guid.NewGuid(), "Legacy", new Position(0, 0)));
+        plan.Nodes.Add(new Node(Guid.NewGuid(), "test-machine", "test-recipe", new Position(0, 0)) { Label = "Legacy" });
 
         var json = PlanDocumentSerializer.Serialize(plan);
         var node = JsonNode.Parse(json)!["nodes"]![0]!.AsObject();
-        node.Remove("machine");
         node.Remove("machineCount");
         node.Remove("orientation");
 
         var restored = PlanDocumentSerializer.Deserialize(node.Root.ToJsonString()).Nodes[0];
 
-        Assert.Null(restored.Machine);
         Assert.Equal(1m, restored.MachineCount);
         Assert.Equal(NodeOrientation.Horizontal, restored.Orientation);
     }
@@ -118,7 +116,8 @@ public sealed class PlanDocumentSerializerTests {
     [Fact]
     public void NonPositiveMachineCountIsRejected() {
         var plan = new Plan(Guid.NewGuid(), "Plan", PlanGame);
-        plan.Nodes.Add(new Node(Guid.NewGuid(), "Node", new Position(0, 0)) { MachineCount = 0 });
+        plan.Nodes.Add(new Node(Guid.NewGuid(), "test-machine", "test-recipe", new Position(0, 0)) {
+            Label = "Node", MachineCount = 0 });
 
         Assert.Throws<InvalidDataException>(() => PlanDocumentSerializer.Serialize(plan));
     }
@@ -221,7 +220,8 @@ public sealed class PlanDocumentSerializerTests {
     public void RuntimeGraphsWithDanglingConnectionsCannotBeSerialized() {
         var plan = CreatePlan();
 
-        var detachedNode = new Node("Detached", default) {
+        var detachedNode = new Node("test-machine", "test-recipe", default) {
+            Label = "Detached",
             OutputPorts = [new OutputPort("Detached output")]
         };
 
@@ -236,30 +236,14 @@ public sealed class PlanDocumentSerializerTests {
     }
 
     private static Plan CreatePlan() {
-        var source = new Node(Guid.NewGuid(), "Source", new Position(10.5, -20.25)) {
-            IconId = "source-icon",
-            Detail = "Produces items",
-            Machine = new NodeMachine("smelter", "Smelter") { IconId = "smelter-icon" },
+        var source = new Node(Guid.NewGuid(), "smelter", "ingot", new Position(10.5, -20.25)) {
             MachineCount = 1.5m,
             Orientation = NodeOrientation.Vertical,
-            OutputPorts = [
-                new OutputPort(Guid.NewGuid(), "Primary") {
-                    IconId = "item-icon",
-                    ValueLabel = "5 / cycle"
-                },
-                new OutputPort(Guid.NewGuid(), "Byproduct") {
-                    ValueLabel = "3 / cycle"
-                }
-            ]
+            OutputPorts = [new OutputPort("Primary"), new OutputPort("Byproduct")]
         };
 
-        var target = new Node(Guid.NewGuid(), "Target", new Position(300, 125)) {
-            InputPorts = [
-                new InputPort(Guid.NewGuid(), "Input") {
-                    IconId = "item-icon",
-                    ValueLabel = "3 / cycle"
-                }
-            ],
+        var target = new Node(Guid.NewGuid(), "assembler", "plate", new Position(300, 125)) {
+            InputPorts = [new InputPort("Input")],
             OutputPorts = [new OutputPort(Guid.NewGuid(), "Result")]
         };
 

@@ -22,7 +22,8 @@ public static class PlanDocumentSerializer {
 
         var nodeDocuments = plan.Nodes.Select(node => {
             RegisterId(editorIds, node.Id, "node");
-            RequireText(node.Label, "A node label is required.");
+            RequireText(node.MachineId, "A machine identity is required.");
+            RequireText(node.RecipeId, "A recipe identity is required.");
             RequireFinitePosition(node.Position);
             RequireMachineSettings(node.MachineCount, node.Orientation);
 
@@ -36,7 +37,6 @@ public static class PlanDocumentSerializer {
                 }
 
                 RegisterId(editorIds, inputPort.Id, "port");
-                RequireText(inputPort.Name, "An input port name is required.");
                 inputPorts.Add(inputPort);
 
                 return ToDocument(inputPort);
@@ -48,7 +48,6 @@ public static class PlanDocumentSerializer {
                 }
 
                 RegisterId(editorIds, outputPort.Id, "port");
-                RequireText(outputPort.Name, "An output port name is required.");
                 outputPorts.Add(outputPort);
 
                 return ToDocument(outputPort);
@@ -56,20 +55,12 @@ public static class PlanDocumentSerializer {
 
             return new NodeDocument {
                 Id = node.Id,
-                Label = node.Label,
-                IconId = node.IconId,
-                Detail = node.Detail,
+                MachineId = node.MachineId,
+                RecipeId = node.RecipeId,
                 Position = new PositionDocument {
                     X = node.Position.X,
                     Y = node.Position.Y
                 },
-                Machine = node.Machine is { } machine
-                    ? new MachineDocument {
-                        Id = RequireText(machine.Id, "A machine identity is required."),
-                        Name = RequireText(machine.Name, "A machine name is required."),
-                        IconId = machine.IconId
-                    }
-                    : null,
                 MachineCount = node.MachineCount,
                 Orientation = node.Orientation,
                 InputPorts = inputDocuments,
@@ -183,44 +174,21 @@ public static class PlanDocumentSerializer {
 
             var node = new Node(
                 nodeDocument.Id,
-                RequireText(nodeDocument.Label, "A node label is required."),
+                RequireText(nodeDocument.MachineId, "A machine identity is required."),
+                RequireText(nodeDocument.RecipeId, "A recipe identity is required."),
                 new Position(position.X, position.Y)
             ) {
-                IconId = nodeDocument.IconId,
-                Detail = nodeDocument.Detail,
-                Machine = nodeDocument.Machine is { } machine
-                    ? new NodeMachine(
-                        RequireText(machine.Id, "A machine identity is required."),
-                        RequireText(machine.Name, "A machine name is required.")
-                    ) { IconId = machine.IconId }
-                    : null,
                 MachineCount = nodeDocument.MachineCount,
                 Orientation = nodeDocument.Orientation,
                 InputPorts = nodeDocument.InputPorts.Select(portDocument => {
                     RegisterId(editorIds, portDocument.Id, "port");
 
-                    var port = new InputPort(
-                        portDocument.Id,
-                        RequireText(portDocument.Name, "An input port name is required.")
-                    ) {
-                        IconId = portDocument.IconId,
-                        ValueLabel = portDocument.ValueLabel
-                    };
-
-                    return port;
+                    return new InputPort(portDocument.Id, "");
                 }).Cast<IInputPort>().ToList(),
                 OutputPorts = nodeDocument.OutputPorts.Select(portDocument => {
                     RegisterId(editorIds, portDocument.Id, "port");
 
-                    var port = new OutputPort(
-                        portDocument.Id,
-                        RequireText(portDocument.Name, "An output port name is required.")
-                    ) {
-                        IconId = portDocument.IconId,
-                        ValueLabel = portDocument.ValueLabel
-                    };
-
-                    return port;
+                    return new OutputPort(portDocument.Id, "");
                 }).Cast<IOutputPort>().ToList()
             };
 
@@ -290,10 +258,7 @@ public static class PlanDocumentSerializer {
 
     private static PortDocument ToDocument(NodePort port) {
         return new PortDocument {
-            Id = port.Id,
-            Name = port.Name,
-            IconId = port.IconId,
-            ValueLabel = port.ValueLabel
+            Id = port.Id
         };
     }
 

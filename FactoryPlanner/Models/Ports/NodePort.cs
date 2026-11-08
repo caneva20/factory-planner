@@ -7,6 +7,7 @@ public abstract class NodePort : IPort {
     public string Name { get; set; }
     public string? IconId { get; set; }
     public string? ValueLabel { get; set; }
+    public string? ItemId { get; set; }
 
     protected NodePort(string name) : this(Guid.NewGuid(), name) {
     }

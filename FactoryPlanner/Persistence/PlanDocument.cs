@@ -3,7 +3,7 @@ using FactoryPlanner.Models;
 namespace FactoryPlanner.Persistence;
 
 public sealed record PlanDocument {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
     public required int SchemaVersion { get; init; }
     public required Guid Id { get; init; }
@@ -22,21 +22,13 @@ public sealed record GameReferenceDocument {
 
 public sealed record NodeDocument {
     public required Guid Id { get; init; }
-    public required string Label { get; init; }
-    public string? IconId { get; init; }
-    public string? Detail { get; init; }
+    public required string MachineId { get; init; }
+    public required string RecipeId { get; init; }
     public required PositionDocument Position { get; init; }
-    public MachineDocument? Machine { get; init; }
     public decimal MachineCount { get; init; } = 1;
     public NodeOrientation Orientation { get; init; }
     public IReadOnlyList<PortDocument> InputPorts { get; init; } = [];
     public IReadOnlyList<PortDocument> OutputPorts { get; init; } = [];
-}
-
-public sealed record MachineDocument {
-    public required string Id { get; init; }
-    public required string Name { get; init; }
-    public string? IconId { get; init; }
 }
 
 public sealed record PositionDocument {
@@ -46,9 +38,6 @@ public sealed record PositionDocument {
 
 public sealed record PortDocument {
     public required Guid Id { get; init; }
-    public required string Name { get; init; }
-    public string? IconId { get; init; }
-    public string? ValueLabel { get; init; }
 }
 
 public sealed record ConnectionDocument {

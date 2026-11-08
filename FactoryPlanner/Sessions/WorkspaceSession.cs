@@ -20,6 +20,7 @@ public sealed class WorkspaceSession {
 
     public FactoryWorkspace Workspace { get; }
     public DefinitionSource Definition { get; private set; }
+    public RecipeCatalog Recipes { get; private set; }
     public SupportedGameMetadata GameMetadata => Definition.Metadata;
     public string RootPath => _repository.RootPath;
     public IReadOnlyList<WorkspacePlanEntry> PlanEntries => _planEntries;
@@ -43,6 +44,7 @@ public sealed class WorkspaceSession {
         _repository = repository;
         Workspace = loaded.Workspace;
         Definition = loaded.Definition;
+        Recipes = new RecipeCatalog(repository.LoadDefinition());
         _persistedSelectedPlanId = loaded.SelectedPlanId;
         SelectedPlanId = loaded.SelectedPlanId;
 
@@ -342,6 +344,7 @@ public sealed class WorkspaceSession {
     public void ApplyDefinitionUpdate(DefinitionUpdate update) {
         _repository.ReplaceDefinition(update.Target);
         Definition = update.Target.Source;
+        Recipes = new RecipeCatalog(update.Target.Bundle.Definition);
         PersistManifest();
     }
 

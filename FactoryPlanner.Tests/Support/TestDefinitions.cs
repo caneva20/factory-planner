@@ -30,9 +30,21 @@ public static class TestDefinitions {
     ) {
         var json = $$"""
             {"schemaVersion":1,"revision":{{revision}},"game":{"id":"{{game.GameId}}","version":"{{game.VersionId}}","variant":"{{game.VariantId}}"},
-            "rateUnit":"minute","items":[{"id":"ore","name":"Ore"}],"machines":[{"id":"smelter","name":"Smelter"}],
-            "recipes":[{"id":"smelt","name":"Smelt","machineIds":["smelter"],"duration":2,"inputs":[],"outputs":[{"itemId":"ore","amount":1}]}]}
+            "rateUnit":"minute","items":[{"id":"ore","name":"Ore"},{"id":"plate","name":"Plate"}],"machines":[{"id":"smelter","name":"Smelter"}],
+            "recipes":[{"id":"smelt","name":"Smelt","machineIds":["smelter"],"duration":2,"inputs":[],"outputs":[{"itemId":"ore","amount":1}]},
+            {"id":"press","name":"Press","machineIds":["smelter"],"duration":2,"inputs":[{"itemId":"ore","amount":1}],"outputs":[{"itemId":"plate","amount":1}]}]}
             """;
+
+        return FromJson(game, json, gameName, revision, icons);
+    }
+
+    public static DownloadedDefinition FromJson(
+        GameReference game,
+        string json,
+        string gameName = "Sample Game",
+        int revision = 1,
+        IReadOnlyDictionary<string, DefinitionIcon>? icons = null
+    ) {
         var content = Encoding.UTF8.GetBytes(json);
         var sha256 = Convert.ToHexStringLower(SHA256.HashData(content));
         var metadata = new SupportedGameMetadata(

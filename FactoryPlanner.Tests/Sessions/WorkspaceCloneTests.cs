@@ -229,8 +229,10 @@ public sealed class WorkspaceCloneTests : IDisposable {
     private static Plan CreatePlan(string name, GameReference game) {
         var output = new OutputPort(Guid.NewGuid(), "Output") { ValueLabel = "60/min" };
         var input = new InputPort(Guid.NewGuid(), "Input") { ValueLabel = "30/min" };
-        var source = new Node(Guid.NewGuid(), "Source", new Position(10, 20)) { OutputPorts = [output] };
-        var target = new Node(Guid.NewGuid(), "Target", new Position(30, 40)) { InputPorts = [input] };
+        var source = new Node(Guid.NewGuid(), "test-machine", "test-recipe", new Position(10, 20)) {
+            Label = "Source", OutputPorts = [output] };
+        var target = new Node(Guid.NewGuid(), "test-machine", "test-recipe", new Position(30, 40)) {
+            Label = "Target", InputPorts = [input] };
         var plan = new Plan(Guid.NewGuid(), name, game);
         plan.Nodes.AddRange([source, target]);
         plan.Connections.Add(new NodeConnection(source, output, target, input));
