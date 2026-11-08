@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "repository": "caneva20/factory-planner",
+  "setupComplete": true,
+  "project": { "owner": "caneva20", "number": 3 },
+  "priority": {
+    "field": "Priority",
+    "meanings": {
+      "P0": "urgent work",
+      "P1": "important work",
+      "P2": "normal work"
+    },
+    "newTodo": "default",
+    "default": "P2",
+    "migrationDefault": "P2",
+    "listOrder": "project-option-order"
+  },
+  "labels": {
+    "todo": "todo",
+    "contextual": [
+      { "name": "ui", "when": "User interface work" },
+      { "name": "backend", "when": "Non-UI logic, data, or services" },
+      { "name": "epic", "when": "Epic-scale work spanning several issues" },
+      { "name": "bug", "when": "Something isn't working" },
+      { "name": "enhancement", "when": "New feature or request" }
+    ]
+  },
+  "migration": {
+    "source": "TODO.md",
+    "markerPrefix": "factory-planner-todo-legacy"
+  }
+}
