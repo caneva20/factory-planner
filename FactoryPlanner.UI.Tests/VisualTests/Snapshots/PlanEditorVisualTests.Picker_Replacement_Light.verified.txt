@@ -3950,7 +3950,7 @@
                               {
                                 Type: ConnectionPathView,
                                 IsHitTestVisible: false,
-                                Opacity: 0.9,
+                                Opacity: 1.0,
                                 ZIndex: -1
                               },
                               {

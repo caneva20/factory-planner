@@ -18,6 +18,10 @@
         <Style Selector="v|NodePortView:focus Path.port-outline">
             <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
         </Style>
+        <Style Selector="v|NodePortView.highlighted Path.port-outline">
+            <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
+            <Setter Property="StrokeThickness" Value="2" />
+        </Style>
         <Style Selector="v|NodePortView.pending Path.port-outline">
             <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
             <Setter Property="StrokeThickness" Value="2" />

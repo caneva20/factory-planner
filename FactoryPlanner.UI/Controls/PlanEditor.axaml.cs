@@ -246,7 +246,7 @@ public partial class PlanEditor : UserControl, IDisposable {
                 MoveNode(node, view, new Position(position.X, position.Y));
             },
             OnPortPressed = StartDrawingConnection,
-            OnPortHoverChanged = SetPortTarget,
+            OnPortHoverChanged = HandlePortHover,
             OnMachineCountChanged = MarkDirty
         };
 
@@ -336,6 +336,8 @@ public partial class PlanEditor : UserControl, IDisposable {
         foreach (var (connection, path) in _paths.Where(pair => pair.Key.InputNode == node || pair.Key.OutputNode == node)) {
             UpdateConnection(connection, path);
         }
+
+        RefreshHighlights();
     }
 
     private void MoveNode(Node node, NodeView view, Position requestedPosition) {
@@ -529,6 +531,8 @@ public partial class PlanEditor : UserControl, IDisposable {
         foreach (var (group, view) in _groupViews) {
             view.IsSelected = selection.Contains(group);
         }
+
+        RefreshHighlights();
     }
 
     protected override void OnKeyDown(KeyEventArgs e) {
@@ -827,6 +831,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         UpdateConnection(connection, path);
         RefreshPortConnectionState(connection);
         ScheduleConnectionRouting();
+        RefreshHighlights();
     }
 
     private void RemoveConnectionPath(NodeConnection connection) {
@@ -835,6 +840,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             NodeCanvas.Children.Remove(path);
             RefreshPortConnectionState(connection);
             ScheduleConnectionRouting();
+            RefreshHighlights();
         }
     }
 
@@ -1016,6 +1022,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         _draggingPath = null;
         _targetPosition = null;
         _isDrawingConnection = false;
+        RefreshHighlights();
     }
 
     private async void CreateConnectedNode(IPort source, Point dropPosition) {
