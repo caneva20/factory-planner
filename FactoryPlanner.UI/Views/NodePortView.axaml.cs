@@ -102,6 +102,17 @@ public partial class NodePortView : UserControl {
         }
     }
 
+    public static readonly StyledProperty<bool> IsHighlightedProperty =
+        AvaloniaProperty.Register<NodePortView, bool>(nameof(IsHighlighted));
+
+    public bool IsHighlighted {
+        get => GetValue(IsHighlightedProperty);
+        set {
+            SetValue(IsHighlightedProperty, value);
+            Classes.Set("highlighted", value);
+        }
+    }
+
     public static readonly StyledProperty<Action> OnPressedProperty = AvaloniaProperty.Register<NodePortView, Action>(nameof(OnPressed));
 
     public Action OnPressed

@@ -28,6 +28,15 @@ internal sealed class ConnectionPathView : Control {
         InvalidateVisual();
     }
 
+    public bool IsHighlighted { get; private set; }
+
+    public void SetHighlighted(bool isHighlighted) {
+        if (IsHighlighted == isHighlighted) return;
+        IsHighlighted = isHighlighted;
+        Opacity = isHighlighted ? 1 : .9;
+        InvalidateVisual();
+    }
+
     public ConnectionPathView() {
         ZIndex = -1;
         IsHitTestVisible = false;
@@ -128,7 +137,7 @@ internal sealed class ConnectionPathView : Control {
             return;
         }
         context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 7), _route);
-        if (InsertionPreview != null) {
+        if (InsertionPreview != null || IsHighlighted) {
             context.DrawGeometry(null, new Pen(_stroke, 5), _route);
         }
         using (context.PushOpacity(.45)) {

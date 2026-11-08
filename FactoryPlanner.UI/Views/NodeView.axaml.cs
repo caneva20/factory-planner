@@ -174,6 +174,12 @@ public partial class NodeView : UserControl {
         }
     }
 
+    internal void SetPortHighlighted(IPort port, bool isHighlighted) {
+        if (_portViews.TryGetValue(port, out var portView)) {
+            portView.IsHighlighted = isHighlighted;
+        }
+    }
+
     internal void SetPortPending(IPort port, bool isPending) {
         if (_portViews.TryGetValue(port, out var portView)) {
             portView.IsPending = isPending;
