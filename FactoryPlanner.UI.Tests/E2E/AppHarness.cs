@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FactoryPlanner.Services;
@@ -66,6 +68,43 @@ public sealed class AppHarness : IDisposable {
                    .OfType<T>()
                    .FirstOrDefault(control => control.Name == name && control.IsEffectivelyVisible)
                ?? throw new InvalidOperationException($"No visible {typeof(T).Name} named '{name}' in the searched window.");
+    }
+
+    /// <summary>Finds a visible control by the text of a label it contains, as a user would.</summary>
+    public T FindByText<T>(string text, TopLevel? root = null) where T : Control {
+        return (root ?? Window).GetVisualDescendants()
+                   .OfType<T>()
+                   .FirstOrDefault(control => control.IsEffectivelyVisible
+                                              && control.GetVisualDescendants()
+                                                  .OfType<TextBlock>()
+                                                  .Any(label => label.Text == text))
+               ?? throw new InvalidOperationException($"No visible {typeof(T).Name} labelled '{text}'.");
+    }
+
+    public TextBox FindTextBox(string placeholder, TopLevel? root = null) {
+        return (root ?? Window).GetVisualDescendants()
+                   .OfType<TextBox>()
+                   .FirstOrDefault(box => box.IsEffectivelyVisible && box.PlaceholderText == placeholder)
+               ?? throw new InvalidOperationException($"No visible text box with placeholder '{placeholder}'.");
+    }
+
+    /// <summary>Activates a menu item by name or header without opening the menu popup.</summary>
+    public void InvokeMenuItem(string name) {
+        var item = Window.GetLogicalDescendants()
+                       .OfType<MenuItem>()
+                       .FirstOrDefault(menuItem => menuItem.Name == name || menuItem.Header as string == name)
+                   ?? throw new InvalidOperationException($"No menu item named '{name}'.");
+
+        Assert.True(item.IsEnabled, $"Menu item '{name}' is disabled.");
+
+        // Pointer activation toggles before raising Click; raising Click alone does not.
+        item.IsChecked = item.ToggleType switch {
+            MenuItemToggleType.CheckBox => !item.IsChecked,
+            MenuItemToggleType.Radio => true,
+            _ => item.IsChecked
+        };
+        item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Settle();
     }
 
     public void Click(Control control) {
