@@ -1546,6 +1546,19 @@
                           HorizontalAlignment: Right,
                           VerticalAlignment: Center,
                           Name: ZoomStrip
+                        },
+                        {
+                          Type: Grid,
+                          Background: Transparent,
+                          ClipToBounds: true,
+                          IsVisible: false,
+                          Name: PickerLayer,
+                          Children: [
+                            {
+                              Type: Canvas,
+                              Name: PickerCanvas
+                            }
+                          ]
                         }
                       ]
                     },

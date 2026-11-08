@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factory Planner · Settings study</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <!--
+    THESIS: One settings window, with only grid, snapping and appearance in the editor header.
+    OWN-WORLD: Graphite node housing, inset bays, steel borders and restrained amber selection.
+    STORY: Change a preference and see it reflected in the editor without an Apply step.
+    FIRST VIEWPORT: Compact editor header above a floating, two-column settings window.
+    FORM: User-approved category navigation and live controls. No concept seed required.
+    FINISH: Mockup only. No application settings or files are written.
+  -->
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H6V10M9 20v-7h6v7"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 12h16M12 4v16"/></symbol>
+      <symbol id="i-snap" viewBox="0 0 24 24"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4v9a3 3 0 0 1-6 0V4ZM5 8h4m6 0h4"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 3v6m8 0v6m-6 0v6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V4h7l3 3h8v13H3ZM3 10h18"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="study-bar">
+    <div><h1>Settings</h1><p>Graphite window study · interactive, sample data only</p></div>
+    <a href="framed-nodes.html">Node study</a>
+    <a href="index.html">All mockups</a>
+  </header>
+
+  <main class="editor" aria-label="Factory Planner mockup">
+    <header class="app-header">
+      <span class="home-mark" title="Home"><svg><use href="#i-home"/></svg></span>
+      <span class="app-name">Factory Planner</span>
+      <span class="breadcrumb">Foundry <span>/</span> Iron processing</span>
+      <div class="quick-actions" aria-label="Quick actions">
+        <button class="quick-toggle" data-setting="grid" aria-pressed="true" title="Show grid"><svg><use href="#i-grid"/></svg><span>Grid</span></button>
+        <button class="quick-toggle" data-setting="snap" aria-pressed="true" title="Snap to grid"><svg><use href="#i-snap"/></svg><span>Snap</span></button>
+        <select data-setting="appearance" aria-label="Quick appearance"><option value="auto">Auto theme</option><option value="light">Light theme</option><option value="dark">Dark theme</option></select>
+        <button id="open-settings" class="icon-button" title="Settings · Ctrl+," aria-label="Open settings"><svg><use href="#i-settings"/></svg></button>
+      </div>
+    </header>
+    <section class="canvas" aria-label="Live canvas preview">
+      <div class="canvas-label"><strong>Iron processing</strong><span>Editor preview</span></div>
+      <svg class="connections" viewBox="0 0 1100 540" preserveAspectRatio="none" aria-hidden="true"><path d="M200 160H330V295H460M640 295H760V160H940"/></svg>
+      <div class="sample-node node-a"><strong>Iron ore</strong><div class="node-bay">Miner Mk.1</div><span>60 <small>/ min</small></span></div>
+      <div class="sample-node node-b"><strong>Iron ingot</strong><div class="node-bay">Smelter</div><span>30 <small>/ min</small></span></div>
+      <div class="sample-node node-c"><strong>Iron plate</strong><div class="node-bay">Constructor</div><span>20 <small>/ min</small></span></div>
+      <div class="readout"><span id="position-readout">X 125 · Y 250</span><span id="cells-readout">5 × 10 cells</span></div>
+    </section>
+
+    <section class="settings-window" id="settings-window" role="dialog" aria-modal="false" aria-labelledby="window-title">
+      <header class="window-header"><svg><use href="#i-settings"/></svg><h2 id="window-title">Settings</h2><button class="icon-button" id="close-settings" aria-label="Close settings"><svg><use href="#i-close"/></svg></button></header>
+      <div class="window-body">
+        <nav class="categories" aria-label="Settings categories">
+          <button data-page="general" aria-current="page">General</button>
+          <button data-page="canvas">Canvas</button>
+          <button data-page="definitions">Definitions</button>
+          <button data-page="advanced">Advanced</button>
+        </nav>
+        <div class="page-area">
+          <section class="page" id="page-general" aria-labelledby="general-title">
+            <h3 id="general-title">General</h3>
+            <h4>Appearance</h4>
+            <div class="setting-row"><span class="setting-label" id="appearance-label" tabindex="0" data-tip="Graphite panels keep their dark finish in every theme.">Theme</span><div class="segments" role="group" aria-labelledby="appearance-label"><button data-appearance="auto" aria-pressed="true">Auto</button><button data-appearance="light" aria-pressed="false">Light</button><button data-appearance="dark" aria-pressed="false">Dark</button></div></div>
+            <h4>Saving</h4>
+            <label class="setting-row"><span class="setting-label" tabindex="0" data-tip="Save changed plans automatically.">Autosave</span><input class="switch" type="checkbox" data-setting="autosave" checked></label>
+            <label class="setting-row" id="interval-row"><span class="setting-label" tabindex="0" data-tip="Time between automatic saves.">Save interval</span><span class="unit-input"><input type="number" data-setting="interval" min="1" max="1440" value="2" aria-label="Autosave interval in minutes"><span>min</span></span></label>
+            <p id="interval-error" class="error" role="alert" hidden>Enter a whole number from 1 to 1440.</p>
+          </section>
+
+          <section class="page" id="page-canvas" aria-labelledby="canvas-title" hidden>
+            <h3 id="canvas-title">Canvas</h3>
+            <h4>Grid</h4>
+            <label class="setting-row"><span class="setting-label">Grid strength</span><span class="range-input"><input type="range" data-setting="strength" min="0" max="100" value="40"><output id="strength-value">40%</output></span></label>
+            <label class="setting-row compact"><span class="setting-label">Emphasize every fifth line</span><input class="switch" type="checkbox" data-setting="major" checked></label>
+            <h4>Connections</h4>
+            <label class="setting-row compact"><span class="setting-label">Connection style</span><select data-setting="connection"><option value="orthogonal">Orthogonal</option><option value="routed">Auto-routed orthogonal</option><option value="curved">Curved</option></select></label>
+            <h4>Readouts</h4>
+            <label class="setting-row compact"><span class="setting-label">Show position</span><input class="switch" type="checkbox" data-setting="position" checked></label>
+            <label class="setting-row compact"><span class="setting-label">Show cells</span><input class="switch" type="checkbox" data-setting="cells" checked></label>
+          </section>
+
+          <section class="page" id="page-definitions" aria-labelledby="definitions-title" hidden>
+            <h3 id="definitions-title">Definitions</h3>
+            <div class="section-heading"><h4>Repositories</h4><button class="text-button" id="reset-repositories">Restore default</button></div>
+            <div id="repositories" class="repositories"></div>
+            <p id="empty-repositories" class="empty-state" hidden>No repositories configured. Add a URL or a local path below.</p>
+            <form id="repository-form" novalidate>
+              <label for="repository-location">Add repository</label>
+              <div class="add-repository"><input id="repository-location" type="text" placeholder="https://example.com/index.json or /path/to/index.json" aria-describedby="repository-error"><button class="button primary" type="submit">Add</button></div>
+              <p class="error" id="repository-error" role="alert" hidden></p>
+            </form>
+          </section>
+
+          <section class="page" id="page-advanced" aria-labelledby="advanced-title" hidden>
+            <h3 id="advanced-title">Advanced</h3>
+            <h4>Local settings</h4>
+            <div class="setting-row"><span class="setting-label" tabindex="0" data-tip="Preferences are stored in settings.json.">Settings folder</span><button class="button" id="open-folder"><svg><use href="#i-folder"/></svg>Open folder</button></div>
+            <p class="path">&lt;ApplicationData&gt;/FactoryPlanner/</p>
+            <h4>About</h4>
+            <div class="setting-row"><span class="setting-label">Factory Planner</span><span class="muted">HTML study</span></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <aside class="study-notes"><p><strong>Try the header.</strong> Grid and Snap live only in the header. Theme is mirrored in Settings. Close the window and reopen it with the settings button or Ctrl+,.</p><p><strong>One graphite finish.</strong> Change to Light to see the dark window against a light canvas. Demo preferences reset on reload.</p></aside>
+  <script src="settings.js"></script>
+</body>
+</html>

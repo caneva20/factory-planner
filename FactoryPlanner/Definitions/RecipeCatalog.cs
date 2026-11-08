@@ -22,6 +22,17 @@ public sealed class RecipeCatalog {
 
     public IReadOnlyList<RecipeChoice> Choices { get; }
 
+    public RecipePreview GetPreview(RecipeChoice choice) {
+        var recipe = _recipes[choice.RecipeId];
+        RecipeIngredient Ingredient(DefinitionStackDocument stack) {
+            var item = _items[stack.ItemId];
+            return new RecipeIngredient(item.Name, item.Icon, stack.Amount);
+        }
+
+        return new RecipePreview(recipe.Duration, recipe.Inputs.Select(Ingredient).ToArray(),
+            recipe.Outputs.Select(Ingredient).ToArray());
+    }
+
     public RecipeCatalog(GameDefinitionDocument definition) {
         _items = definition.Items.ToDictionary(item => item.Id);
         _machines = definition.Machines.ToDictionary(machine => machine.Id);
@@ -143,3 +154,11 @@ public sealed class RecipeCatalog {
         }
     }
 }
+
+public sealed record RecipeIngredient(string Name, string? Icon, double Amount);
+
+public sealed record RecipePreview(
+    double DurationSeconds,
+    IReadOnlyList<RecipeIngredient> Inputs,
+    IReadOnlyList<RecipeIngredient> Outputs
+);

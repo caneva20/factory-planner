@@ -21,6 +21,15 @@ public sealed class RecipeCatalogTests {
     private static readonly RecipeCatalog Catalog = new(GameDefinitionParser.Parse(DefinitionJson));
 
     [Fact]
+    public void PreviewUsesBaseSecondsAndPerCraftAmounts() {
+        var preview = Catalog.GetPreview(Catalog.Choices.Single(choice => choice.RecipeId == "alloy"));
+
+        Assert.Equal(4, preview.DurationSeconds);
+        Assert.Equal(new RecipeIngredient("Ingot", null, 2), Assert.Single(preview.Inputs));
+        Assert.Equal(new RecipeIngredient("Ore", "ore", 1), Assert.Single(preview.Outputs));
+    }
+
+    [Fact]
     public void ChoicesListEachMachineOfARecipe() {
         Assert.Equal(
             [("smelter", "smelt"), ("foundry", "smelt"), ("foundry", "alloy")],

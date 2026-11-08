@@ -1,0 +1,140 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:FactoryPlanner.UI.ViewModels"
+             xmlns:definitions="clr-namespace:FactoryPlanner.Definitions;assembly=FactoryPlanner"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.RecipePicker"
+             x:DataType="vm:RecipePickerViewModel"
+             KeyboardNavigation.TabNavigation="Cycle"
+             Foreground="{DynamicResource NodeTitleForegroundBrush}">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.muted">
+            <Setter Property="Foreground" Value="{DynamicResource NodePortValueForegroundBrush}" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource NodeTitleForegroundBrush}" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="Margin" Value="3,1" />
+            <Setter Property="MinHeight" Value="51" />
+            <Setter Property="CornerRadius" Value="2" />
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3C4243" />
+            <Setter Property="BorderBrush" Value="#E2BC77" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource NodeTitleForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource NodeBorderBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="TextBox:focus, TextBox:pointerover">
+            <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource NodeTitleForegroundBrush}" />
+        </Style>
+        <Style Selector="Button.close">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource NodeTitleForegroundBrush}" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+        <Style Selector="Button.app-button:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </UserControl.Styles>
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="definitions:RecipeIngredient" x:DataType="definitions:RecipeIngredient">
+            <Grid ColumnDefinitions="18,*,Auto" ColumnSpacing="6" Margin="0,5">
+                <controls:RecipeItemIcon IconId="{Binding Icon}" Width="16" Height="16" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="2" Text="{Binding Amount, StringFormat={}{0:0.###}}" FontSize="11" />
+            </Grid>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+    <Border Background="{DynamicResource NodeBackgroundBrush}" BorderBrush="{DynamicResource NodeBorderBrush}"
+            BorderThickness="2" CornerRadius="5" Padding="6" BoxShadow="4 8 18 0 #60000000">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+            <Border Background="{DynamicResource NodeHeaderBrush}" Padding="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Context}" IsVisible="{Binding HasContext}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="1" x:Name="CloseButton" Classes="close" Click="OnClose" AutomationProperties.Name="Close picker">
+                        <PathIcon Data="M5,6L6,5L12,11L18,5L19,6L13,12L19,18L18,19L12,13L6,19L5,18L11,12Z" Width="14" Height="14" />
+                    </Button>
+                </Grid>
+            </Border>
+            <TextBox Grid.Row="1" x:Name="SearchInput" Text="{Binding Search, Mode=TwoWay}"
+                     PlaceholderText="Search recipes or machines…" AutomationProperties.Name="Search recipes or machines">
+                <TextBox.Resources>
+                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#B4BFC7" />
+                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#B4BFC7" />
+                    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#182127" />
+                    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#182127" />
+                </TextBox.Resources>
+            </TextBox>
+            <Border Grid.Row="2" Background="{DynamicResource NodeBayBrush}"
+                    BorderBrush="{DynamicResource NodeBayBorderBrush}" BorderThickness="1">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Grid RowDefinitions="Auto,*">
+                        <TextBlock Text="{Binding Summary}" Classes="muted" Margin="10,9,10,6" />
+                        <ListBox Grid.Row="1" x:Name="ChoiceList" ItemsSource="{Binding Matches}"
+                                 SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" Background="Transparent"
+                                 DoubleTapped="OnChoose" AutomationProperties.Name="Recipes">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="definitions:RecipeChoice">
+                                    <Grid ColumnDefinitions="28,*" ColumnSpacing="10">
+                                        <controls:RecipeItemIcon IconId="{Binding RecipeIcon}" Width="27" Height="27" />
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding RecipeName}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource NodeTitleForegroundBrush}" />
+                                            <TextBlock Text="{Binding MachineName}" Classes="muted" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Row="1" IsVisible="{Binding IsEmpty}" Margin="16,24" Spacing="8">
+                            <TextBlock Text="No recipes match" FontWeight="SemiBold" />
+                            <TextBlock Text="Try another recipe or machine name." Classes="muted" TextWrapping="Wrap" />
+                            <Button Content="Clear search" Click="OnClearSearch" />
+                        </StackPanel>
+                    </Grid>
+                    <Border Grid.Column="1" x:Name="PreviewPanel" IsVisible="{Binding PreviewEnabled}"
+                            BorderBrush="{DynamicResource NodeBayBorderBrush}" BorderThickness="1,0,0,0" Padding="14">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="8" IsVisible="{Binding CanSelect}">
+                                <TextBlock Text="{Binding SelectedChoice.RecipeName}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding SelectedChoice.MachineName}" Classes="muted" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding Preview.DurationSeconds, StringFormat={}{0:0.###} s / craft}" Classes="muted" />
+                                <TextBlock Text="Inputs per craft" FontSize="11" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                <ItemsControl ItemsSource="{Binding Preview.Inputs}" />
+                                <TextBlock Text="Outputs per craft" FontSize="11" FontWeight="SemiBold" Margin="0,8,0,0" />
+                                <ItemsControl ItemsSource="{Binding Preview.Outputs}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Border>
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="4,2,4,0">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ToggleSwitch x:Name="PreviewSwitch" OnContent="" OffContent="" MinWidth="40"
+                                  IsChecked="{Binding PreviewEnabled, Mode=TwoWay}" FontSize="11"
+                                  Foreground="{DynamicResource NodeTitleForegroundBrush}" AutomationProperties.Name="Preview">
+                        <ToggleSwitch.Resources>
+                            <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#E2BC77" />
+                            <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#E2BC77" />
+                            <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#182127" />
+                        </ToggleSwitch.Resources>
+                    </ToggleSwitch>
+                    <TextBlock Text="Preview" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+                <controls:AppButton Grid.Column="1" x:Name="SelectButton" Content="{Binding Title}"
+                                    IsEnabled="{Binding CanSelect}" Click="OnSelect" Variant="Primary" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

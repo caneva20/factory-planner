@@ -174,6 +174,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     public void Dispose() {
         _disposed = true;
+        CompleteRecipePicker(null);
         _selectionService.SelectionChanged -= UpdateSelection;
         _nodeGroupService.GroupAdded -= AddGroup;
         _nodeGroupService.GroupChanged -= OnGroupChanged;
@@ -265,7 +266,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
 
-        if (await PickRecipe(_recipes.Choices) is not { } choice) {
+        if (await PickRecipe(_recipes.Choices, e.GetPosition(this)) is not { } choice || _disposed) {
             return;
         }
 
@@ -278,12 +279,12 @@ public partial class PlanEditor : UserControl, IDisposable {
         _nodeService.Add(node);
     }
 
-    private Task<RecipeChoice?> PickRecipe(IReadOnlyList<RecipeChoice> choices) {
-        return DialogService.Show<RecipeChoice?>(this, new RecipePickerDialog(choices));
-    }
-
     private async void ChangeRecipe(Node node) {
-        if (await PickRecipe(_recipes.Choices) is not { } choice) {
+        var view = _nodeViews[node];
+        var tile = view.FindControl<Control>("TileHost")!;
+        var anchor = tile.TranslatePoint(new Point(tile.Bounds.Width, tile.Bounds.Height / 2), this) ?? default;
+        if (await PickRecipe(_recipes.Choices, anchor, "Change recipe", $"Current: {node.Label}") is not { } choice
+            || _disposed || !_nodeViews.ContainsKey(node)) {
             return;
         }
 
@@ -517,6 +518,11 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     protected override void OnKeyDown(KeyEventArgs e) {
         base.OnKeyDown(e);
+
+        if (_recipePicker != null) {
+            e.Handled = true;
+            return;
+        }
 
         if (e.Handled || e.Source is TextBox or ConnectionWaypointHandle) {
             return;
@@ -963,7 +969,8 @@ public partial class PlanEditor : UserControl, IDisposable {
             return;
         }
 
-        if (_draggingPath != null) {
+        var opensPicker = _sourcePort is NodePort { ItemId: not null } && _targetPort == null && _targetPosition != null;
+        if (_draggingPath != null && !opensPicker) {
             NodeCanvas.Children.Remove(_draggingPath);
         }
 
@@ -988,7 +995,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         var source = _sourcePort;
         _sourcePort = null;
-        SetPortPending(source, false);
+        if (!opensPicker) SetPortPending(source, false);
         SetPortPending(_targetPort, false);
         _targetPort = null;
         _draggingPath = null;
@@ -1007,9 +1014,17 @@ public partial class PlanEditor : UserControl, IDisposable {
             .Where(choice => (sourceIsInput ? choice.OutputItemIds : choice.InputItemIds).Contains(itemId))
             .ToList();
 
-        if (await PickRecipe(choices) is not { } choice) {
-            return;
+        var pendingPath = _draggingPath;
+        RecipeChoice? selected;
+        try {
+            var anchor = NodeCanvas.TranslatePoint(dropPosition, this) ?? default;
+            var itemName = ((NodePort)source).Name;
+            selected = await PickRecipe(choices, anchor, context: $"{(sourceIsInput ? "Produces" : "Uses")} {itemName}");
+        } finally {
+            if (pendingPath != null) NodeCanvas.Children.Remove(pendingPath);
+            SetPortPending(source, false);
         }
+        if (selected is not { } choice || _disposed) return;
 
         var node = _recipes.CreateNode(choice, default);
 

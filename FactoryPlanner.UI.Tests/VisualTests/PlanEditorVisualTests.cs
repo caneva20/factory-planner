@@ -47,6 +47,24 @@ public sealed class PlanEditorVisualTests {
     public Task Connections_Hover_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark,
         connectionStyle: ConnectionStyle.AutoRoutedOrthogonal, waypoints: true, hover: true);
 
+    [AvaloniaFact]
+    public Task Picker_Compact_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark, pickerState: "compact");
+
+    [AvaloniaFact]
+    public Task Picker_Preview_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark, pickerState: "preview");
+
+    [AvaloniaFact]
+    public Task Picker_Empty_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark, pickerState: "empty");
+
+    [AvaloniaFact]
+    public Task Picker_Replacement_Light() => VerifyEditor(1100, 720, ThemeVariant.Light, pickerState: "replacement");
+
+    [AvaloniaFact]
+    public Task Picker_Connection_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark, pickerState: "connection");
+
+    [AvaloniaFact]
+    public Task Picker_Constrained_Dark() => VerifyEditor(720, 480, ThemeVariant.Dark, pickerState: "preview");
+
     private static async Task VerifyEditor(
         double width,
         double height,
@@ -55,6 +73,7 @@ public sealed class PlanEditorVisualTests {
         ConnectionStyle connectionStyle = ConnectionStyle.Orthogonal,
         bool waypoints = false,
         bool hover = false,
+        string? pickerState = null,
         [CallerMemberName] string testName = ""
     ) {
         var application = Application.Current
@@ -115,6 +134,42 @@ public sealed class PlanEditorVisualTests {
                     controlPoint.Y * viewport.Zoom + viewport.PanOffset.Y), window)!.Value;
                 window.MouseMove(screenPoint);
                 if (!hover) window.MouseMove(new Point(1050, 650));
+                window.UpdateLayout();
+            }
+
+            if (pickerState != null) {
+                var editor = view.GetVisualDescendants().OfType<PlanEditor>().Single();
+                var node = view.GetVisualDescendants().OfType<NodeView>().First();
+                Point Center(Control control) => control.TranslatePoint(
+                    new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+                void Click(Point point) {
+                    window.MouseMove(point);
+                    window.MouseDown(point, MouseButton.Left);
+                    window.MouseUp(point, MouseButton.Left);
+                    Dispatcher.UIThread.RunJobs();
+                }
+                if (pickerState == "replacement") {
+                    Click(Center(node.FindControl<Control>("TileHost")!));
+                } else if (pickerState == "connection") {
+                    var port = node.GetVisualDescendants().OfType<NodePortView>().First(port => !port.IsInput);
+                    var from = Center(port);
+                    var to = editor.TranslatePoint(new Point(250, 350), window)!.Value;
+                    window.MouseDown(from, MouseButton.Left);
+                    window.MouseMove(from + new Point(10, 0));
+                    window.MouseMove(to);
+                    window.MouseUp(to, MouseButton.Left);
+                } else {
+                    var anchor = editor.TranslatePoint(new Point(editor.Bounds.Width - 20, editor.Bounds.Height - 20), window)!.Value;
+                    Click(anchor);
+                    Click(anchor);
+                }
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                var picker = Assert.Single(view.GetVisualDescendants().OfType<RecipePicker>());
+                picker.Model.PreviewEnabled = pickerState is "preview" or "replacement" or "connection";
+                if (pickerState == "empty") picker.Model.Search = "no such recipe";
+                window.MouseMove(new Point(0, 0));
+                Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
             }
 
