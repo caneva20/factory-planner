@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
+using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Views;
 
 namespace FactoryPlanner.UI.Tests.E2E;
@@ -18,10 +20,72 @@ public sealed class CanvasEditingTests {
         AddNodeAt(app, new Point(300, 300));
 
         var node = Assert.Single(Plan(app).Nodes);
-        Assert.Equal("New node", node.Label);
+        Assert.Equal("Smelt", node.Label);
+        Assert.Equal(("smelter", "smelt"), (node.MachineId, node.RecipeId));
         Assert.Equal(0, node.Position.X % GridSpacing);
         Assert.Equal(0, node.Position.Y % GridSpacing);
         Assert.Single(NodeViews(app));
+    }
+
+    [AvaloniaFact]
+    public void CancellingTheRecipePickerAddsNoNode() {
+        using var app = OpenEditor();
+
+        app.DoubleClick(CanvasPoint(app, new Point(300, 300)));
+        app.Click(app.FindByText<AppButton>("Cancel", app.Dialog));
+
+        Assert.Empty(Plan(app).Nodes);
+    }
+
+    [AvaloniaFact]
+    public void SearchingTheRecipePickerFiltersTheChoices() {
+        using var app = OpenEditor();
+
+        app.DoubleClick(CanvasPoint(app, new Point(300, 300)));
+        app.Find<TextBox>("SearchInput", app.Dialog).Text = "pre";
+        AppHarness.Settle();
+
+        var choice = Assert.Single(app.Find<ListBox>("ChoiceList", app.Dialog).Items.OfType<RecipeChoice>());
+        Assert.Equal("Press", choice.RecipeName);
+    }
+
+    [AvaloniaFact]
+    public void ClickingTheNodeIconChangesItsRecipeAndDropsStaleConnections() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(250, 250));
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var views = NodeViews(app);
+        var ports = views.SelectMany(view => view.GetVisualDescendants().OfType<NodePortView>()).ToList();
+        var output = ports.First(port => !port.IsInput && port.GetVisualAncestors().Contains(views[0]));
+        var input = ports.First(port => port.IsInput && port.GetVisualAncestors().Contains(views[1]));
+        app.Drag(CenterOf(app, output), CenterOf(app, input));
+        Assert.Single(Plan(app).Connections);
+
+        app.Click(views[1].FindControl<Control>("TileHost")!);
+        PickRecipe(app, "Smelt");
+
+        var node = Plan(app).Nodes[1];
+        Assert.Equal("smelt", node.RecipeId);
+        Assert.Empty(node.InputPorts);
+        Assert.Empty(Plan(app).Connections);
+    }
+
+    [AvaloniaFact]
+    public void DroppingAConnectionOnTheCanvasOffersOnlyMatchingRecipes() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var view = NodeViews(app)[0];
+        var input = view.GetVisualDescendants().OfType<NodePortView>().First(port => port.IsInput);
+
+        app.Drag(CenterOf(app, input), CanvasPoint(app, new Point(250, 250)));
+
+        var choice = Assert.Single(app.Find<ListBox>("ChoiceList", app.Dialog).Items.OfType<RecipeChoice>());
+        Assert.Equal("Smelt", choice.RecipeName);
+
+        app.Click(app.FindByText<AppButton>("Select", app.Dialog));
+
+        Assert.Equal(2, Plan(app).Nodes.Count);
+        Assert.Single(Plan(app).Connections);
     }
 
     [AvaloniaFact]
@@ -44,7 +108,7 @@ public sealed class CanvasEditingTests {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(300, 300));
 
-        app.Click(NodeViews(app)[0]);
+        app.Click(NodeViews(app)[0].FindControl<Control>("HeaderBar")!);
         app.Press(Key.Delete);
 
         Assert.Empty(Plan(app).Nodes);
@@ -58,7 +122,7 @@ public sealed class CanvasEditingTests {
         var node = Plan(app).Nodes[0];
         var initial = node.Orientation;
 
-        app.Click(NodeViews(app)[0]);
+        app.Click(NodeViews(app)[0].FindControl<Control>("HeaderBar")!);
         app.Press(Key.R);
 
         Assert.NotEqual(initial, node.Orientation);
@@ -98,7 +162,7 @@ public sealed class CanvasEditingTests {
     public void DraggingFromAnOutputPortToAnInputPortConnectsTheNodes() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(250, 250));
-        AddNodeAt(app, new Point(550, 250));
+        AddNodeAt(app, new Point(550, 250), "Press");
         var views = NodeViews(app);
         var ports = views.SelectMany(view => view.GetVisualDescendants().OfType<NodePortView>()).ToList();
         var output = ports.First(port => !port.IsInput && port.GetVisualAncestors().Contains(views[0]));
@@ -157,6 +221,14 @@ public sealed class CanvasEditingTests {
     private static Point CenterOf(AppHarness app, Control control) =>
         control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), app.Window)!.Value;
 
-    private static void AddNodeAt(AppHarness app, Point offsetInViewport) =>
+    private static void AddNodeAt(AppHarness app, Point offsetInViewport, string recipe = "Smelt") {
         app.DoubleClick(CanvasPoint(app, offsetInViewport));
+        PickRecipe(app, recipe);
+    }
+
+    private static void PickRecipe(AppHarness app, string recipe) {
+        var list = app.Find<ListBox>("ChoiceList", app.Dialog);
+        list.SelectedItem = list.Items.OfType<RecipeChoice>().Single(choice => choice.RecipeName == recipe);
+        app.Click(app.FindByText<AppButton>("Select", app.Dialog));
+    }
 }

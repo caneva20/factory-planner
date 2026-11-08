@@ -14,7 +14,11 @@ namespace FactoryPlanner.UI.Views;
 public partial class NodeView : UserControl {
     private const decimal MaximumMachineCount = 1_000_000m;
 
+    private const double DragThreshold = 3;
+
     private bool _isDragging;
+    private bool _hasDragged;
+    private bool _pressedOnTile;
     private Point _dragStartPoint;
     private Point _dragStartPosition;
     private bool _portPositionUpdatePending;
@@ -128,6 +132,8 @@ public partial class NodeView : UserControl {
         };
     }
 
+    public Action? OnRecipeRequested { get; set; }
+
     public void Rebuild() {
         var node = Node;
         var size = NodeLayout.GetSize(node);
@@ -136,8 +142,8 @@ public partial class NodeView : UserControl {
         NodeRoot.Height = size.Height;
 
         ApplyOrientation(node.Orientation);
-        ApplyMachine(node.Machine);
-        ToolTip.SetTip(NodeCard, node.Label);
+        ApplyMachine(node);
+        ToolTip.SetTip(NodeCard, node.Error ?? node.Label);
         CountBox.Text = FormatMachineCount(node.MachineCount);
 
         InputPanel.Children.Clear();
@@ -207,6 +213,8 @@ public partial class NodeView : UserControl {
         var position = e.GetPosition(_parentCanvas);
 
         _isDragging = true;
+        _hasDragged = false;
+        _pressedOnTile = e.Source is Visual pressed && (pressed == TileHost || TileHost.IsVisualAncestorOf(pressed));
         _dragStartPoint = position;
         _dragStartPosition = new Point(Canvas.GetLeft(this), Canvas.GetTop(this));
     }
@@ -218,6 +226,10 @@ public partial class NodeView : UserControl {
 
         e.Pointer.Capture(null);
         _isDragging = false;
+
+        if (_pressedOnTile && !_hasDragged) {
+            OnRecipeRequested?.Invoke();
+        }
     }
 
     protected override void OnPointerMoved(PointerEventArgs e) {
@@ -227,7 +239,10 @@ public partial class NodeView : UserControl {
 
         var position = e.GetPosition(_parentCanvas);
 
-        OnDragged?.Invoke(this, _dragStartPosition + (position - _dragStartPoint));
+        var offset = position - _dragStartPoint;
+
+        _hasDragged |= Math.Abs(offset.X) > DragThreshold || Math.Abs(offset.Y) > DragThreshold;
+        OnDragged?.Invoke(this, _dragStartPosition + offset);
     }
 
     private void RequestPortPositionUpdate() {
@@ -322,15 +337,17 @@ public partial class NodeView : UserControl {
         Grid.SetColumnSpan(control, columnSpan);
     }
 
-    private void ApplyMachine(NodeMachine? machine) {
+    private void ApplyMachine(Node node) {
+        var machine = node.Machine;
         var isVacant = machine == null;
 
         NodeRoot.Classes.Set("empty", isVacant);
+        NodeRoot.Classes.Set("errored", node.Error != null);
         MachineTile.Classes.Set("vacant", isVacant);
         TileOutline.IsVisible = isVacant;
         CardOutline.IsVisible = isVacant;
 
-        HeaderText.Text = machine?.Name ?? "No machine";
+        HeaderText.Text = machine?.Name ?? node.Error ?? "";
         MachineIcon.Data = isVacant ? EditorIconRegistry.PlusGeometry : EditorIconRegistry.Resolve(machine!.IconId ?? "machine");
     }
 

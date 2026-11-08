@@ -80,10 +80,14 @@ public sealed class MainWindowVisualTests {
 
     private static void AddSampleGraph(Plan plan) {
         var nodes = new[] {
-            new Node("Mine", new Position(0, 40)) { OutputPorts = [new OutputPort("Ore")] },
-            new Node("Smelter", new Position(160, 0)) { InputPorts = [new InputPort("Ore")], OutputPorts = [new OutputPort("Ingot")] },
-            new Node("Press", new Position(160, 90)) { InputPorts = [new InputPort("Ore")], OutputPorts = [new OutputPort("Plate")] },
-            new Node("Assembler", new Position(330, 45)) { InputPorts = [new InputPort("Ingot"), new InputPort("Plate")] }
+            new Node("test-machine", "test-recipe", new Position(0, 40)) {
+            Label = "Mine", OutputPorts = [new OutputPort("Ore")] },
+            new Node("test-machine", "test-recipe", new Position(160, 0)) {
+            Label = "Smelter", InputPorts = [new InputPort("Ore")], OutputPorts = [new OutputPort("Ingot")] },
+            new Node("test-machine", "test-recipe", new Position(160, 90)) {
+            Label = "Press", InputPorts = [new InputPort("Ore")], OutputPorts = [new OutputPort("Plate")] },
+            new Node("test-machine", "test-recipe", new Position(330, 45)) {
+            Label = "Assembler", InputPorts = [new InputPort("Ingot"), new InputPort("Plate")] }
         };
         plan.Nodes.AddRange(nodes);
         plan.Connections.Add(new NodeConnection(nodes[0], nodes[0].OutputPorts[0], nodes[1], nodes[1].InputPorts[0]));

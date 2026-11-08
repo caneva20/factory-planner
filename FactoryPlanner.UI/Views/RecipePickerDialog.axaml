@@ -1,0 +1,40 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       xmlns:definitions="clr-namespace:FactoryPlanner.Definitions;assembly=FactoryPlanner"
+                       x:Class="FactoryPlanner.UI.Views.RecipePickerDialog"
+                       Width="420"
+                       Title="Choose Recipe">
+    <controls:DialogBody Spacing="12">
+        <TextBox x:Name="SearchInput"
+                 Classes="field-control"
+                 PlaceholderText="Search recipes or machines" />
+
+        <ListBox x:Name="ChoiceList"
+                 Height="280"
+                 DoubleTapped="OnChoiceDoubleTapped">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="definitions:RecipeChoice">
+                    <StackPanel Margin="6,4" Spacing="2">
+                        <controls:AppText Text="{Binding RecipeName}" FontWeight="Medium" />
+                        <controls:AppText Role="Caption" Tone="Muted" Text="{Binding MachineName}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <controls:AppText x:Name="EmptyText"
+                          Tone="Muted"
+                          Text="No recipes match."
+                          IsVisible="False" />
+
+        <controls:DialogActions>
+            <controls:AppButton Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <controls:AppButton x:Name="SelectButton"
+                                Variant="Primary"
+                                Content="Select"
+                                IsDefault="True"
+                                Click="OnSelectClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
+</controls:DialogWindow>

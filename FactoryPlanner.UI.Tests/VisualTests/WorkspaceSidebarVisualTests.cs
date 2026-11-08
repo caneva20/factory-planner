@@ -139,7 +139,7 @@ public sealed class WorkspaceSidebarVisualTests {
 
     private static void AddNodes(Plan plan, params (double X, double Y)[] positions) {
         foreach (var (x, y) in positions) {
-            plan.Nodes.Add(new Node("Node", new Position(x, y)));
+            plan.Nodes.Add(new Node("test-machine", "test-recipe", new Position(x, y)) { Label = "Node" });
         }
     }
 

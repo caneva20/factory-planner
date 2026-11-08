@@ -59,8 +59,8 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
     [AvaloniaFact]
     public void ZoomStripFitsContentAndTogglesTheGrid() {
         var plan = CreatePlan("Wide", FactoryGame);
-        plan.Nodes.Add(new Node("Left", new Position(0, 0)));
-        plan.Nodes.Add(new Node("Right", new Position(5000, 0)));
+        plan.Nodes.Add(new Node("test-machine", "Left", new Position(0, 0)));
+        plan.Nodes.Add(new Node("test-machine", "Right", new Position(5000, 0)));
         var view = CreateView(CreateSession([plan]));
         var window = new Window { Width = 1100, Height = 720, Content = view };
 
@@ -168,10 +168,10 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
     [AvaloniaFact]
     public async Task ExportCommandSavesWritesAndReportsTheDestination() {
         var plan = CreatePlan("Exported", FactoryGame);
-        plan.Nodes.Add(new Node("Saved content", default));
+        plan.Nodes.Add(new Node("test-machine", "Saved content", default));
         var session = CreateSession([plan]);
         var planSession = session.SelectedPlan!;
-        planSession.Plan.Nodes[0].Label = "Working content";
+        planSession.Plan.Nodes[0].RecipeId = "Working content";
         session.MarkPlanDirty(plan.Id);
 
         var exportPath = Path.Combine(_temporaryPath, "exported.json");
@@ -189,7 +189,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             await item.ExportCommand.ExecuteAsync(null);
 
             Assert.Equal(PlanSessionState.Saved, planSession.State);
-            Assert.Equal("Working content", PlanDocumentSerializer.Deserialize(File.ReadAllText(exportPath)).Nodes[0].Label);
+            Assert.Equal("Working content", PlanDocumentSerializer.Deserialize(File.ReadAllText(exportPath)).Nodes[0].RecipeId);
             Assert.Contains(interaction.Confirmations, request => request.Title == "Save Plan Before Export?");
             Assert.Contains(interaction.InformationMessages, message => message.Title == "Plan Exported");
         } finally {

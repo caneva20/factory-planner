@@ -376,6 +376,10 @@
                                         {
                                           X: 650.0,
                                           Y: 440.0
+                                        },
+                                        {
+                                          X: 50.0,
+                                          Y: 250.0
                                         }
                                       ],
                                       Connections: [
@@ -396,7 +400,7 @@
                                         }
                                       ]
                                     },
-                                    Detail: 5 nodes,
+                                    Detail: 6 nodes,
                                     IsAvailable: true,
                                     IsUnavailable: false,
                                     SelectCommand: {
@@ -929,6 +933,10 @@
                     {
                       X: 650.0,
                       Y: 440.0
+                    },
+                    {
+                      X: 50.0,
+                      Y: 250.0
                     }
                   ],
                   Connections: [
@@ -949,7 +957,7 @@
                     }
                   ]
                 },
-                Detail: 5 nodes,
+                Detail: 6 nodes,
                 IsAvailable: true,
                 IsUnavailable: false,
                 SelectCommand: {
@@ -1219,13 +1227,12 @@
                                                                 B: 33
                                                               }
                                                             },
-                                                            Text: 60,
                                                             TextTrimming: {},
                                                             MaxWidth: 26.0,
                                                             Margin: 0,0,2,1,
                                                             HorizontalAlignment: Right,
                                                             VerticalAlignment: Bottom,
-                                                            IsVisible: true,
+                                                            IsVisible: false,
                                                             Name: ValueText
                                                           }
                                                         ]
@@ -1449,13 +1456,12 @@
                                                                 B: 33
                                                               }
                                                             },
-                                                            Text: 60,
                                                             TextTrimming: {},
                                                             MaxWidth: 26.0,
                                                             Margin: 0,0,2,1,
                                                             HorizontalAlignment: Right,
                                                             VerticalAlignment: Bottom,
-                                                            IsVisible: true,
+                                                            IsVisible: false,
                                                             Name: ValueText
                                                           }
                                                         ]
@@ -1579,13 +1585,12 @@
                                                                 B: 33
                                                               }
                                                             },
-                                                            Text: 30,
                                                             TextTrimming: {},
                                                             MaxWidth: 26.0,
                                                             Margin: 0,0,2,1,
                                                             HorizontalAlignment: Right,
                                                             VerticalAlignment: Bottom,
-                                                            IsVisible: true,
+                                                            IsVisible: false,
                                                             Name: ValueText
                                                           }
                                                         ]
@@ -1809,13 +1814,12 @@
                                                                 B: 33
                                                               }
                                                             },
-                                                            Text: 15,
                                                             TextTrimming: {},
                                                             MaxWidth: 26.0,
                                                             Margin: 0,0,2,1,
                                                             HorizontalAlignment: Right,
                                                             VerticalAlignment: Bottom,
-                                                            IsVisible: true,
+                                                            IsVisible: false,
                                                             Name: ValueText
                                                           }
                                                         ]
@@ -1939,13 +1943,12 @@
                                                                 B: 33
                                                               }
                                                             },
-                                                            Text: 15,
                                                             TextTrimming: {},
                                                             MaxWidth: 26.0,
                                                             Margin: 0,0,2,1,
                                                             HorizontalAlignment: Right,
                                                             VerticalAlignment: Bottom,
-                                                            IsVisible: true,
+                                                            IsVisible: false,
                                                             Name: ValueText
                                                           }
                                                         ]
@@ -2169,13 +2172,12 @@
                                                                 B: 33
                                                               }
                                                             },
-                                                            Text: 30,
                                                             TextTrimming: {},
                                                             MaxWidth: 26.0,
                                                             Margin: 0,0,2,1,
                                                             HorizontalAlignment: Right,
                                                             VerticalAlignment: Bottom,
-                                                            IsVisible: true,
+                                                            IsVisible: false,
                                                             Name: ValueText
                                                           }
                                                         ]
@@ -2256,13 +2258,12 @@
                                                                 B: 33
                                                               }
                                                             },
-                                                            Text: 15,
                                                             TextTrimming: {},
                                                             MaxWidth: 26.0,
                                                             Margin: 0,0,2,1,
                                                             HorizontalAlignment: Right,
                                                             VerticalAlignment: Bottom,
-                                                            IsVisible: true,
+                                                            IsVisible: false,
                                                             Name: ValueText
                                                           }
                                                         ]
@@ -2387,13 +2388,12 @@
                                                                 B: 33
                                                               }
                                                             },
-                                                            Text: 10,
                                                             TextTrimming: {},
                                                             MaxWidth: 26.0,
                                                             Margin: 0,0,2,1,
                                                             HorizontalAlignment: Right,
                                                             VerticalAlignment: Bottom,
-                                                            IsVisible: true,
+                                                            IsVisible: false,
                                                             Name: ValueText
                                                           }
                                                         ]
@@ -2545,7 +2545,7 @@
                                                   B: 128
                                                 }
                                               },
-                                              Text: No machine,
+                                              Text: Storage,
                                               TextTrimming: {},
                                               VerticalAlignment: Center,
                                               Name: HeaderText
@@ -2650,6 +2650,277 @@
                                                 ClipToBounds: false
                                               }
                                             ]
+                                          },
+                                          {
+                                            Type: Grid,
+                                            Column: 1,
+                                            Row: 1,
+                                            ColumnSpan: 1,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            Name: TileHost,
+                                            Children: [
+                                              {
+                                                Type: Border,
+                                                CornerRadius: 8,8,8,8,
+                                                Child: {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Name: MachineIcon
+                                                },
+                                                Width: 52.0,
+                                                Height: 52.0,
+                                                Name: MachineTile
+                                              },
+                                              {
+                                                Type: Rectangle,
+                                                RadiusX: 8.0,
+                                                RadiusY: 8.0,
+                                                IsVisible: false,
+                                                Name: TileOutline
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Right,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: OutputPanel,
+                                            Children: [
+                                              {
+                                                Type: NodePortView,
+                                                Content: {
+                                                  Type: Grid,
+                                                  ClipToBounds: false,
+                                                  Children: [
+                                                    {
+                                                      Type: Border,
+                                                      Background: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 237,
+                                                          G: 240,
+                                                          B: 244
+                                                        }
+                                                      },
+                                                      CornerRadius: 5,5,5,5,
+                                                      Child: {
+                                                        Type: Grid,
+                                                        Children: [
+                                                          {
+                                                            Type: PathIcon,
+                                                            Data: {
+                                                              Type: StreamGeometry
+                                                            },
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 51,
+                                                                G: 65,
+                                                                B: 85
+                                                              }
+                                                            },
+                                                            Width: 16.0,
+                                                            Height: 16.0,
+                                                            Margin: -4,-4,0,0,
+                                                            Name: ProductIcon
+                                                          },
+                                                          {
+                                                            Type: TextBlock,
+                                                            FontFamily: Monospace,
+                                                            FontSize: 10.0,
+                                                            FontWeight: DemiBold,
+                                                            Foreground: {
+                                                              Type: SolidColorBrush,
+                                                              Color: {
+                                                                A: 255,
+                                                                R: 24,
+                                                                G: 27,
+                                                                B: 33
+                                                              }
+                                                            },
+                                                            TextTrimming: {},
+                                                            MaxWidth: 26.0,
+                                                            Margin: 0,0,2,1,
+                                                            HorizontalAlignment: Right,
+                                                            VerticalAlignment: Bottom,
+                                                            IsVisible: false,
+                                                            Name: ValueText
+                                                          }
+                                                        ]
+                                                      },
+                                                      Width: 28.0,
+                                                      Height: 28.0,
+                                                      HorizontalAlignment: Left,
+                                                      VerticalAlignment: Center,
+                                                      Name: Slot
+                                                    },
+                                                    {
+                                                      Type: Ellipse,
+                                                      Width: 10.0,
+                                                      Height: 10.0,
+                                                      Margin: 0,0,-5,0,
+                                                      HorizontalAlignment: Right,
+                                                      VerticalAlignment: Center,
+                                                      Name: Dot
+                                                    }
+                                                  ]
+                                                },
+                                                Width: 33.0,
+                                                Height: 28.0,
+                                                ClipToBounds: false
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 200,
+                                                G: 205,
+                                                B: 211
+                                              }
+                                            },
+                                            BorderThickness: 0,1,0,0,
+                                            Child: {
+                                              Type: Grid,
+                                              Children: [
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 1.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      Text: ×
+                                                    },
+                                                    {
+                                                      Type: TextBox,
+                                                      Text: 1,
+                                                      Name: CountBox
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  Type: Border,
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 200,
+                                                      G: 205,
+                                                      B: 211
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,0,0,0,
+                                                  Child: {
+                                                    Type: StackPanel,
+                                                    Spacing: 2.0,
+                                                    Orientation: Horizontal,
+                                                    HorizontalAlignment: Center,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: —,
+                                                        Name: OutputText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: /min
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            },
+                                            Height: 22.0,
+                                            Name: FooterBar
+                                          }
+                                        ]
+                                      },
+                                      Name: NodeCard
+                                    },
+                                    {
+                                      Type: Rectangle,
+                                      RadiusX: 7.0,
+                                      RadiusY: 7.0,
+                                      IsVisible: false,
+                                      Name: CardOutline
+                                    }
+                                  ]
+                                },
+                                ClipToBounds: false
+                              },
+                              {
+                                Type: NodeView,
+                                Content: {
+                                  Type: Grid,
+                                  Width: 150.0,
+                                  Height: 100.0,
+                                  ClipToBounds: false,
+                                  Name: NodeRoot,
+                                  Children: [
+                                    {
+                                      Type: Border,
+                                      CornerRadius: 7,7,7,7,
+                                      Child: {
+                                        Type: Grid,
+                                        Name: CardGrid,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 200,
+                                                G: 205,
+                                                B: 211
+                                              }
+                                            },
+                                            BorderThickness: 0,
+                                            Child: {
+                                              Type: TextBlock,
+                                              FontSize: 11.0,
+                                              FontWeight: DemiBold,
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255,
+                                                  R: 104,
+                                                  G: 113,
+                                                  B: 128
+                                                }
+                                              },
+                                              Text: Unknown machine 'removed-machine'.,
+                                              TextTrimming: {},
+                                              VerticalAlignment: Center,
+                                              Name: HeaderText
+                                            },
+                                            Padding: 8,0,8,0,
+                                            Height: 18.0,
+                                            Name: HeaderBar
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Orientation: Vertical,
+                                            Height: "NaN",
+                                            HorizontalAlignment: Left,
+                                            VerticalAlignment: Center,
+                                            ClipToBounds: false,
+                                            Name: InputPanel
                                           },
                                           {
                                             Type: Grid,
@@ -2837,9 +3108,9 @@
                                   Type: SolidColorBrush,
                                   Color: {
                                     A: 255,
-                                    R: 224,
-                                    G: 131,
-                                    B: 58
+                                    R: 62,
+                                    G: 142,
+                                    B: 219
                                   },
                                   Opacity: 1.0
                                 },
@@ -2965,9 +3236,9 @@
                                   Type: SolidColorBrush,
                                   Color: {
                                     A: 255,
-                                    R: 224,
-                                    G: 131,
-                                    B: 58
+                                    R: 139,
+                                    G: 111,
+                                    B: 214
                                   },
                                   Opacity: 1.0
                                 },
@@ -3221,9 +3492,9 @@
                                   Type: SolidColorBrush,
                                   Color: {
                                     A: 255,
-                                    R: 43,
-                                    G: 164,
-                                    B: 154
+                                    R: 212,
+                                    G: 88,
+                                    B: 122
                                   },
                                   Opacity: 1.0
                                 },

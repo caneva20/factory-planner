@@ -241,7 +241,7 @@ public partial class WorkspaceView : UserControl {
             return;
         }
 
-        var editor = new PlanEditor(selectedPlan, SettingsService);
+        var editor = new PlanEditor(selectedPlan, _workspace!.Recipes, SettingsService);
         _planEditor = editor;
         editor.ContentChanged += OnContentChanged;
         editor.ViewportChanged += OnViewportChanged;

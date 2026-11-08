@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Models.Ports;
@@ -78,50 +79,56 @@ public sealed class PlanEditorVisualTests {
             FactoryGame
         );
         var repository = new WorkspaceRepository(path);
-        repository.SaveTestManifest(workspace, null, []);
+        repository.SaveTestManifest(workspace, null, [], TestDefinitions.FromJson(FactoryGame, MachineGraphDefinition));
 
         var session = WorkspaceSession.Open(repository);
-        AddMachineGraph(session.CreateDraft("Smelting line").Plan);
+        AddMachineGraph(session.CreateDraft("Smelting line").Plan, session.Recipes);
 
         return session;
     }
 
-    private static void AddMachineGraph(Plan plan) {
-        var miner = new Node("Miner", new Position(50, 75)) {
-            Machine = new NodeMachine("miner", "Miner") { IconId = "miner" },
-            MachineCount = 2,
-            OutputPorts = [new OutputPort("Iron ore") { IconId = "iron", ValueLabel = "60" }]
-        };
-        var smelter = new Node("Smelter", new Position(250, 75)) {
-            Machine = new NodeMachine("smelter", "Smelter") { IconId = "furnace" },
-            MachineCount = 1.5m,
-            InputPorts = [new InputPort("Iron ore") { IconId = "iron", ValueLabel = "60" }],
-            OutputPorts = [new OutputPort("Iron ingot") { IconId = "iron", ValueLabel = "30" }]
-        };
-        var gearPress = new Node("Gear press", new Position(250, 225)) {
-            Machine = new NodeMachine("press", "Gear press") { IconId = "gear" },
-            InputPorts = [new InputPort("Iron ingot") { IconId = "iron", ValueLabel = "15" }],
-            OutputPorts = [new OutputPort("Gear") { IconId = "gear", ValueLabel = "15" }]
-        };
-        var assembler = new Node("Assembler", new Position(450, 300)) {
-            Machine = new NodeMachine("assembler", "Assembler") { IconId = "assembler" },
-            Orientation = NodeOrientation.Vertical,
-            InputPorts = [
-                new InputPort("Iron ingot") { IconId = "iron", ValueLabel = "30" },
-                new InputPort("Gear") { IconId = "gear", ValueLabel = "15" }
-            ],
-            OutputPorts = [new OutputPort("Part") { IconId = "copper", ValueLabel = "10" }]
-        };
-        var storage = new Node("Storage", new Position(650, 440)) {
-            InputPorts = [new InputPort("Part")]
-        };
+    private static void AddMachineGraph(Plan plan, RecipeCatalog recipes) {
+        Node Create(string machineId, string recipeId, Position position) => recipes.CreateNode(
+            recipes.Choices.Single(choice => choice.MachineId == machineId && choice.RecipeId == recipeId),
+            position
+        );
 
-        plan.Nodes.AddRange([miner, smelter, gearPress, assembler, storage]);
+        var miner = Create("miner", "mine-iron", new Position(50, 75));
+        miner.MachineCount = 2;
+        var smelter = Create("smelter", "smelt-iron", new Position(250, 75));
+        smelter.MachineCount = 1.5m;
+        var gearPress = Create("gear-press", "press-gear", new Position(250, 225));
+        var assembler = Create("assembler", "assemble-part", new Position(450, 300));
+        assembler.Orientation = NodeOrientation.Vertical;
+        var storage = Create("storage", "store-part", new Position(650, 440));
+        var unknown = new Node("removed-machine", "removed-recipe", new Position(50, 250));
+
+        plan.Nodes.AddRange([miner, smelter, gearPress, assembler, storage, unknown]);
         plan.Connections.Add(new NodeConnection(miner, miner.OutputPorts[0], smelter, smelter.InputPorts[0]));
         plan.Connections.Add(new NodeConnection(smelter, smelter.OutputPorts[0], assembler, assembler.InputPorts[0]));
         plan.Connections.Add(new NodeConnection(gearPress, gearPress.OutputPorts[0], assembler, assembler.InputPorts[1]));
         plan.Connections.Add(new NodeConnection(assembler, assembler.OutputPorts[0], storage, storage.InputPorts[0]));
     }
+
+    private const string MachineGraphDefinition = """
+        {"schemaVersion":1,"revision":1,"game":{"id":"sample-game","version":"1.0","variant":"standard"},"rateUnit":"minute",
+        "items":[{"id":"iron-ore","name":"Iron ore","icon":"iron"},{"id":"iron-ingot","name":"Iron ingot","icon":"iron"},
+                 {"id":"gear","name":"Gear","icon":"gear"},{"id":"part","name":"Part","icon":"copper"},{"id":"stock","name":"Stock"}],
+        "machines":[{"id":"miner","name":"Miner","icon":"miner"},{"id":"smelter","name":"Smelter","icon":"furnace"},
+                    {"id":"gear-press","name":"Gear press","icon":"gear"},{"id":"assembler","name":"Assembler","icon":"assembler"},
+                    {"id":"storage","name":"Storage"}],
+        "recipes":[
+          {"id":"mine-iron","name":"Mine iron","machineIds":["miner"],"duration":1,"inputs":[],"outputs":[{"itemId":"iron-ore","amount":1}]},
+          {"id":"smelt-iron","name":"Smelt iron","machineIds":["smelter"],"duration":2,
+           "inputs":[{"itemId":"iron-ore","amount":1}],"outputs":[{"itemId":"iron-ingot","amount":1}]},
+          {"id":"press-gear","name":"Press gear","machineIds":["gear-press"],"duration":2,
+           "inputs":[{"itemId":"iron-ingot","amount":1}],"outputs":[{"itemId":"gear","amount":1}]},
+          {"id":"assemble-part","name":"Assemble part","machineIds":["assembler"],"duration":4,
+           "inputs":[{"itemId":"iron-ingot","amount":2},{"itemId":"gear","amount":1}],"outputs":[{"itemId":"part","amount":1}]},
+          {"id":"store-part","name":"Store part","machineIds":["storage"],"duration":1,
+           "inputs":[{"itemId":"part","amount":1}],"outputs":[{"itemId":"stock","amount":1}]}
+        ]}
+        """;
 
     private static void ResetDirectory(string path) {
         DeleteDirectory(path);

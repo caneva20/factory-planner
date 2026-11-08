@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using FactoryPlanner.Abstractions;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Services;
@@ -13,6 +14,7 @@ using FactoryPlanner.UI.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using static FactoryPlanner.UI.EditorConstants;
 
 namespace FactoryPlanner.UI.Controls;
@@ -28,6 +30,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     private readonly EditorSelectionService _selectionService;
     private readonly NodeGroupService _nodeGroupService;
     private readonly PlanSession _planSession;
+    private readonly RecipeCatalog _recipes;
 
     private readonly Dictionary<NodeConnection, ConnectionPathView> _paths = [];
     private readonly Dictionary<IPort, Point> _portPositions = [];
@@ -50,8 +53,9 @@ public partial class PlanEditor : UserControl, IDisposable {
     public event Action<double, double, double>? ViewportChanged;
     public event Action? GridToggleRequested;
 
-    public PlanEditor(PlanSession planSession, SettingsService settingsService) {
+    public PlanEditor(PlanSession planSession, RecipeCatalog recipes, SettingsService settingsService) {
         _planSession = planSession;
+        _recipes = recipes;
         _nodeService = new NodeService { Nodes = planSession.Plan.Nodes };
         _nodeConnectionService = new NodeConnectionService(_nodeService) {
             Connections = planSession.Plan.Connections
@@ -194,8 +198,11 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void AddNode(Node node) {
+        _recipes.Resolve(node);
+
         var view = new NodeView {
             Node = node,
+            OnRecipeRequested = () => ChangeRecipe(node),
             OnPortPositionUpdated = UpdatePortPosition,
             OnActivated = modifiers => ActivateNode(node, modifiers),
             OnDragged = (view, position) => {
@@ -230,24 +237,68 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
     }
 
-    private void OnNodeCanvasDoubleTapped(object? sender, TappedEventArgs e) {
+    private async void OnNodeCanvasDoubleTapped(object? sender, TappedEventArgs e) {
         if (!Equals(e.Source, NodeViewport) && !Equals(e.Source, NodeCanvas)) {
             return;
         }
 
         var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
 
-        var node = new Node("New node", default) {
-            InputPorts = [new InputPort("New node input port")],
-            OutputPorts = [new OutputPort("New node output port")]
-        };
+        if (await PickRecipe(_recipes.Choices) is not { } choice) {
+            return;
+        }
 
+        var node = _recipes.CreateNode(choice, default);
         var size = NodeLayout.GetSize(node);
         node.Position = ApplyGridSnapping(
             new Position(pointerPosition.X - size.Width / 2, pointerPosition.Y - size.Height / 2)
         );
 
         _nodeService.Add(node);
+    }
+
+    private Task<RecipeChoice?> PickRecipe(IReadOnlyList<RecipeChoice> choices) {
+        return DialogService.Show<RecipeChoice?>(this, new RecipePickerDialog(choices));
+    }
+
+    private async void ChangeRecipe(Node node) {
+        if (await PickRecipe(_recipes.Choices) is not { } choice) {
+            return;
+        }
+
+        var removedPorts = _recipes.ChangeRecipe(node, choice).ToHashSet();
+
+        foreach (var port in removedPorts) {
+            _portPositions.Remove(port);
+        }
+
+        var staleConnections = _nodeConnectionService.Connections
+            .Where(connection => removedPorts.Contains(connection.InputPort) || removedPorts.Contains(connection.OutputPort))
+            .ToList();
+
+        foreach (var connection in staleConnections) {
+            _nodeConnectionService.RemoveConnection(connection);
+        }
+
+        RefreshNodeView(node);
+
+        if (_nodeGroupService.GetGroup(node) is { } group) {
+            UpdateGroupBounds(group);
+        }
+
+        MarkDirty();
+    }
+
+    private void RefreshNodeView(Node node) {
+        if (!_nodeViews.TryGetValue(node, out var view)) {
+            return;
+        }
+
+        view.Rebuild();
+
+        foreach (var (connection, path) in _paths.Where(pair => pair.Key.InputNode == node || pair.Key.OutputNode == node)) {
+            UpdateConnection(connection, path);
+        }
     }
 
     private void MoveNode(Node node, NodeView view, Position requestedPosition) {
@@ -479,11 +530,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             node.Orientation = node.Orientation == NodeOrientation.Horizontal
                 ? NodeOrientation.Vertical
                 : NodeOrientation.Horizontal;
-            view.Rebuild();
-
-            foreach (var (connection, path) in _paths.Where(pair => pair.Key.InputNode == node || pair.Key.OutputNode == node)) {
-                UpdateConnection(connection, path);
-            }
+            RefreshNodeView(node);
 
             if (_nodeGroupService.GetGroup(node) is { } group) {
                 affectedGroups.Add(group);
@@ -765,7 +812,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             return;
         }
 
-        path.ItemKey = connection.OutputPort.IconId ?? connection.OutputPort.Name;
+        path.ItemKey = (connection.OutputPort as NodePort)?.ItemId ?? connection.OutputPort.Name;
         path.Draw(
             start.Value,
             PortSideExtensions.OutputSide(connection.OutputNode.Orientation),
@@ -868,38 +915,8 @@ public partial class PlanEditor : UserControl, IDisposable {
                 UpdateConnection(outputPort, targetInput);
 
                 break;
-            case IInputPort inputPort when _targetPort == null && _targetPosition != null:
-                var inputNode = new Node("New node", default) {
-                    OutputPorts = [new OutputPort("New node output port")]
-                };
-
-                inputNode.Position = GetAnchoredNodePosition(
-                    _targetPosition.Value,
-                    NodeLayout.GetPortAnchorOffset(inputNode, inputNode.OutputPorts[0])
-                );
-
-                _nodeService.Add(inputNode);
-
-                _nodeConnectionService.AddConnection(
-                    new NodeConnection(inputNode, inputNode.OutputPorts[0], _nodeService.GetNodeFromPort(inputPort)!, inputPort)
-                );
-
-                break;
-            case IOutputPort outputPort when _targetPort == null && _targetPosition != null:
-                var outputNode = new Node("New node", default) {
-                    InputPorts = [new InputPort("New node output port")]
-                };
-
-                outputNode.Position = GetAnchoredNodePosition(
-                    _targetPosition.Value,
-                    NodeLayout.GetPortAnchorOffset(outputNode, outputNode.InputPorts[0])
-                );
-
-                _nodeService.Add(outputNode);
-
-                _nodeConnectionService.AddConnection(
-                    new NodeConnection(_nodeService.GetNodeFromPort(outputPort)!, outputPort, outputNode, outputNode.InputPorts[0])
-                );
+            case IInputPort or IOutputPort when _targetPort == null && _targetPosition != null:
+                CreateConnectedNode(_sourcePort, _targetPosition.Value);
 
                 break;
             default:
@@ -913,6 +930,36 @@ public partial class PlanEditor : UserControl, IDisposable {
         _draggingPath = null;
         _targetPosition = null;
         _isDrawingConnection = false;
+    }
+
+    private async void CreateConnectedNode(IPort source, Point dropPosition) {
+        if (source is not NodePort { ItemId: { } itemId }) {
+            return;
+        }
+
+        var sourceIsInput = source is IInputPort;
+
+        var choices = _recipes.Choices
+            .Where(choice => (sourceIsInput ? choice.OutputItemIds : choice.InputItemIds).Contains(itemId))
+            .ToList();
+
+        if (await PickRecipe(choices) is not { } choice) {
+            return;
+        }
+
+        var node = _recipes.CreateNode(choice, default);
+
+        var newPort = (sourceIsInput ? node.OutputPorts.Cast<NodePort>() : node.InputPorts.Cast<NodePort>())
+            .First(port => port.ItemId == itemId);
+
+        node.Position = GetAnchoredNodePosition(dropPosition, NodeLayout.GetPortAnchorOffset(node, newPort));
+        _nodeService.Add(node);
+
+        _nodeConnectionService.AddConnection(
+            source is IInputPort inputPort
+                ? new NodeConnection(node, (IOutputPort)newPort, _nodeService.GetNodeFromPort(inputPort)!, inputPort)
+                : new NodeConnection(_nodeService.GetNodeFromPort((IOutputPort)source)!, (IOutputPort)source, node, (IInputPort)newPort)
+        );
     }
 
     private void UpdateConnection(IOutputPort outputPort, IInputPort inputPort) {

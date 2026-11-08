@@ -220,13 +220,14 @@ public sealed class PlanTransferTests : IDisposable {
             ValueLabel = "30/min"
         };
 
-        var sourceNode = new Node(Guid.NewGuid(), "Source", new Position(10, 20)) {
+        var sourceNode = new Node(Guid.NewGuid(), "test-machine", "test-recipe", new Position(10, 20)) {
+            Label = "Source",
             IconId = "source-icon",
-            Detail = "Source detail",
             OutputPorts = [output]
         };
 
-        var targetNode = new Node(Guid.NewGuid(), "Target", new Position(30, 40)) {
+        var targetNode = new Node(Guid.NewGuid(), "test-machine", "test-recipe", new Position(30, 40)) {
+            Label = "Target",
             InputPorts = [input]
         };
 

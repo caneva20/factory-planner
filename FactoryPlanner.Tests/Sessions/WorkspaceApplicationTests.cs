@@ -164,8 +164,10 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         var session = application.CreateFactory(path, "Preview", FactoryGame);
         var first = session.CreateDraft("First");
         var second = session.CreateDraft("Second");
-        var source = new Node("Source", new Position(10, 20)) { OutputPorts = [new OutputPort("Out")] };
-        var target = new Node("Target", new Position(50, 20)) { InputPorts = [new InputPort("In")] };
+        var source = new Node("test-machine", "test-recipe", new Position(10, 20)) {
+            Label = "Source", OutputPorts = [new OutputPort("Out")] };
+        var target = new Node("test-machine", "test-recipe", new Position(50, 20)) {
+            Label = "Target", InputPorts = [new InputPort("In")] };
         second.Plan.Nodes.AddRange([source, target]);
         second.Plan.Connections.Add(new NodeConnection(source, source.OutputPorts[0], target, target.InputPorts[0]));
         session.SelectPlan(second.Plan.Id);
