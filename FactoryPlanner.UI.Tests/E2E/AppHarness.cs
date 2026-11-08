@@ -1,0 +1,108 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using FactoryPlanner.Services;
+using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.Views;
+
+namespace FactoryPlanner.UI.Tests.E2E;
+
+/// <summary>
+/// Hosts the real <see cref="MainWindow"/> with isolated settings and factory storage
+/// so end-to-end tests never touch user data.
+/// </summary>
+public sealed class AppHarness : IDisposable {
+    private readonly string _rootPath = Path.Combine(Path.GetTempPath(), "factory-planner-e2e", Guid.NewGuid().ToString("N"));
+
+    public AppHarness(double width = 1100, double height = 720) {
+        SettingsDirectory = Path.Combine(_rootPath, "settings");
+        FactoriesDirectory = Path.Combine(_rootPath, "factories");
+        Directory.CreateDirectory(SettingsDirectory);
+        Directory.CreateDirectory(FactoriesDirectory);
+
+        Settings = new SettingsService(SettingsDirectory);
+        Application = new WorkspaceApplication(GameCatalog.Default);
+        Window = new MainWindow(Application, new AppearanceService(Settings), Settings) {
+            Width = width,
+            Height = height
+        };
+        Home = Window.FindControl<HomeView>("HomeScreen")
+               ?? throw new InvalidOperationException("The main window has no HomeScreen.");
+        Home.FolderPicker = title => {
+            RequestedFolderTitles.Add(title);
+
+            return Task.FromResult(PickedFolder);
+        };
+        Window.Show();
+        Settle();
+    }
+
+    public HomeView Home { get; }
+
+    /// <summary>The folder returned by the next folder picker, or null to cancel it.</summary>
+    public string? PickedFolder { get; set; }
+
+    public List<string> RequestedFolderTitles { get; } = [];
+
+    public string SettingsDirectory { get; }
+
+    public string FactoriesDirectory { get; }
+
+    public SettingsService Settings { get; }
+
+    public WorkspaceApplication Application { get; }
+
+    public MainWindow Window { get; }
+
+    public Window Dialog => Window.OwnedWindows.SingleOrDefault()
+                            ?? throw new InvalidOperationException("No dialog is open.");
+
+    public T Find<T>(string name, TopLevel? root = null) where T : Control {
+        return (root ?? Window).GetVisualDescendants()
+                   .OfType<T>()
+                   .FirstOrDefault(control => control.Name == name && control.IsEffectivelyVisible)
+               ?? throw new InvalidOperationException($"No visible {typeof(T).Name} named '{name}' in the searched window.");
+    }
+
+    public void Click(Control control) {
+        var root = TopLevel.GetTopLevel(control)
+                   ?? throw new InvalidOperationException($"'{control.Name}' is not attached to a window.");
+        var center = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), root)
+                     ?? throw new InvalidOperationException($"'{control.Name}' is not attached to a window.");
+
+        root.MouseMove(center);
+        root.MouseDown(center, MouseButton.Left);
+        root.MouseUp(center, MouseButton.Left);
+        Settle();
+    }
+
+    public void Type(string text) {
+        Window.KeyTextInput(text);
+        Settle();
+    }
+
+    public void Press(Key key, RawInputModifiers modifiers = RawInputModifiers.None) {
+        Window.KeyPressQwerty(ToPhysicalKey(key), modifiers);
+        Window.KeyReleaseQwerty(ToPhysicalKey(key), modifiers);
+        Settle();
+    }
+
+    public static void Settle() => Dispatcher.UIThread.RunJobs();
+
+    public void Dispose() {
+        Window.Close();
+        Settle();
+
+        if (Directory.Exists(_rootPath)) {
+            Directory.Delete(_rootPath, true);
+        }
+    }
+
+    private static PhysicalKey ToPhysicalKey(Key key) => Enum.TryParse<PhysicalKey>(key.ToString(), out var physical)
+        ? physical
+        : throw new ArgumentException($"{key} has no physical key mapping.", nameof(key));
+}
