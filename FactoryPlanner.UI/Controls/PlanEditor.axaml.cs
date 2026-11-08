@@ -887,9 +887,21 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
 
         if (isHovered) {
+            SetPortPending(_targetPort, false);
             _targetPort = port;
+            SetPortPending(port, true);
         } else if (_targetPort == port) {
+            SetPortPending(port, false);
             _targetPort = null;
+        }
+    }
+
+    private void SetPortPending(IPort? port, bool isPending) {
+        if (port == null) {
+            return;
+        }
+        foreach (var view in _nodeViews.Values) {
+            view.SetPortPending(port, isPending || port == _sourcePort);
         }
     }
 
@@ -901,6 +913,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         _isDrawingConnection = true;
         _draggingPath = CreatePath();
         _sourcePort = port;
+        SetPortPending(port, true);
     }
 
     private void EndDrawingConnection() {
@@ -931,7 +944,10 @@ public partial class PlanEditor : UserControl, IDisposable {
                 break;
         }
 
+        var source = _sourcePort;
         _sourcePort = null;
+        SetPortPending(source, false);
+        SetPortPending(_targetPort, false);
         _targetPort = null;
         _draggingPath = null;
         _targetPosition = null;
