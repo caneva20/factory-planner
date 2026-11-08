@@ -12,7 +12,7 @@ public sealed class DevRepositoryTests : IDisposable {
     }
 
     [Fact]
-    public async Task CommittedDevRepositoryLoadsWithAllItsIcons() {
+    public async Task CommittedDevRepositoryLoadsEveryVariantWithAllItsIcons() {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
         while (!Directory.Exists(Path.Combine(directory.FullName, "dev-repository"))) {
@@ -22,13 +22,18 @@ public sealed class DevRepositoryTests : IDisposable {
         using var http = new HttpClient();
         var client = new DefinitionRepositoryClient(new ContentReader(http), new FileDefinitionCache(_cache));
         var index = await client.LoadIndexAsync(Path.Combine(directory.FullName, "dev-repository", "index.json"));
-        var game = index.Document.Games[0];
-        var version = game.Versions[0];
 
-        var bundle = await client.LoadDefinitionAsync(index, game, version, version.Variants[0]);
+        foreach (var game in index.Document.Games) {
+            foreach (var version in game.Versions) {
+                foreach (var variant in version.Variants) {
+                    var bundle = await client.LoadDefinitionAsync(index, game, version, variant);
 
-        Assert.Empty(bundle.SkippedIcons);
-        Assert.Contains(bundle.Icons.Values, icon => icon.Format == IconFormat.Png);
-        Assert.Contains(bundle.Icons.Values, icon => icon.Format == IconFormat.Svg);
+                    Assert.Empty(bundle.SkippedIcons);
+                    Assert.NotEmpty(bundle.Icons);
+                    Assert.Contains(bundle.Icons.Values, icon => icon.Format == IconFormat.Svg);
+                    Assert.Equal(game.Id == "tiny-game" || variant.Id == "vanilla", bundle.Icons.Values.Any(icon => icon.Format == IconFormat.Png));
+                }
+            }
+        }
     }
 }

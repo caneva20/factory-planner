@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": {
+    "id": "tiny-game",
+    "version": "1-0",
+    "variant": "base"
+  },
+  "rateUnit": "minute",
+  "items": [
+    {
+      "id": "wood",
+      "name": "Wood",
+      "icon": "icons/wood.svg"
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "icon": "icons/plank.png"
+    }
+  ],
+  "machines": [
+    {
+      "id": "saw",
+      "name": "Saw",
+      "speed": 1
+    }
+  ],
+  "recipes": [
+    {
+      "id": "plank",
+      "name": "Plank",
+      "machineIds": [
+        "saw"
+      ],
+      "duration": 1,
+      "inputs": [
+        {
+          "itemId": "wood",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "plank",
+          "amount": 2
+        }
+      ]
+    }
+  ]
+}

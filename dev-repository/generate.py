@@ -2,7 +2,7 @@
 """Regenerates the local test repository: icons, the definition and index.json.
 
 Run from anywhere: python3 dev-repository/generate.py
-Bump REVISION whenever the definition content changes.
+Bump a definition's revision whenever its content changes.
 In the app, add dev-repository/index.json as a repository (a local path works).
 """
 import hashlib
@@ -12,14 +12,22 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-GAME, VERSION, VARIANT = "demo-game", "1-0", "vanilla"
-REVISION = 1
-DIRECTORY = ROOT / GAME / VERSION
-ICONS = DIRECTORY / "icons"
 
 
 def svg(body: str) -> str:
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">{body}</svg>\n'
+
+
+def blob(fill: str, accent: str) -> str:
+    return svg(f'<circle cx="32" cy="32" r="24" fill="{fill}"/><circle cx="24" cy="26" r="6" fill="{accent}"/>')
+
+
+def bar(top: str, side: str) -> str:
+    return svg(f'<path d="M10 40 L22 22 H54 L42 40 Z" fill="{top}"/><rect x="10" y="40" width="32" height="10" fill="{side}"/>')
+
+
+def box(body: str, tower: str) -> str:
+    return svg(f'<rect x="8" y="22" width="48" height="30" rx="3" fill="{body}"/><rect x="26" y="8" width="12" height="16" fill="{tower}"/>')
 
 
 def png(path: Path, size: int, color: tuple, shape: str) -> None:
@@ -46,114 +54,130 @@ def png(path: Path, size: int, color: tuple, shape: str) -> None:
     )
 
 
-def write_icons() -> None:
-    ICONS.mkdir(parents=True, exist_ok=True)
-    files = {
-        "iron-ore.svg": svg('<circle cx="32" cy="32" r="24" fill="#8a6f5a"/><circle cx="24" cy="26" r="6" fill="#b79a82"/>'),
-        "iron-ingot.svg": svg('<path d="M10 40 L22 22 H54 L42 40 Z" fill="#9fb3c8"/><rect x="10" y="40" width="32" height="10" fill="#6b7f95"/>'),
-        "smelter.svg": svg('<rect x="10" y="12" width="44" height="42" rx="4" fill="#d9534f"/><path d="M32 20 C24 32 24 40 32 46 C40 40 40 32 32 20Z" fill="#ffd166"/>'),
-        "constructor.svg": svg('<rect x="8" y="22" width="48" height="30" rx="3" fill="#4f8fd9"/><rect x="26" y="8" width="12" height="16" fill="#2c5f9e"/>'),
-        "press-gear.svg": svg('<circle cx="32" cy="32" r="14" fill="none" stroke="#59b36a" stroke-width="8" stroke-dasharray="6 4"/><circle cx="32" cy="32" r="6" fill="#59b36a"/>'),
-    }
-    for name, content in files.items():
-        (ICONS / name).write_text(content, encoding="utf-8")
-
-    png(ICONS / "iron-plate.png", 48, (0x7a, 0xa2, 0xd6), "square")
-    png(ICONS / "gear.png", 48, (0x59, 0xb3, 0x6a), "disc")
+def ingredient(item: str, amount: float) -> dict:
+    return {"itemId": item, "amount": amount}
 
 
-def definition() -> dict:
-    def ingredient(item: str, amount: float) -> dict:
-        return {"itemId": item, "amount": amount}
+def recipe(id: str, name: str, machines: list, duration: float, inputs: list, outputs: list, icon: str | None = None) -> dict:
+    entry = {"id": id, "name": name, "machineIds": machines, "duration": duration,
+             "inputs": [ingredient(*pair) for pair in inputs], "outputs": [ingredient(*pair) for pair in outputs]}
+    if icon:
+        entry["icon"] = icon
+    return entry
 
-    return {
-        "schemaVersion": 1,
-        "revision": REVISION,
-        "game": {"id": GAME, "version": VERSION, "variant": VARIANT},
-        "rateUnit": "minute",
-        "items": [
-            {"id": "iron-ore", "name": "Iron Ore", "icon": "icons/iron-ore.svg"},
-            {"id": "iron-ingot", "name": "Iron Ingot", "icon": "icons/iron-ingot.svg"},
-            {"id": "iron-plate", "name": "Iron Plate", "icon": "icons/iron-plate.png"},
-            {"id": "gear", "name": "Gear", "icon": "icons/gear.png"},
-            {"id": "scrap", "name": "Scrap (no icon)"},
-        ],
-        "machines": [
-            {"id": "smelter", "name": "Smelter", "speed": 1, "icon": "icons/smelter.svg"},
-            {"id": "constructor", "name": "Constructor", "speed": 1, "icon": "icons/constructor.svg"},
-            {"id": "plain-machine", "name": "Plain machine (no icon)", "speed": 0.5},
-        ],
-        "recipes": [
-            {
-                "id": "iron-ingot",
-                "name": "Iron Ingot",
-                "machineIds": ["smelter"],
-                "duration": 2,
-                "inputs": [ingredient("iron-ore", 1)],
-                "outputs": [ingredient("iron-ingot", 1)],
-            },
-            {
-                "id": "iron-plate",
-                "name": "Iron Plate",
-                "machineIds": ["constructor"],
-                "duration": 6,
-                "inputs": [ingredient("iron-ingot", 3)],
-                "outputs": [ingredient("iron-plate", 2)],
-            },
-            {
-                "id": "gear",
-                "name": "Gear (recipe icon)",
-                "icon": "icons/press-gear.svg",
-                "machineIds": ["constructor", "plain-machine"],
-                "duration": 4,
-                "inputs": [ingredient("iron-plate", 2)],
-                "outputs": [ingredient("gear", 1)],
-            },
-            {
-                "id": "scrap-melt",
-                "name": "Scrap Melting",
-                "machineIds": ["smelter"],
-                "duration": 3,
-                "inputs": [ingredient("scrap", 2)],
-                "outputs": [ingredient("iron-ingot", 1)],
-            },
-        ],
-    }
+
+# Icons shared by the demo-game definitions, written to demo-game/1-0/icons/.
+DEMO_SVG = {
+    "iron-ore.svg": blob("#8a6f5a", "#b79a82"),
+    "copper-ore.svg": blob("#b8693d", "#e0955f"),
+    "limestone.svg": blob("#c9c4b4", "#e8e4d6"),
+    "iron-ingot.svg": bar("#9fb3c8", "#6b7f95"),
+    "copper-ingot.svg": bar("#e0955f", "#a8552a"),
+    "smelter.svg": svg('<rect x="10" y="12" width="44" height="42" rx="4" fill="#d9534f"/><path d="M32 20 C24 32 24 40 32 46 C40 40 40 32 32 20Z" fill="#ffd166"/>'),
+    "constructor.svg": box("#4f8fd9", "#2c5f9e"),
+    "assembler.svg": box("#8e5fd1", "#5d3a94"),
+    "press-gear.svg": svg('<circle cx="32" cy="32" r="14" fill="none" stroke="#59b36a" stroke-width="8" stroke-dasharray="6 4"/><circle cx="32" cy="32" r="6" fill="#59b36a"/>'),
+}
+DEMO_PNG = {
+    "iron-plate.png": ((0x7a, 0xa2, 0xd6), "square"),
+    "gear.png": ((0x59, 0xb3, 0x6a), "disc"),
+    "copper-wire.png": ((0xe0, 0x95, 0x5f), "disc"),
+    "concrete.png": ((0x9a, 0x9a, 0x9a), "square"),
+    "circuit.png": ((0x2f, 0xa8, 0x8a), "square"),
+}
+
+DEMO_VANILLA = {
+    "items": [
+        {"id": "iron-ore", "name": "Iron Ore", "icon": "icons/iron-ore.svg"},
+        {"id": "copper-ore", "name": "Copper Ore", "icon": "icons/copper-ore.svg"},
+        {"id": "limestone", "name": "Limestone", "icon": "icons/limestone.svg"},
+        {"id": "iron-ingot", "name": "Iron Ingot", "icon": "icons/iron-ingot.svg"},
+        {"id": "copper-ingot", "name": "Copper Ingot", "icon": "icons/copper-ingot.svg"},
+        {"id": "iron-plate", "name": "Iron Plate", "icon": "icons/iron-plate.png"},
+        {"id": "gear", "name": "Gear", "icon": "icons/gear.png"},
+        {"id": "copper-wire", "name": "Copper Wire", "icon": "icons/copper-wire.png"},
+        {"id": "concrete", "name": "Concrete", "icon": "icons/concrete.png"},
+        {"id": "circuit", "name": "Circuit", "icon": "icons/circuit.png"},
+        {"id": "scrap", "name": "Scrap (no icon)"},
+    ],
+    "machines": [
+        {"id": "smelter", "name": "Smelter", "speed": 1, "icon": "icons/smelter.svg"},
+        {"id": "constructor", "name": "Constructor", "speed": 1, "icon": "icons/constructor.svg"},
+        {"id": "assembler", "name": "Assembler", "speed": 1.5, "icon": "icons/assembler.svg"},
+        {"id": "plain-machine", "name": "Plain machine (no icon)", "speed": 0.5},
+    ],
+    "recipes": [
+        recipe("iron-ingot", "Iron Ingot", ["smelter"], 2, [("iron-ore", 1)], [("iron-ingot", 1)]),
+        recipe("copper-ingot", "Copper Ingot", ["smelter"], 2, [("copper-ore", 1)], [("copper-ingot", 1)]),
+        recipe("iron-plate", "Iron Plate", ["constructor", "assembler"], 6, [("iron-ingot", 3)], [("iron-plate", 2)]),
+        recipe("copper-wire", "Copper Wire", ["constructor", "assembler"], 4, [("copper-ingot", 1)], [("copper-wire", 2)]),
+        recipe("concrete", "Concrete", ["constructor"], 4, [("limestone", 3)], [("concrete", 1)]),
+        recipe("gear", "Gear (recipe icon)", ["constructor", "plain-machine"], 4, [("iron-plate", 2)], [("gear", 1)], "icons/press-gear.svg"),
+        recipe("circuit", "Circuit", ["assembler"], 8, [("iron-plate", 1), ("copper-wire", 3)], [("circuit", 1)]),
+        recipe("scrap-melt", "Scrap Melting", ["smelter"], 3, [("scrap", 2)], [("iron-ingot", 1)]),
+    ],
+}
+
+DEMO_SIMPLE = {
+    "items": [
+        {"id": "iron-ore", "name": "Iron Ore", "icon": "icons/iron-ore.svg"},
+        {"id": "iron-ingot", "name": "Iron Ingot", "icon": "icons/iron-ingot.svg"},
+    ],
+    "machines": [{"id": "smelter", "name": "Smelter", "speed": 1, "icon": "icons/smelter.svg"}],
+    "recipes": [recipe("iron-ingot", "Iron Ingot", ["smelter"], 2, [("iron-ore", 1)], [("iron-ingot", 1)])],
+}
+
+TINY = {
+    "items": [
+        {"id": "wood", "name": "Wood", "icon": "icons/wood.svg"},
+        {"id": "plank", "name": "Plank", "icon": "icons/plank.png"},
+    ],
+    "machines": [{"id": "saw", "name": "Saw", "speed": 1}],
+    "recipes": [recipe("plank", "Plank", ["saw"], 1, [("wood", 1)], [("plank", 2)])],
+}
+
+TINY_SVG = {"wood.svg": blob("#7a5230", "#a5784a")}
+TINY_PNG = {"plank.png": ((0xc2, 0x9a, 0x62), "square")}
+
+# (game id, game name, version id, version name, [(variant id, variant name, content, revision)], svg icons, png icons)
+GAMES = [
+    ("demo-game", "Demo game", "1-0", "1.0",
+     [("vanilla", "Vanilla", DEMO_VANILLA, 2), ("simple", "Simple", DEMO_SIMPLE, 1)], DEMO_SVG, DEMO_PNG),
+    ("tiny-game", "Tiny game", "1-0", "1.0", [("base", "Base", TINY, 1)], TINY_SVG, TINY_PNG),
+]
+
+
+def write_icons(directory: Path, svgs: dict, pngs: dict) -> None:
+    directory.mkdir(parents=True, exist_ok=True)
+    for name, content in svgs.items():
+        (directory / name).write_text(content, encoding="utf-8")
+    for name, (color, shape) in pngs.items():
+        png(directory / name, 48, color, shape)
 
 
 def main() -> None:
-    write_icons()
-    content = (json.dumps(definition(), indent=2) + "\n").encode("utf-8")
-    (DIRECTORY / f"{VARIANT}.json").write_bytes(content)
+    games = []
 
-    index = {
-        "schemaVersion": 1,
-        "id": "dev",
-        "name": "Local test definitions",
-        "games": [
-            {
-                "id": GAME,
-                "name": "Demo game",
-                "versions": [
-                    {
-                        "id": VERSION,
-                        "name": "1.0",
-                        "variants": [
-                            {
-                                "id": VARIANT,
-                                "name": "Vanilla",
-                                "definition": {
-                                    "url": f"{GAME}/{VERSION}/{VARIANT}.json",
-                                    "revision": REVISION,
-                                    "sha256": hashlib.sha256(content).hexdigest(),
-                                },
-                            }
-                        ],
-                    }
-                ],
-            }
-        ],
-    }
+    for game_id, game_name, version_id, version_name, variants, svgs, pngs in GAMES:
+        directory = ROOT / game_id / version_id
+        write_icons(directory / "icons", svgs, pngs)
+        entries = []
+
+        for variant_id, variant_name, content, revision in variants:
+            document = {"schemaVersion": 1, "revision": revision,
+                        "game": {"id": game_id, "version": version_id, "variant": variant_id},
+                        "rateUnit": "minute", **content}
+            data = (json.dumps(document, indent=2) + "\n").encode("utf-8")
+            (directory / f"{variant_id}.json").write_bytes(data)
+            entries.append({"id": variant_id, "name": variant_name, "definition": {
+                "url": f"{game_id}/{version_id}/{variant_id}.json",
+                "revision": revision,
+                "sha256": hashlib.sha256(data).hexdigest()}})
+
+        games.append({"id": game_id, "name": game_name,
+                      "versions": [{"id": version_id, "name": version_name, "variants": entries}]})
+
+    index = {"schemaVersion": 1, "id": "dev", "name": "Local test definitions", "games": games}
     (ROOT / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
 
 

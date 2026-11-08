@@ -16,8 +16,38 @@
               "name": "Vanilla",
               "definition": {
                 "url": "demo-game/1-0/vanilla.json",
+                "revision": 2,
+                "sha256": "d1ce01c4602d43c05e3562b479edd5faab1ea998211d07ed13265b3cdfe162de"
+              }
+            },
+            {
+              "id": "simple",
+              "name": "Simple",
+              "definition": {
+                "url": "demo-game/1-0/simple.json",
                 "revision": 1,
-                "sha256": "5bd2efb051e2af008e5b914df5af055394da35ab0711c98818b37a6535e21ab2"
+                "sha256": "63c140566ef1999571f673eadf371a2fce0a4c1e8b44802a30543e2992dcd51a"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tiny-game",
+      "name": "Tiny game",
+      "versions": [
+        {
+          "id": "1-0",
+          "name": "1.0",
+          "variants": [
+            {
+              "id": "base",
+              "name": "Base",
+              "definition": {
+                "url": "tiny-game/1-0/base.json",
+                "revision": 1,
+                "sha256": "2638bacaba5e7249f1730907dfb91772f8fd63f20ab6e11be563e688ca763513"
               }
             }
           ]
