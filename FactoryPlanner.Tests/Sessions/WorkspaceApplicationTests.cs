@@ -36,7 +36,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         );
         var application = new WorkspaceApplication(new InMemoryGameDefinitionSource([definition]));
 
-        var session = await application.CreateFactoryAsync(path, "Factory", FactoryGame);
+        var session = await application.CreateFactoryAsync(path, "Factory", InMemoryGameDefinitionSource.OfferingOf(definition));
 
         Assert.Equal(definition.Bundle.Content, File.ReadAllBytes(Path.Combine(path, WorkspaceRepository.DefinitionFileName)));
         Assert.Equal(
@@ -58,7 +58,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         await Assert.ThrowsAsync<NotSupportedException>(() => application.CreateFactoryAsync(
             path,
             "Factory",
-            new GameReference("missing-game", "1.0", "standard")
+            InMemoryGameDefinitionSource.OfferingOf(TestDefinitions.For(new GameReference("missing-game", "1.0", "standard")))
         ));
 
         Assert.Empty(Directory.EnumerateFileSystemEntries(path));
@@ -367,6 +367,62 @@ public sealed class WorkspaceApplicationTests : IDisposable {
 
         application.CloseFactory(UnsavedChangesChoice.Discard);
         Assert.Null(application.ActiveWorkspace);
+    }
+
+    [Fact]
+    public async Task CheckDefinitionUpdateReturnsNullWhenTheFactoryIsCurrent() {
+        var application = new WorkspaceApplication(new InMemoryGameDefinitionSource([TestDefinitions.For(FactoryGame)]));
+        var session = application.CreateFactory(CreateTemporaryPath(), "Factory", FactoryGame);
+
+        Assert.Null(await application.CheckDefinitionUpdateAsync(session));
+    }
+
+    [Fact]
+    public async Task ApplyDefinitionUpdateReplacesTheDefinitionIconsAndManifestInPlace() {
+        var path = CreateTemporaryPath();
+        var oldIcon = new DefinitionIcon(IconFormat.Svg, "<svg id=\"old\"/>"u8.ToArray());
+        var newIcon = new DefinitionIcon(IconFormat.Svg, "<svg id=\"new\"/>"u8.ToArray());
+        var definitions = new List<DownloadedDefinition> {
+            TestDefinitions.For(FactoryGame, icons: new Dictionary<string, DefinitionIcon> { ["icons/old.svg"] = oldIcon })
+        };
+        var application = new WorkspaceApplication(new InMemoryGameDefinitionSource(definitions));
+        var session = application.CreateFactory(path, "Factory", FactoryGame);
+        var plan = session.CreateDraft("Plan");
+        session.SaveAll();
+        var latest = TestDefinitions.For(
+            FactoryGame,
+            revision: 2,
+            icons: new Dictionary<string, DefinitionIcon> { ["icons/new.svg"] = newIcon }
+        );
+        definitions[0] = latest;
+
+        var update = await application.CheckDefinitionUpdateAsync(session);
+
+        Assert.NotNull(update);
+        Assert.Equal(1, update.CurrentRevision);
+        Assert.Equal(2, update.Target.Source.Revision);
+
+        session.ApplyDefinitionUpdate(update);
+
+        Assert.Equal(latest.Source, session.Definition);
+        Assert.Equal(latest.Bundle.Content, File.ReadAllBytes(Path.Combine(path, WorkspaceRepository.DefinitionFileName)));
+        var iconFiles = Directory.GetFiles(Path.Combine(path, WorkspaceRepository.IconsDirectoryName)).Select(Path.GetFileName);
+        Assert.Equal([EmbeddedIcons.FileName("icons/new.svg", IconFormat.Svg)], iconFiles);
+        Assert.Equal(latest.Source, new WorkspaceRepository(path).Load().Definition);
+        Assert.Equal(
+            new[] { WorkspaceRepository.DefinitionFileName, WorkspaceRepository.IconsDirectoryName, WorkspaceRepository.ManifestFileName, WorkspaceRepository.PlansDirectoryName, WorkspaceRepository.TrashDirectoryName }.Order(),
+            Directory.GetFileSystemEntries(path).Select(Path.GetFileName).Order()
+        );
+        Assert.Contains(session.PlanEntries, entry => entry.PlanId == plan.Plan.Id);
+    }
+
+    [Fact]
+    public async Task CheckDefinitionUpdateReportsAnUnavailableGame() {
+        var application = new WorkspaceApplication(new InMemoryGameDefinitionSource([TestDefinitions.For(FactoryGame)]));
+        var session = application.CreateFactory(CreateTemporaryPath(), "Factory", FactoryGame);
+        var emptyApplication = new WorkspaceApplication(new InMemoryGameDefinitionSource([]));
+
+        await Assert.ThrowsAsync<NotSupportedException>(() => emptyApplication.CheckDefinitionUpdateAsync(session));
     }
 
     public void Dispose() {

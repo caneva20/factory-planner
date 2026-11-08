@@ -1,0 +1,75 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
+                       x:Class="FactoryPlanner.UI.Views.RepositorySettingsDialog"
+                       x:DataType="viewModels:RepositorySettingsViewModel"
+                       Width="560"
+                       Title="Definition Repositories">
+    <controls:DialogBody Spacing="14">
+        <ItemsControl ItemsSource="{Binding Repositories}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="viewModels:RepositoryRowViewModel">
+                    <Grid Margin="0,4" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <StackPanel Spacing="2">
+                            <controls:AppText Text="{Binding Title}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                            <controls:AppText Role="Caption"
+                                              Tone="Muted"
+                                              Text="{Binding Location}"
+                                              TextTrimming="CharacterEllipsis" />
+                            <controls:AppText Role="Caption"
+                                              Tone="Muted"
+                                              Text="{Binding Summary}"
+                                              IsVisible="{Binding IsReachable}" />
+                            <controls:AppText Role="Caption"
+                                              Tone="Error"
+                                              TextWrapping="Wrap"
+                                              Text="{Binding Error}"
+                                              IsVisible="{Binding HasError}" />
+                        </StackPanel>
+                        <controls:AppButton Grid.Column="1"
+                                            Variant="Secondary"
+                                            Size="Compact"
+                                            VerticalAlignment="Center"
+                                            Content="Remove"
+                                            Command="{Binding RemoveCommand}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <controls:AppText Tone="Muted"
+                          Text="No repositories are configured."
+                          IsVisible="{Binding HasNoRepositories}" />
+
+        <controls:AppText Tone="Muted"
+                          Text="Checking repositories…"
+                          IsVisible="{Binding IsLoading}" />
+
+        <controls:AppText Role="Caption"
+                          Tone="Error"
+                          TextWrapping="Wrap"
+                          Text="{Binding Warnings}"
+                          IsVisible="{Binding HasWarnings}" />
+
+        <controls:FormField Label="Add repository"
+                            ValidationMessage="{Binding LocationError}">
+            <controls:FormField.FieldContent>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Classes="field-control"
+                             PlaceholderText="https://example.com/index.json or /path/to/index.json"
+                             Text="{Binding NewLocation}" />
+                    <controls:AppButton Grid.Column="1"
+                                        Variant="Primary"
+                                        Content="Add"
+                                        Command="{Binding AddCommand}" />
+                </Grid>
+            </controls:FormField.FieldContent>
+        </controls:FormField>
+
+        <controls:DialogActions>
+            <controls:AppButton Variant="Secondary" Content="Restore default" Command="{Binding ResetCommand}" />
+            <controls:AppButton Variant="Primary" Content="Close" IsDefault="True" IsCancel="True" Click="OnCloseClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
+</controls:DialogWindow>

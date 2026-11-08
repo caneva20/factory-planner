@@ -19,6 +19,9 @@ public static class TestDefinitions {
     public static IReadOnlyList<SupportedGameMetadata> Games { get; } =
         new[] { Standard, Experimental, NextVersion }.Select(game => For(game).Source.Metadata).ToArray();
 
+    public static IReadOnlyList<GameOffering> Offerings { get; } =
+        new[] { Standard, Experimental, NextVersion }.Select(game => InMemoryGameDefinitionSource.OfferingOf(For(game))).ToArray();
+
     public static DownloadedDefinition For(
         GameReference game,
         string gameName = "Sample Game",
@@ -86,20 +89,43 @@ public static class WorkspaceApplicationTestExtensions {
         string name,
         GameReference game
     ) {
-        return application.CreateFactoryAsync(path, name, game).GetAwaiter().GetResult();
+        var offering = application.ListGamesAsync().GetAwaiter().GetResult().Offerings.First(candidate => candidate.Game == game);
+
+        return application.CreateFactoryAsync(path, name, offering).GetAwaiter().GetResult();
     }
 }
 
 public sealed class InMemoryGameDefinitionSource(IReadOnlyList<DownloadedDefinition> definitions) : IGameDefinitionSource {
-    public Task<IReadOnlyList<SupportedGameMetadata>> ListGamesAsync(CancellationToken cancellationToken = default) {
-        return Task.FromResult<IReadOnlyList<SupportedGameMetadata>>(
-            definitions.Select(definition => definition.Source.Metadata).ToArray()
-        );
+    public Task<GameListing> ListGamesAsync(CancellationToken cancellationToken = default) {
+        var repositories = definitions
+            .GroupBy(definition => definition.Source.RepositoryUrl)
+            .Select(group => new RepositoryListing {
+                Location = group.Key,
+                Id = group.First().Source.RepositoryId,
+                Name = group.First().Source.RepositoryId,
+                Offerings = group.Select(definition => OfferingOf(definition)).ToArray()
+            })
+            .ToArray();
+
+        return Task.FromResult(new GameListing(repositories));
     }
 
-    public Task<DownloadedDefinition> DownloadAsync(GameReference game, CancellationToken cancellationToken = default) {
-        return definitions.FirstOrDefault(definition => definition.Game == game) is { } found
+    public Task<DownloadedDefinition> DownloadAsync(
+        string repositoryLocation,
+        GameReference game,
+        CancellationToken cancellationToken = default
+    ) {
+        return definitions.FirstOrDefault(definition => definition.Game == game && definition.Source.RepositoryUrl == repositoryLocation) is { } found
             ? Task.FromResult(found)
             : throw new NotSupportedException($"Game {game.ToDisplayString()} is not available in the repository.");
+    }
+
+    public static GameOffering OfferingOf(DownloadedDefinition definition) {
+        return new GameOffering(
+            definition.Source.Metadata,
+            definition.Source.RepositoryId,
+            definition.Source.RepositoryId,
+            definition.Source.RepositoryUrl
+        );
     }
 }

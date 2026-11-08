@@ -4,6 +4,7 @@ using Avalonia.Platform.Storage;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.ViewModels;
 using System;
 using System.Threading.Tasks;
 
@@ -15,13 +16,17 @@ public partial class MainWindow : Window {
     private readonly SettingsService _settingsService;
     private readonly WorkspaceApplication _workspaceApplication;
     private readonly FactoryCloneWorkflow _cloneWorkflow;
+    private readonly DefinitionUpdateWorkflow _definitionUpdateWorkflow;
 
     private bool _closeApproved;
     private bool _closePromptOpen;
 
     public IWorkspaceTransferInteraction TransferInteraction {
         get => _cloneWorkflow.TransferInteraction;
-        set => _cloneWorkflow.TransferInteraction = value ?? throw new ArgumentNullException(nameof(value));
+        set {
+            _cloneWorkflow.TransferInteraction = value ?? throw new ArgumentNullException(nameof(value));
+            _definitionUpdateWorkflow.Interaction = value;
+        }
     }
 
     public MainWindow(
@@ -35,6 +40,7 @@ public partial class MainWindow : Window {
 
         InitializeComponent();
         _cloneWorkflow = new FactoryCloneWorkflow(workspaceApplication, settingsService, this, ShowActiveWorkspace);
+        _definitionUpdateWorkflow = new DefinitionUpdateWorkflow(workspaceApplication, this);
         ConfigureScreens();
         ConfigureMenu();
 
@@ -77,6 +83,8 @@ public partial class MainWindow : Window {
         MainMenu.SaveAllRequested += WorkspaceScreen.SaveAll;
         MainMenu.SaveFactoryAsRequested += OnSaveFactoryAsRequested;
         MainMenu.RetargetFactoryRequested += OnRetargetFactoryRequested;
+        MainMenu.UpdateDefinitionRequested += OnUpdateDefinitionRequested;
+        MainMenu.RepositoriesRequested += OnRepositoriesRequested;
         MainMenu.ImportPlanRequested += OnImportPlanRequested;
         MainMenu.ImportFromFactoryRequested += OnImportFromFactoryRequested;
         MainMenu.OpenFactoryRequested += OnOpenFactoryRequested;
@@ -175,6 +183,19 @@ public partial class MainWindow : Window {
     private async void OnRetargetFactoryRequested() {
         await RetargetFactory();
     }
+
+    private async void OnUpdateDefinitionRequested() {
+        await UpdateDefinition();
+    }
+
+    private async void OnRepositoriesRequested() {
+        await DialogService.Show<object?>(
+            this,
+            new RepositorySettingsDialog(new RepositorySettingsViewModel(_workspaceApplication, _settingsService))
+        );
+    }
+
+    public Task UpdateDefinition() => _definitionUpdateWorkflow.Run();
 
     public Task SaveFactoryAs() => _cloneWorkflow.SaveFactoryAs();
 

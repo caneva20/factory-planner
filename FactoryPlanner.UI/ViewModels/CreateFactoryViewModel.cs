@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using FactoryPlanner.Models;
+using FactoryPlanner.Definitions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.ViewModels;
 
-public sealed record CreateFactoryResult(string Path, string Name, GameReference Game);
+public sealed record CreateFactoryResult(string Path, string Name, GameOffering Offering);
 
 public sealed record GameChoice(string Id, string DisplayName) {
     public override string ToString() => DisplayName;
@@ -18,34 +18,40 @@ public sealed record VersionChoice(string Id, string DisplayName) {
     public override string ToString() => DisplayName;
 }
 
-public sealed record VariantChoice(SupportedGameMetadata Metadata, string DisplayName) {
+public sealed record VariantChoice(GameOffering Offering, string DisplayName) {
     public override string ToString() => DisplayName;
 }
 
 public sealed partial class CreateFactoryViewModel : ViewModelBase {
-    private readonly IReadOnlyList<SupportedGameMetadata> _supportedGames;
+    private readonly IReadOnlyList<GameOffering> _offerings;
     private readonly Func<CreateFactoryResult, Task> _create;
     private readonly Action _cancel;
 
     public CreateFactoryViewModel(
         string folderPath,
-        IReadOnlyList<SupportedGameMetadata> supportedGames,
+        IReadOnlyList<GameOffering> offerings,
+        string repositoryNotice,
         Func<CreateFactoryResult, Task> create,
         Action cancel
     ) {
         FolderPath = folderPath;
-        _supportedGames = supportedGames;
+        _offerings = offerings;
+        RepositoryNotice = repositoryNotice;
         _create = create;
         _cancel = cancel;
 
-        GameChoices = supportedGames
-            .Select(game => new GameChoice(game.Game.GameId, game.GameName))
+        GameChoices = offerings
+            .Select(offering => new GameChoice(offering.Game.GameId, offering.Metadata.GameName))
             .DistinctBy(game => game.Id)
             .ToArray();
         SelectedGame = OnlyChoice(GameChoices);
     }
 
     public string FolderPath { get; }
+
+    /// <summary>Tells the user that some configured repositories could not be read. Empty when all were.</summary>
+    public string RepositoryNotice { get; }
+    public bool HasRepositoryNotice => RepositoryNotice.Length > 0;
     public IReadOnlyList<GameChoice> GameChoices { get; }
 
     [ObservableProperty]
@@ -87,9 +93,9 @@ public sealed partial class CreateFactoryViewModel : ViewModelBase {
         SelectedVersion = null;
         VersionChoices = value == null
             ? []
-            : _supportedGames
-                .Where(metadata => metadata.Game.GameId == value.Id)
-                .Select(metadata => new VersionChoice(metadata.Game.VersionId, metadata.VersionName))
+            : _offerings
+                .Where(offering => offering.Game.GameId == value.Id)
+                .Select(offering => new VersionChoice(offering.Game.VersionId, offering.Metadata.VersionName))
                 .DistinctBy(version => version.Id)
                 .ToArray();
         SelectedVersion = OnlyChoice(VersionChoices);
@@ -99,10 +105,10 @@ public sealed partial class CreateFactoryViewModel : ViewModelBase {
         SelectedVariant = null;
         VariantChoices = SelectedGame is not { } game || value == null
             ? []
-            : _supportedGames
-                .Where(metadata => metadata.Game.GameId == game.Id
-                                   && metadata.Game.VersionId == value.Id)
-                .Select(metadata => new VariantChoice(metadata, metadata.VariantName))
+            : _offerings
+                .Where(offering => offering.Game.GameId == game.Id
+                                   && offering.Game.VersionId == value.Id)
+                .Select(offering => new VariantChoice(offering, VariantLabel(offering)))
                 .ToArray();
         SelectedVariant = OnlyChoice(VariantChoices);
     }
@@ -140,11 +146,20 @@ public sealed partial class CreateFactoryViewModel : ViewModelBase {
             return Task.CompletedTask;
         }
 
-        return _create(new CreateFactoryResult(FolderPath, name, variant.Metadata.Game));
+        return _create(new CreateFactoryResult(FolderPath, name, variant.Offering));
     }
 
     [RelayCommand]
     private void Cancel() => _cancel();
+
+    /// <summary>Names the repository only when more than one offers the same game, version and variant.</summary>
+    private string VariantLabel(GameOffering offering) {
+        var isDuplicated = _offerings.Count(other => other.Game == offering.Game) > 1;
+
+        return isDuplicated
+            ? $"{offering.Metadata.VariantName} ({offering.RepositoryName})"
+            : offering.Metadata.VariantName;
+    }
 
     private static T? OnlyChoice<T>(IReadOnlyList<T> choices) where T : class {
         return choices.Count == 1 ? choices[0] : null;

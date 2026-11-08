@@ -1,0 +1,48 @@
+namespace FactoryPlanner.Definitions;
+
+public readonly record struct ChangeCount(int Added, int Removed, int Changed) {
+    public bool IsEmpty => Added == 0 && Removed == 0 && Changed == 0;
+
+    public override string ToString() => $"{Added} added, {Removed} removed, {Changed} changed";
+}
+
+/// <summary>What differs between two revisions of a definition, counted by id.</summary>
+public sealed record DefinitionChanges(ChangeCount Items, ChangeCount Machines, ChangeCount Recipes) {
+    public bool IsEmpty => Items.IsEmpty && Machines.IsEmpty && Recipes.IsEmpty;
+
+    public static DefinitionChanges Between(GameDefinitionDocument current, GameDefinitionDocument updated) {
+        return new DefinitionChanges(
+            Count(current.Items, updated.Items, item => item.Id, (left, right) => left == right),
+            Count(current.Machines, updated.Machines, machine => machine.Id, (left, right) => left == right),
+            Count(current.Recipes, updated.Recipes, recipe => recipe.Id, RecipesEqual)
+        );
+    }
+
+    private static ChangeCount Count<T>(
+        IReadOnlyList<T> current,
+        IReadOnlyList<T> updated,
+        Func<T, string> idOf,
+        Func<T, T, bool> same
+    ) {
+        var currentById = current.ToDictionary(idOf);
+        var updatedById = updated.ToDictionary(idOf);
+
+        return new ChangeCount(
+            updatedById.Keys.Count(id => !currentById.ContainsKey(id)),
+            currentById.Keys.Count(id => !updatedById.ContainsKey(id)),
+            currentById.Count(pair => updatedById.TryGetValue(pair.Key, out var other) && !same(pair.Value, other))
+        );
+    }
+
+    private static bool RecipesEqual(DefinitionRecipeDocument left, DefinitionRecipeDocument right) {
+        return left.Name == right.Name
+               && left.Icon == right.Icon
+               && left.Duration == right.Duration
+               && left.MachineIds.SequenceEqual(right.MachineIds)
+               && left.Inputs.SequenceEqual(right.Inputs)
+               && left.Outputs.SequenceEqual(right.Outputs);
+    }
+}
+
+/// <summary>A newer definition revision for an open factory and how it differs from the embedded one.</summary>
+public sealed record DefinitionUpdate(DownloadedDefinition Target, int CurrentRevision, DefinitionChanges Changes);

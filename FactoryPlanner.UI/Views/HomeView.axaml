@@ -223,6 +223,29 @@
             </ScrollViewer.DataTemplates>
         </ScrollViewer>
 
+        <StackPanel Margin="24"
+                    MaxWidth="460"
+                    Spacing="10"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding HasRepositoryProblem, FallbackValue=False}">
+            <controls:AppText Role="Title" Text="Can't load game definitions" />
+            <controls:AppText Role="Caption"
+                              Tone="Error"
+                              TextWrapping="Wrap"
+                              Text="{Binding RepositoryProblem}" />
+            <StackPanel Orientation="Horizontal"
+                        Spacing="6"
+                        Margin="0,8,0,0">
+                <controls:AppButton Variant="Primary"
+                                    Content="Retry"
+                                    Command="{Binding RetryRepositoriesCommand}" />
+                <controls:AppButton Variant="Secondary"
+                                    Content="Back"
+                                    Command="{Binding DismissRepositoryProblemCommand}" />
+            </StackPanel>
+        </StackPanel>
+
         <Border x:Name="DropOverlay"
                 IsVisible="False"
                 IsHitTestVisible="False"

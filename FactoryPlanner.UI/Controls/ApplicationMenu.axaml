@@ -25,6 +25,10 @@
                       Header="Save Factory _As..."
                       IsEnabled="False"
                       Click="OnSaveFactoryAsClick" />
+            <MenuItem x:Name="UpdateDefinitionMenuItem"
+                      Header="_Update Game Definition..."
+                      IsEnabled="False"
+                      Click="OnUpdateDefinitionClick" />
             <MenuItem x:Name="RetargetFactoryMenuItem"
                       Header="_Retarget Factory..."
                       IsEnabled="False"
@@ -86,6 +90,8 @@
                       Click="OnAutosaveEnabledClick" />
             <MenuItem Header="Autosave _Interval..."
                       Click="OnAutosaveIntervalClick" />
+            <MenuItem Header="Definition _Repositories..."
+                      Click="OnRepositoriesClick" />
             <Separator />
             <MenuItem Header="_Appearance">
                 <MenuItem x:Name="AutoAppearanceMenuItem"

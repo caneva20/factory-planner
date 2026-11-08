@@ -20,15 +20,30 @@ public sealed class WorkspaceApplication {
         _definitions = definitions;
     }
 
-    public Task<IReadOnlyList<SupportedGameMetadata>> ListGamesAsync(CancellationToken cancellationToken = default) {
+    public Task<GameListing> ListGamesAsync(CancellationToken cancellationToken = default) {
         return _definitions.ListGamesAsync(cancellationToken);
     }
 
     public Task<DownloadedDefinition> DownloadDefinitionAsync(
-        GameReference game,
+        GameOffering offering,
         CancellationToken cancellationToken = default
     ) {
-        return _definitions.DownloadAsync(game, cancellationToken);
+        return _definitions.DownloadAsync(offering.RepositoryLocation, offering.Game, cancellationToken);
+    }
+
+    /// <summary>Returns the newer revision the factory's recorded repository offers, or null when it is current.</summary>
+    /// <exception cref="RepositoryUnreachableException">The recorded repository cannot be read.</exception>
+    public async Task<DefinitionUpdate?> CheckDefinitionUpdateAsync(
+        WorkspaceSession workspace,
+        CancellationToken cancellationToken = default
+    ) {
+        var latest = await _definitions.DownloadAsync(
+            workspace.Definition.RepositoryUrl,
+            workspace.Workspace.Game,
+            cancellationToken
+        );
+
+        return workspace.PrepareDefinitionUpdate(latest);
     }
 
     public void ValidateFactoryLocation(string path) {
@@ -81,7 +96,7 @@ public sealed class WorkspaceApplication {
     public async Task<WorkspaceSession> CreateFactoryAsync(
         string path,
         string name,
-        GameReference game,
+        GameOffering offering,
         CancellationToken cancellationToken = default
     ) {
         var repository = new WorkspaceRepository(path);
@@ -91,9 +106,9 @@ public sealed class WorkspaceApplication {
             throw new InvalidOperationException("Close the active factory before creating another one.");
         }
 
-        var definition = await _definitions.DownloadAsync(game, cancellationToken);
+        var definition = await DownloadDefinitionAsync(offering, cancellationToken);
 
-        repository.Create(new FactoryWorkspace(Guid.NewGuid(), name, game), definition);
+        repository.Create(new FactoryWorkspace(Guid.NewGuid(), name, offering.Game), definition);
 
         return ActiveWorkspace = WorkspaceSession.Open(repository);
     }

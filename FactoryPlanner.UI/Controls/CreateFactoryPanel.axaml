@@ -94,6 +94,12 @@
                     </controls:FormField.FieldContent>
                 </controls:FormField>
 
+                <controls:AppText Role="Caption"
+                                  Tone="Muted"
+                                  TextWrapping="Wrap"
+                                  Text="{Binding RepositoryNotice}"
+                                  IsVisible="{Binding HasRepositoryNotice}" />
+
                 <StackPanel Margin="0,8,0,0"
                             Orientation="Horizontal"
                             HorizontalAlignment="Right"

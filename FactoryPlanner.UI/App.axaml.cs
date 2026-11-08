@@ -30,7 +30,7 @@ public partial class App : Application {
 
         return new RepositoryGameSource(
             client,
-            DefaultRepository.IndexLocation,
+            () => settingsService.Repositories,
             typeof(App).Assembly.GetName().Version ?? new Version(0, 0)
         );
     }
