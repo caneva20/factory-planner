@@ -199,7 +199,14 @@ public sealed class AppHarness : IDisposable {
         }
     }
 
-    private static PhysicalKey ToPhysicalKey(Key key) => Enum.TryParse<PhysicalKey>(key.ToString(), out var physical)
-        ? physical
-        : throw new ArgumentException($"{key} has no physical key mapping.", nameof(key));
+    private static PhysicalKey ToPhysicalKey(Key key) => key switch {
+        Key.Enter => PhysicalKey.Enter,
+        Key.Up => PhysicalKey.ArrowUp,
+        Key.Down => PhysicalKey.ArrowDown,
+        Key.Left => PhysicalKey.ArrowLeft,
+        Key.Right => PhysicalKey.ArrowRight,
+        _ => Enum.TryParse<PhysicalKey>(key.ToString(), out var physical)
+            ? physical
+            : throw new ArgumentException($"{key} has no physical key mapping.", nameof(key))
+    };
 }
