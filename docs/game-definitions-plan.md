@@ -1,0 +1,54 @@
+# Game definitions plan
+
+Factory Planner has no built-in game data. Definitions come from external repositories, and each factory embeds a copy. This supplies the recipe and machine data that issue #41 (processor integration) needs. The file formats are in `docs/game-definitions.md`.
+
+## Decisions
+
+- The app ships only the URL of a default repository index. It bundles no definitions.
+- An index is a JSON file at a URL or local path. It lists games, versions, and variants, each pointing to a definition file with its revision, SHA-256, and minimum app version.
+- There is one definition file per game, version, and variant. Definitions are data only.
+- Repository identity is the `id` declared in the index. The app warns about duplicate IDs across configured repositories.
+- Creating a factory copies the definition and its icons into the factory folder (`definition.json`, `icons/`). The manifest records the repository ID, URL, revision, and hash.
+- The repository catalog is only a download source. A factory never depends on it after creation.
+- Updating a factory to a newer revision is an explicit user action. The app does not pin cached revisions per factory.
+- Recipes use game-native values: amounts and duration per craft, plus a machine speed multiplier and a display rate unit. The app computes the processor's activity rate per machine as `speed / duration`.
+- The first schema version has no overclocking, modules, power, or fixed-rate machines. Entries are objects and `requiredFeatures` lets older apps refuse newer semantics.
+- Icons are SVG or PNG files referenced by URL, downloaded with the definition.
+- Home shows an unreachable repository with a Retry action. A fresh install cannot create a factory offline.
+- The contract and schemas live in this repository. The definitions repository CI validates against them.
+- Supplies and targets are not part of definitions. The #41 adapter owns them.
+
+## Changes to epic 17 rules
+
+- A factory whose game is absent from every repository still opens, using its embedded definition.
+- Save Factory As copies `definition.json` and `icons/`.
+- Metadata retargeting downloads the target definition.
+
+`docs/epic-17-workspace-plan.md` reflects these changes.
+
+## Delivery order
+
+1. **A. Definition contract.** Done. Docs, JSON Schemas, and fixtures.
+2. **B. Model, parser, and validator.** Records in `FactoryPlanner` for index and definition. Parsing, semantic checks, `requiredFeatures` and `minAppVersion` handling. Tests load the schema fixtures.
+3. **C. Repository client and cache.** Fetch index and definitions from URL or local path, verify SHA-256, download icons, cache downloads, report unreachable state. Depends on B.
+4. **D. Factory-embedded definitions.** Replace `GameCatalog`. Write `definition.json` and `icons/` on creation. Record the source in the manifest. Update open, Save Factory As, and retargeting. Rework Create Factory to list games from the repository index. Depends on B and C.
+5. **E. Repository settings and updates.** Manage configured repositories, show duplicate-ID warnings and the unreachable state on Home, and update a factory to a newer revision. Depends on D.
+6. **F. Editor recipe and machine data.** Let nodes pick machines and recipes from the embedded definition. Bump the plan document schema. Depends on D.
+7. **#41. Processor integration.** Build requests from plans and definitions with the v0.1.0 outlet contract. Depends on F. It does not wait for `factory-graph#1`, which changes the outlet contract later.
+
+C and D can run in parallel after B once the cache interface is agreed. E and F can run in parallel after D.
+
+## Verification
+
+- B: schema fixture tests and parser unit tests, including every semantic rule in the contract.
+- C: tests with a local file repository and a fake HTTP handler, covering hash mismatch, unreachable hosts, and oversized icons.
+- D: workspace storage tests for create, open, copy, and retarget. Existing epic 17 tests stay green.
+- E and F: view-model tests and headless visual snapshots for new screens, following `docs/visual-regression-testing.md`.
+- Every item finishes with the full test suite.
+
+## Deferred
+
+- Overclocking, modules, power, and fixed-rate machines.
+- Multiple recipes per craft step, such as alternates with unlock state.
+- Definition authoring tools.
+- Signed repositories.
