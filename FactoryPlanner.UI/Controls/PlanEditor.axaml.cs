@@ -81,6 +81,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         ZoomStrip.UpdateZoom(NodeViewport.Zoom);
 
         _connectionStyle = settingsService.ConnectionStyle;
+        SetGridAppearance(settingsService.GridStrength, settingsService.ShowMajorGridLines);
         _selectionService.SelectionChanged += UpdateSelection;
         RegisterContextMenuActions(editorContextMenuService);
         EditorContextMenu.Use(editorContextMenuService);
@@ -121,6 +122,11 @@ public partial class PlanEditor : UserControl, IDisposable {
         _nodeService.OnNodeRemoved += OnNodeRemoved;
         _nodeConnectionService.OnConnectionAdded += OnConnectionAdded;
         _nodeConnectionService.OnConnectionRemoved += OnConnectionRemoved;
+    }
+
+    public void SetGridAppearance(double strength, bool showMajorLines) {
+        NodeViewport.GridStrength = strength;
+        NodeViewport.ShowMajorGridLines = showMajorLines;
     }
 
     public void SetGridVisible(bool value) {

@@ -265,6 +265,17 @@
                                   },
                                   {
                                     Type: MenuItem,
+                                    Header: Grid _Settings...,
+                                    SelectedIndex: -1,
+                                    Selection: {
+                                      SingleSelect: true,
+                                      SelectedIndex: -1,
+                                      AnchorIndex: -1
+                                    },
+                                    SelectionMode: Single
+                                  },
+                                  {
+                                    Type: MenuItem,
                                     ToggleType: CheckBox,
                                     IsChecked: true,
                                     Header: _Snap to Grid,
