@@ -1,0 +1,162 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using FactoryPlanner.Models;
+using FactoryPlanner.UI.Views;
+
+namespace FactoryPlanner.UI.Tests.E2E;
+
+public sealed class CanvasEditingTests {
+    private const double GridSpacing = 25;
+
+    [AvaloniaFact]
+    public void DoubleClickingTheCanvasAddsASnappedNode() {
+        using var app = OpenEditor();
+
+        AddNodeAt(app, new Point(300, 300));
+
+        var node = Assert.Single(Plan(app).Nodes);
+        Assert.Equal("New node", node.Label);
+        Assert.Equal(0, node.Position.X % GridSpacing);
+        Assert.Equal(0, node.Position.Y % GridSpacing);
+        Assert.Single(NodeViews(app));
+    }
+
+    [AvaloniaFact]
+    public void DraggingANodeMovesItOntoTheGrid() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(300, 300));
+        var node = Plan(app).Nodes[0];
+        var before = node.Position;
+
+        var center = CenterOf(app, NodeViews(app)[0]);
+        app.Drag(center, center + new Point(110, 60));
+
+        Assert.NotEqual(before, node.Position);
+        Assert.Equal(0, node.Position.X % GridSpacing);
+        Assert.Equal(0, node.Position.Y % GridSpacing);
+    }
+
+    [AvaloniaFact]
+    public void SelectingANodeThenPressingDeleteRemovesIt() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(300, 300));
+
+        app.Click(NodeViews(app)[0]);
+        app.Press(Key.Delete);
+
+        Assert.Empty(Plan(app).Nodes);
+        Assert.Empty(NodeViews(app));
+    }
+
+    [AvaloniaFact]
+    public void PressingRRotatesTheSelectedNode() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(300, 300));
+        var node = Plan(app).Nodes[0];
+        var initial = node.Orientation;
+
+        app.Click(NodeViews(app)[0]);
+        app.Press(Key.R);
+
+        Assert.NotEqual(initial, node.Orientation);
+    }
+
+    [AvaloniaFact]
+    public void DragSelectingNodesAndPressingCtrlGGroupsThem() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(300, 300));
+        AddNodeAt(app, new Point(500, 300));
+
+        var origin = CanvasPoint(app, new Point(200, 200));
+        app.Drag(origin, CanvasPoint(app, new Point(700, 450)));
+        app.Press(Key.G, RawInputModifiers.Control);
+
+        var group = Assert.Single(Plan(app).Groups);
+        Assert.Equal(2, group.Nodes.Count);
+    }
+
+    [AvaloniaFact]
+    public void SavedNodesSurviveClosingAndReopeningTheFactory() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(300, 300));
+        AddNodeAt(app, new Point(500, 300));
+        var positions = Plan(app).Nodes.Select(node => node.Position).ToList();
+
+        app.Press(Key.S, RawInputModifiers.Control);
+        app.InvokeMenuItem("CloseFactoryMenuItem");
+        app.Click(app.FindByText<FactoryPlanner.UI.Controls.AppButton>("Continue"));
+
+        var reopened = Plan(app).Nodes;
+        Assert.Equal(positions, reopened.Select(node => node.Position));
+        Assert.Equal(2, NodeViews(app).Count);
+    }
+
+    [AvaloniaFact]
+    public void DraggingFromAnOutputPortToAnInputPortConnectsTheNodes() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(250, 250));
+        AddNodeAt(app, new Point(550, 250));
+        var views = NodeViews(app);
+        var ports = views.SelectMany(view => view.GetVisualDescendants().OfType<NodePortView>()).ToList();
+        var output = ports.First(port => !port.IsInput && port.GetVisualAncestors().Contains(views[0]));
+        var input = ports.First(port => port.IsInput && port.GetVisualAncestors().Contains(views[1]));
+
+        app.Drag(CenterOf(app, output), CenterOf(app, input));
+
+        Assert.Single(Plan(app).Connections);
+    }
+
+    [AvaloniaFact]
+    public void DisablingSnapToGridLetsNodesLandOffTheGrid() {
+        using var app = OpenEditor();
+        app.InvokeMenuItem("SnapToGridMenuItem");
+        AddNodeAt(app, new Point(313, 307));
+        var node = Plan(app).Nodes[0];
+        var center = CenterOf(app, NodeViews(app)[0]);
+
+        app.Drag(center, center + new Point(13, 7));
+
+        Assert.NotEqual(0, node.Position.X % GridSpacing);
+    }
+
+    [AvaloniaFact]
+    public void ZoomStripButtonsChangeTheZoomLevel() {
+        using var app = OpenEditor();
+        var level = app.Find<Button>("ZoomLevelButton");
+        var initial = level.Content;
+
+        app.Click(app.Find<Control>("ZoomInButton"));
+        Assert.NotEqual(initial, level.Content);
+
+        app.Click(level);
+        Assert.Equal(initial, level.Content);
+    }
+
+    private static AppHarness OpenEditor() {
+        var app = new AppHarness();
+        app.CreateFactory("Alpha");
+        app.CreatePlan("Main");
+
+        return app;
+    }
+
+    private static Plan Plan(AppHarness app) => app.Application.ActiveWorkspace!.SelectedPlan!.Plan;
+
+    private static List<NodeView> NodeViews(AppHarness app) =>
+        app.Window.GetVisualDescendants().OfType<NodeView>().ToList();
+
+    private static Point CanvasPoint(AppHarness app, Point offsetInViewport) {
+        var viewport = app.Find<Control>("NodeViewport");
+
+        return viewport.TranslatePoint(offsetInViewport, app.Window)!.Value;
+    }
+
+    private static Point CenterOf(AppHarness app, Control control) =>
+        control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), app.Window)!.Value;
+
+    private static void AddNodeAt(AppHarness app, Point offsetInViewport) =>
+        app.DoubleClick(CanvasPoint(app, offsetInViewport));
+}
