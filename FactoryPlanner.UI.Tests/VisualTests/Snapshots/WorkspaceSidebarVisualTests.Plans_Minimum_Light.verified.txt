@@ -1363,7 +1363,7 @@
                         {
                           Type: GridCanvas,
                           Child: {
-                            Type: Canvas,
+                            Type: WorldCanvas,
                             Background: Transparent,
                             ContextMenu: {
                               Type: EditorContextMenu,

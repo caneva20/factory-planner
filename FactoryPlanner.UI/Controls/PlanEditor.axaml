@@ -8,7 +8,7 @@
                              BackgroundBrush="{DynamicResource EditorBackgroundBrush}"
                              GridBrush="{DynamicResource EditorGridBrush}"
                              DoubleTapped="OnNodeCanvasDoubleTapped">
-            <Canvas x:Name="NodeCanvas"
+            <controls:WorldCanvas x:Name="NodeCanvas"
                     Background="Transparent"
                     PointerPressed="OnNodeCanvasPointerPressed">
                 <Canvas.ContextMenu>
@@ -20,7 +20,7 @@
                         Background="{DynamicResource SelectionAreaBackgroundBrush}"
                         BorderBrush="{DynamicResource SelectionAreaBorderBrush}"
                         BorderThickness="2" />
-            </Canvas>
+            </controls:WorldCanvas>
         </controls:GridCanvas>
 
         <controls:CanvasReadout x:Name="Readout"
