@@ -86,7 +86,11 @@ public static class PlanDocumentSerializer {
                 OutputNodeId = connection.OutputNode.Id,
                 OutputPortId = outputPort.Id,
                 InputNodeId = connection.InputNode.Id,
-                InputPortId = inputPort.Id
+                InputPortId = inputPort.Id,
+                Waypoints = connection.Waypoints.Select(position => {
+                    RequireFinitePosition(position);
+                    return new PositionDocument { X = position.X, Y = position.Y };
+                }).ToArray()
             };
         }).ToArray();
 
@@ -217,7 +221,13 @@ public static class PlanDocumentSerializer {
                 throw new InvalidDataException("A connection contains a dangling endpoint.");
             }
 
-            plan.Connections.Add(new NodeConnection(output.Node, output.Port, input.Node, input.Port));
+            var connection = new NodeConnection(output.Node, output.Port, input.Node, input.Port);
+            foreach (var waypoint in connectionDocument.Waypoints) {
+                var position = new Position(waypoint.X, waypoint.Y);
+                RequireFinitePosition(position);
+                connection.Waypoints.Add(position);
+            }
+            plan.Connections.Add(connection);
         }
 
         var groupedNodeIds = new HashSet<Guid>();

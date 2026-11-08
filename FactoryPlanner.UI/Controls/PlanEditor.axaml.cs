@@ -72,7 +72,17 @@ public partial class PlanEditor : UserControl, IDisposable {
         ZoomStrip.FitRequested += FitToContent;
         ZoomStrip.GridToggleRequested += () => GridToggleRequested?.Invoke();
         NodeViewport.ZoomChanged += ZoomStrip.UpdateZoom;
-        NodeViewport.ViewportChanged += (pan, zoom) => ViewportChanged?.Invoke(pan.X, pan.Y, zoom);
+        NodeViewport.ZoomChanged += _ => {
+            ClearConnectionHover();
+            if (_selectedConnection is { } selected)
+                for (var i = 0; i < _waypointHandles.Count; i++)
+                    PositionHandle(_waypointHandles[i], selected.Waypoints[i]);
+        };
+        PointerExited += (_, _) => ClearConnectionHover();
+        NodeViewport.ViewportChanged += (pan, zoom) => {
+            ClearConnectionHover();
+            ViewportChanged?.Invoke(pan.X, pan.Y, zoom);
+        };
         NodeViewport.SetViewport(
             planSession.Viewport.PanX,
             planSession.Viewport.PanY,
@@ -102,6 +112,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         };
 
         NodeCanvas.AddHandler(PointerPressedEvent, OnEditorPointerPressed, RoutingStrategies.Tunnel);
+        NodeCanvas.AddHandler(PointerMovedEvent, (_, e) => UpdateConnectionHover(e), RoutingStrategies.Tunnel);
         _nodeGroupService.GroupAdded += AddGroup;
         _nodeGroupService.GroupChanged += OnGroupChanged;
         _nodeGroupService.GroupRemoved += RemoveGroup;
@@ -154,10 +165,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     public void SetConnectionStyle(ConnectionStyle style) {
         _connectionStyle = style;
-
-        foreach (var (connection, path) in _paths) {
-            UpdateConnection(connection, path);
-        }
+        RedrawConnections();
     }
 
     public void SetViewport(FactoryPlanner.Persistence.PlanViewportState viewport) {
@@ -165,6 +173,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     public void Dispose() {
+        _disposed = true;
         _selectionService.SelectionChanged -= UpdateSelection;
         _nodeGroupService.GroupAdded -= AddGroup;
         _nodeGroupService.GroupChanged -= OnGroupChanged;
@@ -180,11 +189,13 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     private void OnNodeAdded(Node node) {
         AddNode(node);
+        ScheduleConnectionRouting();
         MarkDirty();
     }
 
     private void OnNodeRemoved(Node node) {
         RemoveNode(node);
+        ScheduleConnectionRouting();
         MarkDirty();
     }
 
@@ -244,6 +255,10 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private async void OnNodeCanvasDoubleTapped(object? sender, TappedEventArgs e) {
+        if (_suppressCanvasDoubleTap) {
+            e.Handled = true;
+            return;
+        }
         if (!Equals(e.Source, NodeViewport) && !Equals(e.Source, NodeCanvas)) {
             return;
         }
@@ -389,11 +404,12 @@ public partial class PlanEditor : UserControl, IDisposable {
         MarkDirty();
     }
 
-    private static void SetNodePosition(Node node, NodeView view, Position position) {
+    private void SetNodePosition(Node node, NodeView view, Position position) {
         node.Position = position;
 
         Canvas.SetLeft(view, position.X);
         Canvas.SetTop(view, position.Y);
+        if (_connectionStyle == ConnectionStyle.AutoRoutedOrthogonal) ScheduleConnectionRouting();
     }
 
     private Position GetAnchoredNodePosition(Point pointerPosition, Point anchorOffset) {
@@ -432,7 +448,10 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e) {
+        ClearConnectionHover();
+        if (e.Source is ConnectionWaypointHandle) return;
         Focus();
+        if (HandleConnectionPointerPressed(e)) return;
 
         var pointerPoint = e.GetCurrentPoint(NodeCanvas);
 
@@ -499,7 +518,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     protected override void OnKeyDown(KeyEventArgs e) {
         base.OnKeyDown(e);
 
-        if (e.Source is TextBox) {
+        if (e.Handled || e.Source is TextBox or ConnectionWaypointHandle) {
             return;
         }
 
@@ -786,12 +805,15 @@ public partial class PlanEditor : UserControl, IDisposable {
         _paths.Add(connection, path);
         UpdateConnection(connection, path);
         RefreshPortConnectionState(connection);
+        ScheduleConnectionRouting();
     }
 
     private void RemoveConnectionPath(NodeConnection connection) {
+        if (_selectedConnection == connection) SelectConnection(null);
         if (_paths.Remove(connection, out var path)) {
             NodeCanvas.Children.Remove(path);
             RefreshPortConnectionState(connection);
+            ScheduleConnectionRouting();
         }
     }
 
@@ -807,6 +829,10 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void UpdateConnections(IPort port) {
+        if (_connectionStyle == ConnectionStyle.AutoRoutedOrthogonal) {
+            ScheduleConnectionRouting();
+            return;
+        }
         var affectedPaths = _paths.Where(x => x.Key.InputNode.InputPorts.Contains(port) || x.Key.OutputNode.OutputPorts.Contains(port));
 
         foreach (var (connection, path) in affectedPaths) {
@@ -814,7 +840,8 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
     }
 
-    private void UpdateConnection(NodeConnection connection, ConnectionPathView path) {
+    private void UpdateConnection(NodeConnection connection, ConnectionPathView path,
+        IReadOnlyList<Rect>? obstacles = null, IReadOnlyList<IReadOnlyList<Point>>? occupiedRoutes = null) {
         var start = GetPortPosition(connection.OutputPort);
         var end = GetPortPosition(connection.InputPort);
 
@@ -828,7 +855,10 @@ public partial class PlanEditor : UserControl, IDisposable {
             PortSideExtensions.OutputSide(connection.OutputNode.Orientation),
             end.Value,
             PortSideExtensions.InputSide(connection.InputNode.Orientation),
-            _connectionStyle
+            _connectionStyle,
+            connection.Waypoints.Select(position => new Point(position.X, position.Y)).ToArray(),
+            obstacles,
+            occupiedRoutes
         );
     }
 
