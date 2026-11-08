@@ -16,8 +16,8 @@
               "name": "Vanilla",
               "definition": {
                 "url": "demo-game/1-0/vanilla.json",
-                "revision": 2,
-                "sha256": "d1ce01c4602d43c05e3562b479edd5faab1ea998211d07ed13265b3cdfe162de"
+                "revision": 3,
+                "sha256": "7f2e4e209aabe10267560d175aa9149cabd0f15f7da661651b6d6942dde19339"
               }
             },
             {
@@ -46,8 +46,8 @@
               "name": "Base",
               "definition": {
                 "url": "tiny-game/1-0/base.json",
-                "revision": 1,
-                "sha256": "2638bacaba5e7249f1730907dfb91772f8fd63f20ab6e11be563e688ca763513"
+                "revision": 2,
+                "sha256": "39e8fb064d7c5927aa7c273143d2c25d733a312ab14a3ed82862d74f01d39045"
               }
             }
           ]

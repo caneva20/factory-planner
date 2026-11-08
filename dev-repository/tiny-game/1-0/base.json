@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "game": {
     "id": "tiny-game",
     "version": "1-0",
@@ -45,7 +45,8 @@
           "itemId": "plank",
           "amount": 2
         }
-      ]
+      ],
+      "icon": "icons/recipe-plank.svg"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 2,
+  "revision": 3,
   "game": {
     "id": "demo-game",
     "version": "1-0",
@@ -107,7 +107,8 @@
           "itemId": "iron-ingot",
           "amount": 1
         }
-      ]
+      ],
+      "icon": "icons/recipe-iron-ingot.svg"
     },
     {
       "id": "copper-ingot",
@@ -127,7 +128,8 @@
           "itemId": "copper-ingot",
           "amount": 1
         }
-      ]
+      ],
+      "icon": "icons/recipe-copper-ingot.svg"
     },
     {
       "id": "iron-plate",
@@ -148,7 +150,8 @@
           "itemId": "iron-plate",
           "amount": 2
         }
-      ]
+      ],
+      "icon": "icons/recipe-iron-plate.svg"
     },
     {
       "id": "copper-wire",
@@ -169,7 +172,8 @@
           "itemId": "copper-wire",
           "amount": 2
         }
-      ]
+      ],
+      "icon": "icons/recipe-copper-wire.svg"
     },
     {
       "id": "concrete",
@@ -189,7 +193,8 @@
           "itemId": "concrete",
           "amount": 1
         }
-      ]
+      ],
+      "icon": "icons/recipe-concrete.svg"
     },
     {
       "id": "gear",
@@ -235,7 +240,8 @@
           "itemId": "circuit",
           "amount": 1
         }
-      ]
+      ],
+      "icon": "icons/recipe-circuit.svg"
     },
     {
       "id": "scrap-melt",
