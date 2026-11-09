@@ -72,6 +72,9 @@ public sealed class PlanEditorVisualTests {
     public Task Picker_Connection_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark, pickerState: "connection");
 
     [AvaloniaFact]
+    public Task Picker_Supply_Light() => VerifyEditor(1100, 720, ThemeVariant.Light, pickerState: "supply");
+
+    [AvaloniaFact]
     public Task Picker_Constrained_Dark() => VerifyEditor(720, 480, ThemeVariant.Dark, pickerState: "preview");
 
     [AvaloniaTheory]
@@ -205,8 +208,10 @@ public sealed class PlanEditorVisualTests {
                 }
                 if (pickerState == "replacement") {
                     Click(Center(node.TileHost));
-                } else if (pickerState == "connection") {
-                    var port = node.GetVisualDescendants().OfType<NodePortView>().First(port => !port.IsInput);
+                } else if (pickerState is "connection" or "supply") {
+                    if (pickerState == "supply") node = view.GetVisualDescendants().OfType<NodeView>()
+                        .Single(candidate => candidate.Node.Label == "Smelt iron");
+                    var port = node.GetVisualDescendants().OfType<NodePortView>().First(port => port.IsInput == (pickerState == "supply"));
                     var from = Center(port);
                     var to = editor.TranslatePoint(new Point(250, 350), window)!.Value;
                     window.MouseDown(from, MouseButton.Left);
@@ -224,7 +229,7 @@ public sealed class PlanEditorVisualTests {
                 Dispatcher.UIThread.RunJobs();
                 window.UpdateLayout();
                 var picker = Assert.Single(view.GetVisualDescendants().OfType<RecipePicker>());
-                picker.Model.PreviewEnabled = pickerState is "preview" or "replacement" or "connection";
+                picker.Model.PreviewEnabled = pickerState is "preview" or "replacement" or "connection" or "supply";
                 if (pickerState == "empty") picker.Model.Search = "no such recipe";
                 window.MouseMove(new Point(0, 0));
                 Dispatcher.UIThread.RunJobs();

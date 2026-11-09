@@ -4514,7 +4514,7 @@
                                                     Type: TextBlock,
                                                     FontSize: 14.0,
                                                     FontWeight: DemiBold,
-                                                    Text: Add recipe
+                                                    Text: Add node
                                                   },
                                                   {
                                                     Type: TextBlock,
@@ -4543,7 +4543,7 @@
                                         {
                                           Type: TextBox,
                                           Text: ,
-                                          PlaceholderText: Search recipes or machines…,
+                                          PlaceholderText: Search nodes or machines…,
                                           Name: SearchInput
                                         },
                                         {
@@ -4573,6 +4573,57 @@
                                               {
                                                 Type: Grid,
                                                 Children: [
+                                                  {
+                                                    Type: StackPanel,
+                                                    IsVisible: true,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: Supply & target,
+                                                        Margin: 10,9,10,6
+                                                      },
+                                                      {
+                                                        Type: ListBox,
+                                                        SelectedIndex: -1,
+                                                        Selection: {
+                                                          Source: [
+                                                            {
+                                                              IsSupply: true,
+                                                              Name: Supply,
+                                                              IconPath: M3,5 H13 V9 H21 V15 H13 V19 H3 Z
+                                                            },
+                                                            {
+                                                              IsSupply: false,
+                                                              Name: Target,
+                                                              IconPath: M3,9 H11 V5 H21 V19 H11 V15 H3 Z
+                                                            }
+                                                          ],
+                                                          SingleSelect: true,
+                                                          SelectedIndex: -1,
+                                                          AnchorIndex: -1
+                                                        },
+                                                        SelectionMode: Single,
+                                                        ItemsSource: [
+                                                          {
+                                                            IsSupply: true,
+                                                            Name: Supply,
+                                                            IconPath: M3,5 H13 V9 H21 V15 H13 V19 H3 Z
+                                                          },
+                                                          {
+                                                            IsSupply: false,
+                                                            Name: Target,
+                                                            IconPath: M3,9 H11 V5 H21 V19 H11 V15 H3 Z
+                                                          }
+                                                        ],
+                                                        ItemTemplate: {
+                                                          DataType: BoundaryChoice,
+                                                          Content: {}
+                                                        },
+                                                        Background: Transparent,
+                                                        Name: BoundaryList
+                                                      }
+                                                    ]
+                                                  },
                                                   {
                                                     Type: TextBlock,
                                                     Text: 5 recipes,
@@ -4922,11 +4973,6 @@
                                               Name: SelectButton
                                             }
                                           ]
-                                        },
-                                        {
-                                          Type: AppButton,
-                                          IsVisible: false,
-                                          Name: BoundaryButton
                                         }
                                       ]
                                     },
@@ -4944,7 +4990,7 @@
                                   Width: 575.0,
                                   Height: 420.0,
                                   DataContext: {
-                                    Title: Add recipe,
+                                    Title: Add node,
                                     Context: ,
                                     HasContext: false,
                                     Search: ,
@@ -5022,10 +5068,25 @@
                                         iron-ore
                                       ]
                                     },
+                                    BoundaryMatches: [
+                                      {
+                                        IsSupply: true,
+                                        Name: Supply,
+                                        IconPath: M3,5 H13 V9 H21 V15 H13 V19 H3 Z
+                                      },
+                                      {
+                                        IsSupply: false,
+                                        Name: Target,
+                                        IconPath: M3,9 H11 V5 H21 V19 H11 V15 H3 Z
+                                      }
+                                    ],
                                     PreviewEnabled: true,
                                     Summary: 5 recipes,
                                     IsEmpty: false,
+                                    HasBoundaries: true,
+                                    HasRecipeSelection: true,
                                     CanSelect: true,
+                                    SelectLabel: Add recipe,
                                     Preview: {
                                       DurationSeconds: 1.0,
                                       Outputs: [
