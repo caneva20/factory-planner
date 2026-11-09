@@ -30,7 +30,7 @@
                                   Margin="0,0,12,0"
                                   HorizontalAlignment="Right"
                                   VerticalAlignment="Center" />
-        <controls:AppButton x:Name="EmptyTargetButton" Content="Add production target" Variant="Primary"
+                <controls:AppButton x:Name="EmptyTargetButton" Content="Add production goal" Variant="Primary"
                             HorizontalAlignment="Center" VerticalAlignment="Center" Click="OnAddTargetClick" />
         <Border x:Name="CalculationPanel" IsVisible="False" Margin="12" Padding="12"
                 HorizontalAlignment="Left" VerticalAlignment="Top" MaxWidth="420"

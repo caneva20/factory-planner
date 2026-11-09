@@ -81,10 +81,10 @@
                 <Grid ColumnDefinitions="*,Auto">
                     <Grid RowDefinitions="Auto,Auto,*">
                         <StackPanel IsVisible="{Binding HasBoundaries}">
-                            <TextBlock Text="Supply &amp; target" Classes="muted" Margin="10,9,10,6" />
+                    <TextBlock Text="External supply &amp; production goal" Classes="muted" Margin="10,9,10,6" />
                             <ListBox x:Name="BoundaryList" ItemsSource="{Binding BoundaryMatches}"
                                      SelectedItem="{Binding SelectedBoundary, Mode=TwoWay}" Background="Transparent"
-                                     DoubleTapped="OnChoose" AutomationProperties.Name="Supply and target">
+                             DoubleTapped="OnChoose" AutomationProperties.Name="External supply and production goal">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:BoundaryChoice">
                                         <Grid ColumnDefinitions="28,*" ColumnSpacing="10">

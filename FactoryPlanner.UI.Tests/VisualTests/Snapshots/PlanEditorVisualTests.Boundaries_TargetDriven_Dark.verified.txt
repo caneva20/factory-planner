@@ -2078,7 +2078,7 @@
                                                   B: 241
                                                 }
                                               },
-                                              Text: Production target,
+                                              Text: Production goal,
                                               TextTrimming: {},
                                               VerticalAlignment: Center,
                                               Name: MachineName
@@ -2621,7 +2621,7 @@
                         },
                         {
                           Type: AppButton,
-                          Content: Add production target,
+                          Content: Add production goal,
                           HorizontalAlignment: Center,
                           VerticalAlignment: Center,
                           IsVisible: false,

@@ -18,6 +18,8 @@ public sealed class SettingsViewModelTests : IDisposable {
         var settings = CreateSettings();
         using var viewModel = CreateViewModel(settings);
 
+        Assert.True(viewModel.ShowItemNames);
+        viewModel.ShowItemNames = false;
         viewModel.Appearance = AppearanceMode.Dark;
         viewModel.AutosaveEnabled = false;
         viewModel.AutosaveIntervalMinutes = 7;
@@ -28,6 +30,7 @@ public sealed class SettingsViewModelTests : IDisposable {
         viewModel.ShowCells = false;
 
         var reloaded = CreateSettings();
+        Assert.False(reloaded.ShowItemNames);
         Assert.Equal(AppearanceMode.Dark, reloaded.Appearance);
         Assert.False(reloaded.AutosaveEnabled);
         Assert.Equal(7, reloaded.AutosaveIntervalMinutes);
@@ -48,6 +51,16 @@ public sealed class SettingsViewModelTests : IDisposable {
 
         Assert.Equal(AppearanceMode.Light, viewModel.Appearance);
         Assert.Contains(string.Empty, changed);
+        settings.ShowItemNames = false;
+        Assert.False(viewModel.ShowItemNames);
+    }
+
+    [Fact]
+    public void ExistingSettingsWithoutItemNamesPreferenceDefaultToVisible() {
+        var settings = CreateSettings();
+        Directory.CreateDirectory(settings.SettingsDirectory);
+        File.WriteAllText(Path.Combine(settings.SettingsDirectory, "settings.json"), "{}");
+        Assert.True(CreateSettings().ShowItemNames);
     }
 
     [Fact]

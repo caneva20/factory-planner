@@ -16,16 +16,56 @@ public sealed partial class BoundaryEditorViewModel : ViewModelBase {
     public bool CanChooseItem { get; }
     public string RateLabel { get; }
     public string RatePlaceholder => _isSupply ? "Unlimited" : "0";
+    public bool IsSupply => _isSupply;
+    public bool ShowItemNames { get; }
+    public string RateUnitSuffix { get; }
+    public IReadOnlyList<double> SnapPoints { get; } = [30, 60, 120, 240, 480];
+    public IReadOnlyList<DefinitionItemDocument> FilteredItems => Items
+        .Where(item => (CanChooseItem || item.Id == SelectedItem?.Id)
+            && item.Name.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase)).ToArray();
+    public bool HasNoResults => FilteredItems.Count == 0;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FilteredItems), nameof(HasNoResults))]
+    private string _searchText = "";
+    [ObservableProperty] private bool _isUnlimited;
+    private double _limitedRate;
+
+    public double SliderValue {
+        get => Math.Clamp(_limitedRate, 0, 600);
+        set {
+            var rounded = Math.Round(value);
+            var closest = SnapPoints.MinBy(point => Math.Abs(point - rounded));
+            SetRate(Math.Abs(closest - rounded) <= 6 ? closest : rounded);
+        }
+    }
+
+    public void SetRate(double rate) => RateText = rate.ToString("G", CultureInfo.CurrentCulture);
+
+    partial void OnRateTextChanged(string value) {
+        IsUnlimited = _isSupply && (string.IsNullOrWhiteSpace(value) || value == "∞");
+        if (double.TryParse(value, NumberStyles.Float, CultureInfo.CurrentCulture, out var rate)
+            && double.IsFinite(rate) && rate >= 0) {
+            _limitedRate = rate;
+            OnPropertyChanged(nameof(SliderValue));
+        }
+    }
+
+    partial void OnIsUnlimitedChanged(bool value) {
+        if (value) RateText = "∞";
+        else if (RateText == "∞") RateText = _limitedRate.ToString("G", CultureInfo.CurrentCulture);
+    }
 
     [ObservableProperty] private DefinitionItemDocument? _selectedItem;
     [ObservableProperty] private string _rateText;
     [ObservableProperty] private string? _error;
 
     public BoundaryEditorViewModel(RecipeCatalog catalog, bool isSupply, string? itemId = null,
-        double? ratePerSecond = null) {
+        double? ratePerSecond = null, bool showItemNames = true, bool lockItem = false) {
         _isSupply = isSupply;
+        ShowItemNames = showItemNames;
         Items = catalog.Items.OrderBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
-        CanChooseItem = itemId == null;
+        CanChooseItem = !lockItem;
         SelectedItem = Items.FirstOrDefault(item => item.Id == itemId);
         var (seconds, suffix) = catalog.RateUnit switch {
             RateUnit.Second => (1d, "/s"),
@@ -34,10 +74,13 @@ public sealed partial class BoundaryEditorViewModel : ViewModelBase {
             _ => throw new ArgumentOutOfRangeException(nameof(catalog))
         };
         _secondsPerUnit = seconds;
-        RateLabel = $"{(isSupply ? "Maximum supply" : "Target rate")} {suffix}";
+        RateUnitSuffix = suffix;
+        RateLabel = $"{(isSupply ? "Maximum supply" : "Goal rate")} {suffix}";
         _rateText = ratePerSecond.HasValue
             ? (ratePerSecond.Value * seconds).ToString("G", CultureInfo.CurrentCulture)
-            : isSupply ? "" : "0";
+            : isSupply ? "∞" : "0";
+        _limitedRate = ratePerSecond.HasValue ? ratePerSecond.Value * seconds : 0;
+        _isUnlimited = isSupply && !ratePerSecond.HasValue;
     }
 
     public BoundaryEdit? Validate() {
@@ -46,7 +89,7 @@ public sealed partial class BoundaryEditorViewModel : ViewModelBase {
             Error = "Choose an item.";
             return null;
         }
-        if (_isSupply && string.IsNullOrWhiteSpace(RateText))
+        if (IsUnlimited)
             return new BoundaryEdit(SelectedItem.Id, null);
         if (!double.TryParse(RateText, NumberStyles.Float, CultureInfo.CurrentCulture, out var rate)
             || !double.IsFinite(rate) || rate < 0) {

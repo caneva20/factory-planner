@@ -4377,7 +4377,7 @@
                         },
                         {
                           Type: AppButton,
-                          Content: Add production target,
+                          Content: Add production goal,
                           HorizontalAlignment: Center,
                           VerticalAlignment: Center,
                           IsVisible: false,

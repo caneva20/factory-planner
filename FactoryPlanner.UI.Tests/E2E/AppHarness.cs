@@ -133,6 +133,20 @@ public sealed class AppHarness : IDisposable {
         Settle();
     }
 
+    public void DoubleClick(Control control) {
+        var root = TopLevel.GetTopLevel(control)
+                   ?? throw new InvalidOperationException($"'{control.Name}' is not attached to a window.");
+        var center = control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), root)
+                     ?? throw new InvalidOperationException($"'{control.Name}' is not attached to a window.");
+        root.MouseMove(center);
+        for (var click = 0; click < 2; click++) {
+            root.MouseDown(center, MouseButton.Left);
+            // Confirmation can close the dialog on the second press.
+            (root.IsVisible ? root : Window).MouseUp(center, MouseButton.Left);
+        }
+        Settle();
+    }
+
     public void Drag(Point from, Point to, RawInputModifiers modifiers = RawInputModifiers.None) {
         Window.MouseMove(from, modifiers);
         Window.MouseDown(from, MouseButton.Left, modifiers);
