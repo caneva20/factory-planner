@@ -163,10 +163,14 @@ GAMES = [
     ("demo-game", "Demo game", "1-0", "1.0",
      [("vanilla", "Vanilla", DEMO_VANILLA, 3), ("simple", "Simple", DEMO_SIMPLE, 1)], DEMO_SVG, DEMO_PNG),
     ("tiny-game", "Tiny game", "1-0", "1.0", [("base", "Base", TINY, 2)], TINY_SVG, TINY_PNG),
+    # Content None: the committed file is kept as is and only indexed. Its icons are wiki.factorio.com URLs.
+    ("factorio", "Factorio", "2-1", "2.1", [("vanilla", "Vanilla", None, None)], {}, {}),
 ]
 
 
 def write_icons(directory: Path, svgs: dict, pngs: dict) -> None:
+    if not svgs and not pngs:
+        return
     directory.mkdir(parents=True, exist_ok=True)
     for name, content in svgs.items():
         (directory / name).write_text(content, encoding="utf-8")
@@ -183,11 +187,16 @@ def main() -> None:
         entries = []
 
         for variant_id, variant_name, content, revision in variants:
-            document = {"schemaVersion": 1, "revision": revision,
-                        "game": {"id": game_id, "version": version_id, "variant": variant_id},
-                        "rateUnit": "minute", **content}
-            data = (json.dumps(document, indent=2) + "\n").encode("utf-8")
-            (directory / f"{variant_id}.json").write_bytes(data)
+            path = directory / f"{variant_id}.json"
+            if content is None:
+                data = path.read_bytes()
+                revision = json.loads(data)["revision"]
+            else:
+                document = {"schemaVersion": 1, "revision": revision,
+                            "game": {"id": game_id, "version": version_id, "variant": variant_id},
+                            "rateUnit": "minute", **content}
+                data = (json.dumps(document, indent=2) + "\n").encode("utf-8")
+                path.write_bytes(data)
             entries.append({"id": variant_id, "name": variant_name, "definition": {
                 "url": f"{game_id}/{version_id}/{variant_id}.json",
                 "revision": revision,

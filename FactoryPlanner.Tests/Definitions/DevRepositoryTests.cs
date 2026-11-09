@@ -30,7 +30,7 @@ public sealed class DevRepositoryTests : IDisposable {
 
                     Assert.Empty(bundle.SkippedIcons);
                     Assert.NotEmpty(bundle.Icons);
-                    Assert.Contains(bundle.Icons.Values, icon => icon.Format == IconFormat.Svg);
+                    Assert.Equal(game.Id != "factorio", bundle.Icons.Values.Any(icon => icon.Format == IconFormat.Svg));
                     Assert.Equal(game.Id == "tiny-game" || variant.Id == "vanilla", bundle.Icons.Values.Any(icon => icon.Format == IconFormat.Png));
                 }
             }

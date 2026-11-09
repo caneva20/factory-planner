@@ -53,6 +53,27 @@
           ]
         }
       ]
+    },
+    {
+      "id": "factorio",
+      "name": "Factorio",
+      "versions": [
+        {
+          "id": "2-1",
+          "name": "2.1",
+          "variants": [
+            {
+              "id": "vanilla",
+              "name": "Vanilla",
+              "definition": {
+                "url": "factorio/2-1/vanilla.json",
+                "revision": 1,
+                "sha256": "9a30fa5ed261397b12340f35e91ca1a2b8d8bb8957b94b527d04750a02cc254e"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
