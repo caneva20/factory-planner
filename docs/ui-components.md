@@ -1,4 +1,6 @@
-# UI Component Guide
+# UI component guide
+
+All new UI and UI changes follow [the graphite design standard](../DESIGN.md) and [the approved studies](mockups/graphite/README.md). This guide documents existing control APIs and the target presentation. The approved HTML does not mean those styles or optional behaviors have already been implemented in Avalonia.
 
 Use the controls in `FactoryPlanner.UI.Controls` for application UI. Add this namespace to AXAML files:
 
@@ -7,6 +9,33 @@ xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
 ```
 
 Prefer component properties over local style classes, brushes, font settings, and icon geometry.
+
+Theme the existing library and native Avalonia controls through `FactoryPlanner.UI/Styles`. Do not add another library, a separate package, or a wrapper for each native control. Editor behavior stays in editor components; material, typography, focus, and selection belong in shared resources.
+
+## Required presentation
+
+- Solid graphite fills, restrained edge highlights, steel framing, recessed fields, and near-square corners. No surface shading gradients or selection glows.
+- Flush amber selection without layout movement. Keep keyboard focus distinct and diagnostic colors separate.
+- Use the Autosave-style rectangular switch for boolean settings, not a second checkbox-style appearance. Retain native switch semantics, keyboard operation, and disabled states.
+- Sliders may independently show a numeric input and configured snap points. Keep one synchronized value. Marks are clickable presets; dragging snaps on release. Typed values may fall between marks if the domain permits them. See `DESIGN.md` for keyboard, bounds, and reset rules.
+- Style dropdown option lists and menu popups, including hover, focus, selection, disabled state, and use within dialogs. Styling only the closed field is incomplete.
+- Preserve both supported themes. The approved dark palette does not authorize hardcoded dark brushes in light UI.
+
+## Reference-to-control mapping
+
+| Approved specimen | Existing implementation owner | Boundary |
+| --- | --- | --- |
+| Buttons and icon actions | `AppButton`, `IconButton` | Reuse semantic variants and sizes |
+| Text, fields, and errors | `AppText`, `FormField`, `ValidationMessage`, `ActionInputField` | Hosts own values and validation decisions |
+| Dropdowns and numeric inputs | Native `ComboBox`, `NumericUpDown`, shared styles | Preserve native input and popup behavior |
+| Boolean settings | Native `ToggleSwitch`, shared styles | Use the Autosave appearance; do not change exclusive choices into switches |
+| Slider and optional controls | Native `Slider` with adjacent numeric input and preset actions as needed | Optional composition is a target contract, not a new existing control API |
+| Lists and status | Native list styles, existing sidebar rows, `PlanStatusIndicator` | Retain domain status meanings and commands |
+| Feedback and empty content | `InlineNotice`, `EmptyState`, `ValidationMessage` | Gallery severity variants are design targets, not existing API guarantees |
+| Dialogs and menus | `DialogService`, `DialogWindow`, `DialogBody`, `DialogActions`, native menus | Preserve focus, dismissal, and owner positioning |
+| Graph elements | Existing editor controls | Share theme resources, not graph behavior |
+
+When an optional behavior needs implementation, use the smallest composition that fits confirmed consumers. Do not copy HTML event handling into view code or invent control properties that the current API does not expose.
 
 ## Actions
 
@@ -100,7 +129,7 @@ Use `SectionHeader` for a section title and optional action. The caller owns sec
 </controls:SectionHeader>
 ```
 
-Use `InlineNotice` for warning or error callouts. The default is compact; `banner` spans a surface edge.
+Use `InlineNotice` for warning callouts. Its current styling is warning-oriented; the gallery's information, error, and success treatments are target variants, not existing severity APIs. Do not present an error with warning styling. The default is compact; `banner` spans a surface edge.
 
 ```xml
 <controls:InlineNotice Message="This plan uses a different factory version." />
@@ -214,6 +243,11 @@ Use `MetadataField` for a label/value pair. Use `WorkspaceMetadataSummary` with 
 Editor nodes use `NodeLayout` for body bounds, port placement, and wire anchors on
 the fixed 25 px grid. `NodePortView` places tabs on the flow sides and keeps
 labels and icons upright.
+The approved study's 24px example grid does not change this application contract.
+Use graphite housings and flush, consistent amber selection on both body and ports.
+Keep port tabs attached to the flow sides, align bounds and anchors to the grid,
+and do not add visible IN/OUT labels or detached selection glows. Check horizontal
+and vertical layouts without changing persisted position or rotation semantics.
 Display existing port `ValueLabel` strings without calculating replacement rates.
 `R` cycles flow right, down, left, and up. Persisted `Horizontal` and `Vertical`
 values retain their rightward and downward meanings; node positions remain the
@@ -233,3 +267,7 @@ Do not replace these controls with generic application primitives:
 | Structural card, row, caption, and toggle buttons | Their containing surface owns interaction and state |
 
 Add a component only when it gives repeated behavior or presentation one clear owner. Do not extract layout solely to shorten a view.
+
+## Review UI changes
+
+Check the relevant specimens in `docs/mockups/graphite/components.html` and the node study, not an older mockup's palette. Exercise keyboard focus, switches, numeric edits, clickable slider marks, open dropdowns, menus, dialog dismissal, and reset behavior where applicable. Verify default, minimum-size, light, and dark rendering with the [headless visual tests](visual-regression-testing.md). Review intentional snapshot changes against `DESIGN.md`; existing baselines are not the design authority.

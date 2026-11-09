@@ -15,6 +15,9 @@
 
 ## UI Architecture
 
+- All new UI and UI changes must follow `DESIGN.md` and `docs/ui-components.md`. The approved graphite references are indexed in `docs/mockups/graphite/README.md`; older mockups do not override them.
+- Reuse existing controls and shared theme resources. Do not create a second component library or wrappers for every native Avalonia control.
+- Preserve solid graphite fills, steel framing, amber selection, the Autosave-style boolean switch, optional slider numeric inputs and clickable snap points, and themed dropdown option lists. Check open popups as well as closed controls.
 - Prefer CommunityToolkit.Mvvm for presentation state and commands when it reduces code-behind.
 - Keep Avalonia styled or direct properties for reusable control APIs. Do not add view models that only mirror static control content.
 

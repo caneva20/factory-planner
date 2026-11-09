@@ -1,10 +1,20 @@
 # Editor polish plan
 
-Status: draft. Mockups live in `docs/mockups/editor/` (open `index.html`). Update this file when a direction is chosen.
+Status: historical delivery notes. The visual decisions below are superseded by [the graphite design standard](../DESIGN.md) and [the approved studies](mockups/graphite/README.md). The old mockups in `docs/mockups/editor/` remain historical references, not acceptance targets for new UI. Implementation statuses below describe the earlier work and are not a current worktree report.
 
 ## Goal
 
-Make the plan editor screen read as one coherent desktop tool: Plans panel, canvas controls and nodes share the Home visual language (flat, compact, tokens from `Colors.axaml`) in both themes, and work at the 720px minimum width.
+Make the plan editor screen read as one coherent desktop tool. Plans panel, canvas controls, and nodes follow the shared graphite standard in both supported themes and work at the 720px minimum width. Preserve existing product behavior while changing presentation.
+
+## Current visual requirements
+
+- Use solid graphite fills, steel framing, recessed controls, and amber selection. Subtle edge highlights are allowed; shading gradients and detached glows are not.
+- Plans selection follows the row edge, not the historical 2px side bar described below.
+- Nodes and port tabs share flush, consistent selection. Both orientations align with the application grid; no visible IN/OUT labels are added.
+- Use the Autosave-style switch for boolean settings. Slider numeric inputs and clickable snap points are independently optional. Style open dropdowns and menus as well as closed fields.
+- The approved HTML is a reference, not evidence of completed Avalonia migration. Follow `docs/ui-components.md` for reuse and `docs/visual-regression-testing.md` for verification.
+
+The remaining sections record the earlier proposal. Their rounded cards, selection rings, and rejected game-panel direction do not override the current requirements above.
 
 ## Scope
 
