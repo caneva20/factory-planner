@@ -1,0 +1,27 @@
+# Approved graphite UI references
+
+These interactive studies define the approved visual direction for new UI and UI changes. Open the HTML files directly in a browser; no build or server is required.
+
+- [Component gallery](components.html): palette, actions, fields, switches, sliders, dropdowns, lists, feedback, dialogs, menus, and editor specimens.
+- [Node study](index.html): node geometry, attached port tabs, compact and expanded states, horizontal and vertical orientations, and flush body/port selection. Use the default **Graphite industrial** style. The alternate Factorio treatment is comparative, not an approved replacement palette.
+
+Use a current Chromium-based browser to inspect the gallery's styled native dropdown lists. Its `appearance: base-select` treatment is browser-dependent; it describes the desired Avalonia popup appearance, not a browser requirement for the application.
+
+The component gallery's solid-fill treatment is authoritative for shared materials. The node study supplies geometry and port behavior; do not carry older shading or alternate styles into shared controls.
+
+## Approved decisions
+
+- Solid graphite fills, steel framing, subtle edge highlights, and restrained header ribs. No surface shading gradients or excessive stacked depth.
+- Amber primary actions and flush selection, with separate diagnostic treatments and distinct keyboard focus.
+- One boolean-setting appearance, the Autosave-style rectangular switch, including disabled states.
+- Sliders with independently optional numeric entry and clickable snapping marks. Dragging settles on marks; typed values may fall between marks when the setting permits it.
+- Themed dropdown option lists, including those inside dialogs, rather than only themed closed fields.
+- Nodes and port tabs align to a common grid in both orientations, without visible IN/OUT labels. Body and ports use the same flush selection treatment.
+
+## Reference boundaries
+
+The HTML and its example data are documentation, not production UI. No settings, game support, control APIs, or new notice severity variants are introduced by these specimens. Do not port their DOM implementation into Avalonia or add a second component library.
+
+The studies use a 24px demonstration grid. Preserve the application's documented 25px editor grid unless a separate grid-contract change is approved. The gallery's narrow layout is a web stress test, not a replacement for the application's 720px minimum size.
+
+[DESIGN.md](../../../DESIGN.md) defines the standard and [the component guide](../../ui-components.md) defines existing implementation owners. The older `home/` and `editor/` mockup folders are historical where they conflict with this approval.
