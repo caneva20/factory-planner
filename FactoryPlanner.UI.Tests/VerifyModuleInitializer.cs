@@ -10,5 +10,7 @@ public static class VerifyModuleInitializer {
         DiffRunner.Disabled = true;
         VerifierSettings.UseSsimForPng();
         VerifyAvalonia.Initialize();
+        VerifierSettings.IgnoreMembers((string name) =>
+            name.StartsWith("__AvaloniaReserved::Classes::", StringComparison.Ordinal));
     }
 }

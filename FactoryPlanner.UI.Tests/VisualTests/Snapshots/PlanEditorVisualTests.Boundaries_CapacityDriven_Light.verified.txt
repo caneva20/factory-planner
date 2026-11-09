@@ -81,8 +81,7 @@
                               Height: 18.0
                             }
                           ]
-                        },
-                        __AvaloniaReserved::Classes::active: true
+                        }
                       },
                       Name: Root
                     },
@@ -131,8 +130,7 @@
                               Height: 18.0
                             }
                           ]
-                        },
-                        __AvaloniaReserved::Classes::active: false
+                        }
                       },
                       Name: Root
                     },
@@ -181,8 +179,7 @@
                               Height: 18.0
                             }
                           ]
-                        },
-                        __AvaloniaReserved::Classes::active: false
+                        }
                       },
                       Name: Root
                     },
@@ -231,8 +228,7 @@
                               Height: 18.0
                             }
                           ]
-                        },
-                        __AvaloniaReserved::Classes::active: false
+                        }
                       },
                       Name: Root
                     }
@@ -544,8 +540,7 @@
                                       {
                                         Type: AppText,
                                         Text: Node Workspace,
-                                        TextWrapping: Wrap,
-                                        __AvaloniaReserved::Classes::primary: true
+                                        TextWrapping: Wrap
                                       }
                                     ]
                                   },
@@ -588,8 +583,7 @@
                                       {
                                         Type: AppText,
                                         Text: Sample Game,
-                                        TextWrapping: Wrap,
-                                        __AvaloniaReserved::Classes::primary: false
+                                        TextWrapping: Wrap
                                       }
                                     ]
                                   },
@@ -608,8 +602,7 @@
                                       {
                                         Type: AppText,
                                         Text: 1.0,
-                                        TextWrapping: Wrap,
-                                        __AvaloniaReserved::Classes::primary: false
+                                        TextWrapping: Wrap
                                       }
                                     ]
                                   },
@@ -628,8 +621,7 @@
                                       {
                                         Type: AppText,
                                         Text: Standard,
-                                        TextWrapping: Wrap,
-                                        __AvaloniaReserved::Classes::primary: false
+                                        TextWrapping: Wrap
                                       }
                                     ]
                                   },
@@ -734,8 +726,7 @@
                                           {
                                             Type: AppText,
                                             Text: Smelting line,
-                                            TextWrapping: Wrap,
-                                            __AvaloniaReserved::Classes::primary: true
+                                            TextWrapping: Wrap
                                           }
                                         ]
                                       },
@@ -778,8 +769,7 @@
                                           {
                                             Type: AppText,
                                             Text: Sample Game,
-                                            TextWrapping: Wrap,
-                                            __AvaloniaReserved::Classes::primary: false
+                                            TextWrapping: Wrap
                                           }
                                         ]
                                       },
@@ -798,8 +788,7 @@
                                           {
                                             Type: AppText,
                                             Text: 1.0,
-                                            TextWrapping: Wrap,
-                                            __AvaloniaReserved::Classes::primary: false
+                                            TextWrapping: Wrap
                                           }
                                         ]
                                       },
@@ -818,8 +807,7 @@
                                           {
                                             Type: AppText,
                                             Text: Standard,
-                                            TextWrapping: Wrap,
-                                            __AvaloniaReserved::Classes::primary: false
+                                            TextWrapping: Wrap
                                           }
                                         ]
                                       },
@@ -852,6 +840,22 @@
                                 }
                               }
                             ]
+                          },
+                          {
+                            Type: TextBlock,
+                            Foreground: {
+                              Type: SolidColorBrush,
+                              Color: {
+                                A: 255,
+                                R: 180,
+                                G: 35,
+                                B: 24
+                              }
+                            },
+                            Text: ,
+                            TextWrapping: Wrap,
+                            IsVisible: false,
+                            Name: SettingsCalculationError
                           }
                         ]
                       },
@@ -1036,7 +1040,7 @@
                                 M11: 0.5812244897959183,
                                 M22: 0.5812244897959183,
                                 M31: 34.938775510204096,
-                                M32: 185.6326530612245,
+                                M32: 172.1326530612245,
                                 M33: 1.0
                               }
                             },
@@ -1289,6 +1293,42 @@
                                       Name: CardOutline
                                     },
                                     {
+                                      Type: Border,
+                                      BorderThickness: 2,
+                                      CornerRadius: 5,5,5,5,
+                                      IsHitTestVisible: false,
+                                      Width: 225.0,
+                                      Height: 200.0,
+                                      ZIndex: 3,
+                                      Name: CalculationOutline
+                                    },
+                                    {
+                                      Type: CalculationIssueBadge,
+                                      Content: {
+                                        Type: Button,
+                                        HorizontalContentAlignment: Center,
+                                        VerticalContentAlignment: Center,
+                                        Background: {
+                                          Type: SolidColorBrush,
+                                          Color: {
+                                            A: 255,
+                                            R: 255,
+                                            G: 255,
+                                            B: 255
+                                          }
+                                        },
+                                        FontSize: 11.0,
+                                        FontWeight: DemiBold,
+                                        Padding: 6,2,6,2,
+                                        Height: 24.0,
+                                        MinWidth: 28.0,
+                                        MinHeight: 0.0
+                                      },
+                                      IsVisible: false,
+                                      ZIndex: 20,
+                                      Name: NodeIssues
+                                    },
+                                    {
                                       Type: Canvas,
                                       Width: 425.0,
                                       Height: 200.0,
@@ -1356,6 +1396,66 @@
                                                 },
                                                 StrokeThickness: 2.0,
                                                 Name: Outline
+                                              },
+                                              {
+                                                Type: Path,
+                                                Data: {
+                                                  Type: RectangleGeometry,
+                                                  RadiusX: 3.0,
+                                                  RadiusY: 3.0,
+                                                  Rect: {
+                                                    X: 2.0,
+                                                    Y: 2.0,
+                                                    Width: 121.0,
+                                                    Height: 46.0,
+                                                    Position: {
+                                                      X: 2.0,
+                                                      Y: 2.0
+                                                    },
+                                                    Size: {
+                                                      AspectRatio: 2.630434782608696,
+                                                      Width: 121.0,
+                                                      Height: 46.0
+                                                    },
+                                                    Right: 123.0,
+                                                    Bottom: 48.0,
+                                                    Left: 2.0,
+                                                    Top: 2.0,
+                                                    TopLeft: {
+                                                      X: 2.0,
+                                                      Y: 2.0
+                                                    },
+                                                    TopRight: {
+                                                      X: 123.0,
+                                                      Y: 2.0
+                                                    },
+                                                    BottomLeft: {
+                                                      X: 2.0,
+                                                      Y: 48.0
+                                                    },
+                                                    BottomRight: {
+                                                      X: 123.0,
+                                                      Y: 48.0
+                                                    },
+                                                    Center: {
+                                                      X: 62.5,
+                                                      Y: 25.0
+                                                    }
+                                                  }
+                                                },
+                                                Fill: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 62,
+                                                    G: 142,
+                                                    B: 219
+                                                  },
+                                                  Opacity: 1.0
+                                                },
+                                                IsHitTestVisible: false,
+                                                Opacity: 0.14,
+                                                Name: Tint
                                               },
                                               {
                                                 Type: StackPanel,
@@ -1453,6 +1553,12 @@
                                           Height: 50.0
                                         }
                                       ]
+                                    },
+                                    {
+                                      Type: Canvas,
+                                      ClipToBounds: false,
+                                      ZIndex: 20,
+                                      Name: PortIssues
                                     }
                                   ]
                                 },
@@ -1705,6 +1811,42 @@
                                       Name: CardOutline
                                     },
                                     {
+                                      Type: Border,
+                                      BorderThickness: 2,
+                                      CornerRadius: 5,5,5,5,
+                                      IsHitTestVisible: false,
+                                      Width: 225.0,
+                                      Height: 200.0,
+                                      ZIndex: 3,
+                                      Name: CalculationOutline
+                                    },
+                                    {
+                                      Type: CalculationIssueBadge,
+                                      Content: {
+                                        Type: Button,
+                                        HorizontalContentAlignment: Center,
+                                        VerticalContentAlignment: Center,
+                                        Background: {
+                                          Type: SolidColorBrush,
+                                          Color: {
+                                            A: 255,
+                                            R: 255,
+                                            G: 255,
+                                            B: 255
+                                          }
+                                        },
+                                        FontSize: 11.0,
+                                        FontWeight: DemiBold,
+                                        Padding: 6,2,6,2,
+                                        Height: 24.0,
+                                        MinWidth: 28.0,
+                                        MinHeight: 0.0
+                                      },
+                                      IsVisible: false,
+                                      ZIndex: 20,
+                                      Name: NodeIssues
+                                    },
+                                    {
                                       Type: Canvas,
                                       Width: 425.0,
                                       Height: 200.0,
@@ -1765,6 +1907,66 @@
                                                 },
                                                 StrokeThickness: 2.0,
                                                 Name: Outline
+                                              },
+                                              {
+                                                Type: Path,
+                                                Data: {
+                                                  Type: RectangleGeometry,
+                                                  RadiusX: 3.0,
+                                                  RadiusY: 3.0,
+                                                  Rect: {
+                                                    X: 2.0,
+                                                    Y: 2.0,
+                                                    Width: 121.0,
+                                                    Height: 46.0,
+                                                    Position: {
+                                                      X: 2.0,
+                                                      Y: 2.0
+                                                    },
+                                                    Size: {
+                                                      AspectRatio: 2.630434782608696,
+                                                      Width: 121.0,
+                                                      Height: 46.0
+                                                    },
+                                                    Right: 123.0,
+                                                    Bottom: 48.0,
+                                                    Left: 2.0,
+                                                    Top: 2.0,
+                                                    TopLeft: {
+                                                      X: 2.0,
+                                                      Y: 2.0
+                                                    },
+                                                    TopRight: {
+                                                      X: 123.0,
+                                                      Y: 2.0
+                                                    },
+                                                    BottomLeft: {
+                                                      X: 2.0,
+                                                      Y: 48.0
+                                                    },
+                                                    BottomRight: {
+                                                      X: 123.0,
+                                                      Y: 48.0
+                                                    },
+                                                    Center: {
+                                                      X: 62.5,
+                                                      Y: 25.0
+                                                    }
+                                                  }
+                                                },
+                                                Fill: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 62,
+                                                    G: 142,
+                                                    B: 219
+                                                  },
+                                                  Opacity: 1.0
+                                                },
+                                                IsHitTestVisible: false,
+                                                Opacity: 0.14,
+                                                Name: Tint
                                               },
                                               {
                                                 Type: StackPanel,
@@ -1926,6 +2128,66 @@
                                                 Name: Outline
                                               },
                                               {
+                                                Type: Path,
+                                                Data: {
+                                                  Type: RectangleGeometry,
+                                                  RadiusX: 3.0,
+                                                  RadiusY: 3.0,
+                                                  Rect: {
+                                                    X: 2.0,
+                                                    Y: 2.0,
+                                                    Width: 121.0,
+                                                    Height: 46.0,
+                                                    Position: {
+                                                      X: 2.0,
+                                                      Y: 2.0
+                                                    },
+                                                    Size: {
+                                                      AspectRatio: 2.630434782608696,
+                                                      Width: 121.0,
+                                                      Height: 46.0
+                                                    },
+                                                    Right: 123.0,
+                                                    Bottom: 48.0,
+                                                    Left: 2.0,
+                                                    Top: 2.0,
+                                                    TopLeft: {
+                                                      X: 2.0,
+                                                      Y: 2.0
+                                                    },
+                                                    TopRight: {
+                                                      X: 123.0,
+                                                      Y: 2.0
+                                                    },
+                                                    BottomLeft: {
+                                                      X: 2.0,
+                                                      Y: 48.0
+                                                    },
+                                                    BottomRight: {
+                                                      X: 123.0,
+                                                      Y: 48.0
+                                                    },
+                                                    Center: {
+                                                      X: 62.5,
+                                                      Y: 25.0
+                                                    }
+                                                  }
+                                                },
+                                                Fill: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 139,
+                                                    G: 111,
+                                                    B: 214
+                                                  },
+                                                  Opacity: 1.0
+                                                },
+                                                IsHitTestVisible: false,
+                                                Opacity: 0.14,
+                                                Name: Tint
+                                              },
+                                              {
                                                 Type: StackPanel,
                                                 Spacing: 4.0,
                                                 Orientation: Horizontal,
@@ -2021,6 +2283,12 @@
                                           Height: 50.0
                                         }
                                       ]
+                                    },
+                                    {
+                                      Type: Canvas,
+                                      ClipToBounds: false,
+                                      ZIndex: 20,
+                                      Name: PortIssues
                                     }
                                   ]
                                 },
@@ -2272,6 +2540,42 @@
                                       Name: CardOutline
                                     },
                                     {
+                                      Type: Border,
+                                      BorderThickness: 2,
+                                      CornerRadius: 5,5,5,5,
+                                      IsHitTestVisible: false,
+                                      Width: 225.0,
+                                      Height: 200.0,
+                                      ZIndex: 3,
+                                      Name: CalculationOutline
+                                    },
+                                    {
+                                      Type: CalculationIssueBadge,
+                                      Content: {
+                                        Type: Button,
+                                        HorizontalContentAlignment: Center,
+                                        VerticalContentAlignment: Center,
+                                        Background: {
+                                          Type: SolidColorBrush,
+                                          Color: {
+                                            A: 255,
+                                            R: 255,
+                                            G: 255,
+                                            B: 255
+                                          }
+                                        },
+                                        FontSize: 11.0,
+                                        FontWeight: DemiBold,
+                                        Padding: 6,2,6,2,
+                                        Height: 24.0,
+                                        MinWidth: 28.0,
+                                        MinHeight: 0.0
+                                      },
+                                      IsVisible: false,
+                                      ZIndex: 20,
+                                      Name: NodeIssues
+                                    },
+                                    {
                                       Type: Canvas,
                                       Width: 425.0,
                                       Height: 200.0,
@@ -2332,6 +2636,66 @@
                                                 },
                                                 StrokeThickness: 2.0,
                                                 Name: Outline
+                                              },
+                                              {
+                                                Type: Path,
+                                                Data: {
+                                                  Type: RectangleGeometry,
+                                                  RadiusX: 3.0,
+                                                  RadiusY: 3.0,
+                                                  Rect: {
+                                                    X: 2.0,
+                                                    Y: 2.0,
+                                                    Width: 121.0,
+                                                    Height: 46.0,
+                                                    Position: {
+                                                      X: 2.0,
+                                                      Y: 2.0
+                                                    },
+                                                    Size: {
+                                                      AspectRatio: 2.630434782608696,
+                                                      Width: 121.0,
+                                                      Height: 46.0
+                                                    },
+                                                    Right: 123.0,
+                                                    Bottom: 48.0,
+                                                    Left: 2.0,
+                                                    Top: 2.0,
+                                                    TopLeft: {
+                                                      X: 2.0,
+                                                      Y: 2.0
+                                                    },
+                                                    TopRight: {
+                                                      X: 123.0,
+                                                      Y: 2.0
+                                                    },
+                                                    BottomLeft: {
+                                                      X: 2.0,
+                                                      Y: 48.0
+                                                    },
+                                                    BottomRight: {
+                                                      X: 123.0,
+                                                      Y: 48.0
+                                                    },
+                                                    Center: {
+                                                      X: 62.5,
+                                                      Y: 25.0
+                                                    }
+                                                  }
+                                                },
+                                                Fill: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 139,
+                                                    G: 111,
+                                                    B: 214
+                                                  },
+                                                  Opacity: 1.0
+                                                },
+                                                IsHitTestVisible: false,
+                                                Opacity: 0.14,
+                                                Name: Tint
                                               },
                                               {
                                                 Type: StackPanel,
@@ -2436,6 +2800,12 @@
                                       Height: 200.0,
                                       ClipToBounds: false,
                                       Name: OutputPanel
+                                    },
+                                    {
+                                      Type: Canvas,
+                                      ClipToBounds: false,
+                                      ZIndex: 20,
+                                      Name: PortIssues
                                     }
                                   ]
                                 },
@@ -2628,58 +2998,6 @@
                           Name: EmptyTargetButton
                         },
                         {
-                          Type: Border,
-                          Background: {
-                            Type: SolidColorBrush,
-                            Color: {
-                              A: 255,
-                              R: 48,
-                              G: 56,
-                              B: 62
-                            }
-                          },
-                          BorderBrush: {
-                            Type: SolidColorBrush,
-                            Color: {
-                              A: 255,
-                              R: 103,
-                              G: 115,
-                              B: 123
-                            }
-                          },
-                          BorderThickness: 1,
-                          CornerRadius: 4,4,4,4,
-                          Child: {
-                            Type: StackPanel,
-                            Spacing: 6.0,
-                            Children: [
-                              {
-                                Type: TextBlock,
-                                FontWeight: DemiBold,
-                                Text: Calculated,
-                                Name: CalculationStatus
-                              },
-                              {
-                                Type: ScrollViewer,
-                                HorizontalScrollBarVisibility: Disabled,
-                                Content: {
-                                  Type: StackPanel,
-                                  Spacing: 4.0,
-                                  Name: CalculationMessages
-                                },
-                                MaxHeight: 150.0
-                              }
-                            ]
-                          },
-                          Padding: 12,
-                          MaxWidth: 420.0,
-                          Margin: 12,
-                          HorizontalAlignment: Left,
-                          VerticalAlignment: Top,
-                          IsVisible: true,
-                          Name: CalculationPanel
-                        },
-                        {
                           Type: Grid,
                           Background: Transparent,
                           ClipToBounds: true,
@@ -2719,6 +3037,66 @@
                   IsVisible: false
                 }
               ]
+            },
+            {
+              Type: Border,
+              Background: {
+                Type: SolidColorBrush,
+                Color: {
+                  A: 255,
+                  R: 247,
+                  G: 248,
+                  B: 250
+                }
+              },
+              BorderBrush: {
+                Type: SolidColorBrush,
+                Color: {
+                  A: 255,
+                  R: 215,
+                  G: 220,
+                  B: 228
+                }
+              },
+              BorderThickness: 0,1,0,0,
+              Child: {
+                Type: StackPanel,
+                Spacing: 4.0,
+                Children: [
+                  {
+                    Type: TextBlock,
+                    FontSize: 11.0,
+                    Text: Calculated,
+                    Name: CalculationStatus
+                  },
+                  {
+                    Type: Button,
+                    Content: Review plan settings,
+                    HorizontalAlignment: Left,
+                    IsVisible: false,
+                    Name: CalculationSettingsIssue
+                  },
+                  {
+                    Type: TextBlock,
+                    Foreground: {
+                      Type: SolidColorBrush,
+                      Color: {
+                        A: 255,
+                        R: 180,
+                        G: 35,
+                        B: 24
+                      }
+                    },
+                    Text: ,
+                    TextWrapping: Wrap,
+                    IsVisible: false,
+                    Name: CalculationFailure
+                  }
+                ]
+              },
+              Padding: 12,6,12,6,
+              IsVisible: true,
+              Name: CalculationStatusBar
             }
           ]
         }

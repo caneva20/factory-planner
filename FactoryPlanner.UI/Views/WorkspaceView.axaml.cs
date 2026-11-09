@@ -10,6 +10,7 @@ using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using System;
 using System.Threading.Tasks;
+using System.Linq;
 
 namespace FactoryPlanner.UI.Views;
 
@@ -218,6 +219,8 @@ public partial class WorkspaceView : UserControl {
 
         var editor = new PlanEditor(selectedPlan, _workspace!.Recipes, SettingsService);
         selectedPlan.ContentReplaced += OnPlanContentReplaced;
+        editor.CalculationFeedbackChanged += OnCalculationFeedbackChanged;
+        CalculationStatusBar.IsVisible = true;
         editor.EnableCalculation(_workspace.Calculations);
         _planEditor = editor;
         editor.ContentChanged += OnContentChanged;
@@ -236,6 +239,9 @@ public partial class WorkspaceView : UserControl {
         _boundPlanSession!.ContentReplaced -= OnPlanContentReplaced;
 
         editor.ContentChanged -= OnContentChanged;
+        editor.CalculationFeedbackChanged -= OnCalculationFeedbackChanged;
+        CalculationStatusBar.IsVisible = false;
+        Sidebar.SetCalculationFeedback(null);
         editor.ViewportChanged -= OnViewportChanged;
         EditorHost.Content = null;
         editor.Dispose();
@@ -247,6 +253,26 @@ public partial class WorkspaceView : UserControl {
         _boundPlanSession = null;
         Refresh();
     }
+
+    private void OnCalculationFeedbackChanged(PlanCalculationFeedback? feedback) {
+        CalculationStatus.Text = feedback?.Status switch {
+            null => "Calculating…",
+            PlanCalculationStatus.Optimal => "Calculated",
+            PlanCalculationStatus.Feasible => "Feasible",
+            PlanCalculationStatus.InvalidPlan => "Incomplete plan",
+            PlanCalculationStatus.Infeasible => "No feasible solution",
+            PlanCalculationStatus.Unbounded => "Unbounded plan",
+            _ => "Calculation failed"
+        };
+        var failures = feedback?.Diagnostics.Where(diagnostic => diagnostic.Elements.Count == 0
+            && diagnostic.Code != PlanDiagnosticCodes.InvalidSettings).ToArray() ?? [];
+        CalculationFailure.Text = string.Join(Environment.NewLine, failures.Select(diagnostic => diagnostic.Message));
+        CalculationFailure.IsVisible = failures.Length > 0;
+        CalculationSettingsIssue.IsVisible = feedback?.Diagnostics.Any(diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings) == true;
+        Sidebar.SetCalculationFeedback(feedback);
+    }
+
+    private void OnReviewPlanSettings(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Sidebar.ShowPlanSettings();
 
     private SettingsService SettingsService => _settingsService
         ?? throw new InvalidOperationException("Workspace has not been configured.");

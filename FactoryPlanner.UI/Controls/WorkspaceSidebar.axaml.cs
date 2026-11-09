@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
@@ -18,6 +19,17 @@ public partial class WorkspaceSidebar : UserControl {
     private readonly WorkspaceSidebarViewModel _viewModel;
 
     public event Action? WorkspaceChanged;
+
+    internal void SetCalculationFeedback(PlanCalculationFeedback? feedback) {
+        var diagnostics = feedback?.Diagnostics.Where(diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings).ToArray() ?? [];
+        SettingsCalculationError.Text = string.Join(Environment.NewLine, diagnostics.Select(diagnostic => diagnostic.Message));
+        SettingsCalculationError.IsVisible = diagnostics.Length > 0;
+    }
+
+    internal void ShowPlanSettings() {
+        _viewModel.ActiveActivity = WorkspaceSidebarActivity.PlanSettings;
+        _viewModel.IsActivityPanelVisible = true;
+    }
 
     public IWorkspaceTransferInteraction TransferInteraction { get; set; }
 

@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using Avalonia.Headless.XUnit;
 using FactoryPlanner.Models;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
@@ -312,6 +313,76 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
         view.LoadWorkspace(session);
 
         return view;
+    }
+
+    [AvaloniaFact]
+    public async Task SettingsDiagnosticsRemainDiscoverableWhenTheSettingsPanelIsClosed() {
+        var view = CreateView(CreateSession([CreatePlan("Production", FactoryGame)]));
+        var window = new Window { Width = 1100, Height = 720, Content = view };
+        window.Show();
+        try {
+            var sidebar = GetSidebar(view);
+            var model = Assert.IsType<WorkspaceSidebarViewModel>(sidebar.DataContext);
+            model.IsActivityPanelVisible = false;
+            var editor = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);
+            editor.EnableCalculation(new DiagnosticService(new(PlanCalculationStatus.InvalidPlan,
+                new Dictionary<Guid, decimal>(), [new(PlanDiagnosticCodes.InvalidSettings,
+                    PlanDiagnosticSeverity.Error, "Choose a compatible objective.", [])])));
+            await VisualTests.CalculationVisualTestSupport.WaitForStatus(view, "Incomplete plan");
+
+            var review = view.FindControl<Button>("CalculationSettingsIssue")!;
+            Assert.True(review.IsEffectivelyVisible);
+            review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(model.IsPlanSettingsActive);
+            Assert.True(model.IsActivityPanelVisible);
+            Assert.Equal("Choose a compatible objective.", sidebar.FindControl<TextBlock>("SettingsCalculationError")!.Text);
+            review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.True(model.IsActivityPanelVisible);
+
+            editor.EnableCalculation(new DiagnosticService(new(PlanCalculationStatus.Optimal,
+                new Dictionary<Guid, decimal>(), [])));
+            await VisualTests.CalculationVisualTestSupport.WaitForStatus(view, "Calculated");
+            Assert.False(review.IsVisible);
+            Assert.False(sidebar.FindControl<TextBlock>("SettingsCalculationError")!.IsVisible);
+        } finally {
+            view.UnloadWorkspace();
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task SourceLessFailuresStayOutsideTheCanvasAndClearOnPlanSwitch() {
+        var first = CreatePlan("First", FactoryGame);
+        var second = CreatePlan("Second", FactoryGame);
+        var view = CreateView(CreateSession([first, second]));
+        var window = new Window { Width = 1100, Height = 720, Content = view };
+        window.Show();
+        try {
+            var editor = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);
+            editor.EnableCalculation(new DiagnosticService(PlanCalculationFeedback.Failure()));
+            await VisualTests.CalculationVisualTestSupport.WaitForStatus(view, "Calculation failed");
+            var failure = view.FindControl<TextBlock>("CalculationFailure")!;
+            Assert.True(failure.IsEffectivelyVisible);
+            Assert.Equal("Calculation failed.", failure.Text);
+            Assert.Null(failure.FindAncestorOfType<PlanEditor>());
+            Assert.Null(editor.FindControl<Control>("CalculationPanel"));
+
+            await GetPlanItems(GetSidebar(view)).Single(item => item.DisplayName == second.Name).SelectCommand.ExecuteAsync(null);
+            Assert.Null(editor.CalculationFeedback);
+            Assert.False(failure.IsVisible);
+            Assert.All(editor.GetVisualDescendants().OfType<CalculationIssueBadge>(), badge => Assert.Empty(badge.Diagnostics));
+            Assert.Throws<ObjectDisposedException>(() => editor.EnableCalculation(new DiagnosticService(PlanCalculationFeedback.Failure())));
+        } finally {
+            view.UnloadWorkspace();
+            window.Close();
+        }
+        Assert.False(view.FindControl<Border>("CalculationStatusBar")!.IsVisible);
+    }
+
+    private sealed class DiagnosticService(PlanCalculationFeedback feedback) : IPlanCalculationService {
+        private sealed record Input : IPlanCalculationInput;
+        public IPlanCalculationInput Capture(Plan plan) => new Input();
+        public PlanCalculationFeedback Calculate(IPlanCalculationInput input) => feedback;
     }
 
     [AvaloniaFact]

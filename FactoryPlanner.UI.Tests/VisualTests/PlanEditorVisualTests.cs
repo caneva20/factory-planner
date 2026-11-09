@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using FactoryPlanner.UI.Controls;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Persistence;
@@ -29,6 +30,24 @@ public sealed class PlanEditorVisualTests {
 
     [AvaloniaFact]
     public Task Nodes_Default_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark);
+
+    [AvaloniaFact]
+    public Task Diagnostics_Badges_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark, diagnosticState: "badges");
+
+    [AvaloniaFact]
+    public Task Diagnostics_ReadableZoom_Dark() => VerifyEditor(1600, 1000, ThemeVariant.Dark, diagnosticState: "readable-zoom");
+
+    [AvaloniaFact]
+    public Task Diagnostics_ReadableZoom_Light() => VerifyEditor(1600, 1000, ThemeVariant.Light, diagnosticState: "readable-zoom");
+
+    [AvaloniaFact]
+    public Task Diagnostics_Details_Light() => VerifyEditor(1100, 720, ThemeVariant.Light, diagnosticState: "details");
+
+    [AvaloniaFact]
+    public Task Diagnostics_Settings_Minimum_Dark() => VerifyEditor(720, 480, ThemeVariant.Dark, diagnosticState: "settings");
+
+    [AvaloniaFact]
+    public Task Diagnostics_Failure_Light() => VerifyEditor(1100, 720, ThemeVariant.Light, diagnosticState: "failure");
 
     [AvaloniaFact]
     public Task Boundaries_TargetDriven_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark,
@@ -161,6 +180,7 @@ public sealed class PlanEditorVisualTests {
         bool hover = false,
         string? pickerState = null,
         PlanningMode? boundaryMode = null,
+        string? diagnosticState = null,
         [CallerMemberName] string testName = ""
     ) {
         var application = Application.Current
@@ -210,7 +230,33 @@ public sealed class PlanEditorVisualTests {
             window.UpdateLayout();
 
             Dispatcher.UIThread.RunJobs();
-            await CalculationVisualTestSupport.WaitForStatus(view, boundaryMode.HasValue ? "Calculated" : "Incomplete plan");
+            if (diagnosticState != null) {
+                var editor = view.GetVisualDescendants().OfType<PlanEditor>().Single();
+                editor.EnableCalculation(new DiagnosticService(CreateDiagnosticFeedback(workspace.SelectedPlan!.Plan, diagnosticState)));
+            }
+            await CalculationVisualTestSupport.WaitForStatus(view, diagnosticState == "failure" ? "Calculation failed"
+                : boundaryMode.HasValue ? "Calculated" : "Incomplete plan");
+            if (diagnosticState == "readable-zoom") {
+                view.GetVisualDescendants().OfType<GridCanvas>().Single().SetViewport(40, 140, .8);
+                window.UpdateLayout();
+                Dispatcher.UIThread.RunJobs();
+            }
+            if (diagnosticState == "details") {
+                var badge = view.GetVisualDescendants().OfType<NodeView>().Single(node => node.Node.InputPorts.Count == 0
+                    && node.Node.OutputPorts.Count == 0).FindControl<CalculationIssueBadge>("NodeIssues")!;
+                var button = Assert.IsType<Button>(badge.Content);
+                ToolTip.SetShowDelay(button, 0);
+                window.MouseMove(button.TranslatePoint(button.Bounds.Center, window)!.Value);
+                Dispatcher.UIThread.RunJobs();
+                Assert.True(badge.IsExpanded);
+                window.UpdateLayout();
+                // Capture the settled tooltip rather than its opening animation.
+                await Task.Delay(300);
+                Dispatcher.UIThread.RunJobs();
+            } else if (diagnosticState == "settings") {
+                view.FindControl<Button>("CalculationSettingsIssue")!.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                window.UpdateLayout();
+            }
             if (waypoints) {
                 var viewport = view.GetVisualDescendants().OfType<GridCanvas>().Single();
                 if (hover) {
@@ -293,6 +339,32 @@ public sealed class PlanEditorVisualTests {
         AddMachineGraph(session.CreateDraft("Smelting line").Plan, session.Recipes);
 
         return session;
+    }
+
+    private static PlanCalculationFeedback CreateDiagnosticFeedback(Plan plan, string state) {
+        if (state == "failure") return PlanCalculationFeedback.Failure();
+        if (state == "settings") return new(PlanCalculationStatus.InvalidPlan, new Dictionary<Guid, decimal>(),
+            [new(PlanDiagnosticCodes.InvalidSettings, PlanDiagnosticSeverity.Error, "The planning objective is not valid for this planning mode.", [])]);
+        var unknown = plan.Nodes.Single(node => node.InputPorts.Count == 0 && node.OutputPorts.Count == 0);
+        List<PlanDiagnostic> diagnostics = [new(PlanDiagnosticCodes.InvalidRecipe, PlanDiagnosticSeverity.Error,
+            "Choose an available recipe for this machine.", [new(unknown.Id)])];
+        foreach (var node in plan.Nodes.Where(node => node.InputPorts.Count > 0)) {
+            var port = (NodePort)node.InputPorts[0];
+            diagnostics.Add(new(PlanDiagnosticCodes.MissingSupply, PlanDiagnosticSeverity.Warning,
+                $"{port.Name} supply is below the required rate.", [new(node.Id, port.Id)]));
+            if (state == "readable-zoom") diagnostics.Add(new(PlanDiagnosticCodes.InvalidConnection, PlanDiagnosticSeverity.Error,
+                "Check the connected product and its rate.", [new(node.Id, port.Id)]));
+        }
+        var connection = plan.Connections[0];
+        diagnostics.Add(new(PlanDiagnosticCodes.InvalidConnection, PlanDiagnosticSeverity.Error,
+            "This connection cannot carry the required product.", [new(connection.OutputNode.Id, ConnectionId: connection.Id)]));
+        return new(PlanCalculationStatus.InvalidPlan, new Dictionary<Guid, decimal>(), diagnostics);
+    }
+
+    private sealed class DiagnosticService(PlanCalculationFeedback feedback) : IPlanCalculationService {
+        private sealed record Input : IPlanCalculationInput;
+        public IPlanCalculationInput Capture(Plan plan) => new Input();
+        public PlanCalculationFeedback Calculate(IPlanCalculationInput input) => feedback;
     }
 
     private static void AddMachineGraph(Plan plan, RecipeCatalog recipes) {

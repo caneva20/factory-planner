@@ -21,6 +21,14 @@ internal sealed class ConnectionPathView : Control {
     private readonly List<Geometry> _legs = [];
     public IReadOnlyList<Point> RoutingPoints { get; private set; } = [];
     public Point? InsertionPreview { get; private set; }
+    public Point? IssueAnchor { get; private set; }
+    internal FactoryPlanner.Calculation.PlanDiagnosticSeverity? IssueSeverity { get; private set; }
+
+    internal void SetIssueSeverity(FactoryPlanner.Calculation.PlanDiagnosticSeverity? severity) {
+        if (IssueSeverity == severity) return;
+        IssueSeverity = severity;
+        InvalidateVisual();
+    }
 
     public void SetInsertionPreview(Point? point) {
         if (InsertionPreview == point) return;
@@ -100,6 +108,7 @@ internal sealed class ConnectionPathView : Control {
         }
 
         _route = route;
+        IssueAnchor = route.TryGetPointAtDistance(route.ContourLength / 2, out var midpoint) ? midpoint : null;
         _arrow = CreateDirectionArrow(route);
         InvalidateMeasure();
         InvalidateVisual();
@@ -137,6 +146,10 @@ internal sealed class ConnectionPathView : Control {
             return;
         }
         context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 7), _route);
+        if (IssueSeverity is { } severity) {
+            context.DrawGeometry(null, new Pen(new SolidColorBrush(Controls.CalculationIssueBadge.SeverityColor(severity)), 7), _route);
+            context.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 4), _route);
+        }
         if (InsertionPreview != null || IsHighlighted) {
             context.DrawGeometry(null, new Pen(_stroke, 5), _route);
         }

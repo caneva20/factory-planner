@@ -7,7 +7,7 @@
     <Grid ColumnDefinitions="Auto,*">
         <controls:WorkspaceSidebar x:Name="Sidebar" />
 
-        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
             <controls:InlineNotice Classes="banner"
                                    IsVisible="{Binding IsMismatch}"
                                    Message="{Binding MismatchMessage}" />
@@ -21,6 +21,17 @@
                                      Title="No plan selected"
                                      Description="Create or select a plan from the sidebar." />
             </Grid>
+            <Border x:Name="CalculationStatusBar" Grid.Row="2" IsVisible="False" Padding="12,6"
+                    Background="{DynamicResource WorkspaceSidebarBrush}"
+                    BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="CalculationStatus" FontSize="11" />
+                    <Button x:Name="CalculationSettingsIssue" IsVisible="False" HorizontalAlignment="Left"
+                            Content="Review plan settings" Click="OnReviewPlanSettings" />
+                    <TextBlock x:Name="CalculationFailure" IsVisible="False" TextWrapping="Wrap"
+                               Foreground="{DynamicResource AppDangerBrush}" />
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

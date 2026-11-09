@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              ClipToBounds="False"
              x:Class="FactoryPlanner.UI.Views.NodeView">
     <UserControl.Styles>
@@ -13,9 +14,6 @@
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
         <Style Selector="Canvas.node-root.errored Border.node-card">
-            <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
-        </Style>
-        <Style Selector="Canvas.node-root.calculation-warning Border.node-card">
             <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
         </Style>
         <Style Selector="Canvas.node-root.selected Border.node-card">
@@ -92,7 +90,10 @@
             </Grid>
         </Border>
         <Rectangle x:Name="CardOutline" Classes="card-outline" RadiusX="5" RadiusY="5" ZIndex="2" />
+        <Border x:Name="CalculationOutline" CornerRadius="5" BorderThickness="2" IsHitTestVisible="False" ZIndex="3" />
+        <controls:CalculationIssueBadge x:Name="NodeIssues" ZIndex="20" />
         <Canvas x:Name="InputPanel" ClipToBounds="False" />
         <Canvas x:Name="OutputPanel" ClipToBounds="False" />
+        <Canvas x:Name="PortIssues" ClipToBounds="False" ZIndex="20" />
     </Canvas>
 </UserControl>
