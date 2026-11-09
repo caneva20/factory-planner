@@ -80,18 +80,49 @@ public sealed class PlanEditorVisualTests {
     [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task BoundaryDialog_Dark(bool supply) {
-        var path = Path.Combine("visual-test-workspaces", nameof(BoundaryDialog_Dark), supply.ToString());
+    public Task BoundaryDialog_Dark(bool supply) => VerifyBoundaryDialog(supply, ThemeVariant.Dark);
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task BoundaryDialog_Create_Light(bool supply) => VerifyBoundaryDialog(supply, ThemeVariant.Light, creating: true);
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task BoundaryDialog_Validation_Light(bool supply) => VerifyBoundaryDialog(supply, ThemeVariant.Light, invalid: true);
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task BoundaryDialog_IconsOnly_Dark(bool supply) => VerifyBoundaryDialog(supply, ThemeVariant.Dark,
+        creating: true, showItemNames: false);
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public Task BoundaryDialog_EmptyResults_Dark(bool supply) => VerifyBoundaryDialog(supply, ThemeVariant.Dark,
+        creating: true, search: "missing item");
+
+    private static async Task VerifyBoundaryDialog(bool supply, ThemeVariant theme, bool creating = false,
+        bool invalid = false, bool showItemNames = true, string search = "", [CallerMemberName] string testName = "") {
+        var path = Path.Combine("visual-test-workspaces", testName, supply.ToString());
         ResetDirectory(path);
         var application = Application.Current!;
         var originalTheme = application.RequestedThemeVariant;
         var workspace = CreateWorkspace(path);
+        var model = new BoundaryEditorViewModel(workspace.Recipes, supply, creating ? null : "iron-ore", creating ? null : 2,
+            showItemNames) { SearchText = search };
+        if (invalid) {
+            model.RateText = "-1";
+            Assert.Null(model.Validate());
+        }
+        var action = creating ? "Add" : "Edit";
         var dialog = new BoundaryEditorDialog(
-            supply ? "Edit external supply" : "Edit production target",
-            new BoundaryEditorViewModel(workspace.Recipes, supply, "iron-ore", 2));
+            $"{action} {(supply ? "external supply" : "production goal")}", model);
         try {
-            application.RequestedThemeVariant = ThemeVariant.Dark;
-            await Verify(dialog).UseDirectory("Snapshots").UseParameters(supply);
+            application.RequestedThemeVariant = theme;
+            await Verify(dialog).UseDirectory("Snapshots").UseFileName($"{nameof(PlanEditorVisualTests)}.{testName}_supply={supply}");
         } finally {
             await Dispatcher.UIThread.InvokeAsync(() => {
                 dialog.Close();

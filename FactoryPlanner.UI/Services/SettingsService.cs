@@ -275,7 +275,16 @@ public sealed class SettingsService {
         }
     }
 
+    public bool ShowItemNames {
+        get => _settings.ShowItemNames;
+        set {
+            if (_settings.ShowItemNames == value) return;
+            UpdatePreference(_settings with { ShowItemNames = value });
+        }
+    }
+
     private sealed record SettingsData {
+        public bool ShowItemNames { get; init; } = true;
         public AppearanceMode Appearance { get; init; } = AppearanceMode.Auto;
         public ConnectionStyle ConnectionStyle { get; init; } = ConnectionStyle.Orthogonal;
         public double GridStrength { get; init; } = EditorConstants.DefaultGridStrength;

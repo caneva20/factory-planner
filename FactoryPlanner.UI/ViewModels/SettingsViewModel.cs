@@ -65,6 +65,11 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         }
     }
 
+    public bool ShowItemNames {
+        get => _settings.ShowItemNames;
+        set => _settings.ShowItemNames = value;
+    }
+
     public bool ShowGrid
     {
         get => _settings.ShowGrid;

@@ -4383,7 +4383,7 @@
                         },
                         {
                           Type: AppButton,
-                          Content: Add production target,
+                          Content: Add production goal,
                           HorizontalAlignment: Center,
                           VerticalAlignment: Center,
                           IsVisible: false,
@@ -4583,7 +4583,7 @@
                                                     Children: [
                                                       {
                                                         Type: TextBlock,
-                                                        Text: Supply & target,
+                                                        Text: External supply & production goal,
                                                         Margin: 10,9,10,6
                                                       },
                                                       {
@@ -4593,7 +4593,7 @@
                                                           Source: [
                                                             {
                                                               IsSupply: true,
-                                                              Name: Supply,
+                                                              Name: External supply,
                                                               IconPath: M3,5 H13 V9 H21 V15 H13 V19 H3 Z
                                                             }
                                                           ],
@@ -4605,7 +4605,7 @@
                                                         ItemsSource: [
                                                           {
                                                             IsSupply: true,
-                                                            Name: Supply,
+                                                            Name: External supply,
                                                             IconPath: M3,5 H13 V9 H21 V15 H13 V19 H3 Z
                                                           }
                                                         ],
@@ -4909,7 +4909,7 @@
                                     BoundaryMatches: [
                                       {
                                         IsSupply: true,
-                                        Name: Supply,
+                                        Name: External supply,
                                         IconPath: M3,5 H13 V9 H21 V15 H13 V19 H3 Z
                                       }
                                     ],

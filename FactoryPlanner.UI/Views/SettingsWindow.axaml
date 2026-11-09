@@ -279,6 +279,15 @@
                                     </Grid>
                                 </Border>
 
+                                <Border Classes="row">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="label" Text="Show item names" />
+                                        <ToggleSwitch x:Name="ShowItemNamesToggle" Grid.Column="1"
+                                                      OnContent="" OffContent=""
+                                                      IsChecked="{Binding ShowItemNames}" />
+                                    </Grid>
+                                </Border>
+
                                 <TextBlock Classes="section" Text="Saving" />
                                 <Border Classes="row">
                                     <Grid ColumnDefinitions="*,Auto">

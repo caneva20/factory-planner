@@ -298,6 +298,25 @@
                           }
                         },
                         {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                Text: Show item names
+                              },
+                              {
+                                Type: ToggleSwitch,
+                                OffContent: ,
+                                OnContent: ,
+                                IsChecked: true,
+                                Name: ShowItemNamesToggle
+                              }
+                            ]
+                          }
+                        },
+                        {
                           Type: TextBlock,
                           Text: Saving
                         },
@@ -881,6 +900,7 @@
     IsAdvancedPage: false,
     AutosaveEnabled: true,
     AutosaveIntervalMinutes: 2.0,
+    ShowItemNames: true,
     ShowGrid: true,
     SnapToGrid: true,
     GridStrengthPercent: 50.0,

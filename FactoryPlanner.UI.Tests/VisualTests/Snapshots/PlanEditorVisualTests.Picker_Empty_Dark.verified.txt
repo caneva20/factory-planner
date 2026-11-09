@@ -4379,7 +4379,7 @@
                         },
                         {
                           Type: AppButton,
-                          Content: Add production target,
+                          Content: Add production goal,
                           HorizontalAlignment: Center,
                           VerticalAlignment: Center,
                           IsVisible: false,
@@ -4579,7 +4579,7 @@
                                                     Children: [
                                                       {
                                                         Type: TextBlock,
-                                                        Text: Supply & target,
+                                                        Text: External supply & production goal,
                                                         Margin: 10,9,10,6
                                                       },
                                                       {

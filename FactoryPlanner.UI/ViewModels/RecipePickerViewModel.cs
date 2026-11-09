@@ -7,7 +7,7 @@ using System.Linq;
 namespace FactoryPlanner.UI.ViewModels;
 
 public sealed record BoundaryChoice(bool IsSupply) {
-    public string Name => IsSupply ? "Supply" : "Target";
+    public string Name => IsSupply ? "External supply" : "Production goal";
     public string IconPath => IsSupply
         ? "M3,5 H13 V9 H21 V15 H13 V19 H3 Z"
         : "M3,9 H11 V5 H21 V19 H11 V15 H3 Z";

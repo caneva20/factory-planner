@@ -28,20 +28,30 @@ public partial class PlanEditor {
         var isSupply = node is SupplyNode;
         var itemId = node is SupplyNode supply ? supply.ItemId : ((TargetNode)node).ItemId;
         var rate = node is SupplyNode supplyNode ? supplyNode.MaximumRate : ((TargetNode)node).Rate;
-        var model = new BoundaryEditorViewModel(_recipes, isSupply, itemId, rate);
+        var model = new BoundaryEditorViewModel(_recipes, isSupply, itemId, rate, _settingsService.ShowItemNames);
         var edit = await DialogService.Show<BoundaryEdit?>(this,
-            new BoundaryEditorDialog(isSupply ? "Edit external supply" : "Edit production target", model));
+            new BoundaryEditorDialog(isSupply ? "Edit external supply" : "Edit production goal", model));
         if (edit == null || _disposed || !ReferenceEquals(ownerWindow, TopLevel.GetTopLevel(this))
             || !_nodeService.Nodes.Contains(node)) return;
+        var itemChanged = itemId != edit.ItemId;
         if (node is SupplyNode editedSupply) {
-            if (editedSupply.MaximumRate == edit.RatePerSecond) return;
+            if (!itemChanged && editedSupply.MaximumRate == edit.RatePerSecond) return;
+            editedSupply.ChangeItem(edit.ItemId);
             editedSupply.MaximumRate = edit.RatePerSecond;
         } else {
             var target = (TargetNode)node;
-            if (edit.RatePerSecond is not { } targetRate || target.Rate == targetRate) return;
+            if (edit.RatePerSecond is not { } targetRate || (!itemChanged && target.Rate == targetRate)) return;
+            target.ChangeItem(edit.ItemId);
             target.Rate = targetRate;
         }
-        _nodeViews[node].Rebuild();
+        if (itemChanged) {
+            foreach (var connection in _nodeConnectionService.Connections
+                .Where(connection => connection.InputNode == node || connection.OutputNode == node).ToList()) {
+                _nodeConnectionService.RemoveConnection(connection);
+            }
+            _recipes.Resolve(node);
+        }
+        RefreshNodeView(node);
         MarkDirty();
     }
 
@@ -49,9 +59,10 @@ public partial class PlanEditor {
         var ownerWindow = TopLevel.GetTopLevel(this);
         if (_disposed || ownerWindow == null) return;
         var itemId = (source as NodePort)?.ItemId;
-        var model = new BoundaryEditorViewModel(_recipes, isSupply, itemId);
+        var model = new BoundaryEditorViewModel(_recipes, isSupply, itemId,
+            showItemNames: _settingsService.ShowItemNames, lockItem: source != null);
         var edit = await DialogService.Show<BoundaryEdit?>(this,
-            new BoundaryEditorDialog(isSupply ? "Add external supply" : "Add production target", model));
+            new BoundaryEditorDialog(isSupply ? "Add external supply" : "Add production goal", model));
         if (edit == null || _disposed || !ReferenceEquals(ownerWindow, TopLevel.GetTopLevel(this))) return;
         Node node;
         if (isSupply) node = new SupplyNode(edit.ItemId, default) { MaximumRate = edit.RatePerSecond };

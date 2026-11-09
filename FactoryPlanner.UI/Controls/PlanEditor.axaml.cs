@@ -721,7 +721,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     private void RegisterContextMenuActions(EditorContextMenuService contextMenuService) {
         contextMenuService.Register(
             new EditorContextMenuAction {
-                Header = "Add production _target",
+            Header = "Add production _goal",
                 IsVisible = () => _selectionService.Target == null,
                 Execute = () => AddBoundary(false)
             },
@@ -731,7 +731,7 @@ public partial class PlanEditor : UserControl, IDisposable {
                 Execute = () => AddBoundary(true)
             },
             new EditorContextMenuAction {
-                Header = "Set _target",
+            Header = "Set production _goal",
                 IsVisible = () => _contextBoundaryPort is IOutputPort output
                     && _nodeService.GetNodeFromPort(output) is RecipeNode,
                 Execute = () => AddBoundary(false, _contextBoundaryPort)

@@ -393,11 +393,11 @@ public partial class NodeView : UserControl {
         EditorIcon.Apply(MachineIcon, machine?.IconId ?? "machine");
         MachineName.Text = node switch {
             SupplyNode => "External supply",
-            TargetNode => "Production target",
+            TargetNode => "Production goal",
             _ => machine?.Name ?? "Choose recipe"
         };
         RecipeName.Text = node.Label;
-        var action = node is RecipeNode ? "Choose recipe" : "Edit rate";
+        var action = node is RecipeNode ? "Choose recipe" : "Edit product and rate";
         ToolTip.SetTip(TileHost, action);
         Avalonia.Automation.AutomationProperties.SetName(TileHost, $"{action}: {node.Label}");
     }
