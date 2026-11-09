@@ -2,6 +2,7 @@ using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Serialization;
+using System.Text.Json;
 
 namespace FactoryPlanner.Persistence;
 
@@ -11,10 +12,25 @@ public static class PlanDocumentSerializer {
     }
 
     public static Plan Deserialize(string json) {
+        using var header = JsonDocument.Parse(json);
+        if (header.RootElement.ValueKind != JsonValueKind.Object) {
+            throw new JsonException("A plan must be a JSON object.");
+        }
+        if (!header.RootElement.TryGetProperty("schemaVersion", out var version)
+            || version.ValueKind != JsonValueKind.Number
+            || !version.TryGetInt32(out var schemaVersion)) {
+            throw new JsonException("A plan schema version must be an integer.");
+        }
+        if (schemaVersion != PlanDocument.CurrentSchemaVersion) {
+            throw new NotSupportedException($"Plan schema version '{schemaVersion}' is not supported.");
+        }
+
         return FromDocument(JsonSerialization.Deserialize<PlanDocument>(json));
     }
 
     public static PlanDocument ToDocument(Plan plan) {
+        plan.Settings.Validate();
+        BoundaryConnections.Validate(plan.Connections);
         var editorIds = new HashSet<Guid>();
         var nodes = new HashSet<Node>(ReferenceEqualityComparer.Instance);
         var inputPorts = new HashSet<InputPort>(ReferenceEqualityComparer.Instance);
@@ -22,10 +38,8 @@ public static class PlanDocumentSerializer {
 
         var nodeDocuments = plan.Nodes.Select(node => {
             RegisterId(editorIds, node.Id, "node");
-            RequireText(node.MachineId, "A machine identity is required.");
-            RequireText(node.RecipeId, "A recipe identity is required.");
             RequireFinitePosition(node.Position);
-            RequireMachineSettings(node.MachineCount, node.Orientation);
+            RequireOrientation(node.Orientation);
 
             if (!nodes.Add(node)) {
                 throw new InvalidDataException($"Node '{node.Id}' appears more than once.");
@@ -53,15 +67,8 @@ public static class PlanDocumentSerializer {
                 return ToDocument(outputPort);
             }).ToArray();
 
-            return new NodeDocument {
-                Id = node.Id,
-                MachineId = node.MachineId,
-                RecipeId = node.RecipeId,
-                Position = new PositionDocument {
-                    X = node.Position.X,
-                    Y = node.Position.Y
-                },
-                MachineCount = node.MachineCount,
+            var document = CreateNodeDocument(node);
+            return document with {
                 Orientation = node.Orientation,
                 InputPorts = inputDocuments,
                 OutputPorts = outputDocuments
@@ -69,6 +76,7 @@ public static class PlanDocumentSerializer {
         }).ToArray();
 
         var connectionDocuments = plan.Connections.Select(connection => {
+            RegisterId(editorIds, connection.Id, "connection");
             if (
                 !nodes.Contains(connection.OutputNode)
                 || !nodes.Contains(connection.InputNode)
@@ -83,6 +91,7 @@ public static class PlanDocumentSerializer {
             }
 
             return new ConnectionDocument {
+                Id = connection.Id,
                 OutputNodeId = connection.OutputNode.Id,
                 OutputPortId = outputPort.Id,
                 InputNodeId = connection.InputNode.Id,
@@ -136,6 +145,7 @@ public static class PlanDocumentSerializer {
             SchemaVersion = PlanDocument.CurrentSchemaVersion,
             Id = plan.Id,
             Name = plan.Name,
+            Settings = plan.Settings,
             Game = new GameReferenceDocument {
                 GameId = plan.Game.GameId,
                 VersionId = plan.Game.VersionId,
@@ -157,6 +167,7 @@ public static class PlanDocumentSerializer {
         }
 
         var planName = RequireText(document.Name, "A plan name is required.");
+        document.Settings.Validate();
 
         var gameReference = new GameReference(
             RequireText(document.Game.GameId, "A game identity is required."),
@@ -174,27 +185,21 @@ public static class PlanDocumentSerializer {
             RegisterId(editorIds, nodeDocument.Id, "node");
             var position = nodeDocument.Position;
             RequireFinitePosition(new Position(position.X, position.Y));
-            RequireMachineSettings(nodeDocument.MachineCount, nodeDocument.Orientation);
+            RequireOrientation(nodeDocument.Orientation);
 
-            var node = new Node(
-                nodeDocument.Id,
-                RequireText(nodeDocument.MachineId, "A machine identity is required."),
-                RequireText(nodeDocument.RecipeId, "A recipe identity is required."),
-                new Position(position.X, position.Y)
-            ) {
-                MachineCount = nodeDocument.MachineCount,
-                Orientation = nodeDocument.Orientation,
-                InputPorts = nodeDocument.InputPorts.Select(portDocument => {
+            var node = CreateNode(nodeDocument);
+            node.Orientation = nodeDocument.Orientation;
+            node.InputPorts.AddRange(nodeDocument.InputPorts.Select(portDocument => {
                     RegisterId(editorIds, portDocument.Id, "port");
 
                     return new InputPort(portDocument.Id, "");
-                }).Cast<IInputPort>().ToList(),
-                OutputPorts = nodeDocument.OutputPorts.Select(portDocument => {
+                }));
+            node.OutputPorts.AddRange(nodeDocument.OutputPorts.Select(portDocument => {
                     RegisterId(editorIds, portDocument.Id, "port");
 
                     return new OutputPort(portDocument.Id, "");
-                }).Cast<IOutputPort>().ToList()
-            };
+                }));
+            RequireBoundaryPorts(node);
 
             nodesById.Add(node.Id, node);
             nodes.Add(node);
@@ -208,10 +213,11 @@ public static class PlanDocumentSerializer {
             }
         }
 
-        var plan = new Plan(document.Id, planName, gameReference);
+        var plan = new Plan(document.Id, planName, gameReference) { Settings = document.Settings };
         plan.Nodes.AddRange(nodes);
 
         foreach (var connectionDocument in document.Connections) {
+            RegisterId(editorIds, connectionDocument.Id, "connection");
             if (
                 !outputPortsById.TryGetValue(connectionDocument.OutputPortId, out var output)
                 || output.Node.Id != connectionDocument.OutputNodeId
@@ -221,7 +227,7 @@ public static class PlanDocumentSerializer {
                 throw new InvalidDataException("A connection contains a dangling endpoint.");
             }
 
-            var connection = new NodeConnection(output.Node, output.Port, input.Node, input.Port);
+            var connection = new NodeConnection(connectionDocument.Id, output.Node, output.Port, input.Node, input.Port);
             foreach (var waypoint in connectionDocument.Waypoints) {
                 var position = new Position(waypoint.X, waypoint.Y);
                 RequireFinitePosition(position);
@@ -229,6 +235,7 @@ public static class PlanDocumentSerializer {
             }
             plan.Connections.Add(connection);
         }
+        BoundaryConnections.Validate(plan.Connections);
 
         var groupedNodeIds = new HashSet<Guid>();
 
@@ -288,13 +295,78 @@ public static class PlanDocumentSerializer {
             : throw new InvalidDataException(message);
     }
 
-    private static void RequireMachineSettings(decimal machineCount, NodeOrientation orientation) {
-        if (machineCount <= 0) {
-            throw new InvalidDataException("A machine count must be greater than zero.");
-        }
-
+    private static void RequireOrientation(NodeOrientation orientation) {
         if (!Enum.IsDefined(orientation)) {
             throw new InvalidDataException("A node has an invalid orientation.");
+        }
+    }
+
+    private static NodeDocument CreateNodeDocument(Node node) {
+        RequireBoundaryPorts(node);
+        var position = new PositionDocument { X = node.Position.X, Y = node.Position.Y };
+        switch (node) {
+            case RecipeNode recipe:
+                RequireText(recipe.MachineId, "A machine identity is required.");
+                RequireText(recipe.RecipeId, "A recipe identity is required.");
+                RequireMachineCount(recipe.MachineCount);
+                return new RecipeNodeDocument {
+                    Id = node.Id, Position = position,
+                    MachineId = recipe.MachineId, RecipeId = recipe.RecipeId, MachineCount = recipe.MachineCount
+                };
+            case SupplyNode supply:
+                RequireRate(supply.MaximumRate);
+                return new SupplyNodeDocument {
+                    Id = node.Id, Position = position, ItemId = supply.ItemId, MaximumRate = supply.MaximumRate
+                };
+            case TargetNode target:
+                RequireRate(target.Rate);
+                return new TargetNodeDocument {
+                    Id = node.Id, Position = position, ItemId = target.ItemId, Rate = target.Rate
+                };
+            default:
+                throw new InvalidDataException("Unsupported node type.");
+        }
+    }
+
+    private static Node CreateNode(NodeDocument document) {
+        var position = new Position(document.Position.X, document.Position.Y);
+        switch (document) {
+            case RecipeNodeDocument recipe:
+                RequireMachineCount(recipe.MachineCount);
+                return new RecipeNode(recipe.Id,
+                    RequireText(recipe.MachineId, "A machine identity is required."),
+                    RequireText(recipe.RecipeId, "A recipe identity is required."), position) {
+                    MachineCount = recipe.MachineCount
+                };
+            case SupplyNodeDocument supply:
+                RequireRate(supply.MaximumRate);
+                return new SupplyNode(supply.Id, RequireText(supply.ItemId, "An item identity is required."), position) {
+                    MaximumRate = supply.MaximumRate
+                };
+            case TargetNodeDocument target:
+                RequireRate(target.Rate);
+                return new TargetNode(target.Id, RequireText(target.ItemId, "An item identity is required."), target.Rate, position);
+            default:
+                throw new InvalidDataException("Unsupported node kind.");
+        }
+    }
+
+    private static void RequireBoundaryPorts(Node node) {
+        if (node is SupplyNode && (node.InputPorts.Count != 0 || node.OutputPorts.Count != 1)
+            || node is TargetNode && (node.InputPorts.Count != 1 || node.OutputPorts.Count != 0)) {
+            throw new InvalidDataException("A supply needs one output port and a target needs one input port.");
+        }
+    }
+
+    private static void RequireRate(double? rate) {
+        if (rate.HasValue && (!double.IsFinite(rate.Value) || rate.Value < 0)) {
+            throw new InvalidDataException("A rate must be finite and nonnegative.");
+        }
+    }
+
+    private static void RequireMachineCount(decimal machineCount) {
+        if (machineCount <= 0) {
+            throw new InvalidDataException("A machine count must be greater than zero.");
         }
     }
 

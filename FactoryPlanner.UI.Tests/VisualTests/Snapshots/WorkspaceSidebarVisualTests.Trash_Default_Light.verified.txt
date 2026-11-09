@@ -381,6 +381,11 @@
                                       IsCancellationRequested: false,
                                       IsRunning: false
                                     },
+                                    SettingsCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
                                     RetryCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
@@ -429,6 +434,11 @@
                                       IsCancellationRequested: false,
                                       IsRunning: false
                                     },
+                                    SettingsCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
                                     RetryCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
@@ -465,6 +475,11 @@
                                       IsRunning: false
                                     },
                                     ExportCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    SettingsCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
                                       IsRunning: false
@@ -508,6 +523,11 @@
                                       IsCancellationRequested: false,
                                       IsRunning: false
                                     },
+                                    SettingsCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
                                     RetryCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
@@ -544,6 +564,11 @@
                                       IsRunning: false
                                     },
                                     ExportCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
+                                    SettingsCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
                                       IsRunning: false
@@ -1097,6 +1122,11 @@
                   IsCancellationRequested: false,
                   IsRunning: false
                 },
+                SettingsCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
                 RetryCommand: {
                   CanBeCanceled: false,
                   IsCancellationRequested: false,
@@ -1145,6 +1175,11 @@
                   IsCancellationRequested: false,
                   IsRunning: false
                 },
+                SettingsCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
                 RetryCommand: {
                   CanBeCanceled: false,
                   IsCancellationRequested: false,
@@ -1181,6 +1216,11 @@
                   IsRunning: false
                 },
                 ExportCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                SettingsCommand: {
                   CanBeCanceled: false,
                   IsCancellationRequested: false,
                   IsRunning: false
@@ -1224,6 +1264,11 @@
                   IsCancellationRequested: false,
                   IsRunning: false
                 },
+                SettingsCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
                 RetryCommand: {
                   CanBeCanceled: false,
                   IsCancellationRequested: false,
@@ -1260,6 +1305,11 @@
                   IsRunning: false
                 },
                 ExportCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                SettingsCommand: {
                   CanBeCanceled: false,
                   IsCancellationRequested: false,
                   IsRunning: false
@@ -1546,6 +1596,66 @@
                           HorizontalAlignment: Right,
                           VerticalAlignment: Center,
                           Name: ZoomStrip
+                        },
+                        {
+                          Type: AppButton,
+                          Content: Add production target,
+                          HorizontalAlignment: Center,
+                          VerticalAlignment: Center,
+                          IsVisible: true,
+                          Name: EmptyTargetButton
+                        },
+                        {
+                          Type: Border,
+                          Background: {
+                            Type: SolidColorBrush,
+                            Color: {
+                              A: 255,
+                              R: 48,
+                              G: 56,
+                              B: 62
+                            }
+                          },
+                          BorderBrush: {
+                            Type: SolidColorBrush,
+                            Color: {
+                              A: 255,
+                              R: 103,
+                              G: 115,
+                              B: 123
+                            }
+                          },
+                          BorderThickness: 1,
+                          CornerRadius: 4,4,4,4,
+                          Child: {
+                            Type: StackPanel,
+                            Spacing: 6.0,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                FontWeight: DemiBold,
+                                Text: Calculated,
+                                Name: CalculationStatus
+                              },
+                              {
+                                Type: ScrollViewer,
+                                HorizontalScrollBarVisibility: Disabled,
+                                Content: {
+                                  Type: StackPanel,
+                                  Spacing: 4.0,
+                                  Name: CalculationMessages
+                                },
+                                MaxHeight: 150.0
+                              }
+                            ]
+                          },
+                          Padding: 12,
+                          MaxWidth: 420.0,
+                          Margin: 12,
+                          HorizontalAlignment: Left,
+                          VerticalAlignment: Top,
+                          IsVisible: false,
+                          Name: CalculationPanel
                         },
                         {
                           Type: Grid,

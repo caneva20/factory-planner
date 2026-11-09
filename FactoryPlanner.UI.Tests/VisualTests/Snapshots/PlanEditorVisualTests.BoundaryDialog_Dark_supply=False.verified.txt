@@ -1,0 +1,197 @@
+﻿{
+  Type: BoundaryEditorDialog,
+  SizeToContent: Height,
+  ShowInTaskbar: false,
+  WindowState: Normal,
+  Title: Edit production target,
+  WindowStartupLocation: CenterOwner,
+  CanResize: false,
+  Content: {
+    Type: DialogBody,
+    Spacing: 14.0,
+    Margin: 24,
+    Children: [
+      {
+        Type: AppText,
+        Text: Item
+      },
+      {
+        Type: ComboBox,
+        SelectedIndex: 2,
+        SelectedItem: {
+          Id: iron-ore,
+          Name: Iron ore,
+          Icon: iron
+        },
+        SelectedItems: [
+          {
+            Id: iron-ore,
+            Name: Iron ore,
+            Icon: iron
+          }
+        ],
+        Selection: {
+          WritableSelectedItems: [
+            {
+              Id: iron-ore,
+              Name: Iron ore,
+              Icon: iron
+            }
+          ],
+          Source: [
+            {
+              Id: gear,
+              Name: Gear,
+              Icon: gear
+            },
+            {
+              Id: iron-ingot,
+              Name: Iron ingot,
+              Icon: iron
+            },
+            {
+              Id: iron-ore,
+              Name: Iron ore,
+              Icon: iron
+            },
+            {
+              Id: part,
+              Name: Part,
+              Icon: copper
+            },
+            {
+              Id: stock,
+              Name: Stock
+            }
+          ],
+          SingleSelect: true,
+          SelectedIndex: 2,
+          SelectedIndexes: [
+            2
+          ],
+          SelectedItem: {
+            Id: iron-ore,
+            Name: Iron ore,
+            Icon: iron
+          },
+          SelectedItems: [
+            {
+              Id: iron-ore,
+              Name: Iron ore,
+              Icon: iron
+            }
+          ],
+          AnchorIndex: 2,
+          Count: 1
+        },
+        SelectionMode: Single,
+        ItemsSource: [
+          {
+            Id: gear,
+            Name: Gear,
+            Icon: gear
+          },
+          {
+            Id: iron-ingot,
+            Name: Iron ingot,
+            Icon: iron
+          },
+          {
+            Id: iron-ore,
+            Name: Iron ore,
+            Icon: iron
+          },
+          {
+            Id: part,
+            Name: Part,
+            Icon: copper
+          },
+          {
+            Id: stock,
+            Name: Stock
+          }
+        ],
+        ItemTemplate: {
+          DataType: DefinitionItemDocument,
+          Content: {}
+        },
+        IsEnabled: false,
+        HorizontalAlignment: Stretch,
+        Name: ItemInput
+      },
+      {
+        Type: AppText,
+        Text: Target rate /min
+      },
+      {
+        Type: TextBox,
+        Text: 120,
+        PlaceholderText: 0,
+        Name: RateInput
+      },
+      {
+        Type: ValidationMessage,
+        TextWrapping: Wrap,
+        IsVisible: false
+      },
+      {
+        Type: DialogActions,
+        Spacing: 8.0,
+        Orientation: Horizontal,
+        HorizontalAlignment: Right,
+        Children: [
+          {
+            Type: AppButton,
+            IsCancel: true,
+            Content: Cancel
+          },
+          {
+            Type: AppButton,
+            IsDefault: true,
+            Content: Save
+          }
+        ]
+      }
+    ]
+  },
+  Width: 420.0,
+  Height: 244.0,
+  IsVisible: true,
+  DataContext: {
+    Items: [
+      {
+        Id: gear,
+        Name: Gear,
+        Icon: gear
+      },
+      {
+        Id: iron-ingot,
+        Name: Iron ingot,
+        Icon: iron
+      },
+      {
+        Id: iron-ore,
+        Name: Iron ore,
+        Icon: iron
+      },
+      {
+        Id: part,
+        Name: Part,
+        Icon: copper
+      },
+      {
+        Id: stock,
+        Name: Stock
+      }
+    ],
+    CanChooseItem: false,
+    RateLabel: Target rate /min,
+    RatePlaceholder: 0,
+    SelectedItem: {
+      Id: iron-ore,
+      Name: Iron ore,
+      Icon: iron
+    },
+    RateText: 120
+  }
+}

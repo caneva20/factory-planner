@@ -88,7 +88,8 @@ public partial class WorkspaceSidebar : UserControl {
                 () => SelectPlan(entry.PlanId),
                 () => RenamePlan(entry.PlanId, displayName),
                 () => TrashPlan(entry.PlanId),
-                () => ExportPlan(entry.PlanId)
+                () => ExportPlan(entry.PlanId),
+                () => EditPlanSettings(entry.PlanId)
             );
         }
 
@@ -121,14 +122,25 @@ public partial class WorkspaceSidebar : UserControl {
     }
 
     public async Task CreatePlan() {
-        var name = await DialogService.Prompt(this, "New Plan", "Plan name", "Create");
+        var result = await DialogService.Show<PlanSettingsEdit?>(this,
+            new PlanSettingsDialog(new PlanSettingsEditorViewModel(true)));
 
-        if (name == null) {
+        if (result == null) {
             return;
         }
 
-        Workspace.CreateDraft(name);
+        Workspace.CreateDraft(result.Name, result.Settings);
         RefreshAndNotify();
+    }
+
+    private async Task EditPlanSettings(Guid planId) {
+        var session = Workspace.PlanEntries.OfType<AvailablePlanEntry>()
+            .Single(entry => entry.PlanId == planId).Session;
+        var result = await DialogService.Show<PlanSettingsEdit?>(this,
+            new PlanSettingsDialog(new PlanSettingsEditorViewModel(false, session.Plan.Settings)));
+        if (result != null) {
+            await RunOperation("Unable to Update Plan Settings", () => Workspace.UpdatePlanSettings(planId, result.Settings));
+        }
     }
 
     public async Task ImportPlan() {

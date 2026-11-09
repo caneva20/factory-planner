@@ -26,6 +26,10 @@
             <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
             <Setter Property="StrokeThickness" Value="2" />
         </Style>
+        <Style Selector="v|NodePortView.calculation-warning Path.port-outline">
+            <Setter Property="Stroke" Value="{DynamicResource AppDangerBrush}" />
+            <Setter Property="StrokeThickness" Value="3" />
+        </Style>
         <Style Selector="Border.socket">
             <Setter Property="Background" Value="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}" />
             <Setter Property="BorderBrush" Value="{DynamicResource NodeBayBorderBrush}" />

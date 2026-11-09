@@ -13,6 +13,9 @@ public enum PlanSessionState {
 public sealed class PlanSession {
     private Plan? _lastSavedPlan;
 
+    public event Action? ContentChanged;
+    public event Action? ContentReplaced;
+
     public Plan Plan { get; }
     public PlanSessionState State { get; private set; }
     public PlanViewportState Viewport { get; internal set; }
@@ -36,6 +39,7 @@ public sealed class PlanSession {
         if (!IsDraft) {
             State = PlanSessionState.Dirty;
         }
+        ContentChanged?.Invoke();
     }
 
     internal Plan CreateRenamedSavedPlan(string name) {
@@ -62,6 +66,7 @@ public sealed class PlanSession {
         var savedPlan = Clone(_lastSavedPlan ?? throw new InvalidOperationException("A draft has no saved content."));
 
         Plan.Rename(savedPlan.Name);
+        Plan.Settings = savedPlan.Settings;
         Plan.Nodes.Clear();
         Plan.Nodes.AddRange(savedPlan.Nodes);
         Plan.Connections.Clear();
@@ -74,6 +79,8 @@ public sealed class PlanSession {
         SelectionService = new EditorSelectionService();
         GroupService = new NodeGroupService(Plan.Groups);
         SubscribeToContentChanges();
+        ContentReplaced?.Invoke();
+        ContentChanged?.Invoke();
     }
 
     private void SubscribeToContentChanges() {

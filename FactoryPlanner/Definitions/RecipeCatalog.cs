@@ -21,6 +21,8 @@ public sealed class RecipeCatalog {
     private readonly Dictionary<string, DefinitionRecipeDocument> _recipes;
 
     public IReadOnlyList<RecipeChoice> Choices { get; }
+    public IReadOnlyList<DefinitionItemDocument> Items { get; }
+    public RateUnit RateUnit { get; }
 
     public RecipePreview GetPreview(RecipeChoice choice) {
         var recipe = _recipes[choice.RecipeId];
@@ -34,6 +36,8 @@ public sealed class RecipeCatalog {
     }
 
     public RecipeCatalog(GameDefinitionDocument definition) {
+        Items = definition.Items.ToArray();
+        RateUnit = definition.RateUnit;
         _items = definition.Items.ToDictionary(item => item.Id);
         _machines = definition.Machines.ToDictionary(machine => machine.Id);
         _recipes = definition.Recipes.ToDictionary(recipe => recipe.Id);
@@ -56,15 +60,15 @@ public sealed class RecipeCatalog {
             .ToArray();
     }
 
-    public Node CreateNode(RecipeChoice choice, Position position) {
-        var node = new Node(choice.MachineId, choice.RecipeId, position);
+    public RecipeNode CreateNode(RecipeChoice choice, Position position) {
+        var node = new RecipeNode(choice.MachineId, choice.RecipeId, position);
         ChangeRecipe(node, choice);
 
         return node;
     }
 
     /// <returns>The ports that no longer exist. Ports for an item the new recipe still uses keep their identity.</returns>
-    public IReadOnlyList<IPort> ChangeRecipe(Node node, RecipeChoice choice) {
+    public IReadOnlyList<IPort> ChangeRecipe(RecipeNode node, RecipeChoice choice) {
         var recipe = _recipes[choice.RecipeId];
         var removed = new List<IPort>();
 
@@ -84,6 +88,34 @@ public sealed class RecipeCatalog {
     }
 
     public void Resolve(Node node) {
+        if (node is RecipeNode recipeNode) {
+            ResolveRecipe(recipeNode);
+            return;
+        }
+
+        var itemId = node switch {
+            SupplyNode supply => supply.ItemId,
+            TargetNode target => target.ItemId,
+            _ => throw new NotSupportedException($"Unsupported node type '{node.GetType().Name}'.")
+        };
+        node.Label = itemId;
+        node.IconId = null;
+        node.Error = null;
+        if (!_items.TryGetValue(itemId, out var item)) {
+            node.Error = $"Unknown item '{itemId}'.";
+            return;
+        }
+
+        node.Label = item.Name;
+        node.IconId = item.Icon;
+        foreach (var port in node.InputPorts.Cast<NodePort>().Concat(node.OutputPorts.Cast<NodePort>())) {
+            port.ItemId = item.Id;
+            port.Name = item.Name;
+            port.IconId = item.Icon;
+        }
+    }
+
+    private void ResolveRecipe(RecipeNode node) {
         node.Label = node.RecipeId;
         node.IconId = null;
         node.Machine = null;

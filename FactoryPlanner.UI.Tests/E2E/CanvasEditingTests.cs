@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.VisualTree;
@@ -21,7 +22,8 @@ public sealed class CanvasEditingTests {
 
         var node = Assert.Single(Plan(app).Nodes);
         Assert.Equal("Smelt", node.Label);
-        Assert.Equal(("smelter", "smelt"), (node.MachineId, node.RecipeId));
+        var recipe = Assert.IsType<RecipeNode>(node);
+        Assert.Equal(("smelter", "smelt"), (recipe.MachineId, recipe.RecipeId));
         Assert.Equal(0, node.Position.X % GridSpacing);
         Assert.Equal(0, node.Position.Y % GridSpacing);
         Assert.Single(NodeViews(app));
@@ -65,7 +67,7 @@ public sealed class CanvasEditingTests {
         PickRecipe(app, "Smelt");
 
         var node = Plan(app).Nodes[1];
-        Assert.Equal("smelt", node.RecipeId);
+        Assert.Equal("smelt", Assert.IsType<RecipeNode>(node).RecipeId);
         Assert.Empty(node.InputPorts);
         Assert.Empty(Plan(app).Connections);
     }
@@ -200,12 +202,16 @@ public sealed class CanvasEditingTests {
     [AvaloniaFact]
     public void MachineCountEditsCommitWithoutOpeningTheRecipePicker() {
         using var app = OpenEditor();
+        app.Application.ActiveWorkspace!.UpdatePlanSettings(Plan(app).Id, new PlanSettings {
+            Mode = PlanningMode.CapacityDriven,
+            Objective = PlanningObjective.MaximizeTargetOutput
+        });
         AddNodeAt(app, new Point(300, 300));
         var count = NodeViews(app)[0].FindControl<TextBox>("CountBox")!;
         app.Click(count);
         count.Text = "2.5";
         app.Click(NodeViews(app)[0].FindControl<Control>("HeaderBar")!);
-        Assert.Equal(2.5m, Plan(app).Nodes[0].MachineCount);
+        Assert.Equal(2.5m, Assert.IsType<RecipeNode>(Plan(app).Nodes[0]).MachineCount);
         Assert.Empty(app.Window.OwnedWindows);
     }
 
@@ -298,7 +304,7 @@ public sealed class CanvasEditingTests {
         Assert.Equal(1, list.SelectedIndex);
         var selected = Assert.IsType<RecipeChoice>(list.SelectedItem);
         app.Press(Key.Enter);
-        Assert.Equal(selected.RecipeId, Assert.Single(Plan(app).Nodes).RecipeId);
+        Assert.Equal(selected.RecipeId, Assert.IsType<RecipeNode>(Assert.Single(Plan(app).Nodes)).RecipeId);
         Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
     }
 
@@ -377,7 +383,7 @@ public sealed class CanvasEditingTests {
         app.Click(app.Find<Control>("PickerLayer"));
         Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
         Assert.Same(node, Assert.Single(Plan(app).Nodes));
-        Assert.Equal("smelt", node.RecipeId);
+        Assert.Equal("smelt", Assert.IsType<RecipeNode>(node).RecipeId);
     }
 
     [AvaloniaFact]
@@ -395,6 +401,198 @@ public sealed class CanvasEditingTests {
     }
 
     [AvaloniaFact]
+    public void SetTargetUsesTheRightClickedOutputAndConvertsDisplayRates() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var recipe = Assert.IsType<RecipeNode>(Assert.Single(Plan(app).Nodes));
+        var output = NodeViews(app)[0].GetVisualDescendants().OfType<NodePortView>().Single(port => !port.IsInput);
+        var point = CenterOf(app, output);
+        app.Window.MouseMove(point);
+        app.Window.MouseDown(point, MouseButton.Right);
+        app.Window.MouseUp(point, MouseButton.Right);
+        AppHarness.Settle();
+        var editor = app.Window.GetVisualDescendants().OfType<PlanEditor>().Single();
+        var menu = editor.FindControl<ContextMenu>("EditorContextMenu")!;
+        var action = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Set _target"));
+        action.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        AppHarness.Settle();
+
+        var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
+        Assert.False(app.Find<ComboBox>("ItemInput", dialog).IsEnabled);
+        Assert.Equal("plate", dialog.Model.SelectedItem!.Id);
+        app.Find<TextBox>("RateInput", dialog).Text = "120";
+        app.Click(app.FindByText<AppButton>("Save", dialog));
+
+        var target = Assert.Single(Plan(app).Nodes.OfType<TargetNode>());
+        Assert.Equal("plate", target.ItemId);
+        Assert.Equal(2, target.Rate);
+        var connection = Assert.Single(Plan(app).Connections);
+        Assert.Same(recipe.OutputPorts[0], connection.OutputPort);
+        Assert.Same(target.InputPorts[0], connection.InputPort);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BoundaryDialogCannotAddToAClosedEditor(bool detach) {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var editor = app.Window.GetVisualDescendants().OfType<PlanEditor>().Single();
+        var input = NodeViews(app)[0].GetVisualDescendants().OfType<NodePortView>().Single(port => port.IsInput);
+        app.Drag(CenterOf(app, input), CanvasPoint(app, new Point(250, 250)));
+        app.Click(app.Find<AppButton>("BoundaryButton"));
+        var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
+
+        if (detach) app.Find<ContentControl>("EditorHost").Content = null;
+        else editor.Dispose();
+        app.Click(app.FindByText<AppButton>("Save", dialog));
+
+        Assert.Single(Plan(app).Nodes);
+        Assert.Empty(Plan(app).Connections);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BoundaryDialogRevalidatesItsSourceBeforeAdding(bool remove) {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var recipe = Assert.IsType<RecipeNode>(Assert.Single(Plan(app).Nodes));
+        var input = NodeViews(app)[0].GetVisualDescendants().OfType<NodePortView>().Single(port => port.IsInput);
+        app.Drag(CenterOf(app, input), CanvasPoint(app, new Point(250, 250)));
+        app.Click(app.Find<AppButton>("BoundaryButton"));
+        var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
+        if (remove) Plan(app).Nodes.Remove(recipe);
+        else {
+            var recipes = app.Application.ActiveWorkspace!.Recipes;
+            recipes.ChangeRecipe(recipe, recipes.Choices.Single(choice => choice.RecipeId == "smelt"));
+        }
+
+        app.Click(app.FindByText<AppButton>("Save", dialog));
+
+        Assert.Equal(remove ? 0 : 1, Plan(app).Nodes.Count);
+        Assert.Empty(Plan(app).Connections);
+    }
+
+    [AvaloniaFact]
+    public void ConnectionPickerCannotAddARecipeAfterItsSourcePortWasRemoved() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var recipe = Assert.IsType<RecipeNode>(Assert.Single(Plan(app).Nodes));
+        var input = NodeViews(app)[0].GetVisualDescendants().OfType<NodePortView>().Single(port => port.IsInput);
+        app.Drag(CenterOf(app, input), CanvasPoint(app, new Point(250, 250)));
+        var recipes = app.Application.ActiveWorkspace!.Recipes;
+        recipes.ChangeRecipe(recipe, recipes.Choices.Single(choice => choice.RecipeId == "smelt"));
+
+        app.Click(app.Find<AppButton>("SelectButton"));
+
+        Assert.Single(Plan(app).Nodes);
+        Assert.Empty(Plan(app).Connections);
+        Assert.False(input.IsPending);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true, "detach")]
+    [InlineData(true, "dispose")]
+    [InlineData(true, "remove")]
+    [InlineData(false, "detach")]
+    [InlineData(false, "dispose")]
+    [InlineData(false, "remove")]
+    public void BoundaryEditCannotChangeAnObsoleteNode(bool supply, string invalidate) {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var port = NodeViews(app)[0].GetVisualDescendants().OfType<NodePortView>()
+            .Single(candidate => candidate.IsInput == supply);
+        app.Drag(CenterOf(app, port), CanvasPoint(app, new Point(supply ? 250 : 1000, 250)));
+        app.Click(app.Find<AppButton>("BoundaryButton"));
+        var add = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
+        app.Find<TextBox>("RateInput", add).Text = "60";
+        app.Click(app.FindByText<AppButton>("Save", add));
+
+        var boundary = Plan(app).Nodes.Single(node => supply ? node is SupplyNode : node is TargetNode);
+        var editor = app.Window.GetVisualDescendants().OfType<PlanEditor>().Single();
+        editor.FitToContent();
+        AppHarness.Settle();
+        var boundaryView = NodeViews(app).Single(view => ReferenceEquals(view.Node, boundary));
+        app.Click(boundaryView.TileHost);
+        var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
+        app.Find<TextBox>("RateInput", edit).Text = "120";
+
+        switch (invalidate) {
+            case "detach": app.Find<ContentControl>("EditorHost").Content = null; break;
+            case "dispose": editor.Dispose(); break;
+            case "remove": Plan(app).Nodes.Remove(boundary); break;
+        }
+        app.Click(app.FindByText<AppButton>("Save", edit));
+
+        if (boundary is SupplyNode external) Assert.Equal(1d, external.MaximumRate);
+        else Assert.Equal(1d, ((TargetNode)boundary).Rate);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BoundaryRejectsASecondRecipeConnection(bool supply) {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var firstView = NodeViews(app).Single();
+        var firstPort = firstView.GetVisualDescendants().OfType<NodePortView>()
+            .Single(port => port.IsInput == supply);
+        app.Drag(CenterOf(app, firstPort), CanvasPoint(app, new Point(supply ? 250 : 1000, 250)));
+        app.Click(app.Find<AppButton>("BoundaryButton"));
+        var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
+        app.Find<TextBox>("RateInput", dialog).Text = "60";
+        app.Click(app.FindByText<AppButton>("Save", dialog));
+        var original = Assert.Single(Plan(app).Connections);
+
+        AddNodeAt(app, new Point(550, 650), "Press");
+        var secondView = NodeViews(app).Single(view =>
+            view.Node is RecipeNode && !ReferenceEquals(view.Node, firstView.Node));
+        var secondPort = secondView.GetVisualDescendants().OfType<NodePortView>()
+            .Single(port => port.IsInput == supply);
+        var boundaryView = NodeViews(app).Single(view => supply ? view.Node is SupplyNode : view.Node is TargetNode);
+        var boundaryPort = boundaryView.GetVisualDescendants().OfType<NodePortView>().Single();
+
+        app.Drag(CenterOf(app, supply ? boundaryPort : secondPort),
+            CenterOf(app, supply ? secondPort : boundaryPort));
+
+        Assert.Same(original, Assert.Single(Plan(app).Connections));
+        Assert.Equal(3, Plan(app).Nodes.Count);
+        Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
+        Assert.Empty(app.Window.OwnedWindows);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void ConnectedBoundaryPickerClearsPendingStateAndHonorsCancellation(bool supply, bool cancel) {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(550, 250), "Press");
+        var port = NodeViews(app)[0].GetVisualDescendants().OfType<NodePortView>()
+            .Single(candidate => candidate.IsInput == supply);
+        var paths = app.Window.GetVisualDescendants().OfType<ConnectionPathView>().Count();
+        app.Drag(CenterOf(app, port), CanvasPoint(app, new Point(supply ? 250 : 1000, 250)));
+        app.Click(app.Find<AppButton>("BoundaryButton"));
+        var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
+        Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
+        Assert.False(port.IsPending);
+        Assert.Equal(paths, app.Window.GetVisualDescendants().OfType<ConnectionPathView>().Count());
+        if (!supply) app.Find<TextBox>("RateInput", dialog).Text = "60";
+
+        app.Click(app.FindByText<AppButton>(cancel ? "Cancel" : "Save", dialog));
+
+        Assert.False(port.IsPending);
+        Assert.Equal(cancel ? 1 : 2, Plan(app).Nodes.Count);
+        Assert.Equal(cancel ? 0 : 1, Plan(app).Connections.Count);
+        if (!cancel) {
+            if (supply) Assert.Single(Plan(app).Nodes.OfType<SupplyNode>());
+            else Assert.Single(Plan(app).Nodes.OfType<TargetNode>());
+        }
+    }
+
+    [AvaloniaFact]
     public void CancellingConnectionPickerRemovesThePendingCue() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(550, 250), "Press");
@@ -405,6 +603,7 @@ public sealed class CanvasEditingTests {
         Assert.StartsWith("Produces ", picker.Model.Context);
         Assert.Equal(pathCount + 1, app.Window.GetVisualDescendants().OfType<ConnectionPathView>().Count());
         app.Press(Key.Escape);
+        Assert.False(input.IsPending);
         Assert.Equal(pathCount, app.Window.GetVisualDescendants().OfType<ConnectionPathView>().Count());
         Assert.Single(Plan(app).Nodes);
         Assert.Empty(Plan(app).Connections);

@@ -4,12 +4,14 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
 using FactoryPlanner.Abstractions;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.UI.Controls;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 
 namespace FactoryPlanner.UI.Views;
 
@@ -29,6 +31,9 @@ public partial class NodeView : UserControl {
 
     private readonly Dictionary<IPort, NodePortView> _portViews = [];
     private readonly HashSet<IPort> _connectedPorts = [];
+    private PlanningMode? _calculationMode;
+    private decimal? _computedCount;
+    private IReadOnlyList<PlanDiagnostic> _calculationDiagnostics = [];
 
     public static readonly StyledProperty<Node> NodeProperty = AvaloniaProperty.Register<NodeView, Node>(nameof(Node));
 
@@ -136,6 +141,14 @@ public partial class NodeView : UserControl {
 
     public Action? OnRecipeRequested { get; set; }
 
+    public static readonly StyledProperty<FactoryPlanner.Definitions.RateUnit> RateUnitProperty =
+        AvaloniaProperty.Register<NodeView, FactoryPlanner.Definitions.RateUnit>(nameof(RateUnit));
+
+    public FactoryPlanner.Definitions.RateUnit RateUnit {
+        get => GetValue(RateUnitProperty);
+        set => SetValue(RateUnitProperty, value);
+    }
+
     public void Rebuild() {
         var node = Node;
         var size = NodeLayout.GetSize(node);
@@ -150,7 +163,25 @@ public partial class NodeView : UserControl {
         PlaceBody(CardOutline, body);
         ApplyMachine(node);
         ToolTip.SetTip(NodeCard, node.Error ?? node.Label);
-        CountBox.Text = FormatMachineCount(node.MachineCount);
+        if (node is RecipeNode) {
+            CountBox.ClearValue(IsVisibleProperty);
+        } else {
+            CountBox.IsVisible = false;
+        }
+        CountBox.Text = node is RecipeNode recipe ? FormatMachineCount(recipe.MachineCount) : "";
+        MachineCountPanel.IsVisible = node is RecipeNode;
+        BoundaryRateText.IsVisible = node is SupplyNode or TargetNode;
+        var (multiplier, suffix) = RateUnit switch {
+            FactoryPlanner.Definitions.RateUnit.Minute => (60d, "/min"),
+            FactoryPlanner.Definitions.RateUnit.Hour => (3600d, "/h"),
+            _ => (1d, "/s")
+        };
+        BoundaryRateText.Text = node switch {
+            SupplyNode { MaximumRate: { } cap } => $"≤ {cap * multiplier:0.###} {suffix}",
+            SupplyNode => "Unlimited",
+            TargetNode target => $"{target.Rate * multiplier:0.###} {suffix}",
+            _ => ""
+        };
 
         InputPanel.Children.Clear();
         OutputPanel.Children.Clear();
@@ -158,6 +189,8 @@ public partial class NodeView : UserControl {
 
         DrawPorts(InputPanel, node.InputPorts, true, PortSideExtensions.InputSide(node.Orientation));
         DrawPorts(OutputPanel, node.OutputPorts, false, PortSideExtensions.OutputSide(node.Orientation));
+
+        if (_calculationMode is { } mode) SetCalculation(mode, _computedCount, _calculationDiagnostics);
 
         RequestPortPositionUpdate();
     }
@@ -171,6 +204,28 @@ public partial class NodeView : UserControl {
 
         if (_portViews.TryGetValue(port, out var portView)) {
             portView.IsConnected = isConnected;
+        }
+    }
+
+    internal void SetCalculation(PlanningMode mode, decimal? count, IReadOnlyList<PlanDiagnostic> diagnostics) {
+        _calculationMode = mode;
+        _computedCount = count;
+        _calculationDiagnostics = diagnostics;
+        if (Node is RecipeNode) {
+            CountBox.IsVisible = mode == PlanningMode.CapacityDriven;
+            ComputedCountText.IsVisible = mode == PlanningMode.TargetDriven;
+            ComputedCountText.Text = count?.ToString("0.########", CultureInfo.InvariantCulture) ?? "…";
+        }
+        NodeRoot.Classes.Set("calculation-warning", diagnostics.Any(diagnostic => diagnostic.Severity != PlanDiagnosticSeverity.Information));
+        ToolTip.SetTip(NodeCard, diagnostics.Count > 0
+            ? string.Join(Environment.NewLine, diagnostics.Select(diagnostic => diagnostic.Message))
+            : Node.Error ?? Node.Label);
+        foreach (var (port, view) in _portViews) {
+            var portDiagnostics = diagnostics.Where(diagnostic => diagnostic.Elements.Any(element =>
+                port is NodePort nodePort && element.PortId == nodePort.Id)).ToArray();
+            view.Classes.Set("calculation-warning", portDiagnostics.Length > 0);
+            ToolTip.SetTip(view, portDiagnostics.Length > 0
+                ? string.Join(Environment.NewLine, portDiagnostics.Select(diagnostic => diagnostic.Message)) : view.ProductName);
         }
     }
 
@@ -327,8 +382,8 @@ public partial class NodeView : UserControl {
     }
 
     private void ApplyMachine(Node node) {
-        var machine = node.Machine;
-        var isVacant = machine == null;
+        var machine = (node as RecipeNode)?.Machine;
+        var isVacant = node is RecipeNode && machine == null;
 
         NodeRoot.Classes.Set("empty", isVacant);
         NodeRoot.Classes.Set("errored", node.Error != null);
@@ -336,22 +391,29 @@ public partial class NodeView : UserControl {
 
         EditorIcon.Apply(RecipeIcon, isVacant ? EditorIconRegistry.PlusKey : node.IconId);
         EditorIcon.Apply(MachineIcon, machine?.IconId ?? "machine");
-        MachineName.Text = machine?.Name ?? "Choose recipe";
+        MachineName.Text = node switch {
+            SupplyNode => "External supply",
+            TargetNode => "Production target",
+            _ => machine?.Name ?? "Choose recipe"
+        };
         RecipeName.Text = node.Label;
-        Avalonia.Automation.AutomationProperties.SetName(TileHost, $"Choose recipe: {node.Label}");
+        var action = node is RecipeNode ? "Choose recipe" : "Edit rate";
+        ToolTip.SetTip(TileHost, action);
+        Avalonia.Automation.AutomationProperties.SetName(TileHost, $"{action}: {node.Label}");
     }
 
     private void CommitMachineCount() {
+        if (Node is not RecipeNode node) return;
         if (
             decimal.TryParse(CountBox.Text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var count)
             && count is > 0 and <= MaximumMachineCount
-            && count != Node.MachineCount
+            && count != node.MachineCount
         ) {
-            Node.MachineCount = count;
+            node.MachineCount = count;
             OnMachineCountChanged?.Invoke();
         }
 
-        CountBox.Text = FormatMachineCount(Node.MachineCount);
+        CountBox.Text = FormatMachineCount(node.MachineCount);
     }
 
     private static string FormatMachineCount(decimal count) => count.ToString("0.####", CultureInfo.InvariantCulture);

@@ -69,7 +69,7 @@ public sealed class RecipeCatalogTests {
     [InlineData("missing", "smelt", "Unknown machine 'missing'.")]
     [InlineData("smelter", "missing", "Unknown recipe 'missing'.")]
     public void UnknownIdsProduceAnErrorState(string machineId, string recipeId, string error) {
-        var node = new Node(machineId, recipeId, default);
+        var node = new RecipeNode(machineId, recipeId, default);
 
         Catalog.Resolve(node);
 
@@ -82,7 +82,7 @@ public sealed class RecipeCatalogTests {
             "\"machineIds\":[\"smelter\",\"foundry\"]",
             "\"machineIds\":[\"smelter\"]"
         ));
-        var node = new Node("foundry", "smelt", default);
+        var node = new RecipeNode("foundry", "smelt", default);
 
         new RecipeCatalog(definition).Resolve(node);
 
@@ -91,7 +91,7 @@ public sealed class RecipeCatalogTests {
 
     [Fact]
     public void PortCountMismatchProducesAnErrorState() {
-        var node = new Node("smelter", "smelt", default);
+        var node = new RecipeNode("smelter", "smelt", default);
 
         Catalog.Resolve(node);
 
@@ -147,6 +147,7 @@ public sealed class RecipeCatalogTests {
             SchemaVersion = 1,
             Id = Guid.NewGuid(),
             Name = "Old",
+            Settings = new PlanSettings(),
             Game = new GameReferenceDocument { GameId = "g", VersionId = "1", VariantId = "v" }
         };
 

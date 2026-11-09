@@ -423,6 +423,11 @@
                                       IsCancellationRequested: false,
                                       IsRunning: false
                                     },
+                                    SettingsCommand: {
+                                      CanBeCanceled: false,
+                                      IsCancellationRequested: false,
+                                      IsRunning: false
+                                    },
                                     RetryCommand: {
                                       CanBeCanceled: false,
                                       IsCancellationRequested: false,
@@ -980,6 +985,11 @@
                   IsCancellationRequested: false,
                   IsRunning: false
                 },
+                SettingsCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
                 RetryCommand: {
                   CanBeCanceled: false,
                   IsCancellationRequested: false,
@@ -1223,6 +1233,8 @@
                                             Spacing: 7.0,
                                             Orientation: Horizontal,
                                             HorizontalAlignment: Center,
+                                            IsVisible: true,
+                                            Name: MachineCountPanel,
                                             Children: [
                                               {
                                                 Type: PathIcon,
@@ -1260,9 +1272,45 @@
                                               {
                                                 Type: TextBox,
                                                 Text: 2,
+                                                IsVisible: false,
                                                 Name: CountBox
+                                              },
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 15.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 237,
+                                                    G: 240,
+                                                    B: 241
+                                                  }
+                                                },
+                                                Text: …,
+                                                VerticalAlignment: Center,
+                                                IsVisible: true,
+                                                Name: ComputedCountText
                                               }
                                             ]
+                                          },
+                                          {
+                                            Type: TextBlock,
+                                            FontSize: 15.0,
+                                            Foreground: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 237,
+                                                G: 240,
+                                                B: 241
+                                              }
+                                            },
+                                            Text: ,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            IsVisible: false,
+                                            Name: BoundaryRateText
                                           }
                                         ]
                                       },
@@ -1601,6 +1649,8 @@
                                             Spacing: 7.0,
                                             Orientation: Horizontal,
                                             HorizontalAlignment: Center,
+                                            IsVisible: true,
+                                            Name: MachineCountPanel,
                                             Children: [
                                               {
                                                 Type: PathIcon,
@@ -1638,9 +1688,45 @@
                                               {
                                                 Type: TextBox,
                                                 Text: 1.5,
+                                                IsVisible: false,
                                                 Name: CountBox
+                                              },
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 15.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 237,
+                                                    G: 240,
+                                                    B: 241
+                                                  }
+                                                },
+                                                Text: …,
+                                                VerticalAlignment: Center,
+                                                IsVisible: true,
+                                                Name: ComputedCountText
                                               }
                                             ]
+                                          },
+                                          {
+                                            Type: TextBlock,
+                                            FontSize: 15.0,
+                                            Foreground: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 237,
+                                                G: 240,
+                                                B: 241
+                                              }
+                                            },
+                                            Text: ,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            IsVisible: false,
+                                            Name: BoundaryRateText
                                           }
                                         ]
                                       },
@@ -2131,6 +2217,8 @@
                                             Spacing: 7.0,
                                             Orientation: Horizontal,
                                             HorizontalAlignment: Center,
+                                            IsVisible: true,
+                                            Name: MachineCountPanel,
                                             Children: [
                                               {
                                                 Type: PathIcon,
@@ -2168,9 +2256,45 @@
                                               {
                                                 Type: TextBox,
                                                 Text: 1,
+                                                IsVisible: false,
                                                 Name: CountBox
+                                              },
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 15.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 237,
+                                                    G: 240,
+                                                    B: 241
+                                                  }
+                                                },
+                                                Text: …,
+                                                VerticalAlignment: Center,
+                                                IsVisible: true,
+                                                Name: ComputedCountText
                                               }
                                             ]
+                                          },
+                                          {
+                                            Type: TextBlock,
+                                            FontSize: 15.0,
+                                            Foreground: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 237,
+                                                G: 240,
+                                                B: 241
+                                              }
+                                            },
+                                            Text: ,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            IsVisible: false,
+                                            Name: BoundaryRateText
                                           }
                                         ]
                                       },
@@ -2661,6 +2785,8 @@
                                             Spacing: 7.0,
                                             Orientation: Horizontal,
                                             HorizontalAlignment: Center,
+                                            IsVisible: true,
+                                            Name: MachineCountPanel,
                                             Children: [
                                               {
                                                 Type: PathIcon,
@@ -2698,9 +2824,45 @@
                                               {
                                                 Type: TextBox,
                                                 Text: 1,
+                                                IsVisible: false,
                                                 Name: CountBox
+                                              },
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 15.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 237,
+                                                    G: 240,
+                                                    B: 241
+                                                  }
+                                                },
+                                                Text: …,
+                                                VerticalAlignment: Center,
+                                                IsVisible: true,
+                                                Name: ComputedCountText
                                               }
                                             ]
+                                          },
+                                          {
+                                            Type: TextBlock,
+                                            FontSize: 15.0,
+                                            Foreground: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 237,
+                                                G: 240,
+                                                B: 241
+                                              }
+                                            },
+                                            Text: ,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            IsVisible: false,
+                                            Name: BoundaryRateText
                                           }
                                         ]
                                       },
@@ -3341,6 +3503,8 @@
                                             Spacing: 7.0,
                                             Orientation: Horizontal,
                                             HorizontalAlignment: Center,
+                                            IsVisible: true,
+                                            Name: MachineCountPanel,
                                             Children: [
                                               {
                                                 Type: PathIcon,
@@ -3378,9 +3542,45 @@
                                               {
                                                 Type: TextBox,
                                                 Text: 1,
+                                                IsVisible: false,
                                                 Name: CountBox
+                                              },
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 15.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 237,
+                                                    G: 240,
+                                                    B: 241
+                                                  }
+                                                },
+                                                Text: …,
+                                                VerticalAlignment: Center,
+                                                IsVisible: true,
+                                                Name: ComputedCountText
                                               }
                                             ]
+                                          },
+                                          {
+                                            Type: TextBlock,
+                                            FontSize: 15.0,
+                                            Foreground: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 237,
+                                                G: 240,
+                                                B: 241
+                                              }
+                                            },
+                                            Text: ,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            IsVisible: false,
+                                            Name: BoundaryRateText
                                           }
                                         ]
                                       },
@@ -3871,6 +4071,8 @@
                                             Spacing: 7.0,
                                             Orientation: Horizontal,
                                             HorizontalAlignment: Center,
+                                            IsVisible: true,
+                                            Name: MachineCountPanel,
                                             Children: [
                                               {
                                                 Type: PathIcon,
@@ -3908,9 +4110,45 @@
                                               {
                                                 Type: TextBox,
                                                 Text: 1,
+                                                IsVisible: false,
                                                 Name: CountBox
+                                              },
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 15.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 237,
+                                                    G: 240,
+                                                    B: 241
+                                                  }
+                                                },
+                                                Text: …,
+                                                VerticalAlignment: Center,
+                                                IsVisible: true,
+                                                Name: ComputedCountText
                                               }
                                             ]
+                                          },
+                                          {
+                                            Type: TextBlock,
+                                            FontSize: 15.0,
+                                            Foreground: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 237,
+                                                G: 240,
+                                                B: 241
+                                              }
+                                            },
+                                            Text: ,
+                                            HorizontalAlignment: Center,
+                                            VerticalAlignment: Center,
+                                            IsVisible: false,
+                                            Name: BoundaryRateText
                                           }
                                         ]
                                       },
@@ -4136,6 +4374,78 @@
                           HorizontalAlignment: Right,
                           VerticalAlignment: Center,
                           Name: ZoomStrip
+                        },
+                        {
+                          Type: AppButton,
+                          Content: Add production target,
+                          HorizontalAlignment: Center,
+                          VerticalAlignment: Center,
+                          IsVisible: false,
+                          Name: EmptyTargetButton
+                        },
+                        {
+                          Type: Border,
+                          Background: {
+                            Type: SolidColorBrush,
+                            Color: {
+                              A: 255,
+                              R: 48,
+                              G: 56,
+                              B: 62
+                            }
+                          },
+                          BorderBrush: {
+                            Type: SolidColorBrush,
+                            Color: {
+                              A: 255,
+                              R: 103,
+                              G: 115,
+                              B: 123
+                            }
+                          },
+                          BorderThickness: 1,
+                          CornerRadius: 4,4,4,4,
+                          Child: {
+                            Type: StackPanel,
+                            Spacing: 6.0,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                FontWeight: DemiBold,
+                                Text: Incomplete plan,
+                                Name: CalculationStatus
+                              },
+                              {
+                                Type: ScrollViewer,
+                                HorizontalScrollBarVisibility: Disabled,
+                                Content: {
+                                  Type: StackPanel,
+                                  Spacing: 4.0,
+                                  Name: CalculationMessages,
+                                  Children: [
+                                    {
+                                      Type: TextBlock,
+                                      Text: Choose a valid recipe and machine.,
+                                      TextWrapping: Wrap
+                                    },
+                                    {
+                                      Type: TextBlock,
+                                      Text: Input has no supply connection.,
+                                      TextWrapping: Wrap
+                                    }
+                                  ]
+                                },
+                                MaxHeight: 150.0
+                              }
+                            ]
+                          },
+                          Padding: 12,
+                          MaxWidth: 420.0,
+                          Margin: 12,
+                          HorizontalAlignment: Left,
+                          VerticalAlignment: Top,
+                          IsVisible: true,
+                          Name: CalculationPanel
                         },
                         {
                           Type: Grid,
@@ -4610,6 +4920,11 @@
                                               Name: SelectButton
                                             }
                                           ]
+                                        },
+                                        {
+                                          Type: AppButton,
+                                          IsVisible: false,
+                                          Name: BoundaryButton
                                         }
                                       ]
                                     },

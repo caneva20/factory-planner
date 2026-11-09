@@ -229,7 +229,7 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
             []
         ));
 
-        var detached = new Node("test-machine", "test-recipe", default) {
+        var detached = new RecipeNode("test-machine", "test-recipe", default) {
             Label = "Detached",
             OutputPorts = [new OutputPort("Output")]
         };
@@ -343,12 +343,12 @@ public sealed class WorkspaceRepositoryTests : IDisposable {
     }
 
     private static Plan CreatePlan(Guid id, string name, GameReference game) {
-        var source = new Node("test-machine", "test-recipe", new Position(10, 20)) {
+        var source = new RecipeNode("test-machine", "test-recipe", new Position(10, 20)) {
             Label = "Source",
             OutputPorts = [new OutputPort("Output")]
         };
 
-        var target = new Node("test-machine", "test-recipe", new Position(30, 40)) {
+        var target = new RecipeNode("test-machine", "test-recipe", new Position(30, 40)) {
             Label = "Target",
             InputPorts = [new InputPort("Input")]
         };

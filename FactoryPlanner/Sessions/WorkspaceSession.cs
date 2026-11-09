@@ -1,4 +1,5 @@
 using FactoryPlanner.Definitions;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
 
@@ -21,12 +22,15 @@ public sealed class WorkspaceSession {
     public FactoryWorkspace Workspace { get; }
     public DefinitionSource Definition { get; private set; }
     public RecipeCatalog Recipes { get; private set; }
+    public IPlanCalculationService Calculations { get; private set; }
     public SupportedGameMetadata GameMetadata => Definition.Metadata;
     public string RootPath => _repository.RootPath;
     public IReadOnlyList<WorkspacePlanEntry> PlanEntries => _planEntries;
     public IReadOnlyList<PlanLoadResult> TrashedPlans => _trashedPlans;
     public Guid? SelectedPlanId { get; private set; }
     public PlanSession? SelectedPlan => FindAvailable(SelectedPlanId)?.Session;
+
+    public event Action? DefinitionChanged;
 
     public DefinitionIcon? LoadIcon(string location) => _repository.LoadIcon(location);
 
@@ -46,7 +50,9 @@ public sealed class WorkspaceSession {
         _repository = repository;
         Workspace = loaded.Workspace;
         Definition = loaded.Definition;
-        Recipes = new RecipeCatalog(repository.LoadDefinition());
+        var definition = repository.LoadDefinition();
+        Recipes = new RecipeCatalog(definition);
+        Calculations = new PlanCalculationService(definition);
         _persistedSelectedPlanId = loaded.SelectedPlanId;
         SelectedPlanId = loaded.SelectedPlanId;
 
@@ -75,8 +81,11 @@ public sealed class WorkspaceSession {
         return new WorkspaceSession(repository, repository.Load());
     }
 
-    public PlanSession CreateDraft(string name) {
-        var plan = new Plan(Guid.NewGuid(), name, Workspace.Game);
+    public PlanSession CreateDraft(string name) => CreateDraft(name, new PlanSettings());
+
+    public PlanSession CreateDraft(string name, PlanSettings settings) {
+        settings.Validate();
+        var plan = new Plan(Guid.NewGuid(), name, Workspace.Game) { Settings = settings };
         var session = new PlanSession(plan, CreateDefaultViewport(plan.Id), true);
 
         _planEntries.Add(new AvailablePlanEntry(session));
@@ -178,6 +187,14 @@ public sealed class WorkspaceSession {
 
     public void MarkPlanDirty(Guid planId) {
         GetAvailable(planId).Session.MarkDirty();
+    }
+
+    public void UpdatePlanSettings(Guid planId, PlanSettings settings) {
+        settings.Validate();
+        var session = GetAvailable(planId).Session;
+        if (session.Plan.Settings == settings) return;
+        session.Plan.Settings = settings;
+        session.MarkDirty();
     }
 
     public bool SaveSelectedPlan() {
@@ -347,7 +364,12 @@ public sealed class WorkspaceSession {
         _repository.ReplaceDefinition(update.Target);
         Definition = update.Target.Source;
         Recipes = new RecipeCatalog(update.Target.Bundle.Definition);
-        PersistManifest();
+        Calculations = new PlanCalculationService(update.Target.Bundle.Definition);
+        try {
+            PersistManifest();
+        } finally {
+            DefinitionChanged?.Invoke();
+        }
     }
 
     public int Autosave(AutosaveOptions options) {

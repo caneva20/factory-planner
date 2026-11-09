@@ -11,6 +11,7 @@ public partial class RecipePicker : UserControl {
     public RecipePickerViewModel Model { get; }
     public event Action<RecipeChoice?>? Completed;
     public event Action? PreviewChanged;
+    public event Action? BoundaryRequested;
 
     public RecipePicker(RecipePickerViewModel model) {
         Model = model;
@@ -50,6 +51,10 @@ public partial class RecipePicker : UserControl {
     private void OnSelect(object? sender, RoutedEventArgs e) => Select();
     private void OnChoose(object? sender, TappedEventArgs e) => Select();
     private void OnClose(object? sender, RoutedEventArgs e) => Completed?.Invoke(null);
+    private void OnBoundaryClick(object? sender, RoutedEventArgs e) {
+        BoundaryRequested?.Invoke();
+        Completed?.Invoke(null);
+    }
     private void OnClearSearch(object? sender, RoutedEventArgs e) {
         Model.Search = string.Empty;
         FocusSearch();

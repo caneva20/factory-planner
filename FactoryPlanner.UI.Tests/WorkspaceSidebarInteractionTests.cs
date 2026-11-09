@@ -59,8 +59,8 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
     [AvaloniaFact]
     public void ZoomStripFitsContentAndTogglesTheGrid() {
         var plan = CreatePlan("Wide", FactoryGame);
-        plan.Nodes.Add(new Node("test-machine", "Left", new Position(0, 0)));
-        plan.Nodes.Add(new Node("test-machine", "Right", new Position(5000, 0)));
+        plan.Nodes.Add(new RecipeNode("test-machine", "Left", new Position(0, 0)));
+        plan.Nodes.Add(new RecipeNode("test-machine", "Right", new Position(5000, 0)));
         var view = CreateView(CreateSession([plan]));
         var window = new Window { Width = 1100, Height = 720, Content = view };
 
@@ -166,10 +166,10 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
     [AvaloniaFact]
     public async Task ExportCommandSavesWritesAndReportsTheDestination() {
         var plan = CreatePlan("Exported", FactoryGame);
-        plan.Nodes.Add(new Node("test-machine", "Saved content", default));
+        plan.Nodes.Add(new RecipeNode("test-machine", "Saved content", default));
         var session = CreateSession([plan]);
         var planSession = session.SelectedPlan!;
-        planSession.Plan.Nodes[0].RecipeId = "Working content";
+        Assert.IsType<RecipeNode>(planSession.Plan.Nodes[0]).RecipeId = "Working content";
         session.MarkPlanDirty(plan.Id);
 
         var exportPath = Path.Combine(_temporaryPath, "exported.json");
@@ -187,7 +187,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             await item.ExportCommand.ExecuteAsync(null);
 
             Assert.Equal(PlanSessionState.Saved, planSession.State);
-            Assert.Equal("Working content", PlanDocumentSerializer.Deserialize(File.ReadAllText(exportPath)).Nodes[0].RecipeId);
+            Assert.Equal("Working content", Assert.IsType<RecipeNode>(PlanDocumentSerializer.Deserialize(File.ReadAllText(exportPath)).Nodes[0]).RecipeId);
             Assert.Contains(interaction.Confirmations, request => request.Title == "Save Plan Before Export?");
             Assert.Contains(interaction.InformationMessages, message => message.Title == "Plan Exported");
         } finally {
@@ -233,6 +233,76 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
         }
     }
 
+    [AvaloniaFact]
+    public async Task CreatePlanDialogUsesChosenSettingsAndSupportsCancellation() {
+        var session = CreateSession([]);
+        var view = CreateView(session);
+        var window = new Window { Width = 1100, Height = 720, Content = view };
+        window.Show();
+        try {
+            var pending = view.CreatePlan();
+            var dialog = Assert.IsType<PlanSettingsDialog>(Assert.Single(window.OwnedWindows));
+            dialog.FindControl<TextBox>("NameInput")!.Text = "Capacity plan";
+            dialog.FindControl<ComboBox>("ModeInput")!.SelectedIndex = 1;
+            Assert.Equal(PlanningObjective.MaximizeTargetOutput, dialog.Model.SelectedObjective.Value);
+            dialog.FindControl<AppButton>("ConfirmButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await pending;
+
+            var draft = session.SelectedPlan!;
+            Assert.Equal("Capacity plan", draft.Plan.Name);
+            Assert.Equal(PlanningMode.CapacityDriven, draft.Plan.Settings.Mode);
+            Assert.Equal(PlanningObjective.MaximizeTargetOutput, draft.Plan.Settings.Objective);
+            Assert.Equal(PlanSessionState.Draft, draft.State);
+            Assert.Single(GetPlanItems(GetSidebar(view)));
+
+            pending = view.CreatePlan();
+            dialog = Assert.IsType<PlanSettingsDialog>(Assert.Single(window.OwnedWindows));
+            dialog.FindControl<AppButton>("CancelButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await pending;
+            Assert.Single(session.PlanEntries);
+        } finally {
+            view.UnloadWorkspace();
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task SettingsCommandEditsItsOwnPlanWithoutSelectingIt() {
+        var first = CreatePlan("First", FactoryGame);
+        var second = CreatePlan("Second", FactoryGame);
+        var session = CreateSession([first, second]);
+        var view = CreateView(session);
+        var window = new Window { Width = 1100, Height = 720, Content = view };
+        window.Show();
+        try {
+            var sidebar = GetSidebar(view);
+            var item = GetPlanItems(sidebar).Single(row => row.DisplayName == second.Name);
+            var pending = item.SettingsCommand.ExecuteAsync(null);
+            var dialog = Assert.IsType<PlanSettingsDialog>(Assert.Single(window.OwnedWindows));
+            Assert.False(dialog.FindControl<TextBox>("NameInput")!.IsEffectivelyVisible);
+            dialog.FindControl<ComboBox>("ObjectiveInput")!.SelectedIndex = 1;
+            dialog.FindControl<AppButton>("ConfirmButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await pending;
+
+            var edited = session.PlanEntries.OfType<AvailablePlanEntry>().Single(entry => entry.PlanId == second.Id).Session;
+            Assert.Equal(PlanningObjective.MinimizeSurplus, edited.Plan.Settings.Objective);
+            Assert.Equal(PlanSessionState.Dirty, edited.State);
+            Assert.Equal(first.Id, session.SelectedPlanId);
+            Assert.Equal(PlanSessionState.Dirty, GetPlanItems(sidebar).Single(row => row.DisplayName == second.Name).State);
+
+            pending = GetPlanItems(sidebar).Single(row => row.DisplayName == second.Name).SettingsCommand.ExecuteAsync(null);
+            dialog = Assert.IsType<PlanSettingsDialog>(Assert.Single(window.OwnedWindows));
+            Assert.Equal(PlanningObjective.MinimizeSurplus, dialog.Model.SelectedObjective.Value);
+            dialog.FindControl<ComboBox>("ModeInput")!.SelectedIndex = 1;
+            dialog.FindControl<AppButton>("CancelButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await pending;
+            Assert.Equal(PlanningMode.TargetDriven, edited.Plan.Settings.Mode);
+        } finally {
+            view.UnloadWorkspace();
+            window.Close();
+        }
+    }
+
     private WorkspaceView CreateView(WorkspaceSession session) {
         var settings = new SettingsService(Path.Combine(_temporaryPath, "settings")) {
             AutosaveEnabled = false
@@ -242,6 +312,64 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
         view.LoadWorkspace(session);
 
         return view;
+    }
+
+    [AvaloniaFact]
+    public void DefinitionUpdateReplacesTheMountedEditorWithoutAnUnrelatedRefresh() {
+        var plan = CreatePlan("Production", FactoryGame);
+        var session = CreateSession([plan]);
+        var mountedPlan = session.SelectedPlan!.Plan;
+        var view = CreateView(session);
+        var window = new Window { Width = 1100, Height = 720, Content = view };
+        window.Show();
+        try {
+            var originalEditor = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);
+            var originalCalculations = session.Calculations;
+            var update = session.PrepareDefinitionUpdate(TestDefinitions.For(FactoryGame, revision: 2));
+            Assert.NotNull(update);
+
+            session.ApplyDefinitionUpdate(update);
+
+            Assert.NotSame(originalCalculations, session.Calculations);
+            var replacement = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);
+            Assert.NotSame(originalEditor, replacement);
+            Assert.Same(mountedPlan, session.SelectedPlan!.Plan);
+            Assert.False(session.HasUnsavedChanges);
+        } finally {
+            view.UnloadWorkspace();
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void DiscardReplacesMountedEditorWithoutReplacingThePlanSession() {
+        var plan = CreatePlan("Production", FactoryGame);
+        plan.Nodes.Add(new SupplyNode("ore", default) { MaximumRate = 5 });
+        var session = CreateSession([plan]);
+        var planSession = session.SelectedPlan!;
+        var view = CreateView(session);
+        var window = new Window { Width = 1100, Height = 720, Content = view };
+        window.Show();
+        try {
+            var originalEditor = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);
+            var originalNode = Assert.IsType<SupplyNode>(planSession.Plan.Nodes[0]);
+            originalNode.MaximumRate = 12;
+            session.MarkPlanDirty(plan.Id);
+
+            session.DiscardPlan(plan.Id);
+            window.UpdateLayout();
+
+            Assert.Same(planSession, session.SelectedPlan);
+            var replacement = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);
+            Assert.NotSame(originalEditor, replacement);
+            var restoredNode = Assert.IsType<SupplyNode>(planSession.Plan.Nodes[0]);
+            Assert.NotSame(originalNode, restoredNode);
+            Assert.Equal(5, restoredNode.MaximumRate);
+            Assert.Same(restoredNode, Assert.Single(replacement.GetVisualDescendants().OfType<NodeView>()).Node);
+        } finally {
+            view.UnloadWorkspace();
+            window.Close();
+        }
     }
 
     private WorkspaceSession CreateSession(

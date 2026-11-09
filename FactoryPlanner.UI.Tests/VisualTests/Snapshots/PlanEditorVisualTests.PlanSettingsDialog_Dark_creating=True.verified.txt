@@ -1,0 +1,202 @@
+﻿{
+  Type: PlanSettingsDialog,
+  SizeToContent: Height,
+  ShowInTaskbar: false,
+  WindowState: Normal,
+  Title: New Plan,
+  WindowStartupLocation: CenterOwner,
+  CanResize: false,
+  Content: {
+    Type: DialogBody,
+    Spacing: 14.0,
+    Margin: 24,
+    Children: [
+      {
+        Type: StackPanel,
+        Spacing: 8.0,
+        IsVisible: true,
+        Children: [
+          {
+            Type: AppText,
+            Text: Plan name
+          },
+          {
+            Type: TextBox,
+            Text: Iron production,
+            Name: NameInput
+          }
+        ]
+      },
+      {
+        Type: AppText,
+        Text: Planning mode
+      },
+      {
+        Type: ComboBox,
+        SelectedIndex: 0,
+        SelectedItem: {
+          Label: Target-driven
+        },
+        SelectedItems: [
+          {
+            Label: Target-driven
+          }
+        ],
+        Selection: {
+          WritableSelectedItems: [
+            {
+              Label: Target-driven
+            }
+          ],
+          Source: [
+            {
+              Label: Target-driven
+            },
+            {
+              Value: CapacityDriven,
+              Label: Capacity-driven
+            }
+          ],
+          SingleSelect: true,
+          SelectedIndexes: [
+            0
+          ],
+          SelectedItem: {
+            Label: Target-driven
+          },
+          SelectedItems: [
+            {
+              Label: Target-driven
+            }
+          ],
+          Count: 1
+        },
+        SelectionMode: Single,
+        ItemsSource: [
+          {
+            Label: Target-driven
+          },
+          {
+            Value: CapacityDriven,
+            Label: Capacity-driven
+          }
+        ],
+        ItemTemplate: {
+          DataType: PlanningModeChoice,
+          Content: {}
+        },
+        HorizontalAlignment: Stretch,
+        Name: ModeInput
+      },
+      {
+        Type: AppText,
+        Text: Objective
+      },
+      {
+        Type: ComboBox,
+        SelectedIndex: 0,
+        SelectedItem: {
+          Label: Minimize external supply
+        },
+        SelectedItems: [
+          {
+            Label: Minimize external supply
+          }
+        ],
+        Selection: {
+          WritableSelectedItems: [
+            {
+              Label: Minimize external supply
+            }
+          ],
+          Source: [
+            {
+              Label: Minimize external supply
+            },
+            {
+              Value: MinimizeSurplus,
+              Label: Minimize surplus
+            }
+          ],
+          SingleSelect: true,
+          SelectedIndexes: [
+            0
+          ],
+          SelectedItem: {
+            Label: Minimize external supply
+          },
+          SelectedItems: [
+            {
+              Label: Minimize external supply
+            }
+          ],
+          Count: 1
+        },
+        SelectionMode: Single,
+        ItemsSource: [
+          {
+            Label: Minimize external supply
+          },
+          {
+            Value: MinimizeSurplus,
+            Label: Minimize surplus
+          }
+        ],
+        ItemTemplate: {
+          DataType: PlanningObjectiveChoice,
+          Content: {}
+        },
+        HorizontalAlignment: Stretch,
+        Name: ObjectiveInput
+      },
+      {
+        Type: ValidationMessage,
+        TextWrapping: Wrap,
+        IsVisible: false
+      },
+      {
+        Type: DialogActions,
+        Spacing: 8.0,
+        Orientation: Horizontal,
+        HorizontalAlignment: Right,
+        Children: [
+          {
+            Type: AppButton,
+            IsCancel: true,
+            Content: Cancel,
+            Name: CancelButton
+          },
+          {
+            Type: AppButton,
+            IsDefault: true,
+            Content: Create,
+            Name: ConfirmButton
+          }
+        ]
+      }
+    ]
+  },
+  Width: 420.0,
+  Height: 317.0,
+  IsVisible: true,
+  DataContext: {
+    IsCreating: true,
+    ConfirmText: Create,
+    Objectives: [
+      {
+        Label: Minimize external supply
+      },
+      {
+        Value: MinimizeSurplus,
+        Label: Minimize surplus
+      }
+    ],
+    Name: Iron production,
+    SelectedMode: {
+      Label: Target-driven
+    },
+    SelectedObjective: {
+      Label: Minimize external supply
+    }
+  }
+}

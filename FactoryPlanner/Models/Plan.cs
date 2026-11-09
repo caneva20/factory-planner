@@ -6,6 +6,7 @@ public sealed class Plan {
     public Guid Id { get; }
     public string Name { get; private set; }
     public GameReference Game { get; }
+    public PlanSettings Settings { get; set; } = new();
 
     [JsonIgnore]
     public List<Node> Nodes { get; } = [];

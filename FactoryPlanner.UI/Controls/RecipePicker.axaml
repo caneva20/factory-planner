@@ -55,7 +55,7 @@
     </UserControl.DataTemplates>
     <Border Background="{DynamicResource NodeBackgroundBrush}" BorderBrush="{DynamicResource NodeBorderBrush}"
             BorderThickness="2" CornerRadius="5" Padding="6" BoxShadow="4 8 18 0 #60000000">
-        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
             <Border Background="{DynamicResource NodeHeaderBrush}" Padding="10">
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Spacing="3">
@@ -135,6 +135,8 @@
                 <controls:AppButton Grid.Column="1" x:Name="SelectButton" Content="{Binding Title}"
                                     IsEnabled="{Binding CanSelect}" Click="OnSelect" Variant="Primary" />
             </Grid>
+            <controls:AppButton Grid.Row="4" x:Name="BoundaryButton" IsVisible="False"
+                                Variant="Secondary" Click="OnBoundaryClick" />
         </Grid>
     </Border>
 </UserControl>

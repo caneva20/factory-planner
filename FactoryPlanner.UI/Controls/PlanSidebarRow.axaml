@@ -55,6 +55,7 @@
             <ToggleButton.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="Rename" Command="{Binding RenameCommand}" />
+                    <MenuItem Header="Settings..." Command="{Binding SettingsCommand}" />
                     <MenuItem Header="Export..." Command="{Binding ExportCommand}" />
                     <MenuItem Header="Move to Trash" Command="{Binding TrashCommand}" />
                 </ContextMenu>
