@@ -1,0 +1,1196 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": {
+    "id": "factorio",
+    "version": "2-1",
+    "variant": "vanilla"
+  },
+  "rateUnit": "minute",
+  "items": [
+    {
+      "id": "crude-oil",
+      "name": "Crude oil",
+      "icon": "https://wiki.factorio.com/images/Crude_oil.png"
+    },
+    {
+      "id": "petroleum-gas",
+      "name": "Petroleum gas",
+      "icon": "https://wiki.factorio.com/images/Petroleum_gas.png"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "icon": "https://wiki.factorio.com/images/Water.png"
+    },
+    {
+      "id": "coal",
+      "name": "Coal",
+      "icon": "https://wiki.factorio.com/images/Coal.png"
+    },
+    {
+      "id": "copper-ore",
+      "name": "Copper ore",
+      "icon": "https://wiki.factorio.com/images/Copper_ore.png"
+    },
+    {
+      "id": "iron-ore",
+      "name": "Iron ore",
+      "icon": "https://wiki.factorio.com/images/Iron_ore.png"
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "icon": "https://wiki.factorio.com/images/Stone.png"
+    },
+    {
+      "id": "copper-plate",
+      "name": "Copper plate",
+      "icon": "https://wiki.factorio.com/images/Copper_plate.png"
+    },
+    {
+      "id": "iron-plate",
+      "name": "Iron plate",
+      "icon": "https://wiki.factorio.com/images/Iron_plate.png"
+    },
+    {
+      "id": "plastic-bar",
+      "name": "Plastic bar",
+      "icon": "https://wiki.factorio.com/images/Plastic_bar.png"
+    },
+    {
+      "id": "steel-plate",
+      "name": "Steel plate",
+      "icon": "https://wiki.factorio.com/images/Steel_plate.png"
+    },
+    {
+      "id": "sulfur",
+      "name": "Sulfur",
+      "icon": "https://wiki.factorio.com/images/Sulfur.png"
+    },
+    {
+      "id": "advanced-circuit",
+      "name": "Advanced circuit",
+      "icon": "https://wiki.factorio.com/images/Advanced_circuit.png"
+    },
+    {
+      "id": "copper-cable",
+      "name": "Copper cable",
+      "icon": "https://wiki.factorio.com/images/Copper_cable.png"
+    },
+    {
+      "id": "electronic-circuit",
+      "name": "Electronic circuit",
+      "icon": "https://wiki.factorio.com/images/Electronic_circuit.png"
+    },
+    {
+      "id": "iron-gear-wheel",
+      "name": "Iron gear wheel",
+      "icon": "https://wiki.factorio.com/images/Iron_gear_wheel.png"
+    },
+    {
+      "id": "automation-science-pack",
+      "name": "Automation science pack",
+      "icon": "https://wiki.factorio.com/images/Automation_science_pack.png"
+    },
+    {
+      "id": "logistic-science-pack",
+      "name": "Logistic science pack",
+      "icon": "https://wiki.factorio.com/images/Logistic_science_pack.png"
+    },
+    {
+      "id": "splitter",
+      "name": "Splitter",
+      "icon": "https://wiki.factorio.com/images/Splitter.png"
+    },
+    {
+      "id": "transport-belt",
+      "name": "Transport belt",
+      "icon": "https://wiki.factorio.com/images/Transport_belt.png"
+    },
+    {
+      "id": "underground-belt",
+      "name": "Underground belt",
+      "icon": "https://wiki.factorio.com/images/Underground_belt.png"
+    },
+    {
+      "id": "fast-inserter",
+      "name": "Fast inserter",
+      "icon": "https://wiki.factorio.com/images/Fast_inserter.png"
+    },
+    {
+      "id": "inserter",
+      "name": "Inserter",
+      "icon": "https://wiki.factorio.com/images/Inserter.png"
+    },
+    {
+      "id": "long-handed-inserter",
+      "name": "Long-handed inserter",
+      "icon": "https://wiki.factorio.com/images/Long-handed_inserter.png"
+    },
+    {
+      "id": "pipe",
+      "name": "Pipe",
+      "icon": "https://wiki.factorio.com/images/Pipe.png"
+    },
+    {
+      "id": "pipe-to-ground",
+      "name": "Pipe to ground",
+      "icon": "https://wiki.factorio.com/images/Pipe_to_ground.png"
+    },
+    {
+      "id": "stone-brick",
+      "name": "Stone brick",
+      "icon": "https://wiki.factorio.com/images/Stone_brick.png"
+    },
+    {
+      "id": "burner-mining-drill",
+      "name": "Burner mining drill",
+      "icon": "https://wiki.factorio.com/images/Burner_mining_drill.png"
+    },
+    {
+      "id": "electric-mining-drill",
+      "name": "Electric mining drill",
+      "icon": "https://wiki.factorio.com/images/Electric_mining_drill.png"
+    },
+    {
+      "id": "offshore-pump",
+      "name": "Offshore pump",
+      "icon": "https://wiki.factorio.com/images/Offshore_pump.png"
+    },
+    {
+      "id": "pumpjack",
+      "name": "Pumpjack",
+      "icon": "https://wiki.factorio.com/images/Pumpjack.png"
+    },
+    {
+      "id": "steel-furnace",
+      "name": "Steel furnace",
+      "icon": "https://wiki.factorio.com/images/Steel_furnace.png"
+    },
+    {
+      "id": "stone-furnace",
+      "name": "Stone furnace",
+      "icon": "https://wiki.factorio.com/images/Stone_furnace.png"
+    },
+    {
+      "id": "assembling-machine-1",
+      "name": "Assembling machine 1",
+      "icon": "https://wiki.factorio.com/images/Assembling_machine_1.png"
+    },
+    {
+      "id": "assembling-machine-2",
+      "name": "Assembling machine 2",
+      "icon": "https://wiki.factorio.com/images/Assembling_machine_2.png"
+    },
+    {
+      "id": "chemical-plant",
+      "name": "Chemical plant",
+      "icon": "https://wiki.factorio.com/images/Chemical_plant.png"
+    },
+    {
+      "id": "oil-refinery",
+      "name": "Oil refinery",
+      "icon": "https://wiki.factorio.com/images/Oil_refinery.png"
+    }
+  ],
+  "machines": [
+    {
+      "id": "burner-mining-drill",
+      "name": "Burner mining drill",
+      "speed": 0.25,
+      "icon": "https://wiki.factorio.com/images/Burner_mining_drill.png"
+    },
+    {
+      "id": "electric-mining-drill",
+      "name": "Electric mining drill",
+      "speed": 0.5,
+      "icon": "https://wiki.factorio.com/images/Electric_mining_drill.png"
+    },
+    {
+      "id": "offshore-pump",
+      "name": "Offshore pump",
+      "speed": 1,
+      "icon": "https://wiki.factorio.com/images/Offshore_pump.png"
+    },
+    {
+      "id": "pumpjack",
+      "name": "Pumpjack",
+      "speed": 1,
+      "icon": "https://wiki.factorio.com/images/Pumpjack.png"
+    },
+    {
+      "id": "stone-furnace",
+      "name": "Stone furnace",
+      "speed": 1,
+      "icon": "https://wiki.factorio.com/images/Stone_furnace.png"
+    },
+    {
+      "id": "steel-furnace",
+      "name": "Steel furnace",
+      "speed": 2,
+      "icon": "https://wiki.factorio.com/images/Steel_furnace.png"
+    },
+    {
+      "id": "assembling-machine-1",
+      "name": "Assembling machine 1",
+      "speed": 0.5,
+      "icon": "https://wiki.factorio.com/images/Assembling_machine_1.png"
+    },
+    {
+      "id": "assembling-machine-2",
+      "name": "Assembling machine 2",
+      "speed": 0.75,
+      "icon": "https://wiki.factorio.com/images/Assembling_machine_2.png"
+    },
+    {
+      "id": "chemical-plant",
+      "name": "Chemical plant",
+      "speed": 1,
+      "icon": "https://wiki.factorio.com/images/Chemical_plant.png"
+    },
+    {
+      "id": "oil-refinery",
+      "name": "Oil refinery",
+      "speed": 1,
+      "icon": "https://wiki.factorio.com/images/Oil_refinery.png"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "crude-oil",
+      "name": "Crude oil",
+      "icon": "https://wiki.factorio.com/images/Crude_oil.png",
+      "machineIds": [
+        "pumpjack"
+      ],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "crude-oil",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "icon": "https://wiki.factorio.com/images/Water.png",
+      "machineIds": [
+        "offshore-pump"
+      ],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "water",
+          "amount": 1200
+        }
+      ]
+    },
+    {
+      "id": "basic-oil-processing",
+      "name": "Basic oil processing",
+      "icon": "https://wiki.factorio.com/images/Petroleum_gas.png",
+      "machineIds": [
+        "oil-refinery"
+      ],
+      "duration": 5,
+      "inputs": [
+        {
+          "itemId": "crude-oil",
+          "amount": 100
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "petroleum-gas",
+          "amount": 45
+        }
+      ]
+    },
+    {
+      "id": "coal",
+      "name": "Coal",
+      "icon": "https://wiki.factorio.com/images/Coal.png",
+      "machineIds": [
+        "burner-mining-drill",
+        "electric-mining-drill"
+      ],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "coal",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "copper-ore",
+      "name": "Copper ore",
+      "icon": "https://wiki.factorio.com/images/Copper_ore.png",
+      "machineIds": [
+        "burner-mining-drill",
+        "electric-mining-drill"
+      ],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "copper-ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "iron-ore",
+      "name": "Iron ore",
+      "icon": "https://wiki.factorio.com/images/Iron_ore.png",
+      "machineIds": [
+        "burner-mining-drill",
+        "electric-mining-drill"
+      ],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "iron-ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "icon": "https://wiki.factorio.com/images/Stone.png",
+      "machineIds": [
+        "burner-mining-drill",
+        "electric-mining-drill"
+      ],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [
+        {
+          "itemId": "stone",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "copper-plate",
+      "name": "Copper plate",
+      "icon": "https://wiki.factorio.com/images/Copper_plate.png",
+      "machineIds": [
+        "stone-furnace",
+        "steel-furnace"
+      ],
+      "duration": 3.2,
+      "inputs": [
+        {
+          "itemId": "copper-ore",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "copper-plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "iron-plate",
+      "name": "Iron plate",
+      "icon": "https://wiki.factorio.com/images/Iron_plate.png",
+      "machineIds": [
+        "stone-furnace",
+        "steel-furnace"
+      ],
+      "duration": 3.2,
+      "inputs": [
+        {
+          "itemId": "iron-ore",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "iron-plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "plastic-bar",
+      "name": "Plastic bar",
+      "icon": "https://wiki.factorio.com/images/Plastic_bar.png",
+      "machineIds": [
+        "chemical-plant"
+      ],
+      "duration": 1,
+      "inputs": [
+        {
+          "itemId": "petroleum-gas",
+          "amount": 20
+        },
+        {
+          "itemId": "coal",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "plastic-bar",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "steel-plate",
+      "name": "Steel plate",
+      "icon": "https://wiki.factorio.com/images/Steel_plate.png",
+      "machineIds": [
+        "stone-furnace",
+        "steel-furnace"
+      ],
+      "duration": 16,
+      "inputs": [
+        {
+          "itemId": "iron-plate",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "steel-plate",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "sulfur",
+      "name": "Sulfur",
+      "icon": "https://wiki.factorio.com/images/Sulfur.png",
+      "machineIds": [
+        "chemical-plant"
+      ],
+      "duration": 1,
+      "inputs": [
+        {
+          "itemId": "water",
+          "amount": 30
+        },
+        {
+          "itemId": "petroleum-gas",
+          "amount": 30
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "sulfur",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "advanced-circuit",
+      "name": "Advanced circuit",
+      "icon": "https://wiki.factorio.com/images/Advanced_circuit.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 6,
+      "inputs": [
+        {
+          "itemId": "electronic-circuit",
+          "amount": 2
+        },
+        {
+          "itemId": "plastic-bar",
+          "amount": 2
+        },
+        {
+          "itemId": "copper-cable",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "advanced-circuit",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "copper-cable",
+      "name": "Copper cable",
+      "icon": "https://wiki.factorio.com/images/Copper_cable.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "copper-plate",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "copper-cable",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "electronic-circuit",
+      "name": "Electronic circuit",
+      "icon": "https://wiki.factorio.com/images/Electronic_circuit.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "iron-plate",
+          "amount": 1
+        },
+        {
+          "itemId": "copper-cable",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "electronic-circuit",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "iron-gear-wheel",
+      "name": "Iron gear wheel",
+      "icon": "https://wiki.factorio.com/images/Iron_gear_wheel.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "iron-plate",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "automation-science-pack",
+      "name": "Automation science pack",
+      "icon": "https://wiki.factorio.com/images/Automation_science_pack.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 5,
+      "inputs": [
+        {
+          "itemId": "copper-plate",
+          "amount": 1
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "automation-science-pack",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "logistic-science-pack",
+      "name": "Logistic science pack",
+      "icon": "https://wiki.factorio.com/images/Logistic_science_pack.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 6,
+      "inputs": [
+        {
+          "itemId": "inserter",
+          "amount": 1
+        },
+        {
+          "itemId": "transport-belt",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "logistic-science-pack",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "splitter",
+      "name": "Splitter",
+      "icon": "https://wiki.factorio.com/images/Splitter.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 1,
+      "inputs": [
+        {
+          "itemId": "electronic-circuit",
+          "amount": 5
+        },
+        {
+          "itemId": "iron-plate",
+          "amount": 5
+        },
+        {
+          "itemId": "transport-belt",
+          "amount": 4
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "splitter",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "transport-belt",
+      "name": "Transport belt",
+      "icon": "https://wiki.factorio.com/images/Transport_belt.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "iron-plate",
+          "amount": 1
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "transport-belt",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "underground-belt",
+      "name": "Underground belt",
+      "icon": "https://wiki.factorio.com/images/Underground_belt.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 1,
+      "inputs": [
+        {
+          "itemId": "iron-plate",
+          "amount": 10
+        },
+        {
+          "itemId": "transport-belt",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "underground-belt",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "fast-inserter",
+      "name": "Fast inserter",
+      "icon": "https://wiki.factorio.com/images/Fast_inserter.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "electronic-circuit",
+          "amount": 2
+        },
+        {
+          "itemId": "iron-plate",
+          "amount": 2
+        },
+        {
+          "itemId": "inserter",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "fast-inserter",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "inserter",
+      "name": "Inserter",
+      "icon": "https://wiki.factorio.com/images/Inserter.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "electronic-circuit",
+          "amount": 1
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 1
+        },
+        {
+          "itemId": "iron-plate",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "inserter",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "long-handed-inserter",
+      "name": "Long-handed inserter",
+      "icon": "https://wiki.factorio.com/images/Long-handed_inserter.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 1
+        },
+        {
+          "itemId": "iron-plate",
+          "amount": 1
+        },
+        {
+          "itemId": "inserter",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "long-handed-inserter",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "pipe",
+      "name": "Pipe",
+      "icon": "https://wiki.factorio.com/images/Pipe.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "iron-plate",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "pipe",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "pipe-to-ground",
+      "name": "Pipe to ground",
+      "icon": "https://wiki.factorio.com/images/Pipe_to_ground.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "pipe",
+          "amount": 10
+        },
+        {
+          "itemId": "iron-plate",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "pipe-to-ground",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "stone-brick",
+      "name": "Stone brick",
+      "icon": "https://wiki.factorio.com/images/Stone_brick.png",
+      "machineIds": [
+        "stone-furnace",
+        "steel-furnace"
+      ],
+      "duration": 3.2,
+      "inputs": [
+        {
+          "itemId": "stone",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "stone-brick",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "burner-mining-drill",
+      "name": "Burner mining drill",
+      "icon": "https://wiki.factorio.com/images/Burner_mining_drill.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 3
+        },
+        {
+          "itemId": "stone-furnace",
+          "amount": 1
+        },
+        {
+          "itemId": "iron-plate",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "burner-mining-drill",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "electric-mining-drill",
+      "name": "Electric mining drill",
+      "icon": "https://wiki.factorio.com/images/Electric_mining_drill.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "electronic-circuit",
+          "amount": 3
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 5
+        },
+        {
+          "itemId": "iron-plate",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "electric-mining-drill",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "offshore-pump",
+      "name": "Offshore pump",
+      "icon": "https://wiki.factorio.com/images/Offshore_pump.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "pipe",
+          "amount": 3
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "offshore-pump",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "pumpjack",
+      "name": "Pumpjack",
+      "icon": "https://wiki.factorio.com/images/Pumpjack.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 5,
+      "inputs": [
+        {
+          "itemId": "steel-plate",
+          "amount": 5
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 10
+        },
+        {
+          "itemId": "electronic-circuit",
+          "amount": 5
+        },
+        {
+          "itemId": "pipe",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "pumpjack",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "steel-furnace",
+      "name": "Steel furnace",
+      "icon": "https://wiki.factorio.com/images/Steel_furnace.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 3,
+      "inputs": [
+        {
+          "itemId": "steel-plate",
+          "amount": 6
+        },
+        {
+          "itemId": "stone-brick",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "steel-furnace",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "stone-furnace",
+      "name": "Stone furnace",
+      "icon": "https://wiki.factorio.com/images/Stone_furnace.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "stone",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "stone-furnace",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "assembling-machine-1",
+      "name": "Assembling machine 1",
+      "icon": "https://wiki.factorio.com/images/Assembling_machine_1.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "electronic-circuit",
+          "amount": 3
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 5
+        },
+        {
+          "itemId": "iron-plate",
+          "amount": 9
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "assembling-machine-1",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "assembling-machine-2",
+      "name": "Assembling machine 2",
+      "icon": "https://wiki.factorio.com/images/Assembling_machine_2.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "steel-plate",
+          "amount": 2
+        },
+        {
+          "itemId": "electronic-circuit",
+          "amount": 3
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 5
+        },
+        {
+          "itemId": "assembling-machine-1",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "assembling-machine-2",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "chemical-plant",
+      "name": "Chemical plant",
+      "icon": "https://wiki.factorio.com/images/Chemical_plant.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 5,
+      "inputs": [
+        {
+          "itemId": "steel-plate",
+          "amount": 5
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 5
+        },
+        {
+          "itemId": "electronic-circuit",
+          "amount": 5
+        },
+        {
+          "itemId": "pipe",
+          "amount": 5
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "chemical-plant",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "oil-refinery",
+      "name": "Oil refinery",
+      "icon": "https://wiki.factorio.com/images/Oil_refinery.png",
+      "machineIds": [
+        "assembling-machine-1",
+        "assembling-machine-2"
+      ],
+      "duration": 8,
+      "inputs": [
+        {
+          "itemId": "steel-plate",
+          "amount": 15
+        },
+        {
+          "itemId": "iron-gear-wheel",
+          "amount": 10
+        },
+        {
+          "itemId": "stone-brick",
+          "amount": 10
+        },
+        {
+          "itemId": "electronic-circuit",
+          "amount": 10
+        },
+        {
+          "itemId": "pipe",
+          "amount": 10
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "oil-refinery",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}
