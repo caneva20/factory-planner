@@ -27,7 +27,11 @@
             <Setter Property="StrokeThickness" Value="2" />
         </Style>
         <Style Selector="v|NodePortView.calculation-warning Path.port-outline">
-            <Setter Property="Stroke" Value="{DynamicResource AppDangerBrush}" />
+            <Setter Property="Stroke" Value="#F2C66D" />
+            <Setter Property="StrokeThickness" Value="3" />
+        </Style>
+        <Style Selector="v|NodePortView.calculation-error Path.port-outline">
+            <Setter Property="Stroke" Value="#FF9C94" />
             <Setter Property="StrokeThickness" Value="3" />
         </Style>
         <Style Selector="Border.socket">

@@ -207,6 +207,8 @@ public partial class PlanEditor : UserControl, IDisposable {
     public void Dispose() {
         _disposed = true;
         _calculation?.Dispose();
+        CalculationFeedbackChanged = null;
+        ApplyCalculation(null);
         _settingsService.PreferencesChanged -= ApplySettings;
         CompleteRecipePicker(null);
         _selectionService.SelectionChanged -= UpdateSelection;
@@ -496,6 +498,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e) {
+        if (CalculationIssueBadge.ContainsSource(e.Source)) return;
         _contextBoundaryPort = _hoveredPort;
         ClearConnectionHover();
         if (e.Source is ConnectionWaypointHandle) return;
@@ -882,6 +885,10 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void RemoveConnectionPath(NodeConnection connection) {
+        if (_connectionIssues.Remove(connection, out var badge)) {
+            badge.SetDiagnostics([]);
+            NodeCanvas.Children.Remove(badge);
+        }
         if (_selectedConnection == connection) SelectConnection(null);
         if (_paths.Remove(connection, out var path)) {
             NodeCanvas.Children.Remove(path);
@@ -934,6 +941,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             obstacles,
             occupiedRoutes
         );
+        PositionConnectionIssue(connection, path);
     }
 
     private Point? GetPortPosition(IPort port) {

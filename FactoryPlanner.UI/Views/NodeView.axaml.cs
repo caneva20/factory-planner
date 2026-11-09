@@ -30,6 +30,7 @@ public partial class NodeView : UserControl {
     private Visual? _parentCanvas;
 
     private readonly Dictionary<IPort, NodePortView> _portViews = [];
+    private readonly Dictionary<IPort, CalculationIssueBadge> _portIssueBadges = [];
     private readonly HashSet<IPort> _connectedPorts = [];
     private ConnectionColorMode _colorMode;
     private PlanningMode? _calculationMode;
@@ -130,6 +131,7 @@ public partial class NodeView : UserControl {
 
     public NodeView() {
         InitializeComponent();
+        NodeIssues.SizeChanged += (_, _) => PositionCalculationIssues();
 
         CountBox.LostFocus += (_, _) => CommitMachineCount();
         CountBox.KeyDown += (_, e) => {
@@ -175,6 +177,7 @@ public partial class NodeView : UserControl {
         var body = NodeLayout.GetBodyBounds(node);
         PlaceBody(NodeCard, body);
         PlaceBody(CardOutline, body);
+        PlaceBody(CalculationOutline, body);
         ApplyMachine(node);
         ToolTip.SetTip(NodeCard, node.Error ?? node.Label);
         if (node is RecipeNode) {
@@ -230,17 +233,61 @@ public partial class NodeView : UserControl {
             ComputedCountText.IsVisible = mode == PlanningMode.TargetDriven;
             ComputedCountText.Text = count?.ToString("0.########", CultureInfo.InvariantCulture) ?? "…";
         }
-        NodeRoot.Classes.Set("calculation-warning", diagnostics.Any(diagnostic => diagnostic.Severity != PlanDiagnosticSeverity.Information));
-        ToolTip.SetTip(NodeCard, diagnostics.Count > 0
-            ? string.Join(Environment.NewLine, diagnostics.Select(diagnostic => diagnostic.Message))
+        var nodeDiagnostics = diagnostics.Where(diagnostic => diagnostic.Elements.Any(element =>
+            element.NodeId == Node.Id && element.PortId == null && element.ConnectionId == null)).ToArray();
+        NodeIssues.SetDiagnostics(nodeDiagnostics);
+        CalculationOutline.BorderBrush = nodeDiagnostics.Length > 0
+            ? new Avalonia.Media.SolidColorBrush(CalculationIssueBadge.SeverityColor(nodeDiagnostics.Max(d => d.Severity))) : null;
+        ToolTip.SetTip(NodeCard, nodeDiagnostics.Length > 0
+            ? string.Join(Environment.NewLine, nodeDiagnostics.Select(diagnostic => diagnostic.Message))
             : Node.Error ?? Node.Label);
+        foreach (var port in _portIssueBadges.Keys.Where(port => !_portViews.ContainsKey(port)).ToArray()) {
+            RemovePortIssue(port);
+        }
         foreach (var (port, view) in _portViews) {
             var portDiagnostics = diagnostics.Where(diagnostic => diagnostic.Elements.Any(element =>
-                port is NodePort nodePort && element.PortId == nodePort.Id)).ToArray();
-            view.Classes.Set("calculation-warning", portDiagnostics.Length > 0);
+                port is NodePort nodePort && element.NodeId == Node.Id && element.PortId == nodePort.Id)).ToArray();
+            if (portDiagnostics.Length > 0) {
+                if (!_portIssueBadges.TryGetValue(port, out var badge)) {
+                    badge = new CalculationIssueBadge();
+                    badge.SizeChanged += (_, _) => PositionCalculationIssues();
+                    _portIssueBadges.Add(port, badge);
+                    PortIssues.Children.Add(badge);
+                }
+                badge.SetDiagnostics(portDiagnostics);
+            } else {
+                RemovePortIssue(port);
+            }
+            view.Classes.Set("calculation-warning", portDiagnostics.Length > 0 && portDiagnostics.Max(d => d.Severity) == PlanDiagnosticSeverity.Warning);
+            view.Classes.Set("calculation-error", portDiagnostics.Any(d => d.Severity == PlanDiagnosticSeverity.Error));
             ToolTip.SetTip(view, portDiagnostics.Length > 0
                 ? string.Join(Environment.NewLine, portDiagnostics.Select(diagnostic => diagnostic.Message)) : view.ProductName);
         }
+        PositionCalculationIssues();
+    }
+
+    private void PositionCalculationIssues() {
+        NodeIssues.Measure(Size.Infinity);
+        var body = NodeLayout.GetBodyBounds(Node);
+        Canvas.SetLeft(NodeIssues, body.Left + 8);
+        Canvas.SetTop(NodeIssues, body.Top - NodeIssues.DesiredSize.Height - 8);
+        foreach (var (port, badge) in _portIssueBadges) {
+            badge.Measure(Size.Infinity);
+            var side = port is IInputPort ? PortSideExtensions.InputSide(Node.Orientation)
+                : PortSideExtensions.OutputSide(Node.Orientation);
+            var bounds = NodeLayout.GetPortBounds(Node, port);
+            var vertical = side is PortSide.Top or PortSide.Bottom;
+            Canvas.SetLeft(badge, vertical ? Math.Min(bounds.Right - 2, NodeRoot.Width - badge.DesiredSize.Width)
+                : side == PortSide.Left ? bounds.Left + 4 : bounds.Right - badge.DesiredSize.Width - 4);
+            Canvas.SetTop(badge, vertical ? bounds.Center.Y - badge.DesiredSize.Height / 2
+                : Math.Max(0, bounds.Top - badge.DesiredSize.Height));
+        }
+    }
+
+    private void RemovePortIssue(IPort port) {
+        if (!_portIssueBadges.Remove(port, out var badge)) return;
+        badge.SetDiagnostics([]);
+        PortIssues.Children.Remove(badge);
     }
 
     internal void SetPortHighlighted(IPort port, bool isHighlighted) {
@@ -279,6 +326,7 @@ public partial class NodeView : UserControl {
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
+        if (CalculationIssueBadge.ContainsSource(e.Source)) return;
         if (e.Source is Visual source && (source is NodePortView || source.FindAncestorOfType<NodePortView>() != null)) {
             // The event can't be captured if NodePortView has 'noticed' this event
             return;

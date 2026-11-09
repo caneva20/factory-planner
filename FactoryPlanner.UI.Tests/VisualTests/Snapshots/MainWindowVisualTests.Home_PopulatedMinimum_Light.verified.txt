@@ -1444,8 +1444,7 @@
                                       Height: 18.0
                                     }
                                   ]
-                                },
-                                __AvaloniaReserved::Classes::active: true
+                                }
                               },
                               Name: Root
                             },
@@ -1485,8 +1484,7 @@
                                       Height: 18.0
                                     }
                                   ]
-                                },
-                                __AvaloniaReserved::Classes::active: false
+                                }
                               },
                               Name: Root
                             },
@@ -1526,8 +1524,7 @@
                                       Height: 18.0
                                     }
                                   ]
-                                },
-                                __AvaloniaReserved::Classes::active: false
+                                }
                               },
                               Name: Root
                             },
@@ -1567,8 +1564,7 @@
                                       Height: 18.0
                                     }
                                   ]
-                                },
-                                __AvaloniaReserved::Classes::active: false
+                                }
                               },
                               Name: Root
                             }
@@ -1800,8 +1796,7 @@
                                               {
                                                 Type: AppText,
                                                 Text: ,
-                                                TextWrapping: Wrap,
-                                                __AvaloniaReserved::Classes::primary: true
+                                                TextWrapping: Wrap
                                               }
                                             ]
                                           },
@@ -1844,8 +1839,7 @@
                                               {
                                                 Type: AppText,
                                                 Text: ,
-                                                TextWrapping: Wrap,
-                                                __AvaloniaReserved::Classes::primary: false
+                                                TextWrapping: Wrap
                                               }
                                             ]
                                           },
@@ -1864,8 +1858,7 @@
                                               {
                                                 Type: AppText,
                                                 Text: ,
-                                                TextWrapping: Wrap,
-                                                __AvaloniaReserved::Classes::primary: false
+                                                TextWrapping: Wrap
                                               }
                                             ]
                                           },
@@ -1884,8 +1877,7 @@
                                               {
                                                 Type: AppText,
                                                 Text: ,
-                                                TextWrapping: Wrap,
-                                                __AvaloniaReserved::Classes::primary: false
+                                                TextWrapping: Wrap
                                               }
                                             ]
                                           },
@@ -1990,8 +1982,7 @@
                                                   {
                                                     Type: AppText,
                                                     Text: ,
-                                                    TextWrapping: Wrap,
-                                                    __AvaloniaReserved::Classes::primary: true
+                                                    TextWrapping: Wrap
                                                   }
                                                 ]
                                               },
@@ -2034,8 +2025,7 @@
                                                   {
                                                     Type: AppText,
                                                     Text: ,
-                                                    TextWrapping: Wrap,
-                                                    __AvaloniaReserved::Classes::primary: false
+                                                    TextWrapping: Wrap
                                                   }
                                                 ]
                                               },
@@ -2054,8 +2044,7 @@
                                                   {
                                                     Type: AppText,
                                                     Text: ,
-                                                    TextWrapping: Wrap,
-                                                    __AvaloniaReserved::Classes::primary: false
+                                                    TextWrapping: Wrap
                                                   }
                                                 ]
                                               },
@@ -2074,8 +2063,7 @@
                                                   {
                                                     Type: AppText,
                                                     Text: ,
-                                                    TextWrapping: Wrap,
-                                                    __AvaloniaReserved::Classes::primary: false
+                                                    TextWrapping: Wrap
                                                   }
                                                 ]
                                               },
@@ -2108,6 +2096,21 @@
                                         }
                                       }
                                     ]
+                                  },
+                                  {
+                                    Type: TextBlock,
+                                    Foreground: {
+                                      Type: SolidColorBrush,
+                                      Color: {
+                                        A: 255,
+                                        R: 180,
+                                        G: 35,
+                                        B: 24
+                                      }
+                                    },
+                                    TextWrapping: Wrap,
+                                    IsVisible: false,
+                                    Name: SettingsCalculationError
                                   }
                                 ]
                               },
@@ -2215,6 +2218,64 @@
                           IsVisible: true
                         }
                       ]
+                    },
+                    {
+                      Type: Border,
+                      Background: {
+                        Type: SolidColorBrush,
+                        Color: {
+                          A: 255,
+                          R: 247,
+                          G: 248,
+                          B: 250
+                        }
+                      },
+                      BorderBrush: {
+                        Type: SolidColorBrush,
+                        Color: {
+                          A: 255,
+                          R: 215,
+                          G: 220,
+                          B: 228
+                        }
+                      },
+                      BorderThickness: 0,1,0,0,
+                      Child: {
+                        Type: StackPanel,
+                        Spacing: 4.0,
+                        Children: [
+                          {
+                            Type: TextBlock,
+                            FontSize: 11.0,
+                            Name: CalculationStatus
+                          },
+                          {
+                            Type: Button,
+                            Content: Review plan settings,
+                            HorizontalAlignment: Left,
+                            IsVisible: false,
+                            Name: CalculationSettingsIssue
+                          },
+                          {
+                            Type: TextBlock,
+                            Foreground: {
+                              Type: SolidColorBrush,
+                              Color: {
+                                A: 255,
+                                R: 180,
+                                G: 35,
+                                B: 24
+                              }
+                            },
+                            TextWrapping: Wrap,
+                            IsVisible: false,
+                            Name: CalculationFailure
+                          }
+                        ]
+                      },
+                      Padding: 12,6,12,6,
+                      IsVisible: false,
+                      Name: CalculationStatusBar
                     }
                   ]
                 }

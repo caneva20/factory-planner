@@ -207,6 +207,7 @@ internal sealed class GridCanvas : Decorator {
     }
 
     private void OnViewportPointerPressed(object? sender, PointerPressedEventArgs e) {
+        if (CalculationIssueBadge.ContainsSource(e.Source)) return;
         var pointerPoint = e.GetCurrentPoint(this);
         var isMiddleButtonPressed = pointerPoint.Properties.PointerUpdateKind == PointerUpdateKind.MiddleButtonPressed;
         var isModifiedRightButtonPressed =
@@ -224,6 +225,7 @@ internal sealed class GridCanvas : Decorator {
     }
 
     private void OnViewportPointerWheelChanged(object? sender, PointerWheelEventArgs e) {
+        if (CalculationIssueBadge.ContainsSource(e.Source)) return;
         var pointerPosition = e.GetPosition(this);
         var requestedZoom = Zoom * Math.Pow(EditorConstants.ZoomFactor, e.Delta.Y);
 

@@ -71,6 +71,9 @@ public sealed class WorkspaceSidebarVisualTests {
                 Content = view
             };
 
+            window.Show();
+            await CalculationVisualTestSupport.WaitForStatus(view, "Calculated");
+
             await Verify(window)
                 .UseDirectory("Snapshots")
                 .UseMethodName(testName);

@@ -118,6 +118,8 @@
                         <Panel IsVisible="{Binding HasSelectedPlan}">
                             <controls:WorkspaceMetadataSummary DataContext="{Binding PlanSettings}" />
                         </Panel>
+                        <TextBlock x:Name="SettingsCalculationError" IsVisible="False" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource AppDangerBrush}" />
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

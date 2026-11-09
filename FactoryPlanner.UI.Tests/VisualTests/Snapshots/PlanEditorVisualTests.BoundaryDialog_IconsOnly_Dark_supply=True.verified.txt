@@ -161,7 +161,6 @@
                   B: 46
                 }
               },
-              IsEnabled: true,
               Name: ItemInput
             },
             {

@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FactoryPlanner.Models;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.Tests.Support;
@@ -16,6 +17,128 @@ using FactoryPlanner.UI.Views;
 namespace FactoryPlanner.UI.Tests;
 
 public sealed class ConnectionInteractionTests {
+    [AvaloniaTheory]
+    [InlineData(.5)]
+    [InlineData(1)]
+    public async Task DiagnosticBadgePointerInputDoesNotEditOrPanTheGraph(double diagnosticZoom) {
+        using var fixture = new EditorFixture(ConnectionStyle.Orthogonal);
+        var plan = fixture.Session.SelectedPlan!;
+        fixture.Editor.SetViewport(new PlanViewportState { PlanId = plan.Plan.Id, PanX = 280, PanY = 180, Zoom = diagnosticZoom });
+        fixture.Flush();
+        var source = plan.Plan.Nodes[0];
+        plan.SelectionService.Select(source);
+        var feedback = new PlanCalculationFeedback(PlanCalculationStatus.InvalidPlan, new Dictionary<Guid, decimal>(), [
+            new("node", PlanDiagnosticSeverity.Warning, "Review machine.", [new(source.Id)]),
+            new("port", PlanDiagnosticSeverity.Warning, "Review output.", [new(source.Id, ((FactoryPlanner.Models.Ports.NodePort)fixture.Connection.OutputPort).Id)]),
+            new("connection", PlanDiagnosticSeverity.Error, "Review connection.", [new(source.Id, ConnectionId: fixture.Connection.Id)])
+        ]);
+        fixture.Editor.EnableCalculation(new DiagnosticService(feedback));
+        await WaitForFeedback(fixture, feedback);
+        var badges = fixture.Editor.GetVisualDescendants().OfType<CalculationIssueBadge>().Where(badge => badge.IsVisible).ToArray();
+        Assert.Equal(3, badges.Length);
+        var viewport = fixture.Editor.GetVisualDescendants().OfType<GridCanvas>().Single();
+        var pan = viewport.PanOffset;
+        var zoom = viewport.Zoom;
+        var position = source.Position;
+        foreach (var badge in badges) {
+            var button = Assert.IsType<Button>(badge.Content);
+            ToolTip.SetShowDelay(button, 0);
+            var point = button.TranslatePoint(button.Bounds.Center, fixture.Window)!.Value;
+            fixture.Window.MouseMove(point);
+            fixture.Flush();
+            Assert.True(badge.IsExpanded);
+            fixture.Window.MouseMove(new Point(1, 1));
+            fixture.Flush();
+            Assert.False(badge.IsExpanded);
+            fixture.Window.MouseWheel(point, new Vector(0, 1));
+            fixture.Window.MouseDown(point, MouseButton.Middle);
+            fixture.Window.MouseMove(point + new Vector(10, 10));
+            fixture.Window.MouseUp(point + new Vector(10, 10), MouseButton.Middle);
+            fixture.Click(point);
+            fixture.Flush();
+            Assert.Equal(pan, viewport.PanOffset);
+            Assert.Equal(zoom, viewport.Zoom);
+            Assert.Equal(position, source.Position);
+            Assert.Same(source, Assert.Single(plan.SelectionService.SelectedNodes));
+            Assert.Empty(fixture.Connection.Waypoints);
+            ToolTip.SetIsOpen(button, false);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task ConnectionDiagnosticFollowsReroutesAndClosesWhenItsEndpointIsDeleted() {
+        using var fixture = new EditorFixture(ConnectionStyle.Orthogonal);
+        var source = fixture.Session.SelectedPlan!.Plan.Nodes[0];
+        var feedback = new PlanCalculationFeedback(PlanCalculationStatus.InvalidPlan, new Dictionary<Guid, decimal>(), [
+            new("connection", PlanDiagnosticSeverity.Error, "Review connection.", [new(source.Id, ConnectionId: fixture.Connection.Id)])
+        ]);
+        fixture.Editor.EnableCalculation(new DiagnosticService(feedback));
+        await WaitForFeedback(fixture, feedback);
+        var canvas = fixture.Editor.GetVisualDescendants().OfType<WorldCanvas>().Single();
+        var badge = Assert.Single(canvas.Children.OfType<CalculationIssueBadge>());
+        var path = Assert.Single(fixture.Editor.GetVisualDescendants().OfType<ConnectionPathView>());
+        var itemColor = path.Accent;
+        Assert.Equal(PlanDiagnosticSeverity.Error, path.IssueSeverity);
+        var original = path.IssueAnchor;
+        void AssertCentered() {
+            var anchor = Assert.IsType<Point>(path.IssueAnchor);
+            Assert.Equal(anchor.X, Canvas.GetLeft(badge) + badge.DesiredSize.Width / 2, 3);
+            Assert.Equal(anchor.Y - badge.DesiredSize.Height / 2, Canvas.GetTop(badge), 3);
+            Assert.IsType<string>(Assert.IsType<Button>(badge.Content).Content);
+        }
+        AssertCentered();
+        fixture.Connection.Waypoints.Add(new Position(450, 350));
+        fixture.Editor.SetConnectionStyle(ConnectionStyle.Curved);
+        fixture.Flush();
+        Assert.NotEqual(original, path.IssueAnchor);
+        AssertCentered();
+        fixture.Editor.SetViewport(new PlanViewportState { PlanId = fixture.Session.SelectedPlan.Plan.Id, PanX = 30, PanY = 40, Zoom = .8 });
+        fixture.Flush();
+        AssertCentered();
+        fixture.Editor.SetViewport(new PlanViewportState { PlanId = fixture.Session.SelectedPlan.Plan.Id, PanX = 30, PanY = 40, Zoom = .5 });
+        fixture.Flush();
+        AssertCentered();
+        Assert.Equal(itemColor, path.Accent);
+        Assert.Equal(PlanDiagnosticSeverity.Error, path.IssueSeverity);
+        var warning = feedback with { Diagnostics = [feedback.Diagnostics[0] with { Severity = PlanDiagnosticSeverity.Warning }] };
+        fixture.Editor.EnableCalculation(new DiagnosticService(warning));
+        await WaitForFeedback(fixture, warning);
+        Assert.Equal(PlanDiagnosticSeverity.Warning, path.IssueSeverity);
+        Assert.Equal(itemColor, path.Accent);
+        var cleared = feedback with { Diagnostics = [] };
+        fixture.Editor.EnableCalculation(new DiagnosticService(cleared));
+        await WaitForFeedback(fixture, cleared);
+        Assert.Null(path.IssueSeverity);
+        Assert.False(badge.IsVisible);
+        fixture.Editor.EnableCalculation(new DiagnosticService(feedback));
+        await WaitForFeedback(fixture, feedback);
+        ToolTip.SetIsOpen(Assert.IsType<Button>(badge.Content), true);
+        Assert.True(badge.IsExpanded);
+        fixture.Session.SelectedPlan.SelectionService.Select(source);
+        fixture.Editor.Focus();
+        fixture.Window.KeyPress(Key.Delete, RawInputModifiers.None, PhysicalKey.Delete, null);
+        fixture.Flush();
+        Assert.Empty(fixture.Session.SelectedPlan.Plan.Connections);
+        Assert.DoesNotContain(badge, canvas.Children);
+        Assert.Empty(badge.Diagnostics);
+        Assert.False(badge.IsExpanded);
+    }
+
+    private static async Task WaitForFeedback(EditorFixture fixture, PlanCalculationFeedback feedback) {
+        for (var attempt = 0; attempt < 200 && !ReferenceEquals(fixture.Editor.CalculationFeedback, feedback); attempt++) {
+            await Task.Delay(10);
+            fixture.Flush();
+        }
+        Assert.Same(feedback, fixture.Editor.CalculationFeedback);
+        fixture.Flush();
+    }
+
+    private sealed class DiagnosticService(PlanCalculationFeedback feedback) : IPlanCalculationService {
+        private sealed record Input : IPlanCalculationInput;
+        public IPlanCalculationInput Capture(Plan plan) => new Input();
+        public PlanCalculationFeedback Calculate(IPlanCalculationInput input) => feedback;
+    }
+
     [AvaloniaTheory]
     [InlineData(-1000, 0, .8)]
     [InlineData(0, -400, 1.5)]
