@@ -54,6 +54,23 @@ public sealed class SettingsService {
         }
     }
 
+    public ConnectionColorMode ConnectionColorMode
+    {
+        get => _settings.ConnectionColorMode;
+        set
+        {
+            if (!Enum.IsDefined(value)) {
+                throw new ArgumentOutOfRangeException(nameof(value), value, null);
+            }
+
+            if (_settings.ConnectionColorMode == value) {
+                return;
+            }
+
+            UpdatePreference(_settings with { ConnectionColorMode = value });
+        }
+    }
+
     public double GridStrength
     {
         get => _settings.GridStrength;
@@ -222,6 +239,7 @@ public sealed class SettingsService {
             if (settings == null
                 || !Enum.IsDefined(settings.Appearance)
                 || !Enum.IsDefined(settings.ConnectionStyle)
+                || !Enum.IsDefined(settings.ConnectionColorMode)
                 || !double.IsFinite(settings.GridStrength)
                 || settings.GridStrength < 0 || settings.GridStrength > 1
                 || settings.AutosaveIntervalMinutes <= 0
@@ -287,6 +305,7 @@ public sealed class SettingsService {
         public bool ShowItemNames { get; init; } = true;
         public AppearanceMode Appearance { get; init; } = AppearanceMode.Auto;
         public ConnectionStyle ConnectionStyle { get; init; } = ConnectionStyle.Orthogonal;
+        public ConnectionColorMode ConnectionColorMode { get; init; } = ConnectionColorMode.Palette;
         public double GridStrength { get; init; } = EditorConstants.DefaultGridStrength;
         public bool ShowMajorGridLines { get; init; } = true;
         public bool ShowGrid { get; init; } = true;

@@ -384,6 +384,23 @@
                                         </ComboBox>
                                     </Grid>
                                 </Border>
+                                <Border Classes="row compact">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="label" Text="Connection color" />
+                                        <ComboBox Grid.Column="1"
+                                                  Width="200"
+                                                  FontSize="12"
+                                                  ItemsSource="{Binding ConnectionColorModeOptions}"
+                                                  SelectedValueBinding="{Binding Value}"
+                                                  SelectedValue="{Binding ConnectionColorMode}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="viewModels:SettingsOption">
+                                                    <TextBlock Text="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </Grid>
+                                </Border>
 
                                 <TextBlock Classes="section" Text="Readouts" />
                                 <Border Classes="row compact">

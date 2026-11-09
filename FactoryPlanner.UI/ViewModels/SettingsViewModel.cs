@@ -31,6 +31,11 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         new(ConnectionStyle.Curved, "Curved")
     ];
 
+    public IReadOnlyList<SettingsOption> ConnectionColorModeOptions { get; } = [
+        new(ConnectionColorMode.Palette, "Per item"),
+        new(ConnectionColorMode.Icon, "From item icon")
+    ];
+
     public string SettingsDirectory => _settings.SettingsDirectory;
 
     [ObservableProperty]
@@ -98,6 +103,12 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
     {
         get => _settings.ConnectionStyle;
         set => _settings.ConnectionStyle = value;
+    }
+
+    public ConnectionColorMode ConnectionColorMode
+    {
+        get => _settings.ConnectionColorMode;
+        set => _settings.ConnectionColorMode = value;
     }
 
     public bool ShowPosition

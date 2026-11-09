@@ -41,6 +41,8 @@
     </UserControl.Styles>
     <Grid Background="Transparent">
         <Path x:Name="Outline" Classes="port-outline" StrokeThickness="2" />
+        <Path x:Name="Tint" Opacity=".14" IsHitTestVisible="False"
+              Fill="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}" />
         <StackPanel x:Name="PortContent" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="7">
             <PathIcon x:Name="ProductIcon" Width="20" Height="24"
                       HorizontalAlignment="Center" VerticalAlignment="Center"

@@ -14,7 +14,7 @@ internal sealed class ConnectionPathView : Control {
     private const double ArrowHalfWidth = 4d;
     private const double MinimumArrowedLength = 48d;
 
-    private string? _itemKey;
+    private Color? _accent;
     private Geometry? _route;
     private Geometry? _arrow;
     private IBrush _stroke = Brushes.Gray;
@@ -44,12 +44,12 @@ internal sealed class ConnectionPathView : Control {
         ActualThemeVariantChanged += (_, _) => UpdateStroke();
     }
 
-    public string? ItemKey
+    public Color? Accent
     {
-        get => _itemKey;
+        get => _accent;
         set
         {
-            _itemKey = value;
+            _accent = value;
             UpdateStroke();
         }
     }
@@ -156,8 +156,8 @@ internal sealed class ConnectionPathView : Control {
         : default;
 
     private void UpdateStroke() {
-        if (_itemKey != null) {
-            _stroke = new SolidColorBrush(ItemColors.ForKey(_itemKey));
+        if (_accent is { } accent) {
+            _stroke = new SolidColorBrush(accent);
         } else if (this.TryFindResource("EditorConnectionBrush", ActualThemeVariant, out var resource) && resource is IBrush brush) {
             _stroke = brush;
         }

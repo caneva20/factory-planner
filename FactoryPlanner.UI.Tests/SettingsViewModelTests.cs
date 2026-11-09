@@ -26,6 +26,8 @@ public sealed class SettingsViewModelTests : IDisposable {
         viewModel.GridStrengthPercent = 25;
         viewModel.ShowMajorGridLines = false;
         viewModel.ConnectionStyle = ConnectionStyle.Curved;
+        Assert.Equal(ConnectionColorMode.Palette, viewModel.ConnectionColorMode);
+        viewModel.ConnectionColorMode = ConnectionColorMode.Icon;
         viewModel.ShowPosition = false;
         viewModel.ShowCells = false;
 
@@ -37,6 +39,7 @@ public sealed class SettingsViewModelTests : IDisposable {
         Assert.Equal(.25, reloaded.GridStrength);
         Assert.False(reloaded.ShowMajorGridLines);
         Assert.Equal(ConnectionStyle.Curved, reloaded.ConnectionStyle);
+        Assert.Equal(ConnectionColorMode.Icon, reloaded.ConnectionColorMode);
         Assert.False(reloaded.ShowPosition || reloaded.ShowCells);
     }
 

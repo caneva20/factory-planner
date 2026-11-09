@@ -31,6 +31,7 @@ public partial class NodeView : UserControl {
 
     private readonly Dictionary<IPort, NodePortView> _portViews = [];
     private readonly HashSet<IPort> _connectedPorts = [];
+    private ConnectionColorMode _colorMode;
     private PlanningMode? _calculationMode;
     private decimal? _computedCount;
     private IReadOnlyList<PlanDiagnostic> _calculationDiagnostics = [];
@@ -147,6 +148,19 @@ public partial class NodeView : UserControl {
     public FactoryPlanner.Definitions.RateUnit RateUnit {
         get => GetValue(RateUnitProperty);
         set => SetValue(RateUnitProperty, value);
+    }
+
+    public ConnectionColorMode ColorMode {
+        get => _colorMode;
+        set {
+            if (_colorMode == value) return;
+
+            _colorMode = value;
+
+            foreach (var (port, portView) in _portViews) {
+                portView.ItemBrush = CreatePortBrush(port);
+            }
+        }
     }
 
     public void Rebuild() {
@@ -355,7 +369,7 @@ public partial class NodeView : UserControl {
         foreach (var port in ports) {
             var portView = new NodePortView {
                 ProductName = port.Name,
-                ItemBrush = new Avalonia.Media.SolidColorBrush(ItemColors.ForKey((port as NodePort)?.ItemId ?? port.Name)),
+                ItemBrush = CreatePortBrush(port),
                 IconId = port.IconId,
                 ValueLabel = port.ValueLabel,
                 IsInput = isInput,
@@ -372,6 +386,10 @@ public partial class NodeView : UserControl {
             panel.Children.Add(portView);
             _portViews.Add(port, portView);
         }
+    }
+
+    private Avalonia.Media.IBrush CreatePortBrush(IPort port) {
+        return new Avalonia.Media.SolidColorBrush(ConnectionColors.For(port, _colorMode));
     }
 
     private static void PlaceBody(Control control, Rect bounds) {

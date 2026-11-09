@@ -12,7 +12,12 @@ namespace FactoryPlanner.UI;
 internal abstract record EditorIconContent {
     public sealed record Glyph(Geometry Geometry) : EditorIconContent;
 
-    public sealed record Picture(Bitmap Image) : EditorIconContent;
+    public sealed record Picture(Bitmap Image, byte[] Encoded) : EditorIconContent {
+        private readonly Lazy<Color?> _tint = new(() => IconColorSampler.FromEncodedImage(Encoded));
+
+        /// <summary>The icon's characteristic color, sampled on first use.</summary>
+        public Color? Tint => _tint.Value;
+    }
 }
 
 /// <summary>Resolves the icon a definition names to an embedded image, falling back to a built-in glyph.</summary>
@@ -39,6 +44,9 @@ internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader) {
         return content;
     }
 
+    /// <summary>The icon's characteristic color, or null for built-in glyphs and missing icons.</summary>
+    public Color? ResolveTint(string? iconId) => (Resolve(iconId) as EditorIconContent.Picture)?.Tint;
+
     private static EditorIconContent Glyph(string? iconId) => new EditorIconContent.Glyph(EditorIconRegistry.Resolve(iconId));
 
     private EditorIconContent? LoadPicture(string location) {
@@ -47,15 +55,16 @@ internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader) {
         }
 
         try {
-            using var stream = icon.Format == IconFormat.Svg ? RasterizeSvg(icon.Content) : new MemoryStream(icon.Content);
+            var encoded = icon.Format == IconFormat.Svg ? RasterizeSvg(icon.Content) : icon.Content;
+            using var stream = new MemoryStream(encoded);
 
-            return new EditorIconContent.Picture(new Bitmap(stream));
+            return new EditorIconContent.Picture(new Bitmap(stream), encoded);
         } catch (Exception exception) when (exception is ArgumentException or InvalidDataException or InvalidOperationException) {
             return null;
         }
     }
 
-    private static MemoryStream RasterizeSvg(byte[] content) {
+    private static byte[] RasterizeSvg(byte[] content) {
         using var svg = new SKSvg();
 
         using var source = new MemoryStream(content);
@@ -76,10 +85,6 @@ internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader) {
 
         using var image = surface.Snapshot();
         using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        var output = new MemoryStream();
-        data.SaveTo(output);
-        output.Position = 0;
-
-        return output;
+        return data.ToArray();
     }
 }
