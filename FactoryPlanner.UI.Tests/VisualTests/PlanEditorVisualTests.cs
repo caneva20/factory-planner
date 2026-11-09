@@ -17,6 +17,7 @@ using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.Views;
+using FactoryPlanner.UI.ViewModels;
 
 namespace FactoryPlanner.UI.Tests.VisualTests;
 
@@ -28,6 +29,14 @@ public sealed class PlanEditorVisualTests {
 
     [AvaloniaFact]
     public Task Nodes_Default_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark);
+
+    [AvaloniaFact]
+    public Task Boundaries_TargetDriven_Dark() => VerifyEditor(1100, 720, ThemeVariant.Dark,
+        boundaryMode: PlanningMode.TargetDriven);
+
+    [AvaloniaFact]
+    public Task Boundaries_CapacityDriven_Light() => VerifyEditor(1100, 720, ThemeVariant.Light,
+        boundaryMode: PlanningMode.CapacityDriven);
 
     [AvaloniaFact]
     public Task Nodes_Minimum_Dark() => VerifyEditor(720, 480, ThemeVariant.Dark);
@@ -65,6 +74,49 @@ public sealed class PlanEditorVisualTests {
     [AvaloniaFact]
     public Task Picker_Constrained_Dark() => VerifyEditor(720, 480, ThemeVariant.Dark, pickerState: "preview");
 
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task BoundaryDialog_Dark(bool supply) {
+        var path = Path.Combine("visual-test-workspaces", nameof(BoundaryDialog_Dark), supply.ToString());
+        ResetDirectory(path);
+        var application = Application.Current!;
+        var originalTheme = application.RequestedThemeVariant;
+        var workspace = CreateWorkspace(path);
+        var dialog = new BoundaryEditorDialog(
+            supply ? "Edit external supply" : "Edit production target",
+            new BoundaryEditorViewModel(workspace.Recipes, supply, "iron-ore", 2));
+        try {
+            application.RequestedThemeVariant = ThemeVariant.Dark;
+            await Verify(dialog).UseDirectory("Snapshots").UseParameters(supply);
+        } finally {
+            await Dispatcher.UIThread.InvokeAsync(() => {
+                dialog.Close();
+                application.RequestedThemeVariant = originalTheme;
+            });
+            DeleteDirectory(path);
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task PlanSettingsDialog_Dark(bool creating) {
+        var application = Application.Current!;
+        var originalTheme = application.RequestedThemeVariant;
+        var dialog = new PlanSettingsDialog(
+            new PlanSettingsEditorViewModel(creating) { Name = "Iron production" });
+        try {
+            application.RequestedThemeVariant = ThemeVariant.Dark;
+            await Verify(dialog).UseDirectory("Snapshots").UseParameters(creating);
+        } finally {
+            await Dispatcher.UIThread.InvokeAsync(() => {
+                dialog.Close();
+                application.RequestedThemeVariant = originalTheme;
+            });
+        }
+    }
+
     private static async Task VerifyEditor(
         double width,
         double height,
@@ -74,6 +126,7 @@ public sealed class PlanEditorVisualTests {
         bool waypoints = false,
         bool hover = false,
         string? pickerState = null,
+        PlanningMode? boundaryMode = null,
         [CallerMemberName] string testName = ""
     ) {
         var application = Application.Current
@@ -95,6 +148,7 @@ public sealed class PlanEditorVisualTests {
             view = new WorkspaceView();
             view.Configure(settingsService);
             var workspace = CreateWorkspace(workspaceDirectory);
+            if (boundaryMode.HasValue) AddBoundaryGraph(workspace, boundaryMode.Value);
             var controlPoint = new Point(475, 350);
             if (waypoints) workspace.SelectedPlan!.Plan.Connections[0].Waypoints.Add(new Position(controlPoint.X, controlPoint.Y));
             view.LoadWorkspace(workspace);
@@ -122,6 +176,7 @@ public sealed class PlanEditorVisualTests {
             window.UpdateLayout();
 
             Dispatcher.UIThread.RunJobs();
+            await CalculationVisualTestSupport.WaitForStatus(view, boundaryMode.HasValue ? "Calculated" : "Incomplete plan");
             if (waypoints) {
                 var viewport = view.GetVisualDescendants().OfType<GridCanvas>().Single();
                 if (hover) {
@@ -206,8 +261,8 @@ public sealed class PlanEditorVisualTests {
 
     private static void AddMachineGraph(Plan plan, RecipeCatalog recipes) {
         var nextNodeId = 1;
-        Node Create(string machineId, string recipeId, Position position) {
-            var node = new Node(Guid.Parse($"20000000-0000-0000-0000-{nextNodeId++:D12}"), machineId, recipeId, position);
+        RecipeNode Create(string machineId, string recipeId, Position position) {
+            var node = new RecipeNode(Guid.Parse($"20000000-0000-0000-0000-{nextNodeId++:D12}"), machineId, recipeId, position);
             recipes.ChangeRecipe(node, recipes.Choices.Single(choice => choice.MachineId == machineId && choice.RecipeId == recipeId));
             return node;
         }
@@ -222,13 +277,31 @@ public sealed class PlanEditorVisualTests {
         assembler.Orientation = NodeOrientation.Vertical;
         var storage = Create("storage", "store-part", new Position(1100, 525));
         storage.Orientation = NodeOrientation.Up;
-        var unknown = new Node("removed-machine", "removed-recipe", new Position(50, 425));
+        var unknown = new RecipeNode("removed-machine", "removed-recipe", new Position(50, 425));
 
         plan.Nodes.AddRange([miner, smelter, gearPress, assembler, storage, unknown]);
         plan.Connections.Add(new NodeConnection(miner, miner.OutputPorts[0], smelter, smelter.InputPorts[0]));
         plan.Connections.Add(new NodeConnection(smelter, smelter.OutputPorts[0], assembler, assembler.InputPorts[0]));
         plan.Connections.Add(new NodeConnection(gearPress, gearPress.OutputPorts[0], assembler, assembler.InputPorts[1]));
         plan.Connections.Add(new NodeConnection(assembler, assembler.OutputPorts[0], storage, storage.InputPorts[0]));
+    }
+
+    private static void AddBoundaryGraph(WorkspaceSession workspace, PlanningMode mode) {
+        var plan = workspace.SelectedPlan!.Plan;
+        plan.Nodes.Clear();
+        plan.Connections.Clear();
+        plan.Settings = new PlanSettings {
+            Mode = mode,
+            Objective = mode == PlanningMode.TargetDriven
+                ? PlanningObjective.MinimizeExternalSupply : PlanningObjective.MaximizeTargetOutput
+        };
+        var supply = new SupplyNode("iron-ore", new Position(50, 200)) { MaximumRate = 5 };
+        var recipe = new RecipeNode("smelter", "smelt-iron", new Position(450, 200)) { MachineCount = 2.5m };
+        workspace.Recipes.ChangeRecipe(recipe, workspace.Recipes.Choices.Single(choice => choice.RecipeId == "smelt-iron"));
+        var target = new TargetNode("iron-ingot", 1.25, new Position(850, 200));
+        plan.Nodes.AddRange([supply, recipe, target]);
+        plan.Connections.Add(new NodeConnection(supply, supply.OutputPorts[0], recipe, recipe.InputPorts[0]));
+        plan.Connections.Add(new NodeConnection(recipe, recipe.OutputPorts[0], target, target.InputPorts[0]));
     }
 
     private const string MachineGraphDefinition = """

@@ -1,0 +1,27 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       xmlns:vm="clr-namespace:FactoryPlanner.UI.ViewModels"
+                       xmlns:definitions="clr-namespace:FactoryPlanner.Definitions;assembly=FactoryPlanner"
+                       x:Class="FactoryPlanner.UI.Views.BoundaryEditorDialog"
+                       x:DataType="vm:BoundaryEditorViewModel" Width="420">
+    <controls:DialogBody Spacing="14">
+        <controls:AppText Role="Heading" Text="Item" />
+        <ComboBox x:Name="ItemInput" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                  IsEnabled="{Binding CanChooseItem}" HorizontalAlignment="Stretch" AutomationProperties.Name="Item">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="definitions:DefinitionItemDocument">
+                    <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <controls:AppText Role="Heading" Text="{Binding RateLabel}" />
+        <TextBox x:Name="RateInput" Classes="field-control" Text="{Binding RateText, Mode=TwoWay}"
+                 PlaceholderText="{Binding RatePlaceholder}" AutomationProperties.Name="Rate" />
+        <controls:ValidationMessage Text="{Binding Error}" />
+        <controls:DialogActions>
+            <controls:AppButton Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <controls:AppButton Variant="Primary" Content="Save" IsDefault="True" Click="OnConfirmClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
+</controls:DialogWindow>

@@ -32,14 +32,24 @@ public class NodeConnectionService {
         nodeService.OnNodeRemoved += RemoveConnections;
     }
 
-    public static bool CanConnect(IOutputPort outputPort, IInputPort inputPort) {
-        return outputPort is NodePort { ItemId: { } outputItem }
+    public bool CanConnect(IOutputPort outputPort, IInputPort inputPort) {
+        var outputNode = _nodeService.GetNodeFromPort(outputPort);
+        var inputNode = _nodeService.GetNodeFromPort(inputPort);
+        return outputNode != null && inputNode != null
+               && outputPort is NodePort { ItemId: { } outputItem }
                && inputPort is NodePort { ItemId: { } inputItem }
-               && outputItem == inputItem;
+               && outputItem == inputItem
+               && BoundaryConnections.CanAdd(
+                   Connections.Where(connection => connection.OutputPort != outputPort || connection.InputPort != inputPort),
+                   outputNode, inputNode);
     }
 
     public bool AddConnection(NodeConnection connection) {
-        if (Connections.Contains(connection)) {
+        if (Connections.Any(existing => existing.Id == connection.Id
+                || existing.OutputPort == connection.OutputPort && existing.InputPort == connection.InputPort)
+            || _nodeService.GetNodeFromPort(connection.OutputPort) != connection.OutputNode
+            || _nodeService.GetNodeFromPort(connection.InputPort) != connection.InputNode
+            || !CanConnect(connection.OutputPort, connection.InputPort)) {
             return false;
         }
 

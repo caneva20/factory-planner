@@ -8,8 +8,8 @@ public sealed class NodeGroupServiceTests {
     public void ConsecutiveGroupsReceiveDifferentRandomColors() {
         var service = new NodeGroupService();
 
-        var first = service.CreateGroup([new Node("test-machine", "test-recipe", default) { Label = "First" }]);
-        var second = service.CreateGroup([new Node("test-machine", "test-recipe", default) { Label = "Second" }]);
+        var first = service.CreateGroup([new RecipeNode("test-machine", "test-recipe", default) { Label = "First" }]);
+        var second = service.CreateGroup([new RecipeNode("test-machine", "test-recipe", default) { Label = "Second" }]);
 
         Assert.NotNull(first);
         Assert.NotNull(second);

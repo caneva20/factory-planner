@@ -15,6 +15,9 @@
         <Style Selector="Canvas.node-root.errored Border.node-card">
             <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
         </Style>
+        <Style Selector="Canvas.node-root.calculation-warning Border.node-card">
+            <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
+        </Style>
         <Style Selector="Canvas.node-root.selected Border.node-card">
             <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
         </Style>
@@ -72,14 +75,20 @@
                                    TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                     </Grid>
                 </Border>
-                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="7">
+                <StackPanel x:Name="MachineCountPanel" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="7">
                     <PathIcon x:Name="MachineIcon" Width="18" Height="18"
                               Foreground="{DynamicResource NodeIconForegroundBrush}" />
                     <TextBlock Text="×" FontSize="11" VerticalAlignment="Center"
                                Foreground="{DynamicResource NodePortValueForegroundBrush}" />
                     <TextBox x:Name="CountBox" Classes="count-box" ToolTip.Tip="Machine count"
-                             AutomationProperties.Name="Machine count" />
+                              AutomationProperties.Name="Machine count" />
+                    <TextBlock x:Name="ComputedCountText" IsVisible="False" FontSize="15" VerticalAlignment="Center"
+                               ToolTip.Tip="Computed machine count" AutomationProperties.Name="Computed machine count"
+                               Foreground="{DynamicResource NodeTitleForegroundBrush}" />
                 </StackPanel>
+                <TextBlock x:Name="BoundaryRateText" Grid.Row="2" IsVisible="False" FontSize="15"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{DynamicResource NodeTitleForegroundBrush}" />
             </Grid>
         </Border>
         <Rectangle x:Name="CardOutline" Classes="card-outline" RadiusX="5" RadiusY="5" ZIndex="2" />

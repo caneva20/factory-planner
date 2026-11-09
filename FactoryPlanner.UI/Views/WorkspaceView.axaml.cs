@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 using FactoryPlanner.Models;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
@@ -27,6 +28,7 @@ public partial class WorkspaceView : UserControl {
     private WorkspaceSession? _workspace;
     private PlanEditor? _planEditor;
     private PlanSession? _boundPlanSession;
+    private IPlanCalculationService? _boundCalculations;
 
     public event Action<bool, bool>? SaveStateChanged;
     public event Action<WorkspaceHeaderState>? HeaderStateChanged;
@@ -46,7 +48,9 @@ public partial class WorkspaceView : UserControl {
 
     public void LoadWorkspace(WorkspaceSession workspace) {
         ReleasePlanEditor();
+        if (_workspace != null) _workspace.DefinitionChanged -= OnDefinitionChanged;
         _workspace = workspace;
+        _workspace.DefinitionChanged += OnDefinitionChanged;
         _boundPlanSession = null;
         EditorIconLibrary.Current = new EditorIconLibrary(workspace.LoadIcon);
         Sidebar.LoadWorkspace(workspace);
@@ -58,6 +62,7 @@ public partial class WorkspaceView : UserControl {
     public void UnloadWorkspace() {
         _autosaveTimer.Stop();
         ReleasePlanEditor();
+        if (_workspace != null) _workspace.DefinitionChanged -= OnDefinitionChanged;
         _workspace = null;
         _boundPlanSession = null;
         EditorIconLibrary.Current = EditorIconLibrary.Empty;
@@ -134,6 +139,12 @@ public partial class WorkspaceView : UserControl {
         Refresh();
     }
 
+    private void OnDefinitionChanged() {
+        if (_workspace == null) return;
+        EditorIconLibrary.Current = new EditorIconLibrary(_workspace.LoadIcon);
+        Refresh();
+    }
+
     private void OnSidebarWorkspaceChanged() {
         Refresh();
         _planEditor?.Focus();
@@ -192,18 +203,22 @@ public partial class WorkspaceView : UserControl {
     private void BindSelectedPlan() {
         var selectedPlan = _workspace?.SelectedPlan;
 
-        if (ReferenceEquals(selectedPlan, _boundPlanSession)) {
+        if (ReferenceEquals(selectedPlan, _boundPlanSession)
+            && ReferenceEquals(_workspace?.Calculations, _boundCalculations)) {
             return;
         }
 
         ReleasePlanEditor();
         _boundPlanSession = selectedPlan;
+        _boundCalculations = _workspace?.Calculations;
 
         if (selectedPlan == null) {
             return;
         }
 
         var editor = new PlanEditor(selectedPlan, _workspace!.Recipes, SettingsService);
+        selectedPlan.ContentReplaced += OnPlanContentReplaced;
+        editor.EnableCalculation(_workspace.Calculations);
         _planEditor = editor;
         editor.ContentChanged += OnContentChanged;
         editor.ViewportChanged += OnViewportChanged;
@@ -218,11 +233,19 @@ public partial class WorkspaceView : UserControl {
             return;
         }
 
+        _boundPlanSession!.ContentReplaced -= OnPlanContentReplaced;
+
         editor.ContentChanged -= OnContentChanged;
         editor.ViewportChanged -= OnViewportChanged;
         EditorHost.Content = null;
         editor.Dispose();
         _planEditor = null;
+    }
+
+    private void OnPlanContentReplaced() {
+        ReleasePlanEditor();
+        _boundPlanSession = null;
+        Refresh();
     }
 
     private SettingsService SettingsService => _settingsService

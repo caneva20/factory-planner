@@ -80,7 +80,7 @@ public sealed class PlanDocumentSerializerTests {
         Assert.Equal(original.Game, restored.Game);
         Assert.Equal(original.Nodes.Select(node => node.Id), restored.Nodes.Select(node => node.Id));
 
-        var restoredSource = restored.Nodes[0];
+        var restoredSource = Assert.IsType<RecipeNode>(restored.Nodes[0]);
         Assert.Equal("smelter", restoredSource.MachineId);
         Assert.Equal("ingot", restoredSource.RecipeId);
         Assert.Equal("", restoredSource.Label);
@@ -121,6 +121,7 @@ public sealed class PlanDocumentSerializerTests {
             SchemaVersion = PlanDocument.CurrentSchemaVersion,
             Id = Guid.NewGuid(),
             Name = "Empty plan",
+            Settings = new PlanSettings(),
             Game = new GameReferenceDocument {
                 GameId = "sample-game",
                 VersionId = "1.0",
@@ -128,7 +129,7 @@ public sealed class PlanDocumentSerializerTests {
             }
         };
 
-        var node = new NodeDocument {
+        var node = new RecipeNodeDocument {
             Id = Guid.NewGuid(),
             MachineId = "machine",
             RecipeId = "recipe",
@@ -152,14 +153,14 @@ public sealed class PlanDocumentSerializerTests {
     [Fact]
     public void NodesWithoutMachineSettingsUseDefaults() {
         var plan = new Plan(Guid.NewGuid(), "Legacy plan", PlanGame);
-        plan.Nodes.Add(new Node(Guid.NewGuid(), "test-machine", "test-recipe", new Position(0, 0)) { Label = "Legacy" });
+        plan.Nodes.Add(new RecipeNode(Guid.NewGuid(), "test-machine", "test-recipe", new Position(0, 0)) { Label = "Legacy" });
 
         var json = PlanDocumentSerializer.Serialize(plan);
         var node = JsonNode.Parse(json)!["nodes"]![0]!.AsObject();
         node.Remove("machineCount");
         node.Remove("orientation");
 
-        var restored = PlanDocumentSerializer.Deserialize(node.Root.ToJsonString()).Nodes[0];
+        var restored = Assert.IsType<RecipeNode>(PlanDocumentSerializer.Deserialize(node.Root.ToJsonString()).Nodes[0]);
 
         Assert.Equal(1m, restored.MachineCount);
         Assert.Equal(NodeOrientation.Horizontal, restored.Orientation);
@@ -168,7 +169,7 @@ public sealed class PlanDocumentSerializerTests {
     [Fact]
     public void NonPositiveMachineCountIsRejected() {
         var plan = new Plan(Guid.NewGuid(), "Plan", PlanGame);
-        plan.Nodes.Add(new Node(Guid.NewGuid(), "test-machine", "test-recipe", new Position(0, 0)) {
+        plan.Nodes.Add(new RecipeNode(Guid.NewGuid(), "test-machine", "test-recipe", new Position(0, 0)) {
             Label = "Node", MachineCount = 0 });
 
         Assert.Throws<InvalidDataException>(() => PlanDocumentSerializer.Serialize(plan));
@@ -177,6 +178,7 @@ public sealed class PlanDocumentSerializerTests {
     [Theory]
     [InlineData("name")]
     [InlineData("game")]
+    [InlineData("settings")]
     public void MissingRequiredReferencesAreRejected(string propertyName) {
         var json = PlanDocumentSerializer.Serialize(CreatePlan());
         using var document = JsonDocument.Parse(json);
@@ -195,6 +197,7 @@ public sealed class PlanDocumentSerializerTests {
     [InlineData("name")]
     [InlineData("game")]
     [InlineData("nodes")]
+    [InlineData("settings")]
     public void NullNonNullableReferencesAreRejected(string propertyName) {
         var json = PlanDocumentSerializer.Serialize(CreatePlan());
         using var document = JsonDocument.Parse(json);
@@ -272,7 +275,7 @@ public sealed class PlanDocumentSerializerTests {
     public void RuntimeGraphsWithDanglingConnectionsCannotBeSerialized() {
         var plan = CreatePlan();
 
-        var detachedNode = new Node("test-machine", "test-recipe", default) {
+        var detachedNode = new RecipeNode("test-machine", "test-recipe", default) {
             Label = "Detached",
             OutputPorts = [new OutputPort("Detached output")]
         };
@@ -288,13 +291,13 @@ public sealed class PlanDocumentSerializerTests {
     }
 
     private static Plan CreatePlan() {
-        var source = new Node(Guid.NewGuid(), "smelter", "ingot", new Position(10.5, -20.25)) {
+        var source = new RecipeNode(Guid.NewGuid(), "smelter", "ingot", new Position(10.5, -20.25)) {
             MachineCount = 1.5m,
             Orientation = NodeOrientation.Vertical,
             OutputPorts = [new OutputPort("Primary"), new OutputPort("Byproduct")]
         };
 
-        var target = new Node(Guid.NewGuid(), "assembler", "plate", new Position(300, 125)) {
+        var target = new RecipeNode(Guid.NewGuid(), "assembler", "plate", new Position(300, 125)) {
             InputPorts = [new InputPort("Input")],
             OutputPorts = [new OutputPort(Guid.NewGuid(), "Result")]
         };

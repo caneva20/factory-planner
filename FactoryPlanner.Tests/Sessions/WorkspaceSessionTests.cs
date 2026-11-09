@@ -18,14 +18,14 @@ public sealed class WorkspaceSessionTests : IDisposable {
         var firstSession = GetSession(session, first.Id);
         var secondSession = GetSession(session, second.Id);
 
-        firstSession.Plan.Nodes[0].RecipeId = "Working change";
+        Assert.IsType<RecipeNode>(firstSession.Plan.Nodes[0]).RecipeId = "Working change";
         session.MarkPlanDirty(first.Id);
         session.UpdateViewport(first.Id, 120, -45, 1.5);
         session.SelectPlan(second.Id);
         session.SelectPlan(first.Id);
 
         Assert.Same(firstSession, session.SelectedPlan);
-        Assert.Equal("Working change", firstSession.Plan.Nodes[0].RecipeId);
+        Assert.Equal("Working change", Assert.IsType<RecipeNode>(firstSession.Plan.Nodes[0]).RecipeId);
         Assert.Equal(PlanSessionState.Dirty, firstSession.State);
         Assert.Equal(120, firstSession.Viewport.PanX);
         Assert.NotSame(firstSession.SelectionService, secondSession.SelectionService);
@@ -33,7 +33,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
 
         var reopened = WorkspaceSession.Open(repository);
         Assert.Equal(first.Id, reopened.SelectedPlanId);
-        Assert.Equal("Original", GetSession(reopened, first.Id).Plan.Nodes[0].RecipeId);
+        Assert.Equal("Original", Assert.IsType<RecipeNode>(GetSession(reopened, first.Id).Plan.Nodes[0]).RecipeId);
         Assert.Equal(120, GetSession(reopened, first.Id).Viewport.PanX);
         Assert.Equal(-45, GetSession(reopened, first.Id).Viewport.PanY);
         Assert.Equal(1.5, GetSession(reopened, first.Id).Viewport.Zoom);
@@ -59,13 +59,13 @@ public sealed class WorkspaceSessionTests : IDisposable {
         var second = CreatePlan("Second", "Second node");
         var (repository, session) = CreateSession(first, second);
 
-        GetSession(session, first.Id).Plan.Nodes[0].RecipeId = "First changed";
+        Assert.IsType<RecipeNode>(GetSession(session, first.Id).Plan.Nodes[0]).RecipeId = "First changed";
         session.MarkPlanDirty(first.Id);
-        GetSession(session, second.Id).Plan.Nodes[0].RecipeId = "Second changed";
+        Assert.IsType<RecipeNode>(GetSession(session, second.Id).Plan.Nodes[0]).RecipeId = "Second changed";
         session.MarkPlanDirty(second.Id);
 
         var draft = session.CreateDraft("Draft");
-        draft.Plan.Nodes.Add(new Node("test-machine", "Draft node", new Position(5, 10)));
+        draft.Plan.Nodes.Add(new RecipeNode("test-machine", "Draft node", new Position(5, 10)));
 
         var beforeFirstSave = repository.Load();
         Assert.DoesNotContain(draft.Plan.Id, beforeFirstSave.ActivePlans.Select(result => result.PlanId));
@@ -83,9 +83,9 @@ public sealed class WorkspaceSessionTests : IDisposable {
 
         var reopened = WorkspaceSession.Open(repository);
         Assert.Equal(draft.Plan.Id, reopened.SelectedPlanId);
-        Assert.Equal("First changed", GetSession(reopened, first.Id).Plan.Nodes[0].RecipeId);
-        Assert.Equal("Second changed", GetSession(reopened, second.Id).Plan.Nodes[0].RecipeId);
-        Assert.Equal("Draft node", GetSession(reopened, draft.Plan.Id).Plan.Nodes[0].RecipeId);
+        Assert.Equal("First changed", Assert.IsType<RecipeNode>(GetSession(reopened, first.Id).Plan.Nodes[0]).RecipeId);
+        Assert.Equal("Second changed", Assert.IsType<RecipeNode>(GetSession(reopened, second.Id).Plan.Nodes[0]).RecipeId);
+        Assert.Equal("Draft node", Assert.IsType<RecipeNode>(GetSession(reopened, draft.Plan.Id).Plan.Nodes[0]).RecipeId);
     }
 
     [Fact]
@@ -94,10 +94,10 @@ public sealed class WorkspaceSessionTests : IDisposable {
         var (repository, session) = CreateSession(saved);
         var savedSession = GetSession(session, saved.Id);
 
-        savedSession.Plan.Nodes[0].RecipeId = "Autosaved";
+        Assert.IsType<RecipeNode>(savedSession.Plan.Nodes[0]).RecipeId = "Autosaved";
         session.MarkPlanDirty(saved.Id);
         var draft = session.CreateDraft("Draft");
-        draft.Plan.Nodes.Add(new Node("test-machine", "Unsaved", default));
+        draft.Plan.Nodes.Add(new RecipeNode("test-machine", "Unsaved", default));
 
         var options = new AutosaveOptions();
 
@@ -110,7 +110,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
         Assert.Throws<ArgumentOutOfRangeException>(() => new AutosaveOptions(true, 0));
 
         var reopened = WorkspaceSession.Open(repository);
-        Assert.Equal("Autosaved", GetSession(reopened, saved.Id).Plan.Nodes[0].RecipeId);
+        Assert.Equal("Autosaved", Assert.IsType<RecipeNode>(GetSession(reopened, saved.Id).Plan.Nodes[0]).RecipeId);
         Assert.DoesNotContain(draft.Plan.Id, reopened.PlanEntries.Select(entry => entry.PlanId));
     }
 
@@ -120,21 +120,49 @@ public sealed class WorkspaceSessionTests : IDisposable {
         var (repository, session) = CreateSession(plan);
         var planSession = GetSession(session, plan.Id);
 
-        planSession.Plan.Nodes[0].RecipeId = "Working content";
+        Assert.IsType<RecipeNode>(planSession.Plan.Nodes[0]).RecipeId = "Working content";
         session.MarkPlanDirty(plan.Id);
         session.RenamePlan(plan.Id, "Renamed");
 
         var stored = Assert.IsType<LoadedPlanResult>(repository.LoadPlan(plan.Id, FactoryGame)).Plan;
         Assert.Equal("Renamed", stored.Name);
-        Assert.Equal("Saved content", stored.Nodes[0].RecipeId);
+        Assert.Equal("Saved content", Assert.IsType<RecipeNode>(stored.Nodes[0]).RecipeId);
         Assert.Equal("Renamed", planSession.Plan.Name);
-        Assert.Equal("Working content", planSession.Plan.Nodes[0].RecipeId);
+        Assert.Equal("Working content", Assert.IsType<RecipeNode>(planSession.Plan.Nodes[0]).RecipeId);
         Assert.Equal(PlanSessionState.Dirty, planSession.State);
 
         session.DiscardPlan(plan.Id);
 
         Assert.Equal("Renamed", planSession.Plan.Name);
-        Assert.Equal("Saved content", planSession.Plan.Nodes[0].RecipeId);
+        Assert.Equal("Saved content", Assert.IsType<RecipeNode>(planSession.Plan.Nodes[0]).RecipeId);
+        Assert.Equal(PlanSessionState.Saved, planSession.State);
+    }
+
+    [Fact]
+    public void DiscardRestoresSavedSettingsAndBoundaryNodes() {
+        var plan = CreatePlan("Plan", "Recipe");
+        plan.Nodes.Add(new SupplyNode("ore", default) { MaximumRate = 5 });
+        plan.Nodes.Add(new TargetNode("plate", 2.5, default));
+        var (_, session) = CreateSession(plan);
+        var planSession = GetSession(session, plan.Id);
+        var savedSettings = planSession.Plan.Settings;
+        var workingSupply = Assert.IsType<SupplyNode>(planSession.Plan.Nodes[1]);
+        planSession.Plan.Settings = new PlanSettings {
+            Mode = PlanningMode.CapacityDriven,
+            Objective = PlanningObjective.MaximizeTargetOutput
+        };
+        workingSupply.MaximumRate = 1;
+        Assert.IsType<TargetNode>(planSession.Plan.Nodes[2]).Rate = 20;
+        session.MarkPlanDirty(plan.Id);
+
+        session.DiscardPlan(plan.Id);
+
+        Assert.Equal(savedSettings, planSession.Plan.Settings);
+        var restoredSupply = Assert.IsType<SupplyNode>(planSession.Plan.Nodes[1]);
+        Assert.Equal(5.0, restoredSupply.MaximumRate);
+        Assert.Equal(workingSupply.Id, restoredSupply.Id);
+        Assert.NotSame(workingSupply, restoredSupply);
+        Assert.Equal(2.5, Assert.IsType<TargetNode>(planSession.Plan.Nodes[2]).Rate);
         Assert.Equal(PlanSessionState.Saved, planSession.State);
     }
 
@@ -157,7 +185,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
         var (repository, session) = CreateSession(plan);
         var planSession = GetSession(session, plan.Id);
 
-        planSession.Plan.Nodes[0].RecipeId = "Working content";
+        Assert.IsType<RecipeNode>(planSession.Plan.Nodes[0]).RecipeId = "Working content";
         session.MarkPlanDirty(plan.Id);
 
         Assert.False(session.TrashPlan(plan.Id, UnsavedChangesChoice.Cancel));
@@ -173,7 +201,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
 
         Assert.Contains(plan.Id, session.PlanEntries.Select(entry => entry.PlanId));
         Assert.Empty(session.TrashedPlans);
-        Assert.Equal("Saved content", GetSession(session, plan.Id).Plan.Nodes[0].RecipeId);
+        Assert.Equal("Saved content", Assert.IsType<RecipeNode>(GetSession(session, plan.Id).Plan.Nodes[0]).RecipeId);
         Assert.Contains(plan.Id, repository.Load().ActivePlans.Select(result => result.PlanId));
     }
 
@@ -189,7 +217,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
         Assert.Empty(session.TrashedPlans);
 
         var saved = session.CreateDraft("Saved");
-        saved.Plan.Nodes.Add(new Node("test-machine", "Content", default));
+        saved.Plan.Nodes.Add(new RecipeNode("test-machine", "Content", default));
 
         Assert.True(session.TrashPlan(saved.Plan.Id, UnsavedChangesChoice.Save));
         Assert.Empty(session.PlanEntries);
@@ -198,7 +226,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
         var reopened = WorkspaceSession.Open(repository);
         var trashed = Assert.IsType<LoadedPlanResult>(Assert.Single(reopened.TrashedPlans));
         Assert.Equal(saved.Plan.Id, trashed.Plan.Id);
-        Assert.Equal("Content", trashed.Plan.Nodes[0].RecipeId);
+        Assert.Equal("Content", Assert.IsType<RecipeNode>(trashed.Plan.Nodes[0]).RecipeId);
     }
 
     [Fact]
@@ -207,14 +235,14 @@ public sealed class WorkspaceSessionTests : IDisposable {
         var (repository, session) = CreateSession(plan);
         var planSession = GetSession(session, plan.Id);
 
-        planSession.Plan.Nodes[0].RecipeId = "Working content";
+        Assert.IsType<RecipeNode>(planSession.Plan.Nodes[0]).RecipeId = "Working content";
         session.MarkPlanDirty(plan.Id);
 
         Assert.True(session.TrashPlan(plan.Id, UnsavedChangesChoice.Save));
 
         var reopened = WorkspaceSession.Open(repository);
         var trashed = Assert.IsType<LoadedPlanResult>(Assert.Single(reopened.TrashedPlans));
-        Assert.Equal("Working content", trashed.Plan.Nodes[0].RecipeId);
+        Assert.Equal("Working content", Assert.IsType<RecipeNode>(trashed.Plan.Nodes[0]).RecipeId);
     }
 
     [Fact]
@@ -266,7 +294,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
         Assert.Equal(PlanSessionState.Dirty, savedSession.State);
 
         var draft = session.CreateDraft("Draft");
-        draft.Plan.Nodes.Add(new Node("test-machine", "Invalid", new Position(0, double.PositiveInfinity)));
+        draft.Plan.Nodes.Add(new RecipeNode("test-machine", "Invalid", new Position(0, double.PositiveInfinity)));
 
         Assert.Throws<InvalidDataException>(() => session.SavePlan(draft.Plan.Id));
         Assert.Equal(PlanSessionState.Draft, draft.State);
@@ -322,6 +350,51 @@ public sealed class WorkspaceSessionTests : IDisposable {
         }
     }
 
+    [Fact]
+    public void DraftCreationKeepsItsChosenSettingsThroughSave() {
+        var (repository, session) = CreateSession();
+        var settings = new PlanSettings {
+            Mode = PlanningMode.CapacityDriven,
+            Objective = PlanningObjective.MaximizeTargetOutput
+        };
+        var draft = session.CreateDraft("Capacity", settings);
+        Assert.Equal(settings, draft.Plan.Settings);
+        Assert.Equal(PlanSessionState.Draft, draft.State);
+        session.SavePlan(draft.Plan.Id);
+        Assert.Equal(settings, WorkspaceSession.Open(repository).SelectedPlan!.Plan.Settings);
+    }
+
+    [Fact]
+    public void SettingsChangesAreDirtyAndCanBeSavedOrDiscarded() {
+        var plan = CreatePlan("Plan", "Content");
+        var (repository, session) = CreateSession(plan);
+        var selected = session.SelectedPlan!;
+        var settings = new PlanSettings { Objective = PlanningObjective.MinimizeSurplus };
+
+        session.UpdatePlanSettings(plan.Id, new PlanSettings());
+        Assert.Equal(PlanSessionState.Saved, selected.State);
+        session.UpdatePlanSettings(plan.Id, settings);
+        Assert.Equal(PlanSessionState.Dirty, selected.State);
+        Assert.Equal(new PlanSettings(), WorkspaceSession.Open(repository).SelectedPlan!.Plan.Settings);
+        session.DiscardPlan(plan.Id);
+        Assert.Equal(new PlanSettings(), selected.Plan.Settings);
+        session.UpdatePlanSettings(plan.Id, settings);
+        session.SavePlan(plan.Id);
+        Assert.Equal(settings, WorkspaceSession.Open(repository).SelectedPlan!.Plan.Settings);
+    }
+
+    [Fact]
+    public void InvalidSettingsDoNotChangeDraftInventoryOrSavedContent() {
+        var plan = CreatePlan("Plan", "Content");
+        var (_, session) = CreateSession(plan);
+        var invalid = new PlanSettings { Mode = PlanningMode.CapacityDriven };
+        Assert.Throws<InvalidDataException>(() => session.CreateDraft("Invalid", invalid));
+        Assert.Throws<InvalidDataException>(() => session.UpdatePlanSettings(plan.Id, invalid));
+        Assert.Single(session.PlanEntries);
+        Assert.Equal(PlanSessionState.Saved, session.SelectedPlan!.State);
+        Assert.Equal(new PlanSettings(), session.SelectedPlan.Plan.Settings);
+    }
+
     private (WorkspaceRepository Repository, WorkspaceSession Session) CreateSession(params Plan[] plans) {
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
 
@@ -353,7 +426,7 @@ public sealed class WorkspaceSessionTests : IDisposable {
 
     private static Plan CreatePlan(string name, string nodeLabel) {
         var plan = new Plan(Guid.NewGuid(), name, FactoryGame);
-        plan.Nodes.Add(new Node("test-machine", nodeLabel, default));
+        plan.Nodes.Add(new RecipeNode("test-machine", nodeLabel, default));
 
         return plan;
     }

@@ -30,6 +30,24 @@
                                   Margin="0,0,12,0"
                                   HorizontalAlignment="Right"
                                   VerticalAlignment="Center" />
+        <controls:AppButton x:Name="EmptyTargetButton" Content="Add production target" Variant="Primary"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" Click="OnAddTargetClick" />
+        <Border x:Name="CalculationPanel" IsVisible="False" Margin="12" Padding="12"
+                HorizontalAlignment="Left" VerticalAlignment="Top" MaxWidth="420"
+                Background="{DynamicResource NodeBackgroundBrush}" BorderBrush="{DynamicResource NodeBorderBrush}"
+                BorderThickness="1" CornerRadius="4">
+            <Border.Styles>
+                <Style Selector="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource NodeTitleForegroundBrush}" />
+                </Style>
+            </Border.Styles>
+            <StackPanel Spacing="6">
+                <TextBlock x:Name="CalculationStatus" FontWeight="SemiBold" />
+                <ScrollViewer MaxHeight="150" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="CalculationMessages" Spacing="4" />
+                </ScrollViewer>
+            </StackPanel>
+        </Border>
         <Grid x:Name="PickerLayer" IsVisible="False" Background="Transparent" ClipToBounds="True">
             <Canvas x:Name="PickerCanvas" />
         </Grid>

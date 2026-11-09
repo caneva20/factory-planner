@@ -1,3 +1,4 @@
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Tests.Support;
@@ -184,9 +185,9 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         var session = application.CreateFactory(path, "Preview", FactoryGame);
         var first = session.CreateDraft("First");
         var second = session.CreateDraft("Second");
-        var source = new Node("test-machine", "test-recipe", new Position(10, 20)) {
+        var source = new RecipeNode("test-machine", "test-recipe", new Position(10, 20)) {
             Label = "Source", OutputPorts = [new OutputPort("Out")] };
-        var target = new Node("test-machine", "test-recipe", new Position(50, 20)) {
+        var target = new RecipeNode("test-machine", "test-recipe", new Position(50, 20)) {
             Label = "Target", InputPorts = [new InputPort("In")] };
         second.Plan.Nodes.AddRange([source, target]);
         second.Plan.Connections.Add(new NodeConnection(source, source.OutputPorts[0], target, target.InputPorts[0]));
@@ -436,6 +437,71 @@ public sealed class WorkspaceApplicationTests : IDisposable {
             Directory.GetFileSystemEntries(path).Select(Path.GetFileName).Order()
         );
         Assert.Contains(session.PlanEntries, entry => entry.PlanId == plan.Plan.Id);
+    }
+
+    [Fact]
+    public async Task DefinitionUpdateReplacesCalculationServiceAndUsesTheNewRecipeRates() {
+        var original = TestDefinitions.For(FactoryGame);
+        var definitions = new List<DownloadedDefinition> { original };
+        var application = new WorkspaceApplication(new InMemoryGameDefinitionSource(definitions));
+        var session = application.CreateFactory(CreateTemporaryPath(), "Factory", FactoryGame);
+        var plan = session.CreateDraft("Production").Plan;
+        var recipe = new RecipeNode("smelter", "smelt", default);
+        session.Recipes.ChangeRecipe(recipe, session.Recipes.Choices.Single(choice => choice.RecipeId == "smelt"));
+        var target = new TargetNode("ore", 1, default);
+        plan.Nodes.AddRange([recipe, target]);
+        plan.Connections.Add(new NodeConnection(recipe, recipe.OutputPorts[0], target, target.InputPorts[0]));
+        var previous = session.Calculations;
+        var before = previous.Calculate(previous.Capture(plan));
+        Assert.Equal(PlanCalculationStatus.Optimal, before.Status);
+        Assert.Equal(2m, before.MachineCounts[recipe.Id]);
+
+        var json = System.Text.Encoding.UTF8.GetString(original.Bundle.Content)
+            .Replace("\"revision\":1", "\"revision\":2")
+            .Replace("\"duration\":2", "\"duration\":4");
+        definitions[0] = TestDefinitions.FromJson(FactoryGame, json, revision: 2);
+        var update = await application.CheckDefinitionUpdateAsync(session);
+        Assert.NotNull(update);
+        session.ApplyDefinitionUpdate(update);
+
+        Assert.NotSame(previous, session.Calculations);
+        var after = session.Calculations.Calculate(session.Calculations.Capture(plan));
+        Assert.Equal(PlanCalculationStatus.Optimal, after.Status);
+        Assert.Equal(4m, after.MachineCounts[recipe.Id]);
+    }
+
+    [Fact]
+    public void DefinitionUpdateNotifiesWhenManifestPersistenceFails() {
+        var path = CreateTemporaryPath();
+        var application = new WorkspaceApplication(TestDefinitions.Source);
+        var session = application.CreateFactory(path, "Factory", FactoryGame);
+        var latest = TestDefinitions.For(FactoryGame, revision: 2);
+        var update = session.PrepareDefinitionUpdate(latest);
+        Assert.NotNull(update);
+
+        var previous = session.Calculations;
+        var originalManifest = File.ReadAllBytes(Path.Combine(path, WorkspaceRepository.ManifestFileName));
+        var notifications = 0;
+        session.DefinitionChanged += () => {
+            notifications++;
+            Assert.NotSame(previous, session.Calculations);
+            Assert.IsType<PlanCalculationService>(session.Calculations);
+            Assert.Equal(latest.Source, session.Definition);
+        };
+
+        var plansPath = Path.Combine(path, WorkspaceRepository.PlansDirectoryName);
+        Directory.Delete(plansPath);
+        File.WriteAllText(plansPath, "blocks manifest persistence");
+
+        Assert.ThrowsAny<IOException>(() => session.ApplyDefinitionUpdate(update));
+
+        Assert.Equal(1, notifications);
+        Assert.NotSame(previous, session.Calculations);
+        Assert.Equal(latest.Source, session.Definition);
+        Assert.Equal(latest.Bundle.Content,
+            File.ReadAllBytes(Path.Combine(path, WorkspaceRepository.DefinitionFileName)));
+        Assert.Equal(originalManifest,
+            File.ReadAllBytes(Path.Combine(path, WorkspaceRepository.ManifestFileName)));
     }
 
     [Fact]

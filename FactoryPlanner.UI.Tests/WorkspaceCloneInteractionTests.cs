@@ -29,16 +29,16 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
             ConfirmationResults = new Queue<bool>([true, false])
         };
         window.TransferInteraction = interaction;
-        source.SelectedPlan!.Plan.Nodes[0].RecipeId = "Saved before copy";
+        Assert.IsType<RecipeNode>(source.SelectedPlan!.Plan.Nodes[0]).RecipeId = "Saved before copy";
         source.MarkPlanDirty(source.SelectedPlan.Plan.Id);
 
         await window.SaveFactoryAs();
 
         Assert.Equal(PlanSessionState.Saved, source.SelectedPlan.State);
         Assert.Same(source, application.ActiveWorkspace);
-        Assert.Equal("Saved before copy", WorkspaceSession.Open(
+        Assert.Equal("Saved before copy", Assert.IsType<RecipeNode>(WorkspaceSession.Open(
             new WorkspaceRepository(destinationPath)
-        ).SelectedPlan!.Plan.Nodes[0].RecipeId);
+        ).SelectedPlan!.Plan.Nodes[0]).RecipeId);
         Assert.Equal(Path.GetFullPath(destinationPath), Assert.Single(settings.RecentFactories).Path);
         Assert.Collection(
             interaction.Confirmations,
@@ -111,7 +111,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
         CreateWindow(string sourceDirectoryName) {
         var sourcePath = CreatePath(sourceDirectoryName);
         var plan = new Plan(Guid.NewGuid(), "Plan", SourceGame);
-        plan.Nodes.Add(new Node("test-machine", "Original", default));
+        plan.Nodes.Add(new RecipeNode("test-machine", "Original", default));
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", SourceGame);
         workspace.AddPlan(plan);
         var repository = new WorkspaceRepository(sourcePath);

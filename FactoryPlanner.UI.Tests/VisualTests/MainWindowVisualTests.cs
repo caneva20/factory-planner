@@ -79,13 +79,13 @@ public sealed class MainWindowVisualTests {
 
     private static void AddSampleGraph(Plan plan) {
         var nodes = new[] {
-            new Node("test-machine", "test-recipe", new Position(0, 40)) {
+            new RecipeNode("test-machine", "test-recipe", new Position(0, 40)) {
             Label = "Mine", OutputPorts = [new OutputPort("Ore")] },
-            new Node("test-machine", "test-recipe", new Position(160, 0)) {
+            new RecipeNode("test-machine", "test-recipe", new Position(160, 0)) {
             Label = "Smelter", InputPorts = [new InputPort("Ore")], OutputPorts = [new OutputPort("Ingot")] },
-            new Node("test-machine", "test-recipe", new Position(160, 90)) {
+            new RecipeNode("test-machine", "test-recipe", new Position(160, 90)) {
             Label = "Press", InputPorts = [new InputPort("Ore")], OutputPorts = [new OutputPort("Plate")] },
-            new Node("test-machine", "test-recipe", new Position(330, 45)) {
+            new RecipeNode("test-machine", "test-recipe", new Position(330, 45)) {
             Label = "Assembler", InputPorts = [new InputPort("Ingot"), new InputPort("Plate")] }
         };
         plan.Nodes.AddRange(nodes);

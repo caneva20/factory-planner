@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FactoryPlanner.Abstractions;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.UI.Views;
@@ -13,13 +14,70 @@ namespace FactoryPlanner.UI.Tests;
 
 public sealed class NodeLayoutTests {
     [AvaloniaFact]
+    public void ComputedCountsRemainSeparateFromAuthoredCapacity() {
+        var node = new RecipeNode("machine", "recipe", default) { MachineCount = 99.75m };
+        var view = new NodeView { Node = node, OnPortPositionUpdated = (_, _) => { } };
+        var canvas = new Canvas();
+        canvas.Children.Add(view);
+        var window = new Window { Content = canvas };
+        window.Show();
+        try {
+            var countBox = view.FindControl<TextBox>("CountBox")!;
+            var computed = view.FindControl<TextBlock>("ComputedCountText")!;
+            view.SetCalculation(PlanningMode.TargetDriven, 1.25m, []);
+            Assert.False(countBox.IsVisible);
+            Assert.True(computed.IsVisible);
+            Assert.Equal("1.25", computed.Text);
+            Assert.Equal(99.75m, node.MachineCount);
+
+            view.SetCalculation(PlanningMode.TargetDriven, 0, []);
+            Assert.Equal("0", computed.Text);
+            view.SetCalculation(PlanningMode.TargetDriven, null, []);
+            Assert.Equal("…", computed.Text);
+            view.SetCalculation(PlanningMode.CapacityDriven, 1.25m, []);
+            Assert.True(countBox.IsVisible);
+            Assert.False(computed.IsVisible);
+            Assert.Equal(99.75m, node.MachineCount);
+        } finally {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void CalculationDiagnosticsClearWithoutChangingAuthoredErrorsOrPortLabels() {
+        var input = new InputPort("Ore");
+        var node = new RecipeNode("machine", "recipe", default) { InputPorts = [input], Error = "Authored error" };
+        var view = new NodeView { Node = node, OnPortPositionUpdated = (_, _) => { } };
+        var canvas = new Canvas();
+        canvas.Children.Add(view);
+        var window = new Window { Content = canvas };
+        window.Show();
+        try {
+            var portView = Assert.Single(view.GetVisualDescendants().OfType<NodePortView>());
+            view.SetCalculation(PlanningMode.TargetDriven, null, [new PlanDiagnostic(
+                PlanDiagnosticCodes.MissingSupply, PlanDiagnosticSeverity.Warning, "Input has no supply.",
+                [new PlanElementReference(node.Id, input.Id)])]);
+            Assert.Contains("calculation-warning", portView.Classes);
+            Assert.Equal("Input has no supply.", ToolTip.GetTip(portView));
+            Assert.Equal("Authored error", node.Error);
+
+            view.SetCalculation(PlanningMode.TargetDriven, null, []);
+            Assert.DoesNotContain("calculation-warning", portView.Classes);
+            Assert.Equal("Ore", ToolTip.GetTip(portView));
+            Assert.Equal("Authored error", node.Error);
+        } finally {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void ProductionGeometryUsesWholeGridCellsAndMeasuredOuterAnchors() {
         foreach (var orientation in Enum.GetValues<NodeOrientation>()) {
             var portCounts = from inputs in Enumerable.Range(0, 6)
                              from outputs in Enumerable.Range(0, 6)
                              select (inputs, outputs);
             foreach (var (inputCount, outputCount) in portCounts) {
-                var node = new Node("machine", "recipe", new Position(13, 27)) { Orientation = orientation };
+                var node = new RecipeNode("machine", "recipe", new Position(13, 27)) { Orientation = orientation };
                 for (var i = 0; i < inputCount; i++) {
                     node.InputPorts.Add(new InputPort("Water"));
                 }
@@ -77,7 +135,7 @@ public sealed class NodeLayoutTests {
     [AvaloniaFact]
     public void PortTabsShowNamesAndKeepConnectionStateWhenRebuilt() {
         var output = new OutputPort("Iron plate") { ValueLabel = "2032" };
-        var node = new Node("machine", "recipe", default);
+        var node = new RecipeNode("machine", "recipe", default);
         node.OutputPorts.Add(output);
         var view = new NodeView { Node = node, OnPortPositionUpdated = (_, _) => { } };
         var canvas = new Canvas();

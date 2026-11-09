@@ -20,7 +20,8 @@ public partial class PlanEditor {
     private bool _recipePreviewEnabled;
 
     private Task<RecipeChoice?> PickRecipe(IReadOnlyList<RecipeChoice> choices, Point anchor,
-        string title = "Add recipe", string context = "") {
+        string title = "Add recipe", string context = "", string? boundaryLabel = null,
+        Action? boundaryRequested = null) {
         CompleteRecipePicker(null);
         if (_disposed) return Task.FromResult<RecipeChoice?>(null);
 
@@ -28,6 +29,9 @@ public partial class PlanEditor {
         _pickerAnchor = anchor;
         var model = new RecipePickerViewModel(_recipes, choices, title, context, _recipePreviewEnabled);
         var picker = new RecipePicker(model);
+        picker.BoundaryButton.Content = boundaryLabel;
+        picker.BoundaryButton.IsVisible = boundaryLabel != null;
+        if (boundaryRequested != null) picker.BoundaryRequested += boundaryRequested;
         var completion = new TaskCompletionSource<RecipeChoice?>();
         _recipeSelection = completion;
         _recipePicker = picker;

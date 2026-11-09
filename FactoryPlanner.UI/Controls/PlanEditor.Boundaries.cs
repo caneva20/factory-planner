@@ -1,0 +1,85 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using FactoryPlanner.Abstractions;
+using FactoryPlanner.Models;
+using FactoryPlanner.Models.Ports;
+using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.ViewModels;
+using FactoryPlanner.UI.Views;
+using System.Linq;
+
+namespace FactoryPlanner.UI.Controls;
+
+public partial class PlanEditor {
+    private IPort? _contextBoundaryPort;
+
+    private void UpdateEmptyPlanAction() => EmptyTargetButton.IsVisible = _nodeService.Nodes.Count == 0;
+
+    private void OnAddTargetClick(object? sender, RoutedEventArgs e) => AddBoundary(false);
+
+    private async void EditNode(Node node) {
+        var ownerWindow = TopLevel.GetTopLevel(this);
+        if (_disposed || ownerWindow == null) return;
+        if (node is RecipeNode) {
+            ChangeRecipe(node);
+            return;
+        }
+        var isSupply = node is SupplyNode;
+        var itemId = node is SupplyNode supply ? supply.ItemId : ((TargetNode)node).ItemId;
+        var rate = node is SupplyNode supplyNode ? supplyNode.MaximumRate : ((TargetNode)node).Rate;
+        var model = new BoundaryEditorViewModel(_recipes, isSupply, itemId, rate);
+        var edit = await DialogService.Show<BoundaryEdit?>(this,
+            new BoundaryEditorDialog(isSupply ? "Edit external supply" : "Edit production target", model));
+        if (edit == null || _disposed || !ReferenceEquals(ownerWindow, TopLevel.GetTopLevel(this))
+            || !_nodeService.Nodes.Contains(node)) return;
+        if (node is SupplyNode editedSupply) {
+            if (editedSupply.MaximumRate == edit.RatePerSecond) return;
+            editedSupply.MaximumRate = edit.RatePerSecond;
+        } else {
+            var target = (TargetNode)node;
+            if (edit.RatePerSecond is not { } targetRate || target.Rate == targetRate) return;
+            target.Rate = targetRate;
+        }
+        _nodeViews[node].Rebuild();
+        MarkDirty();
+    }
+
+    private async void AddBoundary(bool isSupply, IPort? source = null, Point? position = null) {
+        var ownerWindow = TopLevel.GetTopLevel(this);
+        if (_disposed || ownerWindow == null) return;
+        var itemId = (source as NodePort)?.ItemId;
+        var model = new BoundaryEditorViewModel(_recipes, isSupply, itemId);
+        var edit = await DialogService.Show<BoundaryEdit?>(this,
+            new BoundaryEditorDialog(isSupply ? "Add external supply" : "Add production target", model));
+        if (edit == null || _disposed || !ReferenceEquals(ownerWindow, TopLevel.GetTopLevel(this))) return;
+        Node node;
+        if (isSupply) node = new SupplyNode(edit.ItemId, default) { MaximumRate = edit.RatePerSecond };
+        else if (edit.RatePerSecond is { } targetRate) node = new TargetNode(edit.ItemId, targetRate, default);
+        else return;
+        _recipes.Resolve(node);
+        var point = position ?? NodeViewport.ScreenToWorld(new Point(NodeViewport.Bounds.Width / 2, NodeViewport.Bounds.Height / 2));
+        if (source != null) {
+            var owner = source is IInputPort input
+                ? _nodeService.GetNodeFromPort(input)
+                : _nodeService.GetNodeFromPort((IOutputPort)source);
+            if (owner is not RecipeNode || source is not NodePort sourcePort || sourcePort.ItemId != edit.ItemId) return;
+            var outputNode = isSupply ? node : owner;
+            var inputNode = isSupply ? owner : node;
+            if (!BoundaryConnections.CanAdd(_nodeConnectionService.Connections, outputNode, inputNode)) return;
+            var port = isSupply ? node.OutputPorts.Cast<IPort>().Single() : node.InputPorts.Single();
+            if (position == null && _portPositions.TryGetValue(source, out var anchor)) {
+                point = new Point(anchor.X + (isSupply ? -240 : 240), anchor.Y);
+            }
+            node.Position = GetAnchoredNodePosition(point, NodeLayout.GetPortAnchorOffset(node, port));
+            _nodeService.Add(node);
+            _nodeConnectionService.CreateConnection(
+                isSupply ? node.OutputPorts[0] : (IOutputPort)source,
+                isSupply ? (IInputPort)source : node.InputPorts[0]);
+        } else {
+            var size = NodeLayout.GetSize(node);
+            node.Position = ApplyGridSnapping(new Position(point.X - size.Width / 2, point.Y - size.Height / 2));
+            _nodeService.Add(node);
+        }
+    }
+}

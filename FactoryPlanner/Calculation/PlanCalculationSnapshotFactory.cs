@@ -1,0 +1,197 @@
+using System.Collections.Frozen;
+using FactoryGraph.Contracts;
+using FactoryPlanner.Abstractions;
+using FactoryPlanner.Definitions;
+using FactoryPlanner.Models;
+using FactoryPlanner.Models.Ports;
+using GraphMode = FactoryGraph.Contracts.PlanningMode;
+using PlanMode = FactoryPlanner.Models.PlanningMode;
+
+namespace FactoryPlanner.Calculation;
+
+public sealed class PlanCalculationSnapshotFactory {
+    private readonly GameDefinitionDocument _definition;
+    private readonly FrozenDictionary<string, DefinitionRecipeDocument> _recipes;
+    private readonly FrozenDictionary<string, DefinitionMachineDocument> _machines;
+    private readonly FrozenSet<string> _items;
+
+    public PlanCalculationSnapshotFactory(GameDefinitionDocument definition) {
+        _definition = definition;
+        _recipes = definition.Recipes.ToFrozenDictionary(recipe => recipe.Id);
+        _machines = definition.Machines.ToFrozenDictionary(machine => machine.Id);
+        _items = definition.Items.Select(item => item.Id).ToFrozenSet();
+    }
+
+    public PlanCalculationSnapshot Capture(Plan plan) {
+        var diagnostics = new List<SolveDiagnostic>();
+        var elements = new Dictionary<GraphElementReference, PlanElementReference>();
+        var groups = new List<MachineGroup>();
+        var connections = new List<ItemConnection>();
+        var supplies = new List<Supply>();
+        var products = new List<ProductOutlet>();
+        var targets = new List<Target>();
+        var surplus = new List<SurplusOutlet>();
+        var overflow = new List<SurplusOutlet>();
+        var ports = new Dictionary<IPort, Endpoint>(ReferenceEqualityComparer.Instance);
+        var ids = new HashSet<Guid>();
+        var nodes = plan.Nodes.ToHashSet(ReferenceEqualityComparer.Instance);
+
+        void Error(string code, string message, GraphElementReference? element = null) {
+            diagnostics.Add(new SolveDiagnostic(code, DiagnosticSeverity.Error, message, element == null ? [] : [element]));
+        }
+
+        void Register(Guid id, GraphElementReference element) {
+            if (id == Guid.Empty || !ids.Add(id)) {
+                Error(PlanDiagnosticCodes.InvalidIdentity, "Element identities must be nonempty and unique.", element);
+            }
+        }
+
+        void AddPorts(Node node, IEnumerable<IPort> nodePorts, IReadOnlyList<string> items, bool output,
+            GraphElementReference reference) {
+            var index = 0;
+            foreach (var port in nodePorts) {
+                if (port is not NodePort modelPort || index >= items.Count) {
+                    Error(PlanDiagnosticCodes.InvalidConnection, "A port does not match its node definition.", reference);
+                    continue;
+                }
+                Register(modelPort.Id, reference);
+                if (!ports.TryAdd(port, new Endpoint(node.Id, modelPort.Id, items[index], output))) {
+                    Error(PlanDiagnosticCodes.InvalidIdentity, "A port belongs to more than one node.", reference);
+                }
+                index++;
+            }
+        }
+
+        try {
+            plan.Settings.Validate();
+        } catch (InvalidDataException) {
+            Error(PlanDiagnosticCodes.InvalidSettings, "The planning mode and objective do not match.");
+        }
+
+        foreach (var node in plan.Nodes) {
+            var kind = node switch {
+                SupplyNode => GraphElementKind.Supply,
+                TargetNode => GraphElementKind.Target,
+                _ => GraphElementKind.MachineGroup
+            };
+            var reference = new GraphElementReference(kind, node.Id);
+            Register(node.Id, reference);
+            elements[reference] = new PlanElementReference(node.Id);
+            if (node is RecipeNode recipeNode) {
+                if (!_recipes.TryGetValue(recipeNode.RecipeId, out var recipe)
+                    || !_machines.TryGetValue(recipeNode.MachineId, out var machine)
+                    || !recipe.MachineIds.Contains(machine.Id)
+                    || recipeNode.InputPorts.Count != recipe.Inputs.Count
+                    || recipeNode.OutputPorts.Count != recipe.Outputs.Count
+                    || recipeNode.MachineCount <= 0) {
+                    Error(PlanDiagnosticCodes.InvalidRecipe, "Choose a valid recipe and machine.", reference);
+                    continue;
+                }
+                var activity = machine.Speed / recipe.Duration;
+                var capacity = plan.Settings.Mode == PlanMode.CapacityDriven
+                    ? (double)recipeNode.MachineCount * activity : (double?)null;
+                if (!double.IsFinite(activity) || activity <= 0 || capacity is { } value && !double.IsFinite(value)) {
+                    Error(PlanDiagnosticCodes.InvalidRecipe, "Recipe activity must be finite and positive.", reference);
+                    continue;
+                }
+                groups.Add(new MachineGroup(node.Id, recipe.Id, activity, ActivityCapacity: capacity));
+                AddPorts(node, node.InputPorts, recipe.Inputs.Select(stack => stack.ItemId).ToArray(), false, reference);
+                AddPorts(node, node.OutputPorts, recipe.Outputs.Select(stack => stack.ItemId).ToArray(), true, reference);
+            } else {
+                var itemId = node switch { SupplyNode supply => supply.ItemId, TargetNode target => target.ItemId, _ => "" };
+                var rate = node switch { SupplyNode supply => supply.MaximumRate, TargetNode target => target.Rate, _ => null };
+                var validPorts = node is SupplyNode && node.InputPorts.Count == 0 && node.OutputPorts.Count == 1
+                    || node is TargetNode && node.InputPorts.Count == 1 && node.OutputPorts.Count == 0;
+                if (!_items.Contains(itemId) || !validPorts || rate is { } boundaryRate && (!double.IsFinite(boundaryRate) || boundaryRate < 0)) {
+                    Error(PlanDiagnosticCodes.InvalidBoundary, "Choose a valid item and nonnegative rate.", reference);
+                    continue;
+                }
+                AddPorts(node, node.InputPorts, [itemId], false, reference);
+                AddPorts(node, node.OutputPorts, [itemId], true, reference);
+            }
+        }
+
+        var accepted = new List<NodeConnection>();
+        var connected = new HashSet<Guid>();
+        foreach (var connection in plan.Connections) {
+            var reference = new GraphElementReference(GraphElementKind.Connection, connection.Id);
+            Register(connection.Id, reference);
+            elements[reference] = new PlanElementReference(connection.OutputNode.Id, ConnectionId: connection.Id);
+            if (!nodes.Contains(connection.OutputNode) || !nodes.Contains(connection.InputNode)
+                || !ports.TryGetValue(connection.OutputPort, out var output)
+                || !ports.TryGetValue(connection.InputPort, out var input)
+                || output.NodeId != connection.OutputNode.Id || input.NodeId != connection.InputNode.Id
+                || !output.IsOutput || input.IsOutput || output.ItemId != input.ItemId
+                || !BoundaryConnections.CanAdd(accepted, connection.OutputNode, connection.InputNode)) {
+                Error(PlanDiagnosticCodes.InvalidConnection, "Connect matching items between supported nodes.", reference);
+                continue;
+            }
+            accepted.Add(connection);
+            connected.Add(output.PortId);
+            connected.Add(input.PortId);
+            switch (connection.OutputNode, connection.InputNode) {
+                case (SupplyNode supply, RecipeNode):
+                    supplies.Add(new Supply(supply.Id, input.NodeId, input.ItemId, supply.MaximumRate));
+                    elements[new GraphElementReference(GraphElementKind.Supply, supply.Id)] =
+                        new PlanElementReference(supply.Id, output.PortId, connection.Id);
+                    break;
+                case (RecipeNode, TargetNode target):
+                    products.Add(new ProductOutlet(connection.Id, output.NodeId, output.ItemId));
+                    targets.Add(new Target(target.Id, connection.Id, target.Rate));
+                    elements[new GraphElementReference(GraphElementKind.ProductOutlet, connection.Id)] =
+                        new PlanElementReference(target.Id, input.PortId, connection.Id);
+                    break;
+                case (RecipeNode, RecipeNode):
+                    connections.Add(new ItemConnection(connection.Id, output.NodeId, input.NodeId, input.ItemId));
+                    break;
+            }
+        }
+
+        foreach (var node in plan.Nodes) {
+            if (node is SupplyNode or TargetNode) {
+                if (!accepted.Any(connection => connection.InputNode == node || connection.OutputNode == node)) {
+                    var kind = node is SupplyNode ? GraphElementKind.Supply : GraphElementKind.Target;
+                    Error(PlanDiagnosticCodes.DisconnectedBoundary, "Connect this boundary to a recipe.", new GraphElementReference(kind, node.Id));
+                }
+                continue;
+            }
+            // FactoryGraph balances duplicate stacks by item, so their flows cannot identify one port.
+            foreach (var itemPorts in ports.Values.Where(port => port.NodeId == node.Id)
+                         .GroupBy(port => (port.IsOutput, port.ItemId))) {
+                var endpoint = itemPorts.First();
+                var element = new PlanElementReference(node.Id, itemPorts.Count() == 1 ? endpoint.PortId : null);
+                if (endpoint.IsOutput) {
+                    var outlet = new SurplusOutlet(endpoint.PortId, endpoint.NodeId, endpoint.ItemId);
+                    (itemPorts.All(port => connected.Contains(port.PortId)) ? overflow : surplus).Add(outlet);
+                    elements[new GraphElementReference(GraphElementKind.SurplusOutlet, outlet.Id)] = element;
+                } else if (!itemPorts.Any(port => connected.Contains(port.PortId))) {
+                    var reference = new GraphElementReference(GraphElementKind.Supply, endpoint.PortId);
+                    elements[reference] = element;
+                    diagnostics.Add(new SolveDiagnostic(PlanDiagnosticCodes.MissingSupply, DiagnosticSeverity.Warning,
+                        "Input has no supply connection.", [reference]));
+                }
+            }
+        }
+
+        SolveRequest? request = null;
+        if (diagnostics.All(diagnostic => diagnostic.Severity != DiagnosticSeverity.Error)) {
+            var graph = new FactoryGraphDefinition(
+                Array.AsReadOnly(_definition.Items.Select(item => new Item(item.Id, item.Name)).ToArray()),
+                Array.AsReadOnly(_definition.Recipes.Select(recipe => new Recipe(recipe.Id, recipe.Name,
+                    Array.AsReadOnly(recipe.Inputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()),
+                    Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()))).ToArray()),
+                groups.AsReadOnly(), connections.AsReadOnly(), supplies.AsReadOnly(), products.AsReadOnly(), surplus.AsReadOnly());
+            var objective = plan.Settings.Objective switch {
+                PlanningObjective.MinimizeExternalSupply => SolveObjective.MeetTargetsMinimizeExternalSupply,
+                PlanningObjective.MinimizeSurplus => SolveObjective.MeetTargetsMinimizeSurplus,
+                _ => SolveObjective.MaximizeTargetOutput
+            };
+            request = new SolveRequest(graph, targets.AsReadOnly(),
+                plan.Settings.Mode == PlanMode.TargetDriven ? GraphMode.TargetDriven : GraphMode.CapacityDriven,
+                objective, new SolverOptions(new NumericPolicy()));
+        }
+        return new PlanCalculationSnapshot(request, overflow.AsReadOnly(), elements.ToFrozenDictionary(), diagnostics.AsReadOnly());
+    }
+
+    private sealed record Endpoint(Guid NodeId, Guid PortId, string ItemId, bool IsOutput);
+}
