@@ -4541,7 +4541,7 @@
                                         {
                                           Type: TextBox,
                                           Text: ,
-                                          PlaceholderText: Search recipes or machines…,
+                                          PlaceholderText: Search nodes or machines…,
                                           Name: SearchInput
                                         },
                                         {
@@ -4571,6 +4571,33 @@
                                               {
                                                 Type: Grid,
                                                 Children: [
+                                                  {
+                                                    Type: StackPanel,
+                                                    IsVisible: false,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock,
+                                                        Text: Supply & target,
+                                                        Margin: 10,9,10,6
+                                                      },
+                                                      {
+                                                        Type: ListBox,
+                                                        SelectedIndex: -1,
+                                                        Selection: {
+                                                          SingleSelect: true,
+                                                          SelectedIndex: -1,
+                                                          AnchorIndex: -1
+                                                        },
+                                                        SelectionMode: Single,
+                                                        ItemTemplate: {
+                                                          DataType: BoundaryChoice,
+                                                          Content: {}
+                                                        },
+                                                        Background: Transparent,
+                                                        Name: BoundaryList
+                                                      }
+                                                    ]
+                                                  },
                                                   {
                                                     Type: TextBlock,
                                                     Text: 5 recipes,
@@ -4920,11 +4947,6 @@
                                               Name: SelectButton
                                             }
                                           ]
-                                        },
-                                        {
-                                          Type: AppButton,
-                                          IsVisible: false,
-                                          Name: BoundaryButton
                                         }
                                       ]
                                     },
@@ -5023,7 +5045,10 @@
                                     PreviewEnabled: true,
                                     Summary: 5 recipes,
                                     IsEmpty: false,
+                                    HasBoundaries: false,
+                                    HasRecipeSelection: true,
                                     CanSelect: true,
+                                    SelectLabel: Change recipe,
                                     Preview: {
                                       DurationSeconds: 1.0,
                                       Outputs: [

@@ -10,6 +10,7 @@ using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.ViewModels;
 using FactoryPlanner.UI.Views;
 using System;
 using System.Collections.Generic;
@@ -285,9 +286,15 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         var pointerPosition = NodeViewport.ScreenToWorld(e.GetPosition(NodeViewport));
 
-        if (await PickRecipe(_recipes.Choices, e.GetPosition(this)) is not { } choice || _disposed) {
+        BoundaryChoice? boundary = null;
+        var choice = await PickRecipe(_recipes.Choices, e.GetPosition(this),
+            boundaries: [new(true), new(false)], boundaryRequested: selected => boundary = selected);
+        if (_disposed) return;
+        if (boundary != null) {
+            AddBoundary(boundary.IsSupply, position: pointerPosition);
             return;
         }
+        if (choice == null) return;
 
         var node = _recipes.CreateNode(choice, default);
         var size = NodeLayout.GetSize(node);
@@ -1069,8 +1076,8 @@ public partial class PlanEditor : UserControl, IDisposable {
             var anchor = NodeCanvas.TranslatePoint(dropPosition, this) ?? default;
             var itemName = ((NodePort)source).Name;
             selected = await PickRecipe(choices, anchor, context: $"{(sourceIsInput ? "Produces" : "Uses")} {itemName}",
-                boundaryLabel: sourceNode is RecipeNode ? sourceIsInput ? "External supply" : "Target" : null,
-                boundaryRequested: () => createBoundary = true);
+                boundaries: sourceNode is RecipeNode ? [new(sourceIsInput)] : [],
+                boundaryRequested: _ => createBoundary = true);
         } finally {
             if (pendingPath != null) NodeCanvas.Children.Remove(pendingPath);
             SetPortPending(source, false);
