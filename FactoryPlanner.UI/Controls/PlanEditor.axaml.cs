@@ -40,6 +40,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     private readonly Dictionary<NodeGroup, GroupView> _groupViews = [];
 
     private ConnectionStyle _connectionStyle;
+    private ConnectionColorMode _connectionColorMode;
     private bool _snapToGrid = true;
     private bool _isDrawingConnection;
     private IPort? _sourcePort;
@@ -93,6 +94,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         ZoomStrip.UpdateZoom(NodeViewport.Zoom);
 
         _connectionStyle = settingsService.ConnectionStyle;
+        _connectionColorMode = settingsService.ConnectionColorMode;
         ApplySettings();
         _settingsService.PreferencesChanged += ApplySettings;
         _selectionService.SelectionChanged += UpdateSelection;
@@ -149,6 +151,10 @@ public partial class PlanEditor : UserControl, IDisposable {
         if (_connectionStyle != _settingsService.ConnectionStyle) {
             SetConnectionStyle(_settingsService.ConnectionStyle);
         }
+
+        if (_connectionColorMode != _settingsService.ConnectionColorMode) {
+            SetConnectionColorMode(_settingsService.ConnectionColorMode);
+        }
     }
 
     public void SetGridAppearance(double strength, bool showMajorLines) {
@@ -181,6 +187,16 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     public void SetConnectionStyle(ConnectionStyle style) {
         _connectionStyle = style;
+        RedrawConnections();
+    }
+
+    public void SetConnectionColorMode(ConnectionColorMode mode) {
+        _connectionColorMode = mode;
+
+        foreach (var view in _nodeViews.Values) {
+            view.ColorMode = mode;
+        }
+
         RedrawConnections();
     }
 
@@ -239,6 +255,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         var view = new NodeView {
             RateUnit = _recipes.RateUnit,
+            ColorMode = _connectionColorMode,
             Node = node,
             OnRecipeRequested = () => EditNode(node),
             OnPortPositionUpdated = UpdatePortPosition,
@@ -906,7 +923,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             return;
         }
 
-        path.ItemKey = (connection.OutputPort as NodePort)?.ItemId ?? connection.OutputPort.Name;
+        path.Accent = ConnectionColors.For(connection.OutputPort, _connectionColorMode);
         path.Draw(
             start.Value,
             PortSideExtensions.OutputSide(connection.OutputNode.Orientation),

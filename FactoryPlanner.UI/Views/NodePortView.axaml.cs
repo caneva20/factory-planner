@@ -177,6 +177,7 @@ public partial class NodePortView : UserControl {
         Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
         Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
         Outline.Data = new RectangleGeometry(new Rect(1, 1, Width - 2, Height - 2), 4, 4);
+        Tint.Data = new RectangleGeometry(new Rect(2, 2, Width - 4, Height - 4), 3, 3);
         PortContent.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
         PortContent.Spacing = 4;
         PortCopy.Width = vertical ? Width - 12 : 63;

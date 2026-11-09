@@ -42,6 +42,18 @@ public sealed class EditorIconLibraryTests : IDisposable {
     }
 
     [AvaloniaFact]
+    public void SamplesTheTintOfAPictureAndHasNoneForGlyphs() {
+        var library = LibraryWith(("icons/a.png", new DefinitionIcon(IconFormat.Png, Png(8, 8))));
+
+        var tint = library.ResolveTint("icons/a.png");
+
+        Assert.NotNull(tint);
+        Assert.True(tint.Value.ToHsv().H is < 5 or > 355);
+        Assert.Null(library.ResolveTint("furnace"));
+        Assert.Null(library.ResolveTint(null));
+    }
+
+    [AvaloniaFact]
     public void TheControlShowsTheEmbeddedImageInsteadOfAGlyph() {
         EditorIconLibrary.Current = LibraryWith(("icons/a.png", new DefinitionIcon(IconFormat.Png, Png(8, 8))));
 
