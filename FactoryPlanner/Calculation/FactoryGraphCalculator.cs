@@ -13,22 +13,32 @@ public sealed class FactoryGraphCalculator {
     }
 
     public PlanCalculationResult Calculate(PlanCalculationSnapshot snapshot) {
-        if (snapshot.Request is not { } request) {
-            return new PlanCalculationResult(
-                new SolveResult(SolveStatus.InvalidRequest, null, snapshot.Diagnostics, []), snapshot.Elements, []);
+        var results = new List<SolveResult> { Unsolved(snapshot.Diagnostics) };
+        var overflow = new List<ComputedSurplusOutlet>();
+        foreach (var line in snapshot.Lines) {
+            var (result, lineOverflow) = CalculateLine(line);
+            results.Add(result);
+            overflow.AddRange(lineOverflow);
+        }
+        return new PlanCalculationResult(SolveResultMerger.Merge(results), snapshot.Elements, overflow);
+    }
+
+    private (SolveResult Result, IReadOnlyList<ComputedSurplusOutlet> Overflow) CalculateLine(PlanCalculationLine line) {
+        if (line.Request is not { } request) {
+            return (Unsolved(line.Diagnostics), []);
         }
 
         var result = _solve(request);
         IReadOnlyList<ComputedSurplusOutlet> overflow = [];
-        if (result.Status == SolveStatus.Infeasible && snapshot.OverflowOutlets.Count > 0) {
+        if (result.Status == SolveStatus.Infeasible && line.OverflowOutlets.Count > 0) {
             var retry = request with {
                 Graph = request.Graph with {
-                    SurplusOutlets = Array.AsReadOnly<SurplusOutlet>([.. request.Graph.SurplusOutlets, .. snapshot.OverflowOutlets])
+                    SurplusOutlets = Array.AsReadOnly<SurplusOutlet>([.. request.Graph.SurplusOutlets, .. line.OverflowOutlets])
                 }
             };
             result = _solve(retry);
             if (result.Graph is { } graph) {
-                var overflowIds = snapshot.OverflowOutlets.Select(outlet => outlet.Id).ToHashSet();
+                var overflowIds = line.OverflowOutlets.Select(outlet => outlet.Id).ToHashSet();
                 overflow = Array.AsReadOnly(graph.SurplusOutlets
                     .Where(outlet => overflowIds.Contains(outlet.Id)
                         && outlet.FlowRate > request.Options.NumericPolicy.NearZeroThreshold)
@@ -36,10 +46,17 @@ public sealed class FactoryGraphCalculator {
             }
         }
 
-        var diagnostics = snapshot.Diagnostics.Concat(result.Diagnostics).ToList();
+        var diagnostics = line.Diagnostics.Concat(result.Diagnostics).ToList();
         diagnostics.AddRange(overflow.Select(outlet => new SolveDiagnostic(
             PlanDiagnosticCodes.Overflow, DiagnosticSeverity.Warning, "Output exceeds connected demand.",
             [new GraphElementReference(GraphElementKind.SurplusOutlet, outlet.Id)])));
-        return new PlanCalculationResult(result with { Diagnostics = diagnostics.AsReadOnly() }, snapshot.Elements, overflow);
+        return (result with { Diagnostics = diagnostics.AsReadOnly() }, overflow);
+    }
+
+    private static SolveResult Unsolved(IReadOnlyList<SolveDiagnostic> diagnostics) {
+        var status = diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+            ? SolveStatus.InvalidRequest
+            : SolveStatus.Optimal;
+        return new SolveResult(status, null, diagnostics, []);
     }
 }

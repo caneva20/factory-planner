@@ -101,7 +101,7 @@ public sealed class FactoryGraphCalculationTests {
         var (plan, recipe, supply, target) = CreatePlan();
 
         var snapshot = Capture(plan);
-        var request = Assert.IsType<SolveRequest>(snapshot.Request);
+        var request = Assert.IsType<SolveRequest>(Assert.Single(snapshot.Lines).Request);
         var group = Assert.Single(request.Graph.MachineGroups);
         Assert.Equal(recipe.Id, group.Id);
         Assert.Equal(0.5, group.ActivityRatePerMachine);
@@ -136,7 +136,7 @@ public sealed class FactoryGraphCalculationTests {
         recipe.MachineCount = 1.25m;
 
         var snapshot = Capture(plan);
-        var group = Assert.Single(snapshot.Request!.Graph.MachineGroups);
+        var group = Assert.Single(RequestOf(snapshot).Graph.MachineGroups);
         Assert.Equal(0.625, group.ActivityCapacity);
         Assert.Null(group.AvailableMachineCount);
         var result = new FactoryGraphCalculator().Calculate(snapshot);
@@ -158,24 +158,93 @@ public sealed class FactoryGraphCalculationTests {
     }
 
     [Fact]
-    public void MissingInputDoesNotBecomeAnImplicitSupply() {
+    public void MissingInputBecomesAnUnlimitedFallbackSupplyWithAWarning() {
         var (plan, recipe, supply, _) = CreatePlan();
         plan.Nodes.Remove(supply);
         plan.Connections.RemoveAt(0);
 
         var snapshot = Capture(plan);
-        Assert.Empty(snapshot.Request!.Graph.Supplies);
-        var warning = Assert.Single(snapshot.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.MissingSupply);
+        var line = Assert.Single(snapshot.Lines);
+        var implicitSupply = Assert.Single(RequestOf(snapshot).Graph.Supplies);
+        Assert.True(implicitSupply.IsFallback);
+        Assert.Null(implicitSupply.Capacity);
+        var warning = Assert.Single(line.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.MissingSupply);
+        Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
         var element = snapshot.Elements[Assert.Single(warning.Elements)];
         Assert.Equal(recipe.Id, element.NodeId);
         Assert.Equal(((InputPort)recipe.InputPorts[0]).Id, element.PortId);
-        Assert.Equal(SolveStatus.Infeasible, new FactoryGraphCalculator().Calculate(snapshot).Solve.Status);
+        var result = new FactoryGraphCalculator().Calculate(snapshot);
+        Assert.Equal(SolveStatus.Optimal, result.Solve.Status);
+        Assert.Equal(5, Assert.Single(result.Solve.Graph!.Supplies).ProvidedRate, 6);
     }
 
     [Fact]
-    public void DisconnectedBoundaryProducesTypedInvalidResultWithoutSolving() {
-        var (plan, _, _, _) = CreatePlan();
+    public void DisconnectedTargetBlocksOnlyItsOwnLine() {
+        var (plan, recipe, _, _) = CreatePlan();
         plan.Connections.RemoveAt(1);
+
+        var result = Calculate(plan);
+
+        Assert.Equal(SolveStatus.InvalidRequest, result.Solve.Status);
+        var error = Assert.Single(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.DisconnectedBoundary);
+        Assert.Equal(DiagnosticSeverity.Error, error.Severity);
+        Assert.Equal(recipe.Id, Assert.Single(result.Solve.Graph!.MachineGroups).Id);
+    }
+
+    [Fact]
+    public void DisconnectedSupplyIsAWarningThatDoesNotBlockTheLine() {
+        var (plan, _, _, _) = CreatePlan();
+        plan.Nodes.Add(new SupplyNode("ore", new Position(0, 100)));
+
+        var result = Calculate(plan);
+
+        Assert.Equal(SolveStatus.Optimal, result.Solve.Status);
+        var warning = Assert.Single(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.DisconnectedBoundary);
+        Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
+    }
+
+    [Fact]
+    public void BrokenLineDoesNotBlankAnIndependentLine() {
+        var (plan, healthy, _, _) = CreatePlan();
+        var broken = new RecipeNode("smelter", "missing-recipe", new Position(100, 200)) {
+            InputPorts = [new InputPort("Ore")],
+            OutputPorts = [new OutputPort("Plate")]
+        };
+        var brokenTarget = new TargetNode("plate", 1, new Position(200, 200));
+        plan.Nodes.AddRange([broken, brokenTarget]);
+        plan.Connections.Add(new NodeConnection(broken, 0, brokenTarget, 0));
+        var service = new PlanCalculationService(CreateDefinition());
+
+        var feedback = service.Calculate(service.Capture(plan));
+
+        Assert.Equal(PlanCalculationStatus.InvalidPlan, feedback.Status);
+        Assert.Equal(5m, feedback.MachineCounts[healthy.Id]);
+        Assert.DoesNotContain(broken.Id, feedback.MachineCounts.Keys);
+        Assert.Contains(feedback.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidRecipe);
+    }
+
+    [Fact]
+    public void InfeasibleLineDoesNotBlankAnIndependentLine() {
+        var (plan, healthy, _, _) = CreatePlan();
+        var limited = CreateRecipe();
+        var limitedSupply = new SupplyNode("ore", new Position(0, 200)) { MaximumRate = 1 };
+        var limitedTarget = new TargetNode("plate", 2.5, new Position(200, 200));
+        plan.Nodes.AddRange([limitedSupply, limited, limitedTarget]);
+        plan.Connections.Add(new NodeConnection(limitedSupply, 0, limited, 0));
+        plan.Connections.Add(new NodeConnection(limited, 0, limitedTarget, 0));
+        var service = new PlanCalculationService(CreateDefinition());
+
+        var feedback = service.Calculate(service.Capture(plan));
+
+        Assert.Equal(PlanCalculationStatus.Infeasible, feedback.Status);
+        Assert.Equal(5m, feedback.MachineCounts[healthy.Id]);
+        Assert.DoesNotContain(limited.Id, feedback.MachineCounts.Keys);
+    }
+
+    [Fact]
+    public void PlanWideErrorBlocksEveryLine() {
+        var (plan, _, _, _) = CreatePlan();
+        plan.Settings = new PlanSettings { Mode = PlanMode.CapacityDriven, Objective = PlanningObjective.MinimizeSurplus };
         var calls = 0;
         var calculator = new FactoryGraphCalculator(_ => {
             calls++;
@@ -186,7 +255,7 @@ public sealed class FactoryGraphCalculationTests {
 
         Assert.Equal(0, calls);
         Assert.Equal(SolveStatus.InvalidRequest, result.Solve.Status);
-        Assert.Contains(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.DisconnectedBoundary);
+        Assert.Contains(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings);
     }
 
     [Fact]
@@ -218,9 +287,9 @@ public sealed class FactoryGraphCalculationTests {
 
         var snapshot = Capture(plan);
 
-        Assert.Equal(2, snapshot.Request!.Graph.MachineGroups.Count);
-        Assert.Equal(2, snapshot.Request.Graph.MachineGroups.Select(group => group.Id).Distinct().Count());
-        Assert.Equal(SolveStatus.Infeasible, new FactoryGraphCalculator().Calculate(snapshot).Solve.Status);
+        Assert.Equal(2, snapshot.Lines.Count);
+        Assert.Equal(2, snapshot.Lines.SelectMany(line => line.Request!.Graph.MachineGroups).Select(group => group.Id).Distinct().Count());
+        Assert.All(snapshot.Lines, line => Assert.Single(line.Request!.Graph.MachineGroups));
     }
 
     [Theory]
@@ -253,7 +322,7 @@ public sealed class FactoryGraphCalculationTests {
             requests.Add(request);
             return requests.Count == 1
                 ? new SolveResult(SolveStatus.Infeasible, null, [], [])
-                : new FactoryGraphCalculator().Calculate(snapshot with { Request = request, OverflowOutlets = [] }).Solve;
+                : new FactoryGraphCalculator().Calculate(snapshot with { Lines = [new PlanCalculationLine(request, [], [])] }).Solve;
         });
 
         var result = calculator.Calculate(snapshot);
@@ -336,10 +405,10 @@ public sealed class FactoryGraphCalculationTests {
         plan.Connections.Add(new NodeConnection(recipe, 0, target, 0));
 
         var snapshot = new PlanCalculationSnapshotFactory(definition).Capture(plan);
-        var surplus = Assert.Single(snapshot.Request!.Graph.SurplusOutlets);
+        var surplus = Assert.Single(RequestOf(snapshot).Graph.SurplusOutlets);
         Assert.Null(snapshot.Elements[new GraphElementReference(GraphElementKind.SurplusOutlet, surplus.Id)].PortId);
-        Assert.Empty(snapshot.OverflowOutlets);
-        Assert.DoesNotContain(snapshot.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.MissingSupply);
+        Assert.Empty(Assert.Single(snapshot.Lines).OverflowOutlets);
+        Assert.DoesNotContain(Assert.Single(snapshot.Lines).Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.MissingSupply);
         var result = new FactoryGraphCalculator().Calculate(snapshot);
         Assert.Equal(SolveStatus.Optimal, result.Solve.Status);
         Assert.Equal(5, Assert.Single(result.Solve.Graph!.Supplies).ProvidedRate, 6);
@@ -389,6 +458,8 @@ public sealed class FactoryGraphCalculationTests {
         Assert.Equal(SolveStatus.InvalidRequest, result.Solve.Status);
         Assert.Contains(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidBoundary);
     }
+
+    private static SolveRequest RequestOf(PlanCalculationSnapshot snapshot) => Assert.Single(snapshot.Lines).Request!;
 
     private static PlanCalculationSnapshot Capture(Plan plan) =>
         new PlanCalculationSnapshotFactory(CreateDefinition()).Capture(plan);

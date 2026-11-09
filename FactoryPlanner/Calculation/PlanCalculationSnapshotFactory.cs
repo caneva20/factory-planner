@@ -151,7 +151,13 @@ public sealed class PlanCalculationSnapshotFactory {
             if (node is SupplyNode or TargetNode) {
                 if (!accepted.Any(connection => connection.InputNode == node || connection.OutputNode == node)) {
                     var kind = node is SupplyNode ? GraphElementKind.Supply : GraphElementKind.Target;
-                    Error(PlanDiagnosticCodes.DisconnectedBoundary, "Connect this boundary to a recipe.", new GraphElementReference(kind, node.Id));
+                    var reference = new GraphElementReference(kind, node.Id);
+                    if (node is SupplyNode) {
+                        diagnostics.Add(new SolveDiagnostic(PlanDiagnosticCodes.DisconnectedBoundary,
+                            DiagnosticSeverity.Warning, "Connect this supply to a recipe.", [reference]));
+                    } else {
+                        Error(PlanDiagnosticCodes.DisconnectedBoundary, "Connect this target to a recipe.", reference);
+                    }
                 }
                 continue;
             }
@@ -167,30 +173,74 @@ public sealed class PlanCalculationSnapshotFactory {
                 } else if (!itemPorts.Any(port => connected.Contains(port.PortId))) {
                     var reference = new GraphElementReference(GraphElementKind.Supply, endpoint.PortId);
                     elements[reference] = element;
+                    supplies.Add(new Supply(endpoint.PortId, endpoint.NodeId, endpoint.ItemId, IsFallback: true));
                     diagnostics.Add(new SolveDiagnostic(PlanDiagnosticCodes.MissingSupply, DiagnosticSeverity.Warning,
-                        "Input has no supply connection.", [reference]));
+                        "Input has no supply connection. Assuming an unlimited supply.", [reference]));
                 }
             }
         }
 
-        SolveRequest? request = null;
-        if (diagnostics.All(diagnostic => diagnostic.Severity != DiagnosticSeverity.Error)) {
-            var graph = new FactoryGraphDefinition(
-                Array.AsReadOnly(_definition.Items.Select(item => new Item(item.Id, item.Name)).ToArray()),
-                Array.AsReadOnly(_definition.Recipes.Select(recipe => new Recipe(recipe.Id, recipe.Name,
-                    Array.AsReadOnly(recipe.Inputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()),
-                    Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()))).ToArray()),
-                groups.AsReadOnly(), connections.AsReadOnly(), supplies.AsReadOnly(), products.AsReadOnly(), surplus.AsReadOnly());
-            var objective = plan.Settings.Objective switch {
-                PlanningObjective.MinimizeExternalSupply => SolveObjective.MeetTargetsMinimizeExternalSupply,
-                PlanningObjective.MinimizeSurplus => SolveObjective.MeetTargetsMinimizeSurplus,
-                _ => SolveObjective.MaximizeTargetOutput
-            };
-            request = new SolveRequest(graph, targets.AsReadOnly(),
-                plan.Settings.Mode == PlanMode.TargetDriven ? GraphMode.TargetDriven : GraphMode.CapacityDriven,
-                objective, new SolverOptions(new NumericPolicy()));
+        var lineMap = new PlanLineMap(plan.Nodes, plan.Connections);
+        var planDiagnostics = new List<SolveDiagnostic>();
+        var lineDiagnostics = Enumerable.Range(0, lineMap.Count).Select(_ => new List<SolveDiagnostic>()).ToArray();
+        foreach (var diagnostic in diagnostics) {
+            if (diagnostic.Code != PlanDiagnosticCodes.InvalidIdentity
+                && diagnostic.Elements.Count > 0
+                && elements.TryGetValue(diagnostic.Elements[0], out var element)
+                && lineMap.LineOf(element.NodeId) is { } line) {
+                lineDiagnostics[line].Add(diagnostic);
+            } else {
+                planDiagnostics.Add(diagnostic);
+            }
         }
-        return new PlanCalculationSnapshot(request, overflow.AsReadOnly(), elements.ToFrozenDictionary(), diagnostics.AsReadOnly());
+
+        var planBlocked = HasError(planDiagnostics);
+        var productGroups = products.ToDictionary(product => product.Id, product => product.SourceMachineGroupId);
+        var lineGroups = groups.ToLookup(group => lineMap.LineOf(group.Id));
+        var lineConnections = connections.ToLookup(connection => lineMap.LineOf(connection.SourceMachineGroupId));
+        var lineSupplies = supplies.ToLookup(supply => lineMap.LineOf(supply.DestinationMachineGroupId));
+        var lineProducts = products.ToLookup(product => lineMap.LineOf(product.SourceMachineGroupId));
+        var lineTargets = targets.ToLookup(target => lineMap.LineOf(productGroups[target.ProductOutletId]));
+        var lineSurplus = surplus.ToLookup(outlet => lineMap.LineOf(outlet.SourceMachineGroupId));
+        var lineOverflow = overflow.ToLookup(outlet => lineMap.LineOf(outlet.SourceMachineGroupId));
+
+        var lines = new List<PlanCalculationLine>();
+        for (var line = 0; line < lineMap.Count; line++) {
+            var groupsInLine = lineGroups[line].ToArray();
+            if (groupsInLine.Length == 0 && lineDiagnostics[line].Count == 0) {
+                continue;
+            }
+            SolveRequest? request = null;
+            if (!planBlocked && !HasError(lineDiagnostics[line]) && groupsInLine.Length > 0) {
+                request = CreateRequest(plan.Settings, groupsInLine, lineConnections[line].ToArray(),
+                    lineSupplies[line].ToArray(), lineProducts[line].ToArray(), lineSurplus[line].ToArray(),
+                    lineTargets[line].ToArray());
+            }
+            lines.Add(new PlanCalculationLine(request, lineOverflow[line].ToArray(), lineDiagnostics[line].AsReadOnly()));
+        }
+        return new PlanCalculationSnapshot(lines.AsReadOnly(), elements.ToFrozenDictionary(), planDiagnostics.AsReadOnly());
+    }
+
+    private static bool HasError(IEnumerable<SolveDiagnostic> diagnostics) =>
+        diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+
+    private SolveRequest CreateRequest(PlanSettings settings, IReadOnlyList<MachineGroup> groups,
+        IReadOnlyList<ItemConnection> connections, IReadOnlyList<Supply> supplies, IReadOnlyList<ProductOutlet> products,
+        IReadOnlyList<SurplusOutlet> surplus, IReadOnlyList<Target> targets) {
+        var graph = new FactoryGraphDefinition(
+            Array.AsReadOnly(_definition.Items.Select(item => new Item(item.Id, item.Name)).ToArray()),
+            Array.AsReadOnly(_definition.Recipes.Select(recipe => new Recipe(recipe.Id, recipe.Name,
+                Array.AsReadOnly(recipe.Inputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()),
+                Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()))).ToArray()),
+            groups, connections, supplies, products, surplus);
+        var objective = settings.Objective switch {
+            PlanningObjective.MinimizeExternalSupply => SolveObjective.MeetTargetsMinimizeExternalSupply,
+            PlanningObjective.MinimizeSurplus => SolveObjective.MeetTargetsMinimizeSurplus,
+            _ => SolveObjective.MaximizeTargetOutput
+        };
+        return new SolveRequest(graph, targets,
+            settings.Mode == PlanMode.TargetDriven ? GraphMode.TargetDriven : GraphMode.CapacityDriven,
+            objective, new SolverOptions(new NumericPolicy()));
     }
 
     private sealed record Endpoint(Guid NodeId, Guid PortId, string ItemId, bool IsOutput);
