@@ -40,7 +40,7 @@ public sealed class PlanCalculationService : IPlanCalculationService {
                 .Select(element => result.Elements[element]).Distinct().ToArray()))).ToList();
 
         var counts = new Dictionary<Guid, decimal>();
-        if (status is PlanCalculationStatus.Optimal or PlanCalculationStatus.Feasible && result.Solve.Graph is { } graph) {
+        if (result.Solve.Graph is { } graph) {
             foreach (var group in graph.MachineGroups) {
                 if (!double.IsFinite(group.EffectiveMachineCount) || group.EffectiveMachineCount < 0) {
                     return PlanCalculationFeedback.Failure();

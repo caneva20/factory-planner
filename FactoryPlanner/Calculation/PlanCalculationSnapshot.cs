@@ -16,9 +16,19 @@ public static class PlanDiagnosticCodes {
 
 public sealed record PlanElementReference(Guid NodeId, Guid? PortId = null, Guid? ConnectionId = null);
 
-public sealed record PlanCalculationSnapshot(
+/// <summary>
+///     One group of nodes joined by connections. A line solves independently of the others.
+/// </summary>
+/// <param name="Request">The solve request, or <c>null</c> when the line has an error or no recipe to solve.</param>
+public sealed record PlanCalculationLine(
     SolveRequest? Request,
     IReadOnlyList<SurplusOutlet> OverflowOutlets,
+    IReadOnlyList<SolveDiagnostic> Diagnostics);
+
+/// <param name="Lines">The independently solved lines of the plan.</param>
+/// <param name="Diagnostics">The diagnostics that apply to the whole plan. An error here blocks every line.</param>
+public sealed record PlanCalculationSnapshot(
+    IReadOnlyList<PlanCalculationLine> Lines,
     IReadOnlyDictionary<GraphElementReference, PlanElementReference> Elements,
     IReadOnlyList<SolveDiagnostic> Diagnostics);
 
