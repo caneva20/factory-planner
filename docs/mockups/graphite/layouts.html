@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factory Planner · Layout and overlay studies</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="components-industrial.css">
+  <link rel="stylesheet" href="layouts.css">
+  <script src="layouts.js" defer></script>
+</head>
+<body>
+<!--
+THESIS: Make the boundaries between workspace, container, window and overlay legible through framing and behavior, not extra decoration.
+OWN-WORLD: Inherit the approved solid graphite, steel edges, amber selection and rectangular controls. No replacement palette.
+STORY: Inspect the specimens, then open, dismiss, resize and navigate them. All names and values are demonstration data.
+FIRST VIEWPORT: Compact study navigation beside a working desktop-window specimen, with utility-window and window-state controls.
+FORM: Extension of the approved component gallery. No concept seed required. New specimens remain unapproved; no application changes.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
+-->
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 17h14"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 11v2m7-2v2m7-2v2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-warning" viewBox="0 0 24 24"><path d="m12 3 10 18H2zM12 9v5m0 3v1"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="brand"><strong>Factory Planner</strong><span class="top-divider"></span><span>Layout &amp; overlay studies</span></div>
+  <a class="back-link" href="components.html">Approved controls <svg class="icon"><use href="#i-arrow"/></svg></a>
+</header>
+<div class="layout">
+  <aside class="sidebar" aria-label="Study navigation">
+    <div class="sidebar-title">Structure &amp; layers</div>
+    <p class="sidebar-note">Graphite industrial</p>
+    <nav>
+      <a href="#windows" aria-current="location">Windows</a>
+      <a href="#containers">Containers</a>
+      <a href="#panes">Panes &amp; navigation</a>
+      <a href="#modals">Modals</a>
+      <a href="#popups">Popups &amp; menus</a>
+      <a href="#feedback">Progress &amp; feedback</a>
+    </nav>
+    <div class="sidebar-bottom"><p>New proposals, not yet approved.<br>Example data only. No files are changed.</p><a href="index.html">Approved node study <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+  </aside>
+  <main>
+    <div class="page-heading"><div><h1>Structure without extra weight</h1><p>Containers establish ownership. Windows establish context. Overlays ask for attention.</p></div><span class="proposal-label">Mockup · awaiting review</span></div>
+
+    <section id="windows">
+      <div class="section-heading"><h2>Windows</h2><span>Main frame · utility window · inactive state</span></div>
+      <div class="study-toolbar"><p>Custom chrome study. Native OS integration is not implied.</p><div class="action-row"><button class="button compact" id="show-utility">Open utility window</button><button class="button compact" id="restore-window">Reset windows</button></div></div>
+      <div class="desktop-stage" id="desktop-stage">
+        <div class="app-window" id="main-window">
+          <header class="window-caption"><svg class="icon"><use href="#i-folder"/></svg><strong>Ironworks <span>· Factory Planner</span></strong><div class="caption-actions">
+            <button aria-label="Minimize example window" data-window-action="minimize"><svg class="icon"><use href="#i-min"/></svg></button>
+            <button aria-label="Maximize example window" data-window-action="maximize" aria-pressed="false"><svg class="icon"><use href="#i-max"/></svg></button>
+            <button aria-label="Close example window" data-window-action="close"><svg class="icon"><use href="#i-close"/></svg></button>
+          </div></header>
+          <div class="window-content">
+            <div class="workspace-commandbar"><div class="breadcrumb"><svg class="icon"><use href="#i-folder"/></svg><span>Ironworks</span><svg class="icon"><use href="#i-chevron"/></svg><strong>Iron plates</strong></div><button class="button compact" data-popup="window-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Workspace actions"><svg class="icon"><use href="#i-more"/></svg></button></div>
+            <div class="workspace-body">
+              <aside class="workspace-plans"><div class="pane-heading"><strong>Plans</strong><small>3</small></div><button class="workspace-plan selected" aria-pressed="true">Iron plates<small>Empty plan</small></button><button class="workspace-plan" aria-pressed="false">Copper plates<small>12 nodes</small></button><button class="workspace-plan" aria-pressed="false">Steel production<small>8 nodes</small></button></aside>
+              <div class="workspace-canvas"><div class="canvas-message"><h3 id="canvas-title">Iron plates</h3><p id="canvas-description">Add a machine to begin this plan.</p><button class="button primary compact" data-notice="Machine picker would open here. This is a layout study.">Add machine</button></div><span class="canvas-scale">100%</span></div>
+            </div>
+            <footer class="window-status"><span><i class="status-dot"></i>Saved locally</span><span>0 nodes <span class="status-divider">|</span> Factorio 2.0 <span class="status-divider">|</span> Example data</span></footer>
+          </div>
+        </div>
+        <div class="window-placeholder" id="window-placeholder" hidden><p id="window-placeholder-label">Example window minimized.</p><button class="button" id="reopen-window">Restore window</button></div>
+        <section class="utility-window" id="utility-window" role="dialog" aria-modal="false" aria-labelledby="utility-title" hidden>
+          <header class="window-caption" id="utility-drag"><strong id="utility-title">Plan properties</strong><button class="caption-close" id="close-utility" aria-label="Close utility window"><svg class="icon"><use href="#i-close"/></svg></button></header>
+          <div class="utility-body"><p>Nonmodal. The workspace remains available.</p><label class="form-field">Plan name<input id="utility-name" value="Iron plates"></label><label class="form-field">Description<input placeholder="Add a short description"></label><div class="utility-meta"><span>Game</span><strong>Factorio 2.0</strong><span>Location</span><span title="/factories/ironworks/plans/iron-plates.json">plans/iron-plates.json</span></div></div>
+          <footer class="utility-actions"><button class="button compact" id="utility-done">Done</button></footer>
+        </section>
+      </div>
+      <div class="annotation-row"><p><strong>Main window</strong> A quiet caption, one command row, persistent status. No editor tabs.</p><p><strong>Utility window</strong> Smaller frame, no backdrop. Drag its title bar or use the workspace behind it.</p></div>
+    </section>
+
+    <section id="containers">
+      <div class="section-heading"><h2>Containers</h2><span>Plain · headed · recessed · collapsible</span></div>
+      <p class="section-note">Choose the lightest boundary that explains the group. Only the outer owner gets the full frame.</p>
+      <div class="container-grid">
+        <div class="container-specimen"><h3 class="specimen-title">Plain surface</h3><div class="plain-panel"><strong>Plan summary</strong><p>Related content without a title strip or an extra inner border.</p><dl class="key-values"><div><dt>Machines</dt><dd>12</dd></div><div><dt>Connections</dt><dd>18</dd></div><div><dt>Power</dt><dd>2.4 MW</dd></div></dl></div></div>
+        <div class="container-specimen"><h3 class="specimen-title">Headed panel</h3><div class="headed-panel"><header class="pane-heading"><strong>Production target</strong><span class="muted">per minute</span></header><div class="panel-padding"><label class="form-field">Iron plates<div class="unit-input"><input type="number" value="120" min="0" aria-label="Iron plates per minute"><span>/ min</span></div></label><p class="field-note">A header identifies independently managed content.</p></div></div></div>
+        <div class="container-specimen"><h3 class="specimen-title">Recessed group</h3><div class="plain-panel"><strong>Storage location</strong><div class="recessed-well"><svg class="icon"><use href="#i-folder"/></svg><div><strong>Ironworks</strong><p title="/home/player/factories/ironworks">/home/player/factories/ironworks</p></div></div><p>Use a well for a value or list, not another raised panel.</p></div></div>
+      </div>
+      <div class="lower-containers"><div><h3 class="specimen-title">Collapsible sections</h3><div class="disclosure-group"><details open><summary>Production constraints <small>2 limits</small></summary><div class="disclosure-body"><div class="compact-property"><span>Maximum machines</span><strong>24</strong></div><div class="compact-property"><span>Power budget</span><strong>5 MW</strong></div></div></details><details><summary>Advanced options <small>Optional</small></summary><div class="disclosure-body"><p>Additional options stay out of the way until needed.</p><label class="form-field">Calculation precision<select><option>Standard</option><option>High</option></select></label></div></details><details class="empty-disclosure"><summary>Notes <small>Empty</small></summary><div class="disclosure-body"><p>No notes yet. Add context for your next session.</p><label class="form-field">Plan notes<textarea rows="3" placeholder="What should you remember?"></textarea></label></div></details></div></div><div><h3 class="specimen-title">Independent scroll region</h3><div class="headed-panel"><header class="pane-heading"><strong>Inputs</strong><span class="muted">8 items</span></header><div class="scroll-list" tabindex="0" role="region" aria-label="Scrollable input items"><div><span>Iron ore</span><strong>120 / min</strong></div><div><span>Copper ore</span><strong>60 / min</strong></div><div><span>Coal</span><strong>30 / min</strong></div><div><span>Stone</span><strong>20 / min</strong></div><div><span>Water</span><strong>600 / min</strong></div><div><span>Crude oil</span><strong>100 / min</strong></div><div><span>Iron plates</span><strong>40 / min</strong></div><div><span>Copper plates</span><strong>40 / min</strong></div></div><footer class="panel-footnote">Header and summary stay visible while the list scrolls.</footer></div></div></div>
+      <div class="grouped-list-specimen">
+        <h3 class="specimen-title">Sectioned scroll list</h3>
+        <p class="section-note">Sections collapse independently. Each header stays visible while its items scroll past.</p>
+        <div class="headed-panel">
+          <header class="pane-heading"><strong>Production inputs</strong><span class="muted">4 sections · 17 items</span></header>
+          <div class="grouped-scroll-list" id="grouped-scroll-list" tabindex="0" role="region" aria-label="Production inputs by category">
+            <details open><summary>Raw materials <small>6 items</small></summary><dl class="grouped-list-items"><div><dt>Iron ore</dt><dd>120 / min</dd></div><div><dt>Copper ore</dt><dd>60 / min</dd></div><div><dt>Coal</dt><dd>30 / min</dd></div><div><dt>Stone</dt><dd>20 / min</dd></div><div><dt>Uranium ore</dt><dd>10 / min</dd></div><div><dt>Wood</dt><dd>5 / min</dd></div></dl></details>
+            <details open><summary>Fluids <small>4 items</small></summary><dl class="grouped-list-items"><div><dt>Water</dt><dd>600 / min</dd></div><div><dt>Crude oil</dt><dd>100 / min</dd></div><div><dt>Petroleum gas</dt><dd>90 / min</dd></div><div><dt>Sulfuric acid</dt><dd>50 / min</dd></div></dl></details>
+            <details><summary>Intermediate products <small>4 items</small></summary><dl class="grouped-list-items"><div><dt>Iron plates</dt><dd>40 / min</dd></div><div><dt>Copper plates</dt><dd>40 / min</dd></div><div><dt>Steel plates</dt><dd>24 / min</dd></div><div><dt>Plastic bars</dt><dd>20 / min</dd></div></dl></details>
+            <details open><summary>Components <small>3 items</small></summary><dl class="grouped-list-items"><div><dt>Iron gear wheels</dt><dd>30 / min</dd></div><div><dt>Electronic circuits</dt><dd>20 / min</dd></div><div><dt>Engine units</dt><dd>10 / min</dd></div></dl></details>
+          </div>
+          <footer class="panel-footnote">Scroll within the list. Click a section header, or focus it and press Enter or Space, to expand or collapse it.</footer>
+        </div>
+      </div>
+    </section>
+
+    <section id="panes">
+      <div class="section-heading"><h2>Panes &amp; local navigation</h2><span>Splitter · inspector · tabs · toolbar</span></div>
+      <p class="section-note">A resizable content boundary and a local inspector. Tabs belong to this inspector, not to plan navigation.</p>
+      <div class="split-demo" id="split-demo">
+        <div class="split-primary"><div class="pane-heading"><strong>Production overview</strong><button class="button compact" id="toggle-inspector" aria-expanded="true" aria-controls="inspector">Hide inspector</button></div><div class="overview-table"><div class="table-row table-head"><span>Product</span><span>Rate / min</span></div><button class="table-row" data-product="Iron plates" aria-pressed="true"><span>Iron plates</span><strong>120</strong></button><button class="table-row" data-product="Copper plates" aria-pressed="false"><span>Copper plates</span><strong>60</strong></button><button class="table-row" data-product="Steel plates" aria-pressed="false"><span>Steel plates</span><strong>24</strong></button></div><div class="selection-summary">Select a row to inspect its details.</div></div>
+        <div class="splitter" id="splitter" role="separator" tabindex="0" aria-label="Resize inspector" aria-orientation="vertical" aria-valuemin="26" aria-valuemax="48" aria-valuenow="36" aria-controls="inspector"></div>
+        <aside class="inspector" id="inspector"><div class="pane-heading"><strong id="inspector-title">Iron plates</strong><span class="muted">Inspector</span></div><div class="inspector-tabs" role="tablist" aria-label="Inspector views"><button role="tab" id="details-tab" aria-controls="details-panel" aria-selected="true">Details</button><button role="tab" id="diagnostics-tab" aria-controls="diagnostics-panel" aria-selected="false" tabindex="-1">Diagnostics</button></div><div role="tabpanel" id="details-panel" aria-labelledby="details-tab"><dl class="key-values"><div><dt>Target rate</dt><dd id="inspector-rate">120 / min</dd></div><div><dt>Unit</dt><dd>Items</dd></div><div><dt>Calculation</dt><dd>Balanced</dd></div></dl><p class="field-note">Changes in the main pane update this panel without opening a modal.</p></div><div role="tabpanel" id="diagnostics-panel" aria-labelledby="diagnostics-tab" hidden><div class="quiet-empty"><svg class="icon"><use href="#i-check"/></svg><strong>No issues</strong><p>This example target is balanced.</p></div></div></aside>
+      </div>
+      <div class="annotation-row"><p>Drag the divider, or focus it and use the arrow keys. Home and End select the limits.</p><p>At narrow study widths the inspector stacks below the content. The application still has a 720px minimum.</p></div>
+    </section>
+
+    <section id="modals">
+      <div class="section-heading"><h2>Modals</h2><span>Focused task · explicit decision · bounded scrolling</span></div>
+      <p class="section-note">One frame, different amounts of content. Escape cancels; the backdrop never commits or discards a decision.</p>
+      <div class="modal-studies">
+        <div class="modal-specimen"><div class="mini-dialog"><div class="mini-caption">Rename plan</div><div class="mini-body"><span>Plan name</span><div class="mini-field">Iron plates</div></div><div class="mini-actions"><span>Cancel</span><span class="mini-primary">Rename</span></div></div><h3>Small form</h3><p>Inline validation and a clear commit action.</p><button class="button" data-dialog="rename-dialog">Try rename</button></div>
+        <div class="modal-specimen"><div class="mini-dialog"><div class="mini-caption">Remove plan?</div><div class="mini-body"><span>Remove “Iron plates” from this factory?</span><span class="mini-warning">This action cannot be undone.</span></div><div class="mini-actions"><span>Cancel</span><span class="mini-danger">Remove</span></div></div><h3>Destructive decision</h3><p>Specific consequence, safe initial focus.</p><button class="button" data-dialog="remove-dialog">Try confirmation</button></div>
+        <div class="modal-specimen"><div class="mini-dialog"><div class="mini-caption">Factory details</div><div class="mini-body mini-scroll"><span>General</span><div class="mini-line"></div><span>Plans and storage</span><div class="mini-line"></div></div><div class="mini-actions"><span class="mini-primary">Done</span></div></div><h3>Long content</h3><p>Only the body scrolls. Actions stay reachable.</p><button class="button" data-dialog="details-dialog">Try long dialog</button></div>
+      </div>
+    </section>
+
+    <section id="popups">
+      <div class="section-heading"><h2>Popups &amp; menus</h2><span>Anchored · contextual · transient</span></div>
+      <p class="section-note">Popups do not dim the workspace. Menus act; popovers explain or edit; tooltips label.</p>
+      <div class="popup-workbench"><div class="popup-example"><h3>Action menu</h3><p>Arrow keys, Home, End, and Escape.</p><button class="button" data-popup="actions-menu" aria-haspopup="menu" aria-expanded="false">Plan actions <svg class="icon"><use href="#i-chevron"/></svg></button></div><div class="popup-example"><h3>Information popover</h3><p>A little more context, with a useful action.</p><button class="button" data-popup="rate-popover" aria-haspopup="dialog" aria-expanded="false">About target rates <svg class="icon"><use href="#i-info"/></svg></button></div><div class="popup-example"><h3>Tooltip</h3><p>Available on keyboard focus as well as hover.</p><div class="tooltip-anchor"><button class="button" aria-describedby="fit-tooltip" data-notice="Fit selection simulated.">Fit selection</button><div role="tooltip" id="fit-tooltip">Fit the selected nodes in view.<kbd>F</kbd></div></div></div></div>
+      <div class="context-target" id="context-target" tabindex="0" aria-label="Example plan context area. Right-click, or press Shift F10 for actions."><svg class="icon"><use href="#i-folder"/></svg><div><strong>Iron plates</strong><p>Right-click this row, or use Shift + F10.</p></div><button class="button compact" data-popup="actions-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Open plan context menu"><svg class="icon"><use href="#i-more"/></svg></button></div>
+      <div class="annotation-row"><p>Click outside or press Escape to dismiss. Popups clamp to the viewport and flip above the trigger when necessary.</p><p>Open the long dialog to inspect a popup above a modal, without clipping or losing its owner.</p></div>
+    </section>
+
+    <section id="feedback">
+      <div class="section-heading"><h2>Progress &amp; feedback</h2><span>Local status · recoverable error · empty result</span></div>
+      <div class="feedback-grid"><div class="headed-panel"><header class="pane-heading"><strong>Catalog scan</strong><span class="muted">Simulation</span></header><div class="panel-padding progress-body"><div class="progress-label"><span id="scan-label">Ready to scan example catalog</span><span id="scan-percent">0%</span></div><progress id="scan-progress" max="100" value="0" aria-label="Example catalog scan"></progress><p>No network or file access. Try cancellation and restarting.</p><div class="action-row"><button class="button compact" id="start-scan">Start scan</button><button class="button compact" id="cancel-scan" disabled>Cancel</button></div></div></div><div class="headed-panel"><header class="pane-heading"><strong>Inline recovery</strong></header><div class="panel-padding"><div class="notice error" id="recovery-notice"><svg class="icon"><use href="#i-warning"/></svg><div><strong>Example folder unavailable</strong><p>The factory could not be read. Check its location and try again.</p></div></div><div class="recovery-actions"><button class="button compact" id="retry-example">Simulate recovery</button></div></div></div></div>
+      <div class="search-empty"><div class="empty-search-field"><label class="form-field">Filter example items<input id="empty-search" type="search" placeholder="Try “copper” or “uranium”"></label></div><div id="search-result" class="search-result"><strong>Iron plates, Copper plates, Steel plates</strong><p>Three example products available.</p></div><button class="button compact" id="clear-search">Clear filter</button></div>
+      <footer class="study-footer"><span>All specimens are proposals. Existing product behavior and supported themes are unchanged.</span><a href="README.md">Reference boundaries</a></footer>
+    </section>
+  </main>
+</div>
+
+<dialog id="rename-dialog" aria-labelledby="rename-title"><form id="rename-form" novalidate><header class="dialog-heading"><h2 id="rename-title">Rename plan</h2><button class="button icon-button compact" type="button" data-close aria-label="Close rename dialog"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="dialog-body"><p>The new name appears in the Plans sidebar.</p><label class="form-field" for="rename-input">Plan name<input id="rename-input" value="Iron plates" maxlength="80" aria-describedby="rename-error" required></label><span class="validation" id="rename-error" hidden>Enter a plan name.</span><p class="dialog-note">Mockup only. No plan or file will be changed.</p></div><footer class="dialog-actions"><button class="button" type="button" data-close>Cancel</button><button class="button primary" type="submit">Rename</button></footer></form></dialog>
+<dialog id="remove-dialog" aria-labelledby="remove-title"><header class="dialog-heading"><h2 id="remove-title">Remove plan?</h2><button class="button icon-button compact" data-close aria-label="Close removal dialog"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="dialog-body"><p>Remove <strong>Iron plates</strong> and its contents from this factory?</p><div class="notice error"><svg class="icon"><use href="#i-warning"/></svg><div><strong>This cannot be undone.</strong><p>Other plans in the factory are not affected.</p></div></div><p class="dialog-note">Demonstration only. Nothing will be removed.</p></div><footer class="dialog-actions"><button class="button" data-close autofocus>Cancel</button><button class="button danger" id="confirm-remove">Remove plan</button></footer></dialog>
+<dialog id="details-dialog" class="long-dialog" aria-labelledby="details-title"><header class="dialog-heading"><h2 id="details-title">Factory details</h2><button class="button icon-button compact" data-close aria-label="Close factory details"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="dialog-body" tabindex="0" aria-label="Scrollable factory details"><div class="dialog-intro"><div><strong>Ironworks</strong><p>Factorio 2.0 · Example factory</p></div><button class="button compact" data-popup="dialog-menu" aria-haspopup="menu" aria-expanded="false">More <svg class="icon"><use href="#i-more"/></svg></button></div><label class="form-field">Display units<select><option>Items per minute</option><option>Items per second</option><option>Machines required</option></select></label><h3>Storage</h3><dl class="key-values"><div><dt>Location</dt><dd>/factories/ironworks</dd></div><div><dt>Format</dt><dd>Local folder</dd></div><div><dt>Plans</dt><dd>18</dd></div></dl><h3>Example plans</h3><div class="long-plan-list" id="long-plan-list"></div><div class="notice info"><svg class="icon"><use href="#i-info"/></svg><div><strong>Footer stays in view</strong><p>Long content scrolls inside the body, not behind the actions.</p></div></div></div><footer class="dialog-actions"><button class="button primary" data-close>Done</button></footer></dialog>
+
+<div popover="auto" class="study-menu" id="actions-menu" role="menu" aria-label="Plan actions"><button role="menuitem" data-menu-action="Rename preview" data-next-dialog="rename-dialog">Rename plan <kbd>F2</kbd></button><button role="menuitem" data-menu-action="Plan duplicated in the example only.">Duplicate plan</button><button role="menuitem" disabled>Open in another window <span>Unavailable</span></button><hr role="separator"><button role="menuitem" class="menu-danger" data-next-dialog="remove-dialog">Remove plan</button></div>
+<div popover="auto" class="study-menu" id="window-menu" role="menu" aria-label="Workspace actions"><button role="menuitem" data-next-dialog="details-dialog">Factory details</button><button role="menuitem" id="menu-utility">Plan properties</button><hr role="separator"><button role="menuitem" data-menu-action="Return to Home simulated. The study stays open.">Return to Home</button></div>
+<div popover="auto" class="info-popover" id="rate-popover" role="dialog" aria-label="About target rates"><header><strong>Target rates</strong><button class="button icon-button compact" data-hide-popup aria-label="Close target rate explanation"><svg class="icon"><use href="#i-close"/></svg></button></header><p>A target describes how much a plan should produce. Keep the unit beside every numeric value.</p><div class="rate-example"><span>Iron plates</span><strong>120 / min</strong></div><button class="button compact" data-hide-popup>Got it</button></div>
+<div popover="auto" class="study-menu" id="dialog-menu" role="menu" aria-label="Factory details actions"><button role="menuitem" data-menu-action="Factory path copied in the example only.">Copy example path</button><button role="menuitem" data-menu-action="Folder reveal simulated.">Show folder</button></div>
+<div class="study-toast" id="study-toast" role="status" aria-live="polite" hidden><span></span><button class="button icon-button compact" id="dismiss-toast" aria-label="Dismiss message"><svg class="icon"><use href="#i-close"/></svg></button></div>
+</body>
+</html>
