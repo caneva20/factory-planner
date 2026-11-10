@@ -54,6 +54,11 @@ public partial class PlanEditor : UserControl, IDisposable {
     private IReadOnlyList<Node> _selectionBaseline = [];
     private IEditorItem? _contextMenuTarget;
 
+    // Move drags coalesce their content notifications: marks are quiet and one flush fires when the
+    // pointer comes up, instead of repainting header, sidebar and calculation on every tick.
+    private bool _isNodeMoveInProgress;
+    private bool _pendingContentChanged;
+
     public event Action? ContentChanged;
     public event Action<double, double, double>? ViewportChanged;
 
@@ -260,8 +265,29 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     private void MarkDirty() {
         UpdateEmptyPlanAction();
+        if (_isNodeMoveInProgress) {
+            // A move drag lands thousands of position-dirty marks; the header, sidebar and
+            // calculation surfaces refresh on a single flush when the drag completes instead.
+            _planSession.MarkDirtyStateOnly();
+            _pendingContentChanged = true;
+            return;
+        }
+
         _planSession.MarkDirty();
         ContentChanged?.Invoke();
+    }
+
+    private void BeginNodeMove() {
+        _isNodeMoveInProgress = true;
+    }
+
+    private void CompleteNodeMove() {
+        if (!_isNodeMoveInProgress) return;
+        _isNodeMoveInProgress = false;
+        if (_pendingContentChanged) {
+            _pendingContentChanged = false;
+            MarkDirty();
+        }
     }
 
     private void AddNode(Node node) {
@@ -272,7 +298,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             ColorMode = _connectionColorMode,
             Node = node,
             OnRecipeRequested = () => EditNode(node),
-            OnPortPositionUpdated = UpdatePortPosition,
+            OnPortPositionUpdated = (port, position) => UpdatePortPosition(node, port, position),
             OnActivated = modifiers => ActivateNode(node, modifiers),
             OnDragged = (view, position) => {
                 if (_isDrawingConnection) {
@@ -281,6 +307,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
                 MoveNode(node, view, new Position(position.X, position.Y));
             },
+            OnDragCompleted = CompleteNodeMove,
             OnPortPressed = StartDrawingConnection,
             OnPortHoverChanged = HandlePortHover,
             OnMachineCountChanged = MarkDirty
@@ -377,6 +404,17 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         view.Rebuild();
 
+        // A rebuilt node can shift in size and re-anchor its ports, so its wire geometry and the
+        // routing obstacles derived from it are stale. Redrawing the touching wires here ignores
+        // obstacles and renders straight lines, so routed styles rerun the router instead; the sweep
+        // covers the node's extent and every wire that still routes through it.
+        if (_connectionStyle == ConnectionStyle.AutoRoutedOrthogonal) {
+            ScheduleConnectionRouting(node, node.Position);
+
+            RefreshHighlights();
+            return;
+        }
+
         foreach (var (connection, path) in _paths.Where(pair => pair.Key.InputNode == node || pair.Key.OutputNode == node)) {
             UpdateConnection(connection, path);
         }
@@ -385,6 +423,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void MoveNode(Node node, NodeView view, Position requestedPosition) {
+        BeginNodeMove();
         var position = ApplyGridSnapping(requestedPosition);
 
         if (!_selectionService.SelectedNodes.Contains(node)) {
@@ -440,6 +479,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void MoveGroup(GroupView view, Point requestedPosition) {
+        BeginNodeMove();
         var requestedOffset = requestedPosition - view.DragStartPosition;
 
         var offsetFromStart = _snapToGrid
@@ -467,11 +507,13 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void SetNodePosition(Node node, NodeView view, Position position) {
+        var from = node.Position;
+
         node.Position = position;
 
         Canvas.SetLeft(view, position.X);
         Canvas.SetTop(view, position.Y);
-        if (_connectionStyle == ConnectionStyle.AutoRoutedOrthogonal) ScheduleConnectionRouting(node);
+        if (_connectionStyle == ConnectionStyle.AutoRoutedOrthogonal) ScheduleConnectionRouting(node, from);
     }
 
     private Position GetAnchoredNodePosition(Point pointerPosition, Point anchorOffset) {
@@ -692,6 +734,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             Group = group,
             OnActivated = () => _selectionService.Select(group),
             OnDragged = MoveGroup,
+            OnDragCompleted = CompleteNodeMove,
             OnRenameRequested = name => _nodeGroupService.RenameGroup(group, name)
         };
 
@@ -868,7 +911,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         NodeCanvas.Children.Insert(NodeCanvas.Children.IndexOf(SelectionArea), child);
     }
 
-    private void UpdatePortPosition(IPort port, Point position) {
+    private void UpdatePortPosition(Node owner, IPort port, Point position) {
         if (!_portPositions.TryGetValue(port, out var portPosition)) {
             _portPositions.Add(port, position);
         } else if (portPosition == position) {
@@ -877,7 +920,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         _portPositions[port] = position;
 
-        UpdateConnections(port);
+        UpdateConnections(owner, port);
     }
 
     private ConnectionPathView CreatePath() {
@@ -921,8 +964,13 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
     }
 
-    private void UpdateConnections(IPort port) {
+    private void UpdateConnections(Node owner, IPort port) {
         if (_connectionStyle == ConnectionStyle.AutoRoutedOrthogonal) {
+            // A port that moves because its node is being dragged is already covered by the partial
+            // pass the move scheduled; escalating to a full pass here is what made every drag tick
+            // reroute every wire (bench: one full escalation per port and tick). Port changes without
+            // a pending move stay on the full pass, which is the only safe fallback for them.
+            if (_movedNodes.Contains(owner)) return;
             ScheduleConnectionRouting();
             return;
         }

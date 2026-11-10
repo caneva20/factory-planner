@@ -110,7 +110,7 @@
             </Border>
             <Grid Grid.Row="1" ColumnDefinitions="156,*" Margin="0,3,0,0">
                 <Border Background="#252D33" BorderBrush="#10171B" BorderThickness="0,0,1,0">
-                    <ListBox Classes="settings-nav" SelectedIndex="{Binding SelectedPage}" AutomationProperties.Name="Settings categories">
+                    <ListBox x:Name="PageNav" Classes="settings-nav" SelectedIndex="{Binding SelectedPage}" AutomationProperties.Name="Settings categories">
                         <ListBoxItem Content="General" />
                         <ListBoxItem Content="Canvas" />
                         <ListBoxItem Content="Definitions" />
@@ -219,7 +219,7 @@
                                                HorizontalAlignment="Left" ToolTip.Tip="Only used with auto-routed orthogonal connections."
                                                ToolTip.Placement="Bottom"
                                                GotFocus="OnHelpGotFocus" LostFocus="OnHelpLostFocus" />
-                                    <ComboBox x:Name="WireLayoutSelect" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding IsConnectionBundlingAvailable}"
+                                    <ComboBox x:Name="ConnectionBundlingSelect" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding IsConnectionBundlingAvailable}"
                                               ItemsSource="{Binding ConnectionBundlingOptions}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ConnectionBundling}"
                                               AutomationProperties.Name="Wires from one output" AutomationProperties.HelpText="Only used with auto-routed orthogonal connections.">
                                         <ComboBox.ItemTemplate><DataTemplate x:DataType="viewModels:SettingsOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
@@ -229,7 +229,7 @@
                             <Border Classes="row">
                                 <Grid ColumnDefinitions="*,230" ColumnSpacing="12">
                                     <TextBlock Classes="label" Text="Connection color" />
-                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ConnectionColorModeOptions}"
+                                    <ComboBox x:Name="ConnectionColorModeSelect" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ConnectionColorModeOptions}"
                                               SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ConnectionColorMode}" AutomationProperties.Name="Connection color">
                                         <ComboBox.ItemTemplate><DataTemplate x:DataType="viewModels:SettingsOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
                                     </ComboBox>
@@ -297,7 +297,7 @@
                                     <controls:AppButton Grid.Column="1" Variant="Secondary" Content="Open folder" Click="OnOpenFolderClick" />
                                 </Grid>
                             </Border>
-                            <TextBlock Classes="muted" Margin="10,12,10,0" FontFamily="monospace" TextWrapping="Wrap" Text="{Binding SettingsDirectory}" />
+                            <TextBlock x:Name="SettingsDirectoryText" Classes="muted" Margin="10,12,10,0" FontFamily="monospace" TextWrapping="Wrap" Text="{Binding SettingsDirectory}" />
                         </StackPanel>
                     </Panel>
                 </ScrollViewer>

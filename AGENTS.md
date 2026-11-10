@@ -24,4 +24,5 @@
 ## Visual Verification
 
 - Use the headless visual tests before desktop automation or screenshot workarounds.
-- Follow `docs/visual-regression-testing.md` to run, inspect, and approve snapshots.
+- Almost never add new snapshot baselines. The sanctioned snapshot set is the per-theme smoke pair, `MainWindowVisualTests.Home_Default_*` and `PlanEditorVisualTests.Nodes_Default_*`, plus maintenance of the existing baselines listed in `docs/visual-regression-testing.md`. Do not create a baseline for a feature's state, selection, diagnostics, or interaction result; verify those with headless state assertions in `FactoryPlanner.UI.Tests/VisualTests` (seeded graph + `PlanEditorStateFixture`).
+- Write the state assertions against real mounted controls: text, visibility, classes, routes, and view-model values, not pixel output. Follow `docs/visual-regression-testing.md` to run, inspect, and approve snapshots.

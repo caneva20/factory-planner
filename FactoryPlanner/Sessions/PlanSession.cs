@@ -36,10 +36,16 @@ public sealed class PlanSession {
     }
 
     public void MarkDirty() {
+        MarkDirtyStateOnly();
+        ContentChanged?.Invoke();
+    }
+
+    /// <summary>Lands the dirty state without broadcasting <see cref="ContentChanged"/>. Callers that
+    /// coalesce many changes deliver one broadcast themselves when the batching ends.</summary>
+    public void MarkDirtyStateOnly() {
         if (!IsDraft) {
             State = PlanSessionState.Dirty;
         }
-        ContentChanged?.Invoke();
     }
 
     internal Plan CreateRenamedSavedPlan(string name) {

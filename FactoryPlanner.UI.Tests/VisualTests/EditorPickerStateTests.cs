@@ -1,0 +1,161 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using FactoryPlanner.UI.Controls;
+using FactoryPlanner.UI.ViewModels;
+using FactoryPlanner.UI.Views;
+using System.Linq;
+
+namespace FactoryPlanner.UI.Tests.VisualTests;
+
+/// <summary>
+/// Recipe-picker state on the mounted editor, converted from the former
+/// Picker_* snapshot tests.
+/// </summary>
+public sealed class EditorPickerStateTests {
+    private const string MinerLabel = "Mine iron";
+    private const string SmelterLabel = "Smelt iron";
+
+    [AvaloniaFact]
+    public void DoubleTapOnEmptyCanvasOpensPickerWithBoundaryEntries() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var anchor = fixture.Editor.TranslatePoint(
+            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 20), fixture.Window)!.Value;
+        fixture.Click(anchor);
+        fixture.Click(anchor);
+
+        var picker = OpenedPicker(fixture);
+        Assert.Equal("Add node", picker.Model.Title);
+        Assert.Equal(fixture.Session!.Recipes.Choices.Count, picker.Model.Matches.Count);
+        Assert.Equal(["External supply", "Production goal"],
+            picker.Model.BoundaryMatches.Select(boundary => boundary.Name));
+        Assert.Equal("Add recipe", picker.Model.SelectLabel);
+        Assert.Equal(350, picker.Width);
+        Assert.True(picker.Height >= Math.Min(420, fixture.Editor.Bounds.Height - 16));
+        // The pointer sits near the editor's right edge, so the picker flips over to its left.
+        Assert.True(Canvas.GetLeft(picker) + picker.Width < anchor.X);
+        Assert.InRange(Canvas.GetLeft(picker), 8, fixture.Editor.Bounds.Width - 8 - picker.Width);
+        Assert.InRange(Canvas.GetTop(picker), 8, fixture.Editor.Bounds.Height - 8 - picker.Height);
+    }
+
+    [AvaloniaFact]
+    public void PreviewEditorShowsTheSelectedRecipeBesideTheList() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var anchor = fixture.Editor.TranslatePoint(
+            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 20), fixture.Window)!.Value;
+        fixture.Click(anchor);
+        fixture.Click(anchor);
+
+        var picker = OpenedPicker(fixture);
+        Assert.False(picker.PreviewPanel!.IsVisible);
+        picker.Model!.PreviewEnabled = true;
+        fixture.Flush();
+
+        Assert.Equal(575, picker.Width);
+        Assert.Equal((575 - 20) * .4, picker.PreviewPanel.Width);
+        Assert.True(picker.PreviewPanel.IsVisible);
+        Assert.NotNull(picker.Model.Preview);
+        Assert.Equal(picker.Model.Matches[0], picker.Model.SelectedChoice);
+        Assert.True(Canvas.GetLeft(picker) + picker.Width < anchor.X);
+        Assert.InRange(Canvas.GetLeft(picker), 8, fixture.Editor.Bounds.Width - 8 - picker.Width);
+        Assert.InRange(Canvas.GetTop(picker), 8, fixture.Editor.Bounds.Height - 8 - picker.Height);
+    }
+
+    [AvaloniaFact]
+    public void SearchWithoutMatchesEmptiesTheListAndDeselects() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var anchor = fixture.Editor.TranslatePoint(
+            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 20), fixture.Window)!.Value;
+        fixture.Click(anchor);
+        fixture.Click(anchor);
+
+        var picker = OpenedPicker(fixture);
+        picker.Model!.Search = "no such recipe";
+        fixture.Flush();
+
+        Assert.True(picker.Model.IsEmpty);
+        Assert.Empty(picker.Model.Matches);
+        Assert.Null(picker.Model.SelectedChoice);
+        Assert.Null(picker.Model.SelectedBoundary);
+        Assert.Equal("0 recipes", picker.Model.Summary);
+        var hint = picker.GetVisualDescendants().OfType<TextBlock>()
+            .Single(text => text.Text == "Try another recipe or machine name.");
+        Assert.True(hint.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void ClickingATileOpensTheRecipePickerForThatNode() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Light);
+        var tile = fixture.View.GetVisualDescendants().OfType<NodeView>()
+            .Single(view => view.Node.Label == MinerLabel).TileHost;
+        fixture.Click(fixture.Center(tile));
+
+        var picker = OpenedPicker(fixture);
+        Assert.Equal("Change recipe", picker.Model.Title);
+        Assert.Equal($"Current: {MinerLabel}", picker.Model.Context);
+        Assert.Equal(fixture.Session!.Recipes.Choices.Count, picker.Model.Matches.Count);
+        Assert.Equal("Mine iron", picker.Model.SelectedChoice!.RecipeName);
+        Assert.Equal(350, picker.Width);
+    }
+
+    [AvaloniaFact]
+    public void DraggingFromAnOutputPortScopesChoicesToTheDraggedItem() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var port = fixture.View.GetVisualDescendants().OfType<NodeView>()
+            .Single(view => view.Node.Label == MinerLabel)
+            .GetVisualDescendants().OfType<NodePortView>()
+            .Single(view => !view.IsInput);
+        fixture.Drag(fixture.Center(port),
+            fixture.Editor.TranslatePoint(new Point(250, 350), fixture.Window)!.Value);
+
+        var picker = OpenedPicker(fixture);
+        Assert.Equal("Add node", picker.Model.Title);
+        Assert.Equal("Uses Iron ore", picker.Model.Context);
+        var choice = Assert.Single(picker.Model.Matches);
+        Assert.Equal("Smelt iron", choice.RecipeName);
+        var boundary = Assert.Single(picker.Model.BoundaryMatches);
+        Assert.Equal("Production goal", boundary.Name);
+    }
+
+    [AvaloniaFact]
+    public void DraggingFromAnInputPortOffersExternalSupply() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Light);
+        var port = fixture.View.GetVisualDescendants().OfType<NodeView>()
+            .Single(view => view.Node.Label == SmelterLabel)
+            .GetVisualDescendants().OfType<NodePortView>()
+            .Single(view => view.IsInput);
+        fixture.Drag(fixture.Center(port),
+            fixture.Editor.TranslatePoint(new Point(250, 350), fixture.Window)!.Value);
+
+        var picker = OpenedPicker(fixture);
+        Assert.Equal("Produces Iron ore", picker.Model.Context);
+        Assert.Equal("Mine iron", Assert.Single(picker.Model.Matches).RecipeName);
+        Assert.Equal("External supply", Assert.Single(picker.Model.BoundaryMatches).Name);
+    }
+
+    [AvaloniaFact]
+    public void AConstrainedViewportFlipsAndClampsThePickerInsideTheCanvas() {
+        using var fixture = PlanEditorStateFixture.Open(720, 480, ThemeVariant.Dark);
+        var anchor = fixture.Editor.TranslatePoint(
+            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 20), fixture.Window)!.Value;
+        fixture.Click(anchor);
+        fixture.Click(anchor);
+
+        var picker = OpenedPicker(fixture);
+        picker.Model!.PreviewEnabled = true;
+        fixture.Flush();
+
+        // Preview width shrinks to the editor when the canvas is narrow.
+        Assert.Equal(Math.Min(575, Math.Max(0, fixture.Editor.Bounds.Width - 16)), picker.Width);
+        Assert.Equal(Math.Min(420, fixture.Editor.Bounds.Height - 16), picker.Height);
+        Assert.True(Canvas.GetLeft(picker) + picker.Width < anchor.X);
+        Assert.True(Canvas.GetTop(picker) < anchor.Y);
+        Assert.InRange(Canvas.GetLeft(picker), 8, fixture.Editor.Bounds.Width - 8 - picker.Width);
+        Assert.InRange(Canvas.GetTop(picker), 8, fixture.Editor.Bounds.Height - 8 - picker.Height);
+    }
+
+    private static RecipePicker OpenedPicker(PlanEditorStateFixture fixture) =>
+        Assert.Single(fixture.View.GetVisualDescendants().OfType<RecipePicker>());
+}
