@@ -20,24 +20,9 @@ public sealed class PlanCalculationService : IPlanCalculationService {
 
     public PlanCalculationFeedback Calculate(IPlanCalculationInput input) {
         var result = _calculator.Calculate(((Input)input).Snapshot);
-        var status = result.Solve.Status switch {
-            SolveStatus.Optimal => PlanCalculationStatus.Optimal,
-            SolveStatus.Feasible => PlanCalculationStatus.Feasible,
-            SolveStatus.InvalidRequest => PlanCalculationStatus.InvalidPlan,
-            SolveStatus.Infeasible => PlanCalculationStatus.Infeasible,
-            SolveStatus.Unbounded => PlanCalculationStatus.Unbounded,
-            _ => PlanCalculationStatus.Failed
-        };
-        var diagnostics = result.Solve.Diagnostics.Select(diagnostic => new PlanDiagnostic(
-            diagnostic.Code,
-            diagnostic.Severity switch {
-                DiagnosticSeverity.Information => PlanDiagnosticSeverity.Information,
-                DiagnosticSeverity.Warning => PlanDiagnosticSeverity.Warning,
-                _ => PlanDiagnosticSeverity.Error
-            },
-            diagnostic.Message,
-            Array.AsReadOnly(diagnostic.Elements.Where(result.Elements.ContainsKey)
-                .Select(element => result.Elements[element]).Distinct().ToArray()))).ToList();
+        var diagnostics = ToDiagnostics(result.Solve, result.Elements);
+        var graphs = result.Lines.Select(line => new PlanGraphFeedback(
+            ToStatus(line.Solve.Status), line.NodeIds, ToDiagnostics(line.Solve, result.Elements))).ToArray();
 
         var counts = new Dictionary<Guid, decimal>();
         if (result.Solve.Graph is { } graph) {
@@ -52,6 +37,30 @@ public sealed class PlanCalculationService : IPlanCalculationService {
                 }
             }
         }
-        return new PlanCalculationFeedback(status, counts.ToFrozenDictionary(), diagnostics.AsReadOnly());
+        return new PlanCalculationFeedback(ToStatus(result.Solve.Status), counts.ToFrozenDictionary(), diagnostics) {
+            Graphs = graphs
+        };
     }
+
+    private static PlanCalculationStatus ToStatus(SolveStatus status) => status switch {
+        SolveStatus.Optimal => PlanCalculationStatus.Optimal,
+        SolveStatus.Feasible => PlanCalculationStatus.Feasible,
+        SolveStatus.InvalidRequest => PlanCalculationStatus.InvalidPlan,
+        SolveStatus.Infeasible => PlanCalculationStatus.Infeasible,
+        SolveStatus.Unbounded => PlanCalculationStatus.Unbounded,
+        _ => PlanCalculationStatus.Failed
+    };
+
+    private static IReadOnlyList<PlanDiagnostic> ToDiagnostics(SolveResult solve,
+        IReadOnlyDictionary<GraphElementReference, PlanElementReference> elements) =>
+        solve.Diagnostics.Select(diagnostic => new PlanDiagnostic(
+            diagnostic.Code,
+            diagnostic.Severity switch {
+                DiagnosticSeverity.Information => PlanDiagnosticSeverity.Information,
+                DiagnosticSeverity.Warning => PlanDiagnosticSeverity.Warning,
+                _ => PlanDiagnosticSeverity.Error
+            },
+            diagnostic.Message,
+            Array.AsReadOnly(diagnostic.Elements.Where(elements.ContainsKey)
+                .Select(element => elements[element]).Distinct().ToArray()))).ToArray();
 }

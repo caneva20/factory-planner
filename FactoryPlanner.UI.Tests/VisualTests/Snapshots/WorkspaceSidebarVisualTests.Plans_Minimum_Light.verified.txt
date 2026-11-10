@@ -1684,12 +1684,6 @@
                 Spacing: 4.0,
                 Children: [
                   {
-                    Type: TextBlock,
-                    FontSize: 11.0,
-                    Text: Calculated,
-                    Name: CalculationStatus
-                  },
-                  {
                     Type: Button,
                     Content: Review plan settings,
                     HorizontalAlignment: Left,
@@ -1715,7 +1709,7 @@
                 ]
               },
               Padding: 12,6,12,6,
-              IsVisible: true,
+              IsVisible: false,
               Name: CalculationStatusBar
             }
           ]

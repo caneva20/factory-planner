@@ -242,6 +242,30 @@ public sealed class FactoryGraphCalculationTests {
     }
 
     [Fact]
+    public void EachGraphReportsItsOwnStatusAndNodes() {
+        var (plan, healthy, healthySupply, healthyTarget) = CreatePlan();
+        var limited = CreateRecipe();
+        var limitedSupply = new SupplyNode("ore", new Position(0, 200)) { MaximumRate = 1 };
+        var limitedTarget = new TargetNode("plate", 2.5, new Position(200, 200));
+        plan.Nodes.AddRange([limitedSupply, limited, limitedTarget]);
+        plan.Connections.Add(new NodeConnection(limitedSupply, 0, limited, 0));
+        plan.Connections.Add(new NodeConnection(limited, 0, limitedTarget, 0));
+        var service = new PlanCalculationService(CreateDefinition());
+
+        var feedback = service.Calculate(service.Capture(plan));
+
+        var good = Assert.Single(feedback.Graphs, graph => graph.NodeIds.Contains(healthy.Id));
+        var bad = Assert.Single(feedback.Graphs, graph => graph.NodeIds.Contains(limited.Id));
+        Assert.Equal(2, feedback.Graphs.Count);
+        Assert.Equivalent(new[] { healthySupply.Id, healthy.Id, healthyTarget.Id }, good.NodeIds);
+        Assert.Equivalent(new[] { limitedSupply.Id, limited.Id, limitedTarget.Id }, bad.NodeIds);
+        Assert.Equal(PlanCalculationStatus.Optimal, good.Status);
+        Assert.False(good.HasProblem);
+        Assert.Equal(PlanCalculationStatus.Infeasible, bad.Status);
+        Assert.True(bad.HasProblem);
+    }
+
+    [Fact]
     public void PlanWideErrorBlocksEveryLine() {
         var (plan, _, _, _) = CreatePlan();
         plan.Settings = new PlanSettings { Mode = PlanMode.CapacityDriven, Objective = PlanningObjective.MinimizeSurplus };
@@ -322,7 +346,7 @@ public sealed class FactoryGraphCalculationTests {
             requests.Add(request);
             return requests.Count == 1
                 ? new SolveResult(SolveStatus.Infeasible, null, [], [])
-                : new FactoryGraphCalculator().Calculate(snapshot with { Lines = [new PlanCalculationLine(request, [], [])] }).Solve;
+                : new FactoryGraphCalculator().Calculate(snapshot with { Lines = [new PlanCalculationLine(request, [], [], [])] }).Solve;
         });
 
         var result = calculator.Calculate(snapshot);

@@ -220,12 +220,9 @@ public partial class WorkspaceView : UserControl {
         var editor = new PlanEditor(selectedPlan, _workspace!.Recipes, SettingsService);
         selectedPlan.ContentReplaced += OnPlanContentReplaced;
         editor.CalculationFeedbackChanged += OnCalculationFeedbackChanged;
-        CalculationStatusBar.IsVisible = true;
-        // The bound editor has no previous feedback to keep, so show the pending state until its
-        // first calculation lands instead of inheriting the previous bind's text and badges.
-        CalculationStatus.Text = "Calculating…";
-        CalculationFailure.IsVisible = false;
-        CalculationSettingsIssue.IsVisible = false;
+        // The bound editor has no previous feedback to keep, so clear the notices until its
+        // first calculation lands instead of inheriting the previous bind's.
+        ShowPlanNotices(null);
         editor.EnableCalculation(_workspace.Calculations);
         _planEditor = editor;
         editor.ContentChanged += OnContentChanged;
@@ -245,7 +242,7 @@ public partial class WorkspaceView : UserControl {
 
         editor.ContentChanged -= OnContentChanged;
         editor.CalculationFeedbackChanged -= OnCalculationFeedbackChanged;
-        CalculationStatusBar.IsVisible = false;
+        ShowPlanNotices(null);
         Sidebar.SetCalculationFeedback(null);
         editor.ViewportChanged -= OnViewportChanged;
         EditorHost.Content = null;
@@ -260,21 +257,18 @@ public partial class WorkspaceView : UserControl {
     }
 
     private void OnCalculationFeedbackChanged(PlanCalculationFeedback? feedback) {
-        CalculationStatus.Text = feedback?.Status switch {
-            null => "Calculating…",
-            PlanCalculationStatus.Optimal => "Calculated",
-            PlanCalculationStatus.Feasible => "Feasible",
-            PlanCalculationStatus.InvalidPlan => "Incomplete plan",
-            PlanCalculationStatus.Infeasible => "No feasible solution",
-            PlanCalculationStatus.Unbounded => "Unbounded plan",
-            _ => "Calculation failed"
-        };
+        ShowPlanNotices(feedback);
+        Sidebar.SetCalculationFeedback(feedback);
+    }
+
+    // Per-graph outcomes are drawn on the canvas; the bar only carries what belongs to no graph.
+    private void ShowPlanNotices(PlanCalculationFeedback? feedback) {
         var failures = feedback?.Diagnostics.Where(diagnostic => diagnostic.Elements.Count == 0
             && diagnostic.Code != PlanDiagnosticCodes.InvalidSettings).ToArray() ?? [];
         CalculationFailure.Text = string.Join(Environment.NewLine, failures.Select(diagnostic => diagnostic.Message));
         CalculationFailure.IsVisible = failures.Length > 0;
         CalculationSettingsIssue.IsVisible = feedback?.Diagnostics.Any(diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings) == true;
-        Sidebar.SetCalculationFeedback(feedback);
+        CalculationStatusBar.IsVisible = CalculationFailure.IsVisible || CalculationSettingsIssue.IsVisible;
     }
 
     private void OnReviewPlanSettings(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Sidebar.ShowPlanSettings();

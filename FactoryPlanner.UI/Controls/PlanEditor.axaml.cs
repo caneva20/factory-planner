@@ -270,6 +270,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     private void MarkDirty(PlanChangeKind change) {
         UpdateEmptyPlanAction();
+        UpdateGraphFrames();
         if (_isNodeMoveInProgress) {
             // A move drag lands thousands of position-dirty marks; the header, sidebar and
             // calculation surfaces refresh on a single flush when the drag completes instead.

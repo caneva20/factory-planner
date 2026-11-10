@@ -22,13 +22,14 @@ public sealed class EditorDiagnosticsStateTests {
     public async Task CalculationFailureClearsNodeAndConnectionIssueState() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Light);
         var counts = fixture.Session.SelectedPlan!.Plan.Nodes.ToDictionary(node => node.Id, _ => 1.5m);
-        fixture.EnableCalculation(new PlanCalculationFeedback(PlanCalculationStatus.Optimal, counts, []));
-        await CalculationVisualTestSupport.WaitForStatus(fixture.View, "Calculated");
+        var calculated = new PlanCalculationFeedback(PlanCalculationStatus.Optimal, counts, []);
+        fixture.EnableCalculation(calculated);
+        await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, calculated);
 
-        fixture.EnableCalculation(PlanCalculationFeedback.Failure());
-        await CalculationVisualTestSupport.WaitForStatus(fixture.View, "Calculation failed");
+        var broken = PlanCalculationFeedback.Failure();
+        fixture.EnableCalculation(broken);
+        await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, broken);
 
-        Assert.Equal("Calculation failed", fixture.View.FindControl<TextBlock>("CalculationStatus")!.Text);
         Assert.False(fixture.View.FindControl<Button>("CalculationSettingsIssue")!.IsVisible);
         // A global failure is reported on the status bar instead of on any element, and the last
         // computed counts stay on the nodes until a result carries new values.
@@ -47,6 +48,35 @@ public sealed class EditorDiagnosticsStateTests {
         });
         Assert.All(fixture.View.GetVisualDescendants().OfType<ConnectionPathView>(),
             path => Assert.Null(path.IssueSeverity));
+    }
+
+    [AvaloniaFact]
+    public async Task OnlyGraphsWithProblemsGetAFrameAroundTheirNodes() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var nodes = fixture.Session.SelectedPlan!.Plan.Nodes;
+        var broken = nodes.Take(2).ToArray();
+        var feedback = new PlanCalculationFeedback(PlanCalculationStatus.Infeasible, new Dictionary<Guid, decimal>(), []) {
+            Graphs = [
+                new(PlanCalculationStatus.Infeasible, broken.Select(node => node.Id).ToArray(),
+                    [new(PlanDiagnosticCodes.MissingSupply, PlanDiagnosticSeverity.Error, "Supply is short.", [new(broken[0].Id)])]),
+                new(PlanCalculationStatus.Optimal, [nodes[2].Id], [])
+            ]
+        };
+        fixture.EnableCalculation(feedback);
+        await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, feedback);
+
+        var frame = Assert.Single(fixture.View.GetVisualDescendants().OfType<GraphIssueFrame>());
+        Assert.Equal("No feasible solution", frame.StatusText);
+        Assert.True(frame.Badge.IsVisible);
+        Assert.True(Canvas.GetLeft(frame) < broken.Min(node => node.Position.X));
+        Assert.True(Canvas.GetTop(frame) < broken.Min(node => node.Position.Y));
+
+        var healthy = new PlanCalculationFeedback(PlanCalculationStatus.Optimal, new Dictionary<Guid, decimal>(), []) {
+            Graphs = [new(PlanCalculationStatus.Optimal, broken.Select(node => node.Id).ToArray(), [])]
+        };
+        fixture.EnableCalculation(healthy);
+        await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, healthy);
+        Assert.Empty(fixture.View.GetVisualDescendants().OfType<GraphIssueFrame>());
     }
 
     [AvaloniaFact]

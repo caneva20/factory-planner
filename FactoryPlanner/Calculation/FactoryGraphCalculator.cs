@@ -14,13 +14,15 @@ public sealed class FactoryGraphCalculator {
 
     public PlanCalculationResult Calculate(PlanCalculationSnapshot snapshot) {
         var results = new List<SolveResult> { Unsolved(snapshot.Diagnostics) };
+        var lines = new List<PlanLineResult>();
         var overflow = new List<ComputedSurplusOutlet>();
         foreach (var line in snapshot.Lines) {
             var (result, lineOverflow) = CalculateLine(line);
             results.Add(result);
+            lines.Add(new PlanLineResult(result, line.NodeIds));
             overflow.AddRange(lineOverflow);
         }
-        return new PlanCalculationResult(SolveResultMerger.Merge(results), snapshot.Elements, overflow);
+        return new PlanCalculationResult(SolveResultMerger.Merge(results), lines, snapshot.Elements, overflow);
     }
 
     private (SolveResult Result, IReadOnlyList<ComputedSurplusOutlet> Overflow) CalculateLine(PlanCalculationLine line) {

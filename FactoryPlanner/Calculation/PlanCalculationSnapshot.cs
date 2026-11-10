@@ -20,10 +20,12 @@ public sealed record PlanElementReference(Guid NodeId, Guid? PortId = null, Guid
 ///     One group of nodes joined by connections. A line solves independently of the others.
 /// </summary>
 /// <param name="Request">The solve request, or <c>null</c> when the line has an error or no recipe to solve.</param>
+/// <param name="NodeIds">The plan nodes that belong to the line.</param>
 public sealed record PlanCalculationLine(
     SolveRequest? Request,
     IReadOnlyList<SurplusOutlet> OverflowOutlets,
-    IReadOnlyList<SolveDiagnostic> Diagnostics);
+    IReadOnlyList<SolveDiagnostic> Diagnostics,
+    IReadOnlyList<Guid> NodeIds);
 
 /// <param name="Lines">The independently solved lines of the plan.</param>
 /// <param name="Diagnostics">The diagnostics that apply to the whole plan. An error here blocks every line.</param>
@@ -32,7 +34,12 @@ public sealed record PlanCalculationSnapshot(
     IReadOnlyDictionary<GraphElementReference, PlanElementReference> Elements,
     IReadOnlyList<SolveDiagnostic> Diagnostics);
 
+/// <param name="Solve">The merged result of the whole plan.</param>
+/// <param name="Lines">The result of each line on its own.</param>
 public sealed record PlanCalculationResult(
     SolveResult Solve,
+    IReadOnlyList<PlanLineResult> Lines,
     IReadOnlyDictionary<GraphElementReference, PlanElementReference> Elements,
     IReadOnlyList<ComputedSurplusOutlet> Overflow);
+
+public sealed record PlanLineResult(SolveResult Solve, IReadOnlyList<Guid> NodeIds);
