@@ -2,6 +2,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using FactoryPlanner.UI.Controls;
@@ -53,6 +54,32 @@ public partial class SettingsWindow : DialogWindow {
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
+
+    private void OnGridStrengthPresetClick(object? sender, RoutedEventArgs e) {
+        if (sender is Button { Tag: string preset } && DataContext is SettingsViewModel viewModel) {
+            viewModel.GridStrengthPercent = int.Parse(preset, System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    private void OnGridStrengthLoaded(object? sender, RoutedEventArgs e) => UpdateGridStrengthPresets(GridStrengthSlider.Value);
+
+    private void OnGridStrengthValueChanged(object? sender, RangeBaseValueChangedEventArgs e) => UpdateGridStrengthPresets(e.NewValue);
+
+    private void UpdateGridStrengthPresets(double value) {
+        foreach (var control in this.GetVisualDescendants()) {
+            if (control is Button { Tag: string preset } button && button.Classes.Contains("slider-mark")) {
+                button.Classes.Set("current", value == int.Parse(preset, System.Globalization.CultureInfo.InvariantCulture));
+            }
+        }
+    }
+
+    private void OnHelpGotFocus(object? sender, RoutedEventArgs e) {
+        if (sender is Control control) ToolTip.SetIsOpen(control, true);
+    }
+
+    private void OnHelpLostFocus(object? sender, RoutedEventArgs e) {
+        if (sender is Control control) ToolTip.SetIsOpen(control, false);
+    }
 
     private async void OnOpenFolderClick(object? sender, RoutedEventArgs e) {
         if (DataContext is not SettingsViewModel viewModel) {

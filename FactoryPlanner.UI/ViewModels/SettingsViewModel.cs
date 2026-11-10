@@ -99,6 +99,13 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         set => _settings.GridStrength = value / 100;
     }
 
+    public decimal? GridStrengthPercentInput {
+        get => (decimal)GridStrengthPercent;
+        set {
+            if (value is { } percent) GridStrengthPercent = (double)Math.Round(percent);
+        }
+    }
+
     public bool ShowMajorGridLines
     {
         get => _settings.ShowMajorGridLines;
@@ -116,6 +123,8 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         get => _settings.ConnectionBundling;
         set => _settings.ConnectionBundling = value;
     }
+
+    public bool IsConnectionBundlingAvailable => ConnectionStyle == ConnectionStyle.AutoRoutedOrthogonal;
 
     public ConnectionColorMode ConnectionColorMode
     {

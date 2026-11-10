@@ -12,6 +12,18 @@ Prefer component properties over local style classes, brushes, font settings, an
 
 Theme the existing library and native Avalonia controls through `FactoryPlanner.UI/Styles`. Do not add another library, a separate package, or a wrapper for each native control. Editor behavior stays in editor components; material, typography, focus, and selection belong in shared resources.
 
+## Production graphite styling
+
+`FactoryPlanner.UI/Styles/Graphite.axaml` provides opt-in dark brushes and styles for native fields, switches, sliders, dropdown options, buttons, tooltips, and keyboard focus. Settings includes it in its window styles:
+
+```xml
+<StyleInclude Source="/Styles/Graphite.axaml" />
+```
+
+Keep the include scoped to the adopting view. It is not an application-wide theme migration or a light palette. Settings retains its existing forced-dark appearance regardless of the selected application theme.
+
+Use `Classes="graphite"` on `ActionInputField` within that scope to apply the shared field and action brushes. Slider numeric inputs and `slider-mark` preset buttons remain adjacent native controls. Settings owns their synchronization and current-preset state.
+
 ## Required presentation
 
 - Solid graphite fills, restrained edge highlights, steel framing, recessed fields, and near-square corners. No surface shading gradients or selection glows.

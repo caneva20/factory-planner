@@ -1,6 +1,9 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.Tests.Support;
 using FactoryPlanner.UI.Services;
@@ -16,6 +19,59 @@ namespace FactoryPlanner.UI.Tests.VisualTests;
 /// SettingsWindow_Pages snapshot tests.
 /// </summary>
 public sealed class SettingsWindowPageTests {
+    [AvaloniaTheory]
+    [InlineData(720, 480, "Light")]
+    [InlineData(720, 480, "Dark")]
+    [InlineData(720, 480, "Default")]
+    [InlineData(760, 520, "Light")]
+    [InlineData(760, 520, "Dark")]
+    [InlineData(760, 520, "Default")]
+    public void PagesStayNavigableAndDarkAcrossApplicationThemes(int width, int height, string theme) {
+        var application = Application.Current!;
+        var originalTheme = application.RequestedThemeVariant;
+        var directory = Path.Combine("/tmp/opencode", "settings-layout-" + Guid.NewGuid());
+        var viewModel = new SettingsViewModel(new WorkspaceApplication(TestDefinitions.Source), new SettingsService(directory));
+        var window = new SettingsWindow(viewModel) { Width = width, Height = height };
+        try {
+            application.RequestedThemeVariant = theme switch {
+                "Light" => ThemeVariant.Light,
+                "Dark" => ThemeVariant.Dark,
+                _ => ThemeVariant.Default
+            };
+            window.Show();
+            var navigation = window.FindControl<ListBox>("PageNav")!;
+            var scroll = window.FindControl<ScrollViewer>("SettingsScrollViewer")!;
+            var titles = new[] { "General", "Canvas", "Definitions", "Advanced" };
+            for (var page = 0; page < titles.Length; page++) {
+                navigation.SelectedIndex = page;
+                Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+                Assert.Equal(page, viewModel.SelectedPage);
+                Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
+                var title = Assert.Single(window.GetVisualDescendants().OfType<TextBlock>(),
+                    text => text.Classes.Contains("page-title") && text.IsEffectivelyVisible);
+                Assert.Equal(titles[page], title.Text);
+                Assert.True(scroll.Viewport.Width > 0);
+                Assert.True(scroll.Viewport.Height > 0);
+                Assert.True(scroll.Extent.Width <= scroll.Viewport.Width + 1);
+                var origin = scroll.TranslatePoint(default, window)!.Value;
+                Assert.True(origin.X >= 0 && origin.Y >= 0);
+                Assert.True(origin.X + scroll.Bounds.Width <= window.Bounds.Width);
+                Assert.True(origin.Y + scroll.Bounds.Height <= window.Bounds.Height);
+            }
+            var path = window.FindControl<TextBlock>("SettingsDirectoryText")!;
+            path.BringIntoView();
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            Assert.True(path.IsEffectivelyVisible);
+            Assert.Equal(directory, path.Text);
+        } finally {
+            window.Close();
+            application.RequestedThemeVariant = originalTheme;
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
     [AvaloniaFact]
     public async Task GeneralPageShowsDefaultSavingAndAppearancePreferences() {
         var (window, viewModel, directory) = await Open(0);
