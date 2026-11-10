@@ -60,7 +60,7 @@ internal static class OrthogonalRouter {
     private sealed class Workspace {
         public double[] Costs = [];
         public int[] Parents = [];
-        public readonly PriorityQueue<(int State, double Cost), (double Cost, int Order)> Queue = new();
+        public readonly SearchQueue Queue = new();
         public readonly TableBuffers Horizontal = new();
         public readonly TableBuffers Vertical = new();
         // Everything below is scratch reused per attempt; a use may only read the range it just wrote.
@@ -68,6 +68,70 @@ internal static class OrthogonalRouter {
         public OccupiedRoute[] RouteScratch = [];
         public double[] Xs = [];
         public double[] Ys = [];
+    }
+
+    /// <summary>
+    /// A 4-ary min-heap ordered by priority, then insertion order. The keys are unique, so it pops in
+    /// exactly the order a <see cref="PriorityQueue{TElement,TPriority}"/> keyed on (priority, order)
+    /// would, without the interface comparer over tuples on every sift step.
+    /// </summary>
+    private sealed class SearchQueue {
+        private struct Entry {
+            public double Priority;
+            public int Order;
+            public int State;
+            public double Cost;
+        }
+
+        private Entry[] _entries = new Entry[256];
+        private int _count;
+
+        public void Clear() => _count = 0;
+
+        public void Enqueue(int state, double cost, double priority, int order) {
+            if (_count == _entries.Length) Array.Resize(ref _entries, _count * 2);
+            var entries = _entries;
+            var index = _count++;
+            while (index > 0) {
+                var parent = (index - 1) >> 2;
+                ref var above = ref entries[parent];
+                if (priority > above.Priority || priority == above.Priority && order > above.Order) break;
+                entries[index] = above;
+                index = parent;
+            }
+            entries[index] = new Entry { Priority = priority, Order = order, State = state, Cost = cost };
+        }
+
+        public bool TryDequeue(out int state, out double cost) {
+            if (_count == 0) {
+                state = 0;
+                cost = 0;
+                return false;
+            }
+            var entries = _entries;
+            state = entries[0].State;
+            cost = entries[0].Cost;
+            var last = entries[--_count];
+            var count = _count;
+            var index = 0;
+            while (true) {
+                var first = (index << 2) + 1;
+                if (first >= count) break;
+                var best = first;
+                var end = Math.Min(first + 4, count);
+                for (var child = first + 1; child < end; child++) {
+                    if (Precedes(entries[child], entries[best])) best = child;
+                }
+                if (!Precedes(entries[best], last)) break;
+                entries[index] = entries[best];
+                index = best;
+            }
+            entries[index] = last;
+            return true;
+        }
+
+        private static bool Precedes(in Entry a, in Entry b) =>
+            a.Priority < b.Priority || a.Priority == b.Priority && a.Order < b.Order;
     }
 
     private sealed class TableBuffers {
@@ -238,21 +302,22 @@ internal static class OrthogonalRouter {
         var queue = workspace.Queue;
         queue.Clear();
         var order = 0;
-        queue.Enqueue((initial, 0), (Distance(start, end) * heuristicWeight, order++));
+        queue.Enqueue(initial, 0, Distance(start, end) * heuristicWeight, order++);
         var expansions = 0;
+        var arrivalAxis = endAxis is { } arrival ? (int)arrival : -1;
         setupMicros = (Stopwatch.GetTimestamp() - setupStart) * 1_000_000 / Stopwatch.Frequency;
         var searchStart = Stopwatch.GetTimestamp();
         IReadOnlyList<Point>? found = null;
 
-        while (queue.TryDequeue(out var entry, out _) && expansions++ < MaximumExpansions) {
-            if (entry.Cost != costs[entry.State]) continue;
-            var index = entry.State / 3;
+        while (queue.TryDequeue(out var entryState, out var entryCost) && expansions++ < MaximumExpansions) {
+            if (entryCost != costs[entryState]) continue;
+            var index = entryState / 3;
             var column = index % width;
             var row = index / width;
             var point = new Point(xs[column], ys[row]);
             if (index == endIndex) {
                 var points = new List<Point>();
-                var walk = entry.State;
+                var walk = entryState;
                 while (walk >= 0) {
                     var node = walk / 3;
                     points.Add(new Point(xs[node % width], ys[node / width]));
@@ -264,31 +329,33 @@ internal static class OrthogonalRouter {
             }
 
             // A turn next to either port is worse than one in open space: ports want a straight stub.
+            // The visited node is shared by all four moves of a pop, so the adjacency test is hoisted.
             var portTurnPenalty = Distance(point, start) <= LaneSpacing
                 || Distance(point, end) <= LaneSpacing ? TurnPenalty * 2 : TurnPenalty;
+            var arrivedOn = entryState % 3;
 
-            Visit(column - 1, row, 0);
-            Visit(column + 1, row, 0);
-            Visit(column, row - 1, 1);
-            Visit(column, row + 1, 1);
-
-            void Visit(int nextColumn, int nextRow, int direction) {
-                if (nextColumn < 0 || nextColumn >= width || nextRow < 0 || nextRow >= height) return;
+            // The moves are a plain loop rather than a local function so the search state stays in
+            // registers instead of a captured closure struct. Order: left, right, up, down.
+            for (var move = 0; move < 4; move++) {
+                var direction = move >> 1;
+                var delta = (move & 1) == 0 ? -1 : 1;
+                var nextColumn = direction == 0 ? column + delta : column;
+                var nextRow = direction == 0 ? row : row + delta;
+                if (nextColumn < 0 || nextColumn >= width || nextRow < 0 || nextRow >= height) continue;
                 var next = new Point(xs[nextColumn], ys[nextRow]);
                 var table = direction == 0 ? horizontal : vertical;
                 // On-lattice lines answer the gate directly; on any other line only an anchor
                 // connector's hairline segment may admit the move, so those predicates still run.
                 if (!table.OnLattice[direction == 0 ? row : column]
                     && !IsAnchorConnector(point, next, start, startConnector)
-                    && !IsAnchorConnector(point, next, end, endConnector)) return;
+                    && !IsAnchorConnector(point, next, end, endConnector)) continue;
                 var edge = direction == 0
                     ? table.Index(row, Math.Min(column, nextColumn))
                     : table.Index(column, Math.Min(row, nextRow));
                 // Interior edges open only where a port's straight lead-out crosses them; directions
                 // differ because leaving a start anchor moves outward, entering an end one inward.
-                if (table.Blocked[edge]) {
-                    var rising = nextRow > row || nextColumn > column;
-                    if (!(rising ? table.RelaxForward[edge] : table.RelaxBackward[edge])) return;
+                if (table.Blocked[edge] && !(delta > 0 ? table.RelaxForward[edge] : table.RelaxBackward[edge])) {
+                    continue;
                 }
 
                 var nextIndex = nextRow * width + nextColumn;
@@ -298,20 +365,15 @@ internal static class OrthogonalRouter {
                 var step = direction == 0
                     ? Math.Abs(xs[nextColumn] - xs[column])
                     : Math.Abs(ys[nextRow] - ys[row]);
-                var cost = entry.Cost + step
-                    + TurnCost(entry.State % 3, direction)
-                    + (nextIndex == endIndex && endAxis is { } arrival && (int)arrival != direction
-                        ? TurnPenalty : 0)
+                var cost = entryCost + step
+                    + (arrivedOn == 2 || arrivedOn == direction ? 0 : portTurnPenalty)
+                    + (nextIndex == endIndex && arrivalAxis >= 0 && arrivalAxis != direction ? TurnPenalty : 0)
                     + table.Extra[edge];
-                if (costs[nextState] <= cost) return;
+                if (costs[nextState] <= cost) continue;
                 costs[nextState] = cost;
-                parents[nextState] = entry.State;
-                queue.Enqueue((nextState, cost), (cost + Distance(next, end) * heuristicWeight, order++));
+                parents[nextState] = entryState;
+                queue.Enqueue(nextState, cost, cost + Distance(next, end) * heuristicWeight, order++);
             }
-
-            // A turn next to either port is worse than one in open space: ports want a straight stub.
-            // The visited node is shared by all four visits of a pop, so the adjacency test is hoisted.
-            double TurnCost(int from, int to) => from == 2 || from == to ? 0 : portTurnPenalty;
         }
 
         searchMicros = (Stopwatch.GetTimestamp() - searchStart) * 1_000_000 / Stopwatch.Frequency;
