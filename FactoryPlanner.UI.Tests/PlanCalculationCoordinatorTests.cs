@@ -13,7 +13,7 @@ public sealed class PlanCalculationCoordinatorTests : IDisposable {
     private readonly string _path = Path.Combine(Path.GetTempPath(), "fp-calculation-" + Guid.NewGuid());
 
     [AvaloniaFact]
-    public async Task RepeatedEditsClearFeedbackAndCoalesceToLatestSettings() {
+    public async Task RepeatedEditsCoalesceToLatestSettingsAndKeepFeedback() {
         var workspace = CreateWorkspace();
         var session = workspace.CreateDraft("Production");
         using var release = new ManualResetEventSlim();
@@ -42,7 +42,6 @@ public sealed class PlanCalculationCoordinatorTests : IDisposable {
             });
             session.MarkDirty();
             session.MarkDirty();
-            Assert.All(published, Assert.Null);
             release.Set();
 
             var feedback = await completed.Task.WaitAsync(TimeSpan.FromSeconds(10));
@@ -50,7 +49,8 @@ public sealed class PlanCalculationCoordinatorTests : IDisposable {
             Assert.Equal(PlanCalculationStatus.Feasible, feedback.Status);
             Assert.Equal(2, calls);
             Assert.Equal(2, service.Captures);
-            Assert.Single(published.OfType<PlanCalculationFeedback>());
+            Assert.Equal(1, published.Count);
+            Assert.Same(feedback, Assert.Single(published));
         } finally {
             release.Set();
         }
@@ -70,6 +70,28 @@ public sealed class PlanCalculationCoordinatorTests : IDisposable {
         await completed.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         Assert.Equal(1, service.Captures);
+    }
+
+    [AvaloniaFact]
+    public async Task LayoutChangesDoNotRecalculate() {
+        var session = CreateWorkspace().CreateDraft("Production");
+        var service = new TestService(_ => Result());
+        using var coordinator = new PlanCalculationCoordinator(session, service, new PlanCalculationExecutor());
+        var completed = Signal();
+        coordinator.FeedbackChanged += feedback => { if (feedback != null) completed.TrySetResult(); };
+
+        coordinator.Invalidate();
+        await completed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(1, service.Captures);
+
+        for (var index = 0; index < 5; index++) session.MarkDirty(PlanChangeKind.Layout);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(1, service.Captures);
+
+        completed = Signal();
+        session.MarkDirty();
+        await completed.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(2, service.Captures);
     }
 
     [AvaloniaFact]

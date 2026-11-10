@@ -10,10 +10,17 @@ public enum PlanSessionState {
     Draft
 }
 
+/// <summary>What a dirty mark changed in the plan. Layout only changes editor geometry (positions,
+/// orientation, groups); content changes what the calculation reads from nodes and connections.</summary>
+public enum PlanChangeKind {
+    Layout,
+    Content
+}
+
 public sealed class PlanSession {
     private Plan? _lastSavedPlan;
 
-    public event Action? ContentChanged;
+    public event Action<PlanChangeKind>? ContentChanged;
     public event Action? ContentReplaced;
 
     public Plan Plan { get; }
@@ -35,9 +42,11 @@ public sealed class PlanSession {
         SubscribeToContentChanges();
     }
 
-    public void MarkDirty() {
+    public void MarkDirty() => MarkDirty(PlanChangeKind.Content);
+
+    public void MarkDirty(PlanChangeKind change) {
         MarkDirtyStateOnly();
-        ContentChanged?.Invoke();
+        ContentChanged?.Invoke(change);
     }
 
     /// <summary>Lands the dirty state without broadcasting <see cref="ContentChanged"/>. Callers that
@@ -86,7 +95,7 @@ public sealed class PlanSession {
         GroupService = new NodeGroupService(Plan.Groups);
         SubscribeToContentChanges();
         ContentReplaced?.Invoke();
-        ContentChanged?.Invoke();
+        ContentChanged?.Invoke(PlanChangeKind.Content);
     }
 
     private void SubscribeToContentChanges() {
@@ -102,7 +111,8 @@ public sealed class PlanSession {
     }
 
     private void OnGroupChanged(NodeGroup _) {
-        MarkDirty();
+        // Group membership, color and name never enter the calculation snapshot.
+        MarkDirty(PlanChangeKind.Layout);
     }
 
     private static Plan Clone(Plan plan) {

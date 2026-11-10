@@ -55,9 +55,11 @@ public partial class PlanEditor : UserControl, IDisposable {
     private IEditorItem? _contextMenuTarget;
 
     // Move drags coalesce their content notifications: marks are quiet and one flush fires when the
-    // pointer comes up, instead of repainting header, sidebar and calculation on every tick.
+    // pointer comes up, instead of repainting header, sidebar and calculation on every tick. A
+    // coalesced content mark upgrades the flush so it still recalculates.
     private bool _isNodeMoveInProgress;
     private bool _pendingContentChanged;
+    private PlanChangeKind _pendingChangeKind = PlanChangeKind.Layout;
 
     public event Action? ContentChanged;
     public event Action<double, double, double>? ViewportChanged;
@@ -263,17 +265,22 @@ public partial class PlanEditor : UserControl, IDisposable {
         MarkDirty();
     }
 
-    private void MarkDirty() {
+    private void MarkDirty() => MarkDirty(PlanChangeKind.Content);
+
+    private void MarkDirty(PlanChangeKind change) {
         UpdateEmptyPlanAction();
         if (_isNodeMoveInProgress) {
             // A move drag lands thousands of position-dirty marks; the header, sidebar and
             // calculation surfaces refresh on a single flush when the drag completes instead.
             _planSession.MarkDirtyStateOnly();
             _pendingContentChanged = true;
+            if (change == PlanChangeKind.Content) {
+                _pendingChangeKind = PlanChangeKind.Content;
+            }
             return;
         }
 
-        _planSession.MarkDirty();
+        _planSession.MarkDirty(change);
         ContentChanged?.Invoke();
     }
 
@@ -286,7 +293,9 @@ public partial class PlanEditor : UserControl, IDisposable {
         _isNodeMoveInProgress = false;
         if (_pendingContentChanged) {
             _pendingContentChanged = false;
-            MarkDirty();
+            var change = _pendingChangeKind;
+            _pendingChangeKind = PlanChangeKind.Layout;
+            MarkDirty(change);
         }
     }
 
@@ -433,7 +442,8 @@ public partial class PlanEditor : UserControl, IDisposable {
 
             SetNodePosition(node, view, position);
             UpdateGroupBounds(_nodeGroupService.GetGroup(node));
-            MarkDirty();
+            // Positions leave the calculation inputs untouched: the coordinator skips layout marks.
+            MarkDirty(PlanChangeKind.Layout);
 
             return;
         }
@@ -466,7 +476,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             UpdateGroupBounds(group);
         }
 
-        MarkDirty();
+        MarkDirty(PlanChangeKind.Layout);
     }
 
     private Position ApplyGridSnapping(Position requestedPosition) {
@@ -503,7 +513,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
 
         UpdateGroupBounds(view.Group);
-        MarkDirty();
+        MarkDirty(PlanChangeKind.Layout);
     }
 
     private void SetNodePosition(Node node, NodeView view, Position position) {
@@ -683,7 +693,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             UpdateGroupBounds(group);
         }
 
-        MarkDirty();
+        MarkDirty(PlanChangeKind.Layout);
     }
 
     private bool RemoveNodes(IEnumerable<Node> nodes) {
