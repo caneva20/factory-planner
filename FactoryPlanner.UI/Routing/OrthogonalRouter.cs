@@ -44,6 +44,36 @@ internal static class OrthogonalRouter {
     private const double SameLineTolerance = 6;
     private const double WindowMargin = 6 * LaneSpacing;
 
+    // Redraws serialize on one thread, and a Route runs its windowed and full attempts back to back, so
+    // scratch buffers pool per thread and every use clears exactly what it fills.
+    [ThreadStatic] private static Workspace? _workspace;
+
+    private static Workspace Rent() => _workspace ??= new Workspace();
+
+    private static T[] Cover<T>(ref T[] array, int minimum) {
+        if (array.Length >= minimum) return array;
+        array = new T[Math.Max(minimum, array.Length * 2)];
+        return array;
+    }
+
+    private sealed class Workspace {
+        public double[] Costs = [];
+        public int[] Parents = [];
+        public readonly PriorityQueue<(int State, double Cost), (double Cost, int Order)> Queue = new();
+        public readonly TableBuffers Horizontal = new();
+        public readonly TableBuffers Vertical = new();
+    }
+
+    private sealed class TableBuffers {
+        public double[] Extra = [];
+        public double[] Shared = [];
+        public double[] Adjacent = [];
+        public bool[] Blocked = [];
+        public bool[] RelaxForward = [];
+        public bool[] RelaxBackward = [];
+        public bool[] OnLattice = [];
+    }
+
     public static OrthogonalRoute Route(Point start, Point end, IReadOnlyList<Rect> obstacles,
         IReadOnlyList<IReadOnlyList<Point>> occupiedRoutes) =>
         Route(new RouteRequest(start, end), obstacles,
@@ -121,6 +151,7 @@ internal static class OrthogonalRouter {
         var y = SortedDistinct(ys);
         if ((long)x.Length * y.Length > MaximumGridPoints) return Fallback(start, end);
 
+        var buffers = Rent();
         var startConnector = ConnectorBounds(start, obstacles);
         var endConnector = ConnectorBounds(end, obstacles);
         var startIndex = Array.BinarySearch(y, start.Y) * x.Length + Array.BinarySearch(x, start.X);
@@ -131,8 +162,8 @@ internal static class OrthogonalRouter {
             ? 1 - (net is TrunkNet ? TrunkDiscount : SiblingDiscount * 1.5) : 1;
         var width = x.Length;
         var height = y.Length;
-        var horizontal = new EdgeTable(x, y, RouteAxis.Horizontal);
-        var vertical = new EdgeTable(y, x, RouteAxis.Vertical);
+        var horizontal = new EdgeTable(x, y, RouteAxis.Horizontal, buffers.Horizontal);
+        var vertical = new EdgeTable(y, x, RouteAxis.Vertical, buffers.Vertical);
         var siblingMode = net is TrunkNet ? SiblingMode.Trunk : SiblingMode.Parallel;
         foreach (var rect in obstacles) {
             horizontal.AddObstacle(rect.Left, rect.Right, rect.Top, rect.Bottom);
@@ -152,14 +183,17 @@ internal static class OrthogonalRouter {
         vertical.Finish(siblingMode);
         horizontal.FoldAnchorRelaxation(obstacles, start, end);
         vertical.FoldAnchorRelaxation(obstacles, start, end);
+        horizontal.FoldOnLattice(start, end);
+        vertical.FoldOnLattice(start, end);
 
         var stateCount = width * height * 3;
-        var costs = new double[stateCount];
-        Array.Fill(costs, double.PositiveInfinity);
-        var parents = new int[stateCount];
-        Array.Fill(parents, -1);
+        var costs = Cover(ref buffers.Costs, stateCount);
+        Array.Fill(costs, double.PositiveInfinity, 0, stateCount);
+        var parents = Cover(ref buffers.Parents, stateCount);
+        Array.Fill(parents, -1, 0, stateCount);
         costs[initial] = 0;
-        var queue = new PriorityQueue<(int State, double Cost), (double Cost, int Order)>();
+        var queue = buffers.Queue;
+        queue.Clear();
         var order = 0;
         queue.Enqueue((initial, 0), (Distance(start, end) * heuristicWeight, order++));
         var expansions = 0;
@@ -172,15 +206,19 @@ internal static class OrthogonalRouter {
             var point = new Point(x[column], y[row]);
             if (index == endIndex) {
                 var points = new List<Point>();
-                var state = entry.State;
-                while (state >= 0) {
-                    var node = state / 3;
+                var walk = entry.State;
+                while (walk >= 0) {
+                    var node = walk / 3;
                     points.Add(new Point(x[node % width], y[node / width]));
-                    state = parents[state];
+                    walk = parents[walk];
                 }
                 points.Reverse();
                 return new OrthogonalRoute(Simplify(points), false);
             }
+
+            // A turn next to either port is worse than one in open space: ports want a straight stub.
+            var portTurnPenalty = Distance(point, start) <= LaneSpacing
+                || Distance(point, end) <= LaneSpacing ? TurnPenalty * 2 : TurnPenalty;
 
             Visit(column - 1, row, 0);
             Visit(column + 1, row, 0);
@@ -190,10 +228,12 @@ internal static class OrthogonalRouter {
             void Visit(int nextColumn, int nextRow, int direction) {
                 if (nextColumn < 0 || nextColumn >= width || nextRow < 0 || nextRow >= height) return;
                 var next = new Point(x[nextColumn], y[nextRow]);
-                if (!IsGridEdge(point, next, start, end)
+                var table = direction == 0 ? horizontal : vertical;
+                // On-lattice lines answer the gate directly; on any other line only an anchor
+                // connector's hairline segment may admit the move, so those predicates still run.
+                if (!table.OnLattice[direction == 0 ? row : column]
                     && !IsAnchorConnector(point, next, start, startConnector)
                     && !IsAnchorConnector(point, next, end, endConnector)) return;
-                var table = direction == 0 ? horizontal : vertical;
                 var edge = direction == 0
                     ? table.Index(row, Math.Min(column, nextColumn))
                     : table.Index(column, Math.Min(row, nextRow));
@@ -206,8 +246,13 @@ internal static class OrthogonalRouter {
 
                 var nextIndex = nextRow * width + nextColumn;
                 var nextState = nextIndex * 3 + direction;
-                var cost = entry.Cost + Distance(point, next)
-                    + TurnCost(entry.State % 3, direction, point)
+                // Travel is axis-aligned on the lattice, so the step's Manhattan distance is one leg;
+                // the other is zero exactly, keeping the sum bit-identical to Distance(point, next).
+                var step = direction == 0
+                    ? Math.Abs(x[nextColumn] - x[column])
+                    : Math.Abs(y[nextRow] - y[row]);
+                var cost = entry.Cost + step
+                    + TurnCost(entry.State % 3, direction)
                     + (nextIndex == endIndex && endAxis is { } arrival && (int)arrival != direction
                         ? TurnPenalty : 0)
                     + table.Extra[edge];
@@ -218,8 +263,8 @@ internal static class OrthogonalRouter {
             }
 
             // A turn next to either port is worse than one in open space: ports want a straight stub.
-            double TurnCost(int from, int to, Point at) => from == 2 || from == to ? 0
-                : TurnPenalty * (Distance(at, start) <= LaneSpacing || Distance(at, end) <= LaneSpacing ? 2 : 1);
+            // The visited node is shared by all four visits of a pop, so the adjacency test is hoisted.
+            double TurnCost(int from, int to) => from == 2 || from == to ? 0 : portTurnPenalty;
         }
 
         return Fallback(start, end);
@@ -252,23 +297,35 @@ internal static class OrthogonalRouter {
         private readonly RouteAxis _axis;
         private readonly int _stride;
 
-        public EdgeTable(double[] positions, double[] lines, RouteAxis axis) {
+        // Per-edge slots in use this attempt; the pooled arrays may be longer, so loops bound on Count.
+        public int Count { get; }
+
+        public EdgeTable(double[] positions, double[] lines, RouteAxis axis, TableBuffers buffers) {
             _positions = positions;
             _lines = lines;
             _axis = axis;
             _stride = positions.Length - 1;
-            var count = Math.Max(0, _stride) * lines.Length;
-            Blocked = new bool[count];
-            RelaxForward = new bool[count];
-            RelaxBackward = new bool[count];
-            Extra = new double[count];
-            _shared = new double[count];
-            _adjacent = new double[count];
+            Count = Math.Max(0, _stride) * lines.Length;
+            var count = Count;
+            Blocked = Cover(ref buffers.Blocked, count);
+            RelaxForward = Cover(ref buffers.RelaxForward, count);
+            RelaxBackward = Cover(ref buffers.RelaxBackward, count);
+            OnLattice = Cover(ref buffers.OnLattice, lines.Length);
+            Extra = Cover(ref buffers.Extra, count);
+            _shared = Cover(ref buffers.Shared, count);
+            _adjacent = Cover(ref buffers.Adjacent, count);
+            Array.Clear(Blocked, 0, count);
+            Array.Clear(RelaxForward, 0, count);
+            Array.Clear(RelaxBackward, 0, count);
+            Array.Clear(Extra, 0, count);
+            Array.Clear(_shared, 0, count);
+            Array.Clear(_adjacent, 0, count);
         }
 
         public bool[] Blocked { get; }
         public bool[] RelaxForward { get; }
         public bool[] RelaxBackward { get; }
+        public bool[] OnLattice { get; }
         public double[] Extra { get; }
 
         public int Index(int line, int position) => line * _stride + position;
@@ -329,7 +386,7 @@ internal static class OrthogonalRouter {
         }
 
         public void Finish(SiblingMode mode) {
-            for (var edge = 0; edge < Extra.Length; edge++) {
+            for (var edge = 0; edge < Count; edge++) {
                 Extra[edge] -= mode == SiblingMode.Trunk
                     ? _shared[edge] * TrunkDiscount
                     : _shared[edge] * SiblingDiscount + _adjacent[edge] * SiblingDiscount / 2;
@@ -348,6 +405,20 @@ internal static class OrthogonalRouter {
             var horizontal = _axis == RouteAxis.Horizontal;
             RelaxRow(obstacles, start, end, horizontal ? start.Y : start.X);
             RelaxRow(obstacles, start, end, horizontal ? end.Y : end.X);
+        }
+
+        // Per-line on-lattice flags folding the search's IsGridEdge rule: moves may run along grid
+        // lines, plus the start/end lines so a wire can leave a port that sits off the lattice.
+        // A horizontal table's lines are y coordinates, a vertical table's are x coordinates.
+        public void FoldOnLattice(Point start, Point end) {
+            var lines = _lines;
+            var startLine = _axis == RouteAxis.Horizontal ? start.Y : start.X;
+            var endLine = _axis == RouteAxis.Horizontal ? end.Y : end.X;
+            var flags = OnLattice;
+            for (var line = 0; line < lines.Length; line++) {
+                var value = lines[line];
+                flags[line] = value == GridFloor(value) || value == startLine || value == endLine;
+            }
         }
 
         // Fills the relax flags for the blocked edges along `line`, reusing the visit-time predicate in
@@ -426,12 +497,6 @@ internal static class OrthogonalRouter {
         coordinates.Add(GridCeiling(value));
         coordinates.Add(GridCeiling(value) + LaneSpacing);
     }
-
-    // Lattice lines, plus the rows and columns of the endpoints so a wire can leave a port that sits
-    // off the lattice without first hopping onto it.
-    private static bool IsGridEdge(Point a, Point b, Point start, Point end) => a.Y == b.Y
-        ? a.Y == GridFloor(a.Y) || a.Y == start.Y || a.Y == end.Y
-        : a.X == GridFloor(a.X) || a.X == start.X || a.X == end.X;
 
     private static Rect ConnectorBounds(Point anchor, IReadOnlyList<Rect> obstacles) {
         var left = GridFloor(anchor.X);
