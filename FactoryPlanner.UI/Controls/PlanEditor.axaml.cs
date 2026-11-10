@@ -15,6 +15,7 @@ using FactoryPlanner.UI.ViewModels;
 using FactoryPlanner.UI.Views;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using static FactoryPlanner.UI.EditorConstants;
@@ -36,7 +37,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     private readonly SettingsService _settingsService;
 
     private readonly Dictionary<NodeConnection, ConnectionPathView> _paths = [];
-    private readonly Dictionary<IPort, Point> _portPositions = [];
+    private readonly Dictionary<IPort, PortAnchor> _portPositions = [];
     private readonly Dictionary<Node, NodeView> _nodeViews = [];
     private readonly Dictionary<NodeGroup, GroupView> _groupViews = [];
 
@@ -285,11 +286,14 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void BeginNodeMove() {
+        if (!_isNodeMoveInProgress) PerfOverlay.DragStarted(() => _routingPending);
+        PerfOverlay.DragMoved();
         _isNodeMoveInProgress = true;
     }
 
     private void CompleteNodeMove() {
         if (!_isNodeMoveInProgress) return;
+        PerfOverlay.DragCompleted();
         _isNodeMoveInProgress = false;
         if (_pendingContentChanged) {
             _pendingContentChanged = false;
@@ -922,16 +926,21 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void UpdatePortPosition(Node owner, IPort port, Point position) {
-        if (!_portPositions.TryGetValue(port, out var portPosition)) {
-            _portPositions.Add(port, position);
-        } else if (portPosition == position) {
+        var isKnown = _portPositions.TryGetValue(port, out var anchor);
+        _portPositions[port] = new PortAnchor(owner, position, owner.Position);
+        if (isKnown && anchor.Measured == position) {
+            return;
+        }
+        // A port carried along by its node's move was already routed from the carried anchor.
+        if (isKnown && _connectionStyle == ConnectionStyle.AutoRoutedOrthogonal && IsSamePoint(anchor.Current, position)) {
             return;
         }
 
-        _portPositions[port] = position;
-
         UpdateConnections(owner, port);
     }
+
+    // Layout rounding can shift a measured port by a fraction of a pixel from where its node's move carried it.
+    private static bool IsSamePoint(Point a, Point b) => Math.Abs(a.X - b.X) < 1 && Math.Abs(a.Y - b.Y) < 1;
 
     private ConnectionPathView CreatePath() {
         var path = new ConnectionPathView();
@@ -993,30 +1002,46 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     private void UpdateConnection(NodeConnection connection, ConnectionPathView path,
         IReadOnlyList<Rect>? obstacles = null, IReadOnlyList<OccupiedRoute>? occupiedRoutes = null) {
-        var start = GetPortPosition(connection.OutputPort);
-        var end = GetPortPosition(connection.InputPort);
+        var updateStarted = Stopwatch.GetTimestamp();
+        try {
+            var start = GetPortPosition(connection.OutputPort);
+            var end = GetPortPosition(connection.InputPort);
 
-        if (start == null || end == null) {
-            return;
+            if (start == null || end == null) {
+                return;
+            }
+
+            var accentStarted = Stopwatch.GetTimestamp();
+            try {
+                path.Accent = ConnectionColors.For(connection.OutputPort, _connectionColorMode);
+            } finally {
+                RoutingPerf.RecordAccent((Stopwatch.GetTimestamp() - accentStarted) * 1_000_000 / Stopwatch.Frequency);
+            }
+            path.Draw(
+                start.Value,
+                PortSideExtensions.OutputSide(connection.OutputNode.Orientation),
+                end.Value,
+                PortSideExtensions.InputSide(connection.InputNode.Orientation),
+                _connectionStyle,
+                connection.Waypoints.Select(position => new Point(position.X, position.Y)).ToArray(),
+                obstacles,
+                occupiedRoutes,
+                NetOf(connection)
+            );
+            PositionConnectionIssue(connection, path);
+        } finally {
+            RoutingPerf.RecordUpdate((Stopwatch.GetTimestamp() - updateStarted) * 1_000_000 / Stopwatch.Frequency);
         }
-
-        path.Accent = ConnectionColors.For(connection.OutputPort, _connectionColorMode);
-        path.Draw(
-            start.Value,
-            PortSideExtensions.OutputSide(connection.OutputNode.Orientation),
-            end.Value,
-            PortSideExtensions.InputSide(connection.InputNode.Orientation),
-            _connectionStyle,
-            connection.Waypoints.Select(position => new Point(position.X, position.Y)).ToArray(),
-            obstacles,
-            occupiedRoutes,
-            NetOf(connection)
-        );
-        PositionConnectionIssue(connection, path);
     }
 
     private Point? GetPortPosition(IPort port) {
-        return _portPositions.GetValueOrDefault(port);
+        return _portPositions.TryGetValue(port, out var anchor) ? anchor.Current : null;
+    }
+
+    // A port position as layout last measured it, with its owner's position at that time. Until layout
+    // re-measures it, the port follows its owner, so routing right after a move sees where the port is going.
+    private readonly record struct PortAnchor(Node Owner, Point Measured, Position MeasuredAt) {
+        public Point Current => new(Measured.X + Owner.Position.X - MeasuredAt.X, Measured.Y + Owner.Position.Y - MeasuredAt.Y);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e) {
@@ -1055,12 +1080,12 @@ public partial class PlanEditor : UserControl, IDisposable {
         switch (_sourcePort) {
             case IInputPort inputPort:
                 var inputSide = PortSideExtensions.InputSide(_nodeService.GetNodeFromPort(inputPort)!.Orientation);
-                _draggingPath.Draw(pointerPosition, inputSide.Opposite(), _portPositions[inputPort], inputSide, _connectionStyle);
+                _draggingPath.Draw(pointerPosition, inputSide.Opposite(), _portPositions[inputPort].Current, inputSide, _connectionStyle);
 
                 break;
             case IOutputPort outputPort:
                 var outputSide = PortSideExtensions.OutputSide(_nodeService.GetNodeFromPort(outputPort)!.Orientation);
-                _draggingPath.Draw(_portPositions[outputPort], outputSide, pointerPosition, outputSide.Opposite(), _connectionStyle);
+                _draggingPath.Draw(_portPositions[outputPort].Current, outputSide, pointerPosition, outputSide.Opposite(), _connectionStyle);
 
                 break;
             default:

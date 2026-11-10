@@ -46,6 +46,7 @@ public partial class App : Application {
                 _workspaceApplication,
                 _settingsService
             );
+            PerfOverlay.Attach(desktop.MainWindow);
         }
 
         base.OnFrameworkInitializationCompleted();
