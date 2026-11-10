@@ -386,6 +386,23 @@
                                 </Border>
                                 <Border Classes="row compact">
                                     <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="label" Text="Wires from one output" />
+                                        <ComboBox Grid.Column="1"
+                                                  Width="200"
+                                                  FontSize="12"
+                                                  ItemsSource="{Binding ConnectionBundlingOptions}"
+                                                  SelectedValueBinding="{Binding Value}"
+                                                  SelectedValue="{Binding ConnectionBundling}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="viewModels:SettingsOption">
+                                                    <TextBlock Text="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </Grid>
+                                </Border>
+                                <Border Classes="row compact">
+                                    <Grid ColumnDefinitions="*,Auto">
                                         <TextBlock Classes="label" Text="Connection color" />
                                         <ComboBox Grid.Column="1"
                                                   Width="200"

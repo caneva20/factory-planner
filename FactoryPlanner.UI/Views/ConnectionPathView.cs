@@ -64,7 +64,7 @@ internal sealed class ConnectionPathView : Control {
 
     public void Draw(Point start, PortSide startSide, Point end, PortSide endSide, ConnectionStyle style,
         IReadOnlyList<Point>? waypoints = null, IReadOnlyList<Rect>? obstacles = null,
-        IReadOnlyList<IReadOnlyList<Point>>? occupiedRoutes = null) {
+        IReadOnlyList<OccupiedRoute>? occupiedRoutes = null, object? net = null) {
         UpdateStroke();
 
         var startDirection = startSide.Outward();
@@ -86,7 +86,11 @@ internal sealed class ConnectionPathView : Control {
             if (style == ConnectionStyle.AutoRoutedOrthogonal) {
                 var leadStart = i == 1 ? a + outgoing * GridSpacing : a;
                 var leadEnd = i == anchors.Count - 1 ? b + incoming * GridSpacing : b;
-                var routed = OrthogonalRouter.Route(leadStart, leadEnd, obstacles ?? [], occupiedRoutes ?? []);
+                var routed = OrthogonalRouter.Route(
+                    new RouteRequest(leadStart, leadEnd, net,
+                        i == 1 ? AxisOf(outgoing) : null,
+                        i == anchors.Count - 1 ? AxisOf(incoming) : null),
+                    obstacles ?? [], occupiedRoutes ?? []);
                 var points = new List<Point> { a };
                 points.AddRange(routed.Points);
                 points.Add(b);
@@ -102,6 +106,19 @@ internal sealed class ConnectionPathView : Control {
             _legs.Add(leg);
         }
         RoutingPoints = routingPoints;
+        PublishRoute();
+    }
+
+    /// <summary>Replaces the drawn route of a single-leg wire without changing <see cref="RoutingPoints"/>.</summary>
+    public void DrawBundled(IReadOnlyList<Point> points) {
+        _legs.Clear();
+        _legs.Add(CreateRoundedPolyline(points));
+        PublishRoute();
+    }
+
+    private static RouteAxis AxisOf(Vector direction) => direction.Y != 0 ? RouteAxis.Vertical : RouteAxis.Horizontal;
+
+    private void PublishRoute() {
         var route = new PathGeometry { Figures = [] };
         foreach (var leg in _legs.Cast<PathGeometry>()) {
             foreach (var figure in leg.Figures!) route.Figures.Add(figure);

@@ -7,29 +7,84 @@ namespace FactoryPlanner.UI.Routing;
 
 internal sealed record OrthogonalRoute(IReadOnlyList<Point> Points, bool UsedFallback);
 
+internal enum RouteAxis {
+    Horizontal,
+    Vertical
+}
+
+/// <param name="Net">Wires with the same non-null net are siblings: they may share and follow each other.</param>
+/// <param name="StartAxis">Axis the wire leaves its start port on, so an immediate turn costs extra.</param>
+/// <param name="EndAxis">Axis the wire must arrive on at its end port.</param>
+internal sealed record RouteRequest(Point Start, Point End, object? Net = null,
+    RouteAxis? StartAxis = null, RouteAxis? EndAxis = null);
+
+/// <summary>A net whose wires should run on one shared lane instead of neighbouring lanes.</summary>
+internal sealed record TrunkNet(object Port);
+
+internal sealed record OccupiedRoute(IReadOnlyList<Point> Points, object? Net = null);
+
 internal static class OrthogonalRouter {
     private const double LaneSpacing = EditorConstants.GridSpacing;
     private const int MaximumGridPoints = 24000;
     private const int MaximumExpansions = 72000;
     private const int MaximumInputEntries = 8192;
-    private const int MaximumConstraintChecks = 2000000;
+
+    private const double TurnPenalty = 20;
+    private const double CrossingPenalty = 3 * LaneSpacing;
+    private const double SiblingCrossingPenalty = LaneSpacing;
+    private const double ForeignOverlapPenalty = 8;
+    private const double ForeignAdjacentPenalty = .25;
+    private const double ClearancePenalty = .3;
+    private const double SiblingDiscount = .3;
+    private const double TrunkDiscount = .8;
+    // Lines this close draw as one wire, so they count as the same lane.
+    private const double SameLineTolerance = 6;
+    private const double WindowMargin = 6 * LaneSpacing;
 
     public static OrthogonalRoute Route(Point start, Point end, IReadOnlyList<Rect> obstacles,
-        IReadOnlyList<IReadOnlyList<Point>> occupiedRoutes) {
+        IReadOnlyList<IReadOnlyList<Point>> occupiedRoutes) =>
+        Route(new RouteRequest(start, end), obstacles,
+            occupiedRoutes.Select(points => new OccupiedRoute(points)).ToArray());
+
+    // Most wires only interact with what lies near them, so search a window around the endpoints first.
+    // Everything outside it is ignored. If the window has no route, search with everything.
+    public static OrthogonalRoute Route(RouteRequest request, IReadOnlyList<Rect> obstacles,
+        IReadOnlyList<OccupiedRoute> occupiedRoutes) {
+        var window = new Rect(request.Start, request.End).Normalize().Inflate(WindowMargin);
+        var nearObstacles = obstacles.Where(rect => rect.Intersects(window) || rect.Contains(request.Start)
+            || rect.Contains(request.End)).ToArray();
+        var nearRoutes = occupiedRoutes.Where(route => Bounds(route.Points).Intersects(window)).ToArray();
+        if (nearObstacles.Length == obstacles.Count && nearRoutes.Length == occupiedRoutes.Count) {
+            return RouteWithin(request, obstacles, occupiedRoutes);
+        }
+        var windowed = RouteWithin(request, nearObstacles, nearRoutes);
+        return windowed.UsedFallback ? RouteWithin(request, obstacles, occupiedRoutes) : windowed;
+    }
+
+    private static Rect Bounds(IReadOnlyList<Point> points) {
+        double left = double.MaxValue, top = double.MaxValue, right = double.MinValue, bottom = double.MinValue;
+        foreach (var point in points) {
+            left = Math.Min(left, point.X);
+            right = Math.Max(right, point.X);
+            top = Math.Min(top, point.Y);
+            bottom = Math.Max(bottom, point.Y);
+        }
+        return new Rect(left, top, right - left, bottom - top);
+    }
+
+    private static OrthogonalRoute RouteWithin(RouteRequest request, IReadOnlyList<Rect> obstacles,
+        IReadOnlyList<OccupiedRoute> occupiedRoutes) {
+        var (start, end, net, startAxis, endAxis) = request;
         if (start == end) return new OrthogonalRoute([start], false);
 
         long inputEntries = (long)obstacles.Count + occupiedRoutes.Count;
         if (inputEntries > MaximumInputEntries) return Fallback(start, end);
         foreach (var route in occupiedRoutes) {
-            inputEntries += route.Count;
+            inputEntries += route.Points.Count;
             if (inputEntries > MaximumInputEntries) return Fallback(start, end);
         }
-        // Each expansion tests up to four edges against obstacles and occupied segments.
-        var expansionLimit = (int)Math.Min(MaximumExpansions,
-            MaximumConstraintChecks / Math.Max(1L, 4 * inputEntries));
-
-        var xs = new SortedSet<double> { start.X, end.X };
-        var ys = new SortedSet<double> { start.Y, end.Y };
+        var xs = new List<double>(256) { start.X, end.X };
+        var ys = new List<double>(256) { start.Y, end.Y };
         AddLanes(xs, start.X);
         AddLanes(xs, end.X);
         AddLanes(ys, start.Y);
@@ -41,41 +96,70 @@ internal static class OrthogonalRouter {
             ys.Add(GridCeiling(obstacle.Bottom));
         }
         foreach (var route in occupiedRoutes) {
-            foreach (var point in route) {
+            foreach (var point in route.Points) {
                 AddLanes(xs, point.X);
                 AddLanes(ys, point.Y);
             }
         }
 
-        if ((long)xs.Count * ys.Count > MaximumGridPoints) return Fallback(start, end);
+        var x = SortedDistinct(xs);
+        var y = SortedDistinct(ys);
+        if ((long)x.Length * y.Length > MaximumGridPoints) return Fallback(start, end);
 
-        var x = xs.ToArray();
-        var y = ys.ToArray();
         var startConnector = ConnectorBounds(start, obstacles);
         var endConnector = ConnectorBounds(end, obstacles);
         var startIndex = Array.BinarySearch(y, start.Y) * x.Length + Array.BinarySearch(x, start.X);
         var endIndex = Array.BinarySearch(y, end.Y) * x.Length + Array.BinarySearch(x, end.X);
-        var initial = startIndex * 3 + 2;
-        var costs = new Dictionary<int, double> { [initial] = 0 };
-        var parents = new Dictionary<int, int>();
+        var initial = startIndex * 3 + (startAxis is { } axis ? (int)axis : 2);
+        // Sharing and neighbouring a sibling's lane lowers the cost per pixel, so the heuristic must shrink with it.
+        var heuristicWeight = net != null && occupiedRoutes.Any(route => Equals(route.Net, net))
+            ? 1 - (net is TrunkNet ? TrunkDiscount : SiblingDiscount * 1.5) : 1;
+        var width = x.Length;
+        var height = y.Length;
+        var horizontal = new EdgeTable(x, y);
+        var vertical = new EdgeTable(y, x);
+        var siblingMode = net is TrunkNet ? SiblingMode.Trunk : SiblingMode.Parallel;
+        foreach (var rect in obstacles) {
+            horizontal.AddObstacle(rect.Left, rect.Right, rect.Top, rect.Bottom);
+            vertical.AddObstacle(rect.Top, rect.Bottom, rect.Left, rect.Right);
+        }
+        foreach (var route in occupiedRoutes) {
+            var sibling = net != null && Equals(net, route.Net);
+            for (var i = 1; i < route.Points.Count; i++) {
+                var c = route.Points[i - 1];
+                var d = route.Points[i];
+                if (c == d) continue;
+                if (c.Y == d.Y) AddSegment(horizontal, vertical, c.X, d.X, c.Y, sibling);
+                else AddSegment(vertical, horizontal, c.Y, d.Y, c.X, sibling);
+            }
+        }
+        horizontal.Finish(siblingMode);
+        vertical.Finish(siblingMode);
+
+        var stateCount = width * height * 3;
+        var costs = new double[stateCount];
+        Array.Fill(costs, double.PositiveInfinity);
+        var parents = new int[stateCount];
+        Array.Fill(parents, -1);
+        costs[initial] = 0;
         var queue = new PriorityQueue<(int State, double Cost), (double Cost, int Order)>();
         var order = 0;
-        queue.Enqueue((initial, 0), (Distance(start, end), order++));
+        queue.Enqueue((initial, 0), (Distance(start, end) * heuristicWeight, order++));
         var expansions = 0;
 
-        while (queue.TryDequeue(out var entry, out _) && expansions++ < expansionLimit) {
+        while (queue.TryDequeue(out var entry, out _) && expansions++ < MaximumExpansions) {
             if (entry.Cost != costs[entry.State]) continue;
             var index = entry.State / 3;
-            var column = index % x.Length;
-            var row = index / x.Length;
+            var column = index % width;
+            var row = index / width;
             var point = new Point(x[column], y[row]);
             if (index == endIndex) {
                 var points = new List<Point>();
                 var state = entry.State;
-                while (true) {
+                while (state >= 0) {
                     var node = state / 3;
-                    points.Add(new Point(x[node % x.Length], y[node / x.Length]));
-                    if (!parents.TryGetValue(state, out state)) break;
+                    points.Add(new Point(x[node % width], y[node / width]));
+                    state = parents[state];
                 }
                 points.Reverse();
                 return new OrthogonalRoute(Simplify(points), false);
@@ -87,28 +171,165 @@ internal static class OrthogonalRouter {
             Visit(column, row + 1, 1);
 
             void Visit(int nextColumn, int nextRow, int direction) {
-                if (nextColumn < 0 || nextColumn >= x.Length || nextRow < 0 || nextRow >= y.Length) return;
+                if (nextColumn < 0 || nextColumn >= width || nextRow < 0 || nextRow >= height) return;
                 var next = new Point(x[nextColumn], y[nextRow]);
-                if (!IsGridEdge(point, next)
+                if (!IsGridEdge(point, next, start, end)
                     && !IsAnchorConnector(point, next, start, startConnector)
                     && !IsAnchorConnector(point, next, end, endConnector)) return;
+                var table = direction == 0 ? horizontal : vertical;
+                var edge = direction == 0
+                    ? table.Index(row, Math.Min(column, nextColumn))
+                    : table.Index(column, Math.Min(row, nextRow));
                 // An embedded manual anchor may enter or leave its node on a straight ray only.
-                if (obstacles.Any(rect => CrossesInterior(point, next, rect)
+                if (table.Blocked[edge] && obstacles.Any(rect => CrossesInterior(point, next, rect)
                     && !AllowsAnchorLead(start, point, next, rect)
                     && !AllowsAnchorLead(end, next, point, rect))) return;
 
-                var nextState = (nextRow * x.Length + nextColumn) * 3 + direction;
+                var nextIndex = nextRow * width + nextColumn;
+                var nextState = nextIndex * 3 + direction;
                 var cost = entry.Cost + Distance(point, next)
-                    + (entry.State % 3 != 2 && entry.State % 3 != direction ? 20 : 0)
-                    + OccupancyCost(point, next, occupiedRoutes);
-                if (costs.TryGetValue(nextState, out var previous) && previous <= cost) return;
+                    + TurnCost(entry.State % 3, direction, point)
+                    + (nextIndex == endIndex && endAxis is { } arrival && (int)arrival != direction
+                        ? TurnPenalty : 0)
+                    + table.Extra[edge];
+                if (costs[nextState] <= cost) return;
                 costs[nextState] = cost;
                 parents[nextState] = entry.State;
-                queue.Enqueue((nextState, cost), (cost + Distance(next, end), order++));
+                queue.Enqueue((nextState, cost), (cost + Distance(next, end) * heuristicWeight, order++));
             }
+
+            // A turn next to either port is worse than one in open space: ports want a straight stub.
+            double TurnCost(int from, int to, Point at) => from == 2 || from == to ? 0
+                : TurnPenalty * (Distance(at, start) <= LaneSpacing || Distance(at, end) <= LaneSpacing ? 2 : 1);
         }
 
         return Fallback(start, end);
+    }
+
+    // A segment affects the edges on its own line, the edges on the lines one lane either side, and the
+    // perpendicular edges it crosses. `along` holds edges parallel to the segment.
+    private static void AddSegment(EdgeTable along, EdgeTable across, double from, double to, double line,
+        bool sibling) {
+        var low = Math.Min(from, to);
+        var high = Math.Max(from, to);
+        along.AddParallel(low, high, line, sibling);
+        across.AddCrossing(line, low, high, sibling);
+    }
+
+    private enum SiblingMode {
+        Parallel,
+        Trunk
+    }
+
+    /// <summary>
+    /// Per-edge costs of one grid direction, filled once per route so each search step is a lookup.
+    /// `Positions` are the coordinates along the edges, `Lines` the coordinates they sit on.
+    /// </summary>
+    private sealed class EdgeTable {
+        private readonly double[] _positions;
+        private readonly double[] _lines;
+        private readonly double[] _shared;
+        private readonly double[] _adjacent;
+        private readonly int _stride;
+
+        public EdgeTable(double[] positions, double[] lines) {
+            _positions = positions;
+            _lines = lines;
+            _stride = positions.Length - 1;
+            var count = Math.Max(0, _stride) * lines.Length;
+            Blocked = new bool[count];
+            Extra = new double[count];
+            _shared = new double[count];
+            _adjacent = new double[count];
+        }
+
+        public bool[] Blocked { get; }
+        public double[] Extra { get; }
+
+        public int Index(int line, int position) => line * _stride + position;
+
+        // Blocks edges through the rectangle's interior and charges those that hug one of its sides.
+        public void AddObstacle(double alongLow, double alongHigh, double lineLow, double lineHigh) {
+            Range(alongLow, alongHigh, out var first, out var end);
+            for (var line = UpperBound(_lines, lineLow); line < LowerBound(_lines, lineHigh); line++) {
+                for (var edge = first; edge < end; edge++) Blocked[Index(line, edge)] = true;
+            }
+            AddClearance(UpperBound(_lines, lineLow - LaneSpacing), UpperBound(_lines, lineLow), alongLow, alongHigh);
+            AddClearance(LowerBound(_lines, lineHigh), LowerBound(_lines, lineHigh + LaneSpacing), alongLow, alongHigh);
+        }
+
+        private void AddClearance(int firstLine, int endLine, double alongLow, double alongHigh) {
+            Range(alongLow, alongHigh, out var first, out var end);
+            for (var line = firstLine; line < endLine; line++) {
+                for (var edge = first; edge < end; edge++) {
+                    Extra[Index(line, edge)] +=
+                        Overlap(_positions[edge], _positions[edge + 1], alongLow, alongHigh) * ClearancePenalty;
+                }
+            }
+        }
+
+        // Edges lying on the segment's line overlap it; edges one lane away run beside it.
+        public void AddParallel(double low, double high, double line, bool sibling) {
+            Range(low, high, out var first, out var end);
+            var firstLine = LowerBound(_lines, line - LaneSpacing - 1);
+            var endLine = UpperBound(_lines, line + LaneSpacing + 1);
+            for (var lineIndex = firstLine; lineIndex < endLine; lineIndex++) {
+                var distance = Math.Abs(_lines[lineIndex] - line);
+                var together = distance < SameLineTolerance;
+                if (!together && Math.Abs(distance - LaneSpacing) > 1) continue;
+                for (var edge = first; edge < end; edge++) {
+                    var overlap = Overlap(_positions[edge], _positions[edge + 1], low, high);
+                    var slot = Index(lineIndex, edge);
+                    if (sibling) {
+                        if (together) _shared[slot] = Math.Max(_shared[slot], overlap);
+                        else _adjacent[slot] = Math.Max(_adjacent[slot], overlap);
+                    } else if (together) {
+                        Extra[slot] += overlap * ForeignOverlapPenalty;
+                    } else {
+                        Extra[slot] += overlap * ForeignAdjacentPenalty;
+                    }
+                }
+            }
+        }
+
+        // This table's edges run perpendicular to the segment, which sits at `position` on a line spanning
+        // [low, high] along this table's lines. Half-open on the low end so a vertex crossing is charged once.
+        public void AddCrossing(double position, double low, double high, bool sibling) {
+            var next = LowerBound(_positions, position);
+            if (next < 1 || next >= _positions.Length) return;
+            var cost = sibling ? SiblingCrossingPenalty : CrossingPenalty;
+            for (var line = LowerBound(_lines, low); line < UpperBound(_lines, high); line++) {
+                Extra[Index(line, next - 1)] += cost;
+            }
+        }
+
+        public void Finish(SiblingMode mode) {
+            for (var edge = 0; edge < Extra.Length; edge++) {
+                Extra[edge] -= mode == SiblingMode.Trunk
+                    ? _shared[edge] * TrunkDiscount
+                    : _shared[edge] * SiblingDiscount + _adjacent[edge] * SiblingDiscount / 2;
+            }
+        }
+
+        // Edges whose extent overlaps (low, high).
+        private void Range(double low, double high, out int first, out int end) {
+            first = Math.Max(0, UpperBound(_positions, low) - 1);
+            end = Math.Min(_stride, LowerBound(_positions, high));
+        }
+
+        private static int LowerBound(double[] values, double value) {
+            var index = Array.BinarySearch(values, value);
+            if (index < 0) return ~index;
+            while (index > 0 && values[index - 1] == value) index--;
+            return index;
+        }
+
+        private static int UpperBound(double[] values, double value) {
+            var index = Array.BinarySearch(values, value);
+            if (index < 0) return ~index;
+            while (index < values.Length && values[index] == value) index++;
+            return index;
+        }
     }
 
     internal static bool CrossesInterior(Point a, Point b, Rect rect) => a.Y == b.Y
@@ -118,15 +339,27 @@ internal static class OrthogonalRouter {
     private static double GridFloor(double value) => Math.Floor(value / LaneSpacing) * LaneSpacing;
     private static double GridCeiling(double value) => Math.Ceiling(value / LaneSpacing) * LaneSpacing;
 
-    private static void AddLanes(SortedSet<double> coordinates, double value) {
+    private static double[] SortedDistinct(List<double> values) {
+        values.Sort();
+        var count = 0;
+        for (var i = 0; i < values.Count; i++) {
+            if (count == 0 || values[i] != values[count - 1]) values[count++] = values[i];
+        }
+        return values.GetRange(0, count).ToArray();
+    }
+
+    private static void AddLanes(List<double> coordinates, double value) {
         coordinates.Add(GridFloor(value) - LaneSpacing);
         coordinates.Add(GridFloor(value));
         coordinates.Add(GridCeiling(value));
         coordinates.Add(GridCeiling(value) + LaneSpacing);
     }
 
-    private static bool IsGridEdge(Point a, Point b) => a.Y == b.Y
-        ? a.Y == GridFloor(a.Y) : a.X == GridFloor(a.X);
+    // Lattice lines, plus the rows and columns of the endpoints so a wire can leave a port that sits
+    // off the lattice without first hopping onto it.
+    private static bool IsGridEdge(Point a, Point b, Point start, Point end) => a.Y == b.Y
+        ? a.Y == GridFloor(a.Y) || a.Y == start.Y || a.Y == end.Y
+        : a.X == GridFloor(a.X) || a.X == start.X || a.X == end.X;
 
     private static Rect ConnectorBounds(Point anchor, IReadOnlyList<Rect> obstacles) {
         var left = GridFloor(anchor.X);
@@ -154,29 +387,6 @@ internal static class OrthogonalRouter {
         && (from.Y - anchor.Y) * (to.Y - anchor.Y) >= 0
         && Distance(to, anchor) > Distance(from, anchor);
 
-    private static double OccupancyCost(Point a, Point b, IReadOnlyList<IReadOnlyList<Point>> routes) {
-        var cost = 0d;
-        foreach (var route in routes) {
-            for (var i = 1; i < route.Count; i++) {
-                var c = route[i - 1];
-                var d = route[i];
-                if (c == d) continue;
-                if (a.Y == b.Y && c.Y == d.Y && a.Y == c.Y) {
-                    cost += Overlap(a.X, b.X, c.X, d.X) * 4;
-                } else if (a.X == b.X && c.X == d.X && a.X == c.X) {
-                    cost += Overlap(a.Y, b.Y, c.Y, d.Y) * 4;
-                } else if (a.Y == b.Y && c.X == d.X
-                    && Between(c.X, a.X, b.X) && Between(a.Y, c.Y, d.Y)
-                    || a.X == b.X && c.Y == d.Y
-                    && Between(a.X, c.X, d.X) && Between(c.Y, a.Y, b.Y)) {
-                    cost += 30;
-                }
-            }
-        }
-        return cost;
-    }
-
-    private static bool Between(double value, double a, double b) => value >= Math.Min(a, b) && value <= Math.Max(a, b);
     private static double Overlap(double a, double b, double c, double d) =>
         Math.Max(0, Math.Min(Math.Max(a, b), Math.Max(c, d)) - Math.Max(Math.Min(a, b), Math.Min(c, d)));
     private static double Distance(Point a, Point b) => Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y);
@@ -187,7 +397,7 @@ internal static class OrthogonalRouter {
             new Point(GridFloor(end.X), GridFloor(start.Y)),
             new Point(GridFloor(end.X), end.Y), end]), true);
 
-    private static IReadOnlyList<Point> Simplify(IEnumerable<Point> points) {
+    internal static IReadOnlyList<Point> Simplify(IEnumerable<Point> points) {
         var result = new List<Point>();
         foreach (var point in points) {
             if (result.Count > 0 && result[^1] == point) continue;

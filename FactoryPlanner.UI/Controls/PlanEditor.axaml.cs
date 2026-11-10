@@ -9,6 +9,7 @@ using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Routing;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using FactoryPlanner.UI.Views;
@@ -41,6 +42,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     private ConnectionStyle _connectionStyle;
     private ConnectionColorMode _connectionColorMode;
+    private ConnectionBundling _connectionBundling;
     private bool _snapToGrid = true;
     private bool _isDrawingConnection;
     private IPort? _sourcePort;
@@ -95,6 +97,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         _connectionStyle = settingsService.ConnectionStyle;
         _connectionColorMode = settingsService.ConnectionColorMode;
+        _connectionBundling = settingsService.ConnectionBundling;
         ApplySettings();
         _settingsService.PreferencesChanged += ApplySettings;
         _selectionService.SelectionChanged += UpdateSelection;
@@ -155,6 +158,10 @@ public partial class PlanEditor : UserControl, IDisposable {
         if (_connectionColorMode != _settingsService.ConnectionColorMode) {
             SetConnectionColorMode(_settingsService.ConnectionColorMode);
         }
+
+        if (_connectionBundling != _settingsService.ConnectionBundling) {
+            SetConnectionBundling(_settingsService.ConnectionBundling);
+        }
     }
 
     public void SetGridAppearance(double strength, bool showMajorLines) {
@@ -187,6 +194,11 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     public void SetConnectionStyle(ConnectionStyle style) {
         _connectionStyle = style;
+        RedrawConnections();
+    }
+
+    public void SetConnectionBundling(ConnectionBundling bundling) {
+        _connectionBundling = bundling;
         RedrawConnections();
     }
 
@@ -459,7 +471,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         Canvas.SetLeft(view, position.X);
         Canvas.SetTop(view, position.Y);
-        if (_connectionStyle == ConnectionStyle.AutoRoutedOrthogonal) ScheduleConnectionRouting();
+        if (_connectionStyle == ConnectionStyle.AutoRoutedOrthogonal) ScheduleConnectionRouting(node);
     }
 
     private Position GetAnchoredNodePosition(Point pointerPosition, Point anchorOffset) {
@@ -922,7 +934,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void UpdateConnection(NodeConnection connection, ConnectionPathView path,
-        IReadOnlyList<Rect>? obstacles = null, IReadOnlyList<IReadOnlyList<Point>>? occupiedRoutes = null) {
+        IReadOnlyList<Rect>? obstacles = null, IReadOnlyList<OccupiedRoute>? occupiedRoutes = null) {
         var start = GetPortPosition(connection.OutputPort);
         var end = GetPortPosition(connection.InputPort);
 
@@ -939,7 +951,8 @@ public partial class PlanEditor : UserControl, IDisposable {
             _connectionStyle,
             connection.Waypoints.Select(position => new Point(position.X, position.Y)).ToArray(),
             obstacles,
-            occupiedRoutes
+            occupiedRoutes,
+            NetOf(connection)
         );
         PositionConnectionIssue(connection, path);
     }

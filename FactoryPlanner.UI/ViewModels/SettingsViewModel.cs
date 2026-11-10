@@ -36,6 +36,12 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         new(ConnectionColorMode.Icon, "From item icon")
     ];
 
+    public IReadOnlyList<SettingsOption> ConnectionBundlingOptions { get; } = [
+        new(ConnectionBundling.Spread, "Side by side"),
+        new(ConnectionBundling.Merge, "Shared trunk"),
+        new(ConnectionBundling.None, "Independent")
+    ];
+
     public string SettingsDirectory => _settings.SettingsDirectory;
 
     [ObservableProperty]
@@ -103,6 +109,12 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
     {
         get => _settings.ConnectionStyle;
         set => _settings.ConnectionStyle = value;
+    }
+
+    public ConnectionBundling ConnectionBundling
+    {
+        get => _settings.ConnectionBundling;
+        set => _settings.ConnectionBundling = value;
     }
 
     public ConnectionColorMode ConnectionColorMode
