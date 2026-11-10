@@ -322,7 +322,7 @@ public sealed class SettingsService {
     private sealed record SettingsData {
         public bool ShowItemNames { get; init; } = true;
         public AppearanceMode Appearance { get; init; } = AppearanceMode.Auto;
-        public ConnectionStyle ConnectionStyle { get; init; } = ConnectionStyle.Orthogonal;
+        public ConnectionStyle ConnectionStyle { get; init; } = ConnectionStyle.AutoRoutedOrthogonal;
         public ConnectionColorMode ConnectionColorMode { get; init; } = ConnectionColorMode.Palette;
         public ConnectionBundling ConnectionBundling { get; init; } = ConnectionBundling.Spread;
         public double GridStrength { get; init; } = EditorConstants.DefaultGridStrength;
