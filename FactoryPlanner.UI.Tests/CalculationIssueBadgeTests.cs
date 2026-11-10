@@ -40,6 +40,23 @@ public sealed class CalculationIssueBadgeTests {
     }
 
     [AvaloniaFact]
+    public void ClearingDiagnosticsReleasesTheSeverityBrushesAndName() {
+        var badge = new CalculationIssueBadge();
+        var window = new Window { Content = badge };
+        window.Show();
+        try {
+            badge.SetDiagnostics([new("error", PlanDiagnosticSeverity.Error, "Choose a recipe.", [])]);
+            var button = Assert.IsType<Button>(badge.Content);
+            Assert.True(badge.IsSeverityBound);
+            Assert.Equal("Error: 1 calculation issues. Hover for details", Avalonia.Automation.AutomationProperties.GetName(button));
+
+            badge.SetDiagnostics([]);
+            Assert.False(badge.IsSeverityBound);
+            Assert.Equal(string.Empty, Avalonia.Automation.AutomationProperties.GetName(button));
+        } finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
     public void CompactPortIndicatorsStaySeparateAndSeverityDoesNotChangeItemColors() {
         foreach (var orientation in Enum.GetValues<NodeOrientation>()) {
             var inputs = Enumerable.Range(0, 3).Select(index => new InputPort($"Input {index}")).ToList();

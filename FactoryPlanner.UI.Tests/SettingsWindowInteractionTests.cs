@@ -81,7 +81,7 @@ public sealed class SettingsWindowInteractionTests {
             viewModel.ConnectionStyle = ConnectionStyle.Curved;
             viewModel.ConnectionBundling = ConnectionBundling.Merge;
             Settle(window);
-            var wires = window.FindControl<ComboBox>("WireLayoutSelect")!;
+            var wires = window.FindControl<ComboBox>("ConnectionBundlingSelect")!;
             var help = window.FindControl<TextBlock>("WireLayoutHelp")!;
             Assert.False(wires.IsEnabled);
             var bounds = wires.Bounds;
@@ -102,6 +102,15 @@ public sealed class SettingsWindowInteractionTests {
             Assert.False(ToolTip.GetIsOpen(help));
             viewModel.ConnectionStyle = ConnectionStyle.AutoRoutedOrthogonal;
             Assert.True(wires.IsEnabled);
+            Assert.Equal(ConnectionBundling.Merge, viewModel.ConnectionBundling);
+            wires.BringIntoView();
+            wires.Focus();
+            Press(window, Key.F4);
+            Settle(window);
+            Assert.True(wires.IsDropDownOpen);
+            Assert.Contains(wires.GetVisualDescendants().OfType<Popup>(), popup => popup.IsUsingOverlayLayer);
+            Press(window, Key.Escape);
+            Assert.False(wires.IsDropDownOpen);
             Assert.Equal(ConnectionBundling.Merge, viewModel.ConnectionBundling);
 
             var combo = window.FindControl<ComboBox>("ConnectionStyleSelect")!;

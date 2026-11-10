@@ -7,6 +7,7 @@ using FactoryPlanner.UI.Routing;
 using FactoryPlanner.UI.Views;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 
 namespace FactoryPlanner.UI.Controls;
@@ -18,7 +19,16 @@ public partial class PlanEditor {
     private bool _routingPending;
     private bool _fullRoutingNeeded;
     private readonly HashSet<Node> _movedNodes = [];
+    // Where each still-moving node stood when the redraw batch began: the affected-wire footprint
+    // sweep reroutes wires through both the old and new spot, so a wire routed around the old one
+    // follows instead of showing a stale detour through the node.
+    private readonly Dictionary<Node, Position> _dragFromPositions = [];
     private DispatcherTimer? _settleTimer;
+    // Nodes reported moving since the last settle pass, plus every padded footprint they visited
+    // during that time. The settle pass reroutes only the wires that touch this swept corridor; a
+    // full reroute is left to structural changes instead of a drag that simply stopped.
+    private readonly HashSet<Node> _settleNodes = [];
+    private readonly HashSet<Rect> _dragCorridor = [];
     private bool _disposed;
     private bool _suppressCanvasDoubleTap;
 
@@ -40,16 +50,21 @@ public partial class PlanEditor {
         hit.Value.SetInsertionPreview(new Point(snapped.X, snapped.Y));
     }
 
-    // While nodes move, only the wires they affect are rerouted. A full pass runs once movement settles.
-    private void ScheduleConnectionRouting(Node? moved = null) {
+    // While nodes move, only the wires they affect are rerouted. When movement settles, the sweep
+    // covers every footprint the batch visited, so wires the moved nodes disturbed anywhere along
+    // their path come back; structural changes still take a full pass. A moving node reports where
+    // this batch first saw it (movedFrom) so the per-tick sweep covers its old spot too.
+    private void ScheduleConnectionRouting(Node? moved = null, Position? movedFrom = null) {
         if (_disposed) return;
         if (moved != null) {
-            _movedNodes.Add(moved);
+            if (_movedNodes.Add(moved) && movedFrom is { } start) _dragFromPositions[moved] = start;
+            RecordDragVisit(moved, movedFrom);
             _settleTimer ??= CreateSettleTimer();
             _settleTimer.Stop();
             _settleTimer.Start();
         } else {
             _fullRoutingNeeded = true;
+            RoutingPerf.CountEscalation();
         }
         if (_routingPending) return;
         _routingPending = true;
@@ -64,6 +79,8 @@ public partial class PlanEditor {
             } else {
                 RedrawConnections(movedNodes);
             }
+            foreach (var node in movedNodes) RecordDragVisit(node, null);
+            _dragFromPositions.Clear();
         }, DispatcherPriority.Background);
     }
 
@@ -71,18 +88,45 @@ public partial class PlanEditor {
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         timer.Tick += (_, _) => {
             timer.Stop();
-            if (!_disposed) RedrawConnections();
+            if (!_disposed) SettleDragRouting();
         };
         return timer;
     }
 
-    private void RedrawConnections(IReadOnlyCollection<Node>? moved = null) {
+    // Every visit of a moving node widens the settle window: one padded footprint per position, so
+    // the settle sweep matches the exact path the batch moved through.
+    private void RecordDragVisit(Node node, Position? visitedFrom) {
+        if (_disposed) return;
+        _settleNodes.Add(node);
+        var size = NodeLayout.GetSize(node);
+        if (visitedFrom is { } from) _dragCorridor.Add(new Rect(new Point(from.X, from.Y), size).Inflate(10));
+        _dragCorridor.Add(new Rect(new Point(node.Position.X, node.Position.Y), size).Inflate(10));
+    }
+
+    // Movement stopped: re-route what the dragged nodes could have disturbed and nothing else.
+    // Wires outside the swept corridor keep their routes; they were never asked to detour, and the
+    // router treats them as ordinary lanes, so the result stays valid without a full pass. The
+    // window resets afterwards; the next drag opens its own.
+    private void SettleDragRouting() {
+        var moved = _settleNodes.ToArray();
+        var corridor = _dragCorridor.ToArray();
+        _settleNodes.Clear();
+        _dragCorridor.Clear();
+        if (corridor.Length == 0 || _connectionStyle != ConnectionStyle.AutoRoutedOrthogonal) {
+            RedrawConnections();
+            return;
+        }
+        RedrawConnections(moved, corridor);
+    }
+
+    private void RedrawConnections(IReadOnlyCollection<Node>? moved = null, IReadOnlyList<Rect>? sweptCorridor = null) {
         ClearConnectionHover();
         if (_connectionStyle != ConnectionStyle.AutoRoutedOrthogonal) {
             foreach (var (connection, path) in _paths) UpdateConnection(connection, path);
             return;
         }
 
+        var started = Stopwatch.GetTimestamp();
         var obstacles = _nodeViews.Keys.Select(node =>
             new Rect(new Point(node.Position.X, node.Position.Y), NodeLayout.GetSize(node)).Inflate(10)).ToArray();
         // Short wires route first and keep the direct lanes. Ids break ties so the layout is stable.
@@ -91,21 +135,34 @@ public partial class PlanEditor {
             .ThenBy(pair => pair.Key.OutputNode.Id).ThenBy(pair => pair.Key.OutputIndex)
             .ThenBy(pair => pair.Key.InputNode.Id).ThenBy(pair => pair.Key.InputIndex)
             .ToArray();
-        RouteWires(wires, obstacles, moved == null ? null : AffectedWires(wires, moved));
-        if (_connectionBundling == ConnectionBundling.Spread) NudgeSiblings(wires);
+        var reroute = moved == null ? null : AffectedWires(wires, moved, sweptCorridor);
+        RouteWires(wires, obstacles, reroute);
+        long nudgeMicros;
+        if (_connectionBundling == ConnectionBundling.Spread) {
+            var nudgeStarted = Stopwatch.GetTimestamp();
+            NudgeSiblings(wires);
+            nudgeMicros = (Stopwatch.GetTimestamp() - nudgeStarted) * 1_000_000 / Stopwatch.Frequency;
+        } else {
+            nudgeMicros = 0;
+        }
+        RoutingPerf.Record(wires.Length, reroute?.Count ?? wires.Length, moved == null,
+            (Stopwatch.GetTimestamp() - started) * 1_000_000 / Stopwatch.Frequency, nudgeMicros);
     }
 
     // Wires that touch a moved node or run through its new position, plus their siblings so a
-    // bundle is never left half rerouted.
+    // bundle is never left half rerouted. A full drag's corridor stands in for the per-node
+    // footprints once movement settles.
     private HashSet<int> AffectedWires(IReadOnlyList<KeyValuePair<NodeConnection, ConnectionPathView>> wires,
-        IReadOnlyCollection<Node> moved) {
-        var rects = moved.Select(node =>
-            new Rect(new Point(node.Position.X, node.Position.Y), NodeLayout.GetSize(node)).Inflate(10)).ToArray();
+        IReadOnlyCollection<Node> moved, IReadOnlyList<Rect>? sweptCorridor = null) {
+        // Sweep a batch start and the present footprint per moving node: wires routed around the old
+        // position reroute even after the node has moved away. The settle pass passes the whole
+        // swept corridor in instead.
+        var footprints = sweptCorridor ?? BuildFootprints(moved);
         var hit = new HashSet<int>();
         for (var index = 0; index < wires.Count; index++) {
             var (connection, path) = wires[index];
             if (moved.Contains(connection.OutputNode) || moved.Contains(connection.InputNode)
-                || RunsThrough(path.RoutingPoints, rects)) hit.Add(index);
+                || RunsThrough(path.RoutingPoints, footprints)) hit.Add(index);
         }
         var nets = hit.Select(index => NetOf(wires[index].Key)).Where(net => net != null).ToHashSet();
         for (var index = 0; index < wires.Count; index++) {
@@ -114,7 +171,19 @@ public partial class PlanEditor {
         return hit;
     }
 
-    private static bool RunsThrough(IReadOnlyList<Point> points, Rect[] rects) {
+    private List<Rect> BuildFootprints(IReadOnlyCollection<Node> moved) {
+        var rects = new List<Rect>();
+        foreach (var node in moved) {
+            var size = NodeLayout.GetSize(node);
+            if (_dragFromPositions.TryGetValue(node, out var from)) {
+                rects.Add(new Rect(new Point(from.X, from.Y), size).Inflate(10));
+            }
+            rects.Add(new Rect(new Point(node.Position.X, node.Position.Y), size).Inflate(10));
+        }
+        return rects;
+    }
+
+    private static bool RunsThrough(IReadOnlyList<Point> points, IReadOnlyList<Rect> rects) {
         for (var i = 1; i < points.Count; i++) {
             foreach (var rect in rects) {
                 if (OrthogonalRouter.CrossesInterior(points[i - 1], points[i], rect)) return true;
@@ -127,15 +196,23 @@ public partial class PlanEditor {
     // keep their routes and count as occupied from the start.
     private void RouteWires(IReadOnlyList<KeyValuePair<NodeConnection, ConnectionPathView>> wires, Rect[] obstacles,
         HashSet<int>? reroute) {
-        for (var index = 0; index < wires.Count; index++) {
+        var count = wires.Count;
+        // One OccupiedRoute per wire, built at first use: frozen wires never change, and a rerouted
+        // wire is only referenced by wires after it, which see its redrawn points. A redraw therefore
+        // allocates one entry per wire instead of one per wire pair.
+        var entries = new OccupiedRoute[count];
+        var slice = new OccupiedRoute[count];
+        for (var index = 0; index < count; index++) {
             if (reroute != null && !reroute.Contains(index)) continue;
             var (connection, path) = wires[index];
-            var occupied = wires
-                .Where((_, other) => other != index && (reroute == null ? other < index
-                    : !reroute.Contains(other) || other < index))
-                .Select(other => new OccupiedRoute(other.Value.RoutingPoints, NetOf(other.Key)))
-                .ToArray();
-            UpdateConnection(connection, path, obstacles, occupied);
+            var taken = 0;
+            for (var other = 0; other < count; other++) {
+                if (other == index) continue;
+                if (reroute == null ? other >= index : reroute.Contains(other) && other >= index) continue;
+                slice[taken++] = entries[other] ??= new OccupiedRoute(
+                    wires[other].Value.RoutingPoints, NetOf(wires[other].Key));
+            }
+            UpdateConnection(connection, path, obstacles, new ArraySegment<OccupiedRoute>(slice, 0, taken));
         }
     }
 

@@ -23,6 +23,7 @@ public partial class GroupView : UserControl {
     public required NodeGroup Group { get; init; }
     public Action? OnActivated { get; init; }
     public Action<GroupView, Point>? OnDragged { get; init; }
+    public Action? OnDragCompleted { get; init; }
     public Action<string>? OnRenameRequested { get; init; }
     public Point DragStartPosition => _dragStartPosition;
 
@@ -90,6 +91,8 @@ public partial class GroupView : UserControl {
         e.Pointer.Capture(null);
         _isDragging = false;
         e.Handled = true;
+
+        OnDragCompleted?.Invoke();
     }
 
     protected override void OnPointerMoved(PointerEventArgs e) {

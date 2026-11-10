@@ -7,6 +7,7 @@ using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using FactoryPlanner.Calculation;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -15,9 +16,12 @@ namespace FactoryPlanner.UI.Controls;
 public sealed class CalculationIssueBadge : UserControl {
     private readonly Button _button;
     private readonly StackPanel _messages = new() { Spacing = 8, MaxWidth = 280 };
+    private IDisposable? _severityForegroundBinding;
+    private IDisposable? _severityBorderBinding;
 
     public IReadOnlyList<PlanDiagnostic> Diagnostics { get; private set; } = [];
     public bool IsExpanded => ToolTip.GetIsOpen(_button);
+    internal bool IsSeverityBound => _severityForegroundBinding != null;
 
     internal static Color SeverityColor(PlanDiagnosticSeverity severity) => Color.Parse(severity switch {
         PlanDiagnosticSeverity.Error => "#FF9C94",
@@ -57,6 +61,13 @@ public sealed class CalculationIssueBadge : UserControl {
         IsVisible = diagnostics.Count > 0;
         _messages.Children.Clear();
         if (diagnostics.Count == 0) {
+            // Disposing the severity bindings, so a badge that clears mid-flight
+            // does not keep brushes from the previous severity hidden behind the scenes.
+            _severityForegroundBinding?.Dispose();
+            _severityBorderBinding?.Dispose();
+            _severityForegroundBinding = null;
+            _severityBorderBinding = null;
+            AutomationProperties.SetName(_button, string.Empty);
             _button.Content = null;
             return;
         }
@@ -67,8 +78,12 @@ public sealed class CalculationIssueBadge : UserControl {
             PlanDiagnosticSeverity.Warning => "Warning",
             _ => "Information"
         };
-        _button.Bind(ForegroundProperty, new DynamicResourceExtension(SeverityBrush(severity)));
-        _button.Bind(BorderBrushProperty, new DynamicResourceExtension(SeverityBrush(severity)));
+        // Replacing bindings on every change; the previous ones are disposed first
+        // so repeated updates do not stack resource subscriptions on the button.
+        _severityForegroundBinding?.Dispose();
+        _severityBorderBinding?.Dispose();
+        _severityForegroundBinding = _button.Bind(ForegroundProperty, new DynamicResourceExtension(SeverityBrush(severity)));
+        _severityBorderBinding = _button.Bind(BorderBrushProperty, new DynamicResourceExtension(SeverityBrush(severity)));
         _button.Content = $"{label[0]} {diagnostics.Count}";
         AutomationProperties.SetName(_button, $"{label}: {diagnostics.Count} calculation issues. Hover for details");
         foreach (var diagnostic in diagnostics) {
