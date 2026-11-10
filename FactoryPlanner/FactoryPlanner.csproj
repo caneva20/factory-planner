@@ -4,10 +4,11 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <FactoryGraphVersion Condition="'$(FactoryGraphVersion)' == ''">0.2.0</FactoryGraphVersion>
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="FactoryGraph" Version="0.2.0" />
+      <PackageReference Include="FactoryGraph" Version="$(FactoryGraphVersion)" />
       <ProjectReference Include="..\FactoryPlanner.Abstractions\FactoryPlanner.Abstractions.csproj" />
     </ItemGroup>
 
