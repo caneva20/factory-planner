@@ -3,6 +3,7 @@
 These interactive studies define the approved visual direction for new UI and UI changes. Open the HTML files directly in a browser; no build or server is required.
 
 - [Component gallery](components.html): palette, actions, fields, switches, sliders, dropdowns, lists, feedback, dialogs, menus, and editor specimens.
+- [Application settings](settings.html): approved General, Canvas, Definitions, and Advanced composition with compact label/control rows, immediate updates, and dependency help for connection bundling. The production Settings window uses this design. The HTML simulates preferences and repository states without saving files.
 - [Node study](index.html): node geometry, attached port tabs, compact and expanded states, horizontal and vertical orientations, and flush body/port selection. Use the default **Graphite industrial** style. The alternate Factorio treatment is comparative, not an approved replacement palette.
 
 Use a current Chromium-based browser to inspect the gallery's styled native dropdown lists. Its `appearance: base-select` treatment is browser-dependent; it describes the desired Avalonia popup appearance, not a browser requirement for the application.

@@ -1,0 +1,37 @@
+/* Compositions over the approved graphite controls, shared by settings studies. */
+.settings-patterns .settings-row { gap: 16px; flex-wrap: nowrap; align-items: center; }
+.settings-patterns .settings-row > div:first-child { flex: 1; min-width: 0; }
+.settings-patterns .settings-row label, .settings-patterns .setting-label { font-size: 13px; font-weight: 600; }
+.settings-patterns .settings-row p { margin-top: 4px; }
+.settings-patterns .settings-row > select { width: 230px; flex-shrink: 0; }
+.settings-patterns .settings-row > .range-control { width: 260px; }
+.settings-patterns .settings-row > .segments { flex-shrink: 0; }
+.settings-patterns .setting-number { width: 90px; display: flex; align-items: center; gap: 8px; }
+.settings-patterns .setting-number input { width: 64px; }
+.settings-patterns .settings-row:has(:disabled) .setting-label { color: var(--muted); }
+.settings-patterns .settings-row > select:disabled { background: #293137; color: #a7b0b7; border-color: #48555f; box-shadow: none; }
+.settings-patterns .setting-tip {
+  display: inline-block;
+  text-decoration: underline dotted #85949f;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+/* Keep the gallery tooltip inside the scrollable settings pane. */
+.settings-patterns .setting-tip[data-tip]::after {
+  left: 0;
+  transform: none;
+  width: 250px;
+  white-space: normal;
+  text-decoration: none;
+  text-align: left;
+}
+.settings-patterns .range-control input[type=range] { width: calc(100% + 18px); }
+.settings-patterns .range-control { flex-wrap: nowrap; }
+@media (max-width: 740px) {
+  .settings-patterns .settings-row { flex-wrap: wrap; gap: 10px; }
+  .settings-patterns .settings-row > div:first-child { flex-basis: 100%; }
+  .settings-patterns .settings-row:has(.switch), .settings-patterns .settings-row:has(.setting-number) { flex-wrap: nowrap; }
+  .settings-patterns .settings-row:has(.switch) > div:first-child,
+  .settings-patterns .settings-row:has(.setting-number) > div:first-child { flex-basis: auto; }
+  .settings-patterns .settings-row > .range-control { width: 100%; }
+}

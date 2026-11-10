@@ -5,540 +5,305 @@
                        x:Class="FactoryPlanner.UI.Views.SettingsWindow"
                        x:DataType="viewModels:SettingsViewModel"
                        RequestedThemeVariant="Dark"
-                       WindowDecorations="BorderOnly"
-                       SizeToContent="Manual"
-                       Width="760"
-                       Height="520"
-                       Background="{DynamicResource NodeBackgroundBrush}"
-                       Foreground="{DynamicResource NodeTitleForegroundBrush}"
-                       Title="Settings">
-    <controls:DialogWindow.Resources>
-        <SolidColorBrush x:Key="SettingsFrameBrush" Color="#4F5961" />
-        <SolidColorBrush x:Key="SettingsRuleBrush" Color="#3B4851" />
-        <SolidColorBrush x:Key="SettingsMutedBrush" Color="#BAC5CD" />
-        <SolidColorBrush x:Key="SettingsHeadingBrush" Color="#D8E0E5" />
-        <SolidColorBrush x:Key="SettingsInputBorderBrush" Color="#56646E" />
-        <SolidColorBrush x:Key="SettingsSelectedBrush" Color="#424B50" />
-        <SolidColorBrush x:Key="SettingsSelectedBorderBrush" Color="#827354" />
-        <SolidColorBrush x:Key="SettingsSelectedTextBrush" Color="#F4CF91" />
-        <SolidColorBrush x:Key="SettingsHoverBrush" Color="#303C45" />
-        <SolidColorBrush x:Key="SettingsPlateBrush" Color="#39434B" />
-        <SolidColorBrush x:Key="SettingsPlateBorderBrush" Color="#62707A" />
-        <SolidColorBrush x:Key="SettingsAmberBrush" Color="#E2BC77" />
-        <SolidColorBrush x:Key="SettingsAmberHoverBrush" Color="#F0CD91" />
-    </controls:DialogWindow.Resources>
+                       WindowDecorations="BorderOnly" SizeToContent="Manual"
+                       Width="760" Height="520" MinWidth="720" MinHeight="480"
+                       Background="{DynamicResource GraphiteHousingBrush}"
+                       Foreground="{DynamicResource GraphiteTextBrush}" Title="Settings">
     <controls:DialogWindow.Styles>
+        <StyleInclude Source="/Styles/Graphite.axaml" />
         <Style Selector="ListBox.settings-nav">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="8,14" />
+            <Setter Property="Padding" Value="8,12" />
         </Style>
         <Style Selector="ListBox.settings-nav ListBoxItem">
-            <Setter Property="Padding" Value="12,9" />
-            <Setter Property="Margin" Value="0,0,0,4" />
-            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="Padding" Value="10,9" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="CornerRadius" Value="2" />
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="Foreground" Value="{DynamicResource SettingsMutedBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="ListBox.settings-nav ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteHeaderBrush}" />
+            <Setter Property="BorderBrush" Value="#151D22" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="{DynamicResource SettingsMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
         </Style>
         <Style Selector="ListBox.settings-nav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SettingsHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
         </Style>
-        <Style Selector="ListBox.settings-nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource NodeHeaderBrush}" />
-            <Setter Property="BorderBrush" Value="#6E6A59" />
-            <Setter Property="Foreground" Value="#F3CC8A" />
+        <Style Selector="ListBox.settings-nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.settings-nav ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+            <Setter Property="Foreground" Value="#FFE0A5" />
         </Style>
-        <Style Selector="ListBox.settings-nav ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource NodeHeaderBrush}" />
-            <Setter Property="BorderBrush" Value="#6E6A59" />
-            <Setter Property="Foreground" Value="#F3CC8A" />
-        </Style>
-
         <Style Selector="ListBox.segments">
-            <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
-            <Setter Property="BorderBrush" Value="#5A6872" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Padding" Value="2" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Padding" Value="3" />
         </Style>
         <Style Selector="ListBox.segments ListBoxItem">
             <Setter Property="Padding" Value="10,6" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="MinHeight" Value="28" />
         </Style>
         <Style Selector="ListBox.segments ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderBrush" Value="Transparent" />
             <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
         </Style>
         <Style Selector="ListBox.segments ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#45515B" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
         </Style>
-        <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SettingsSelectedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsSelectedBorderBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource SettingsSelectedTextBrush}" />
+        <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.segments ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+            <Setter Property="Foreground" Value="#FFE0A5" />
         </Style>
-        <Style Selector="ListBox.segments ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SettingsSelectedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsSelectedBorderBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource SettingsSelectedTextBrush}" />
-        </Style>
-
         <Style Selector="Border.row">
-            <Setter Property="MinHeight" Value="60" />
-            <Setter Property="Padding" Value="0,13" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsRuleBrush}" />
-        </Style>
-        <Style Selector="Border.row.compact">
-            <Setter Property="MinHeight" Value="42" />
-            <Setter Property="Padding" Value="0,9" />
+            <Setter Property="MinHeight" Value="50" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="#111B21" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
+            <Setter Property="Margin" Value="0,0,0,4" />
         </Style>
         <Style Selector="TextBlock.page-title">
             <Setter Property="FontSize" Value="18" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="0,0,0,22" />
+            <Setter Property="Margin" Value="0,0,0,18" />
         </Style>
         <Style Selector="TextBlock.section">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="0,24,0,6" />
-            <Setter Property="Foreground" Value="{DynamicResource SettingsHeadingBrush}" />
+            <Setter Property="Margin" Value="0,20,0,10" />
         </Style>
         <Style Selector="TextBlock.label">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="TextBlock.tip">
-            <Setter Property="TextDecorations">
-                <TextDecorationCollection>
-                    <TextDecoration Location="Underline"
-                                    Stroke="#85949F"
-                                    StrokeDashArray="1,2"
-                                    StrokeOffset="3" />
-                </TextDecorationCollection>
-            </Setter>
         </Style>
         <Style Selector="TextBlock.muted">
             <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{DynamicResource SettingsMutedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
             <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-
-        <Style Selector="TextBox, ComboBox, NumericUpDown">
-            <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsInputBorderBrush}" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="MinHeight" Value="30" />
-        </Style>
-        <Style Selector="ToggleSwitch">
-            <Style.Resources>
-                <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#172026" />
-                <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#172026" />
-                <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#172026" />
-                <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#6C7A83" />
-                <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#8796A0" />
-                <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#8796A0" />
-                <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#AFBDC7" />
-                <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#C5D1D9" />
-                <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#C5D1D9" />
-                <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#E2BC77" />
-                <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#F0CD91" />
-                <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#F0CD91" />
-                <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#E2BC77" />
-                <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#F0CD91" />
-                <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#F0CD91" />
-                <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#222A30" />
-                <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#222A30" />
-                <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#222A30" />
-            </Style.Resources>
-        </Style>
-        <Style Selector="Slider">
-            <Style.Resources>
-                <SolidColorBrush x:Key="SliderTrackValueFill" Color="#E2BC77" />
-                <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#F0CD91" />
-                <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#F0CD91" />
-                <SolidColorBrush x:Key="SliderThumbBackground" Color="#E2BC77" />
-                <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#F0CD91" />
-                <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#F0CD91" />
-            </Style.Resources>
-        </Style>
-
-        <Style Selector="Button.plate, Button.text">
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="MinHeight" Value="29" />
-            <Setter Property="Padding" Value="11,6" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Button.plate /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource SettingsPlateBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsPlateBorderBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource NodeTitleForegroundBrush}" />
-        </Style>
-        <Style Selector="Button.plate:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#45515B" />
-            <Setter Property="BorderBrush" Value="{DynamicResource SettingsPlateBorderBrush}" />
-        </Style>
-        <Style Selector="Button.text /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Foreground" Value="#E5C58F" />
-        </Style>
-        <Style Selector="Button.text:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#F0CD91" />
         </Style>
     </controls:DialogWindow.Styles>
 
-    <Border Background="{DynamicResource NodeBackgroundBrush}"
-            BorderBrush="{DynamicResource SettingsFrameBrush}"
-            BorderThickness="3"
-            Padding="6">
-        <Grid RowDefinitions="36,*">
-            <Border Background="{DynamicResource NodeHeaderBrush}"
-                    BorderBrush="#11181D"
-                    BorderThickness="0,0,0,1"
-                    PointerPressed="OnHeaderPointerPressed">
-                <Grid ColumnDefinitions="Auto,*,Auto" Margin="11,0,4,0">
-                    <controls:AppIcon Width="14"
-                                      Height="14"
-                                      Icon="FactorySettings"
-                                      Foreground="{DynamicResource SettingsMutedBrush}" />
-                    <TextBlock Grid.Column="1"
-                               Margin="9,0,0,0"
-                               VerticalAlignment="Center"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               Text="Settings" />
-                    <controls:IconButton Grid.Column="2"
-                                         Width="28"
-                                         Height="28"
-                                         CornerRadius="3"
-                                         Label="Close settings"
-                                         Click="OnCloseClick">
-                        <controls:AppIcon Width="9"
-                                          Height="9"
-                                          Icon="Close"
-                                          Foreground="{DynamicResource SettingsMutedBrush}" />
+    <Border Background="{DynamicResource GraphiteHousingBrush}" BorderBrush="{DynamicResource GraphiteSteelBrush}"
+            BorderThickness="1" Padding="3">
+        <Grid RowDefinitions="39,*,32">
+            <Border Background="{DynamicResource GraphiteHeaderBrush}" BorderBrush="#182026"
+                    BorderThickness="0,0,0,1" PointerPressed="OnHeaderPointerPressed">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="12,0,4,0">
+                    <controls:AppIcon Width="14" Height="14" Icon="FactorySettings" Foreground="{DynamicResource GraphiteMutedBrush}" />
+                    <TextBlock Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center"
+                               FontSize="13" FontWeight="SemiBold" Text="Settings" />
+                    <controls:IconButton Grid.Column="2" Width="28" Height="28" CornerRadius="2"
+                                         Label="Close settings" Click="OnCloseClick">
+                        <controls:AppIcon Width="9" Height="9" Icon="Close" Foreground="{DynamicResource GraphiteMutedBrush}" />
                     </controls:IconButton>
                 </Grid>
             </Border>
+            <Grid Grid.Row="1" ColumnDefinitions="156,*" Margin="0,3,0,0">
+                <Border Background="#252D33" BorderBrush="#10171B" BorderThickness="0,0,1,0">
+                    <ListBox Classes="settings-nav" SelectedIndex="{Binding SelectedPage}" AutomationProperties.Name="Settings categories">
+                        <ListBoxItem Content="General" />
+                        <ListBoxItem Content="Canvas" />
+                        <ListBoxItem Content="Definitions" />
+                        <ListBoxItem Content="Advanced" />
+                    </ListBox>
+                </Border>
+                <ScrollViewer x:Name="SettingsScrollViewer" Grid.Column="1" Background="{DynamicResource GraphiteContentBrush}" HorizontalScrollBarVisibility="Disabled">
+                    <Panel Margin="16,18,16,24">
+                        <StackPanel IsVisible="{Binding IsGeneralPage}">
+                            <TextBlock Classes="page-title" Text="General" />
+                            <TextBlock Classes="section" Margin="0,0,0,10" Text="Appearance" />
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <TextBlock Classes="label setting-tip" Text="Theme" ToolTip.Tip="Graphite panels keep their dark finish in every theme." />
+                                    <ListBox Grid.Column="1" Classes="segments" ItemsSource="{Binding AppearanceOptions}"
+                                             SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Appearance}" AutomationProperties.Name="Theme">
+                                        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                                        <ListBox.ItemTemplate><DataTemplate x:DataType="viewModels:SettingsOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Show item names" />
+                                    <ToggleSwitch x:Name="ShowItemNamesToggle" Grid.Column="1" IsChecked="{Binding ShowItemNames}" AutomationProperties.Name="Show item names" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="section" Text="Saving" />
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Autosave" />
+                                    <ToggleSwitch x:Name="AutosaveToggle" Grid.Column="1" IsChecked="{Binding AutosaveEnabled}" AutomationProperties.Name="Autosave" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,64,Auto" ColumnSpacing="8">
+                                    <TextBlock Classes="label" Text="Save interval" />
+                                    <NumericUpDown x:Name="IntervalInput" Grid.Column="1" ShowButtonSpinner="False"
+                                                   Minimum="1" Maximum="1440" Increment="1" FormatString="0"
+                                                   IsEnabled="{Binding AutosaveEnabled}" Value="{Binding AutosaveIntervalMinutes}" AutomationProperties.Name="Save interval in minutes" />
+                                    <TextBlock Classes="muted" Grid.Column="2" Text="min" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
 
-            <Border Grid.Row="1"
-                    Margin="0,8,0,0"
-                    Background="{DynamicResource NodeBayBrush}"
-                    BorderBrush="{DynamicResource NodeBayBorderBrush}"
-                    BorderThickness="1">
-                <Grid ColumnDefinitions="156,*">
-                    <Border BorderBrush="#121A20" BorderThickness="0,0,1,0">
-                        <ListBox Classes="settings-nav"
-                                 SelectedIndex="{Binding SelectedPage}">
-                            <ListBoxItem Content="General" />
-                            <ListBoxItem Content="Canvas" />
-                            <ListBoxItem Content="Definitions" />
-                            <ListBoxItem Content="Advanced" />
-                        </ListBox>
-                    </Border>
+                        <StackPanel IsVisible="{Binding IsCanvasPage}">
+                            <TextBlock Classes="page-title" Text="Canvas" />
+                            <TextBlock Classes="section" Margin="0,0,0,10" Text="Grid" />
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Show grid" />
+                                    <ToggleSwitch x:Name="ShowGridToggle" Grid.Column="1" IsChecked="{Binding ShowGrid}" AutomationProperties.Name="Show grid" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Snap to grid" />
+                                    <ToggleSwitch x:Name="SnapToggle" Grid.Column="1" IsChecked="{Binding SnapToGrid}" AutomationProperties.Name="Snap to grid" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,260" ColumnSpacing="12">
+                                    <TextBlock Classes="label" Text="Grid strength" />
+                                    <Grid Grid.Column="1" ColumnDefinitions="*,64,Auto" ColumnSpacing="10">
+                                        <StackPanel>
+                                            <Slider x:Name="GridStrengthSlider" Minimum="0" Maximum="100" TickFrequency="5"
+                                                    SmallChange="5" IsSnapToTickEnabled="True" Value="{Binding GridStrengthPercent}"
+                                                    Loaded="OnGridStrengthLoaded" ValueChanged="OnGridStrengthValueChanged"
+                                                    AutomationProperties.Name="Grid strength" />
+                                            <Grid ColumnDefinitions="*,*,*,*" Margin="9,0,9,0">
+                                                <Button Classes="slider-mark" Content="0" Tag="0" Click="OnGridStrengthPresetClick" AutomationProperties.Name="Grid strength 0 percent" />
+                                                <Button Grid.Column="1" Classes="slider-mark" Content="25" Tag="25" Click="OnGridStrengthPresetClick" AutomationProperties.Name="Grid strength 25 percent" />
+                                                <Button Grid.Column="2" Classes="slider-mark" Content="50" Tag="50" Click="OnGridStrengthPresetClick" AutomationProperties.Name="Grid strength 50 percent" />
+                                                <Button Grid.Column="3" Classes="slider-mark" Content="75" Tag="75" Click="OnGridStrengthPresetClick" AutomationProperties.Name="Grid strength 75 percent" />
+                                                <Button Grid.Column="3" HorizontalAlignment="Right" Classes="slider-mark" Content="100" Tag="100" Click="OnGridStrengthPresetClick" AutomationProperties.Name="Grid strength 100 percent" />
+                                            </Grid>
+                                        </StackPanel>
+                                        <NumericUpDown x:Name="GridStrengthInput" Grid.Column="1" VerticalAlignment="Top" ShowButtonSpinner="False"
+                                                       Minimum="0" Maximum="100" Increment="1" FormatString="0"
+                                                       Value="{Binding GridStrengthPercentInput}" AutomationProperties.Name="Grid strength percent" />
+                                        <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Top" Margin="0,9,0,0" Text="%" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Emphasize every fifth line" />
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowMajorGridLines}" AutomationProperties.Name="Emphasize every fifth line" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="section" Text="Connections" />
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,230" ColumnSpacing="12">
+                                    <TextBlock Classes="label" Text="Connection style" />
+                                    <ComboBox x:Name="ConnectionStyleSelect" Grid.Column="1" HorizontalAlignment="Stretch"
+                                              ItemsSource="{Binding ConnectionStyleOptions}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ConnectionStyle}"
+                                              AutomationProperties.Name="Connection style">
+                                        <ComboBox.ItemTemplate><DataTemplate x:DataType="viewModels:SettingsOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,230" ColumnSpacing="12">
+                                    <TextBlock x:Name="WireLayoutHelp" Classes="label setting-tip" Text="Wires from one output" Focusable="True"
+                                               Classes.unavailable="{Binding !IsConnectionBundlingAvailable}"
+                                               HorizontalAlignment="Left" ToolTip.Tip="Only used with auto-routed orthogonal connections."
+                                               ToolTip.Placement="Bottom"
+                                               GotFocus="OnHelpGotFocus" LostFocus="OnHelpLostFocus" />
+                                    <ComboBox x:Name="WireLayoutSelect" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding IsConnectionBundlingAvailable}"
+                                              ItemsSource="{Binding ConnectionBundlingOptions}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ConnectionBundling}"
+                                              AutomationProperties.Name="Wires from one output" AutomationProperties.HelpText="Only used with auto-routed orthogonal connections.">
+                                        <ComboBox.ItemTemplate><DataTemplate x:DataType="viewModels:SettingsOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,230" ColumnSpacing="12">
+                                    <TextBlock Classes="label" Text="Connection color" />
+                                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding ConnectionColorModeOptions}"
+                                              SelectedValueBinding="{Binding Value}" SelectedValue="{Binding ConnectionColorMode}" AutomationProperties.Name="Connection color">
+                                        <ComboBox.ItemTemplate><DataTemplate x:DataType="viewModels:SettingsOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="section" Text="Readouts" />
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Show position" />
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowPosition}" AutomationProperties.Name="Show position" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Show cells" />
+                                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowCells}" AutomationProperties.Name="Show cells" />
+                                </Grid>
+                            </Border>
+                        </StackPanel>
 
-                    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
-                        <Panel Margin="28,24,28,28">
-                            <StackPanel IsVisible="{Binding IsGeneralPage}">
-                                <TextBlock Classes="page-title" Text="General" />
-
-                                <TextBlock Classes="section" Margin="0,0,0,6" Text="Appearance" />
-                                <Border Classes="row">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label tip"
-                                                   Text="Theme"
-                                                   ToolTip.Tip="Graphite panels keep their dark finish in every theme." />
-                                        <ListBox Classes="segments"
-                                                 Grid.Column="1"
-                                                 ItemsSource="{Binding AppearanceOptions}"
-                                                 SelectedValueBinding="{Binding Value}"
-                                                 SelectedValue="{Binding Appearance}">
-                                            <ListBox.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel Orientation="Horizontal" />
-                                                </ItemsPanelTemplate>
-                                            </ListBox.ItemsPanel>
-                                            <ListBox.ItemTemplate>
-                                                <DataTemplate x:DataType="viewModels:SettingsOption">
-                                                    <TextBlock Text="{Binding Label}" />
-                                                </DataTemplate>
-                                            </ListBox.ItemTemplate>
-                                        </ListBox>
-                                    </Grid>
-                                </Border>
-
-                                <Border Classes="row">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Show item names" />
-                                        <ToggleSwitch x:Name="ShowItemNamesToggle" Grid.Column="1"
-                                                      OnContent="" OffContent=""
-                                                      IsChecked="{Binding ShowItemNames}" />
-                                    </Grid>
-                                </Border>
-
-                                <TextBlock Classes="section" Text="Saving" />
-                                <Border Classes="row">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label tip"
-                                                   Text="Autosave"
-                                                   ToolTip.Tip="Save changed plans automatically." />
-                                        <ToggleSwitch x:Name="AutosaveToggle"
-                                                      Grid.Column="1"
-                                                      OnContent="" OffContent=""
-                                                      IsChecked="{Binding AutosaveEnabled}" />
-                                    </Grid>
-                                </Border>
-                                <Border Classes="row">
-                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                                        <TextBlock Classes="label tip"
-                                                   Text="Save interval"
-                                                   ToolTip.Tip="Time between automatic saves." />
-                                        <NumericUpDown x:Name="IntervalInput"
-                                                       Grid.Column="1"
-                                                       Width="66"
-                                                       Padding="9,5"
-                                                       FontSize="12"
-                                                       ShowButtonSpinner="False"
-                                                       Minimum="1" Maximum="1440" Increment="1"
-                                                       FormatString="0"
-                                                       IsEnabled="{Binding AutosaveEnabled}"
-                                                       Value="{Binding AutosaveIntervalMinutes}" />
-                                        <TextBlock Classes="muted" Grid.Column="2" Text="min" />
-                                    </Grid>
-                                </Border>
-                            </StackPanel>
-
-                            <StackPanel IsVisible="{Binding IsCanvasPage}">
-                                <TextBlock Classes="page-title" Text="Canvas" />
-
-                                <TextBlock Classes="section" Margin="0,0,0,6" Text="Grid" />
-                                <Border Classes="row compact">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Show grid" />
-                                        <ToggleSwitch x:Name="ShowGridToggle"
-                                                      Grid.Column="1"
-                                                      OnContent="" OffContent=""
-                                                      IsChecked="{Binding ShowGrid}" />
-                                    </Grid>
-                                </Border>
-                                <Border Classes="row compact">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Snap to grid" />
-                                        <ToggleSwitch x:Name="SnapToggle"
-                                                      Grid.Column="1"
-                                                      OnContent="" OffContent=""
-                                                      IsChecked="{Binding SnapToGrid}" />
-                                    </Grid>
-                                </Border>
-                                <Border Classes="row">
-                                    <Grid ColumnDefinitions="*,Auto,40" ColumnSpacing="10">
-                                        <TextBlock Classes="label" Text="Grid strength" />
-                                        <Slider Grid.Column="1"
-                                                Width="118"
-                                                VerticalAlignment="Center"
-                                                Minimum="0" Maximum="100"
-                                                TickFrequency="5" IsSnapToTickEnabled="True"
-                                                Value="{Binding GridStrengthPercent}" />
-                                        <TextBlock Classes="muted"
-                                                   Grid.Column="2"
-                                                   HorizontalAlignment="Right"
-                                                   Text="{Binding GridStrengthPercent, StringFormat={}{0:0}%}" />
-                                    </Grid>
-                                </Border>
-                                <Border Classes="row compact">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Emphasize every fifth line" />
-                                        <ToggleSwitch Grid.Column="1"
-                                                      OnContent="" OffContent=""
-                                                      IsChecked="{Binding ShowMajorGridLines}" />
-                                    </Grid>
-                                </Border>
-
-                                <TextBlock Classes="section" Text="Connections" />
-                                <Border Classes="row compact">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Connection style" />
-                                        <ComboBox Grid.Column="1"
-                                                  Width="200"
-                                                  FontSize="12"
-                                                  ItemsSource="{Binding ConnectionStyleOptions}"
-                                                  SelectedValueBinding="{Binding Value}"
-                                                  SelectedValue="{Binding ConnectionStyle}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="viewModels:SettingsOption">
-                                                    <TextBlock Text="{Binding Label}" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </Grid>
-                                </Border>
-                                <Border Classes="row compact">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Wires from one output" />
-                                        <ComboBox Grid.Column="1"
-                                                  Width="200"
-                                                  FontSize="12"
-                                                  ItemsSource="{Binding ConnectionBundlingOptions}"
-                                                  SelectedValueBinding="{Binding Value}"
-                                                  SelectedValue="{Binding ConnectionBundling}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="viewModels:SettingsOption">
-                                                    <TextBlock Text="{Binding Label}" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </Grid>
-                                </Border>
-                                <Border Classes="row compact">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Connection color" />
-                                        <ComboBox Grid.Column="1"
-                                                  Width="200"
-                                                  FontSize="12"
-                                                  ItemsSource="{Binding ConnectionColorModeOptions}"
-                                                  SelectedValueBinding="{Binding Value}"
-                                                  SelectedValue="{Binding ConnectionColorMode}">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="viewModels:SettingsOption">
-                                                    <TextBlock Text="{Binding Label}" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </Grid>
-                                </Border>
-
-                                <TextBlock Classes="section" Text="Readouts" />
-                                <Border Classes="row compact">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Show position" />
-                                        <ToggleSwitch Grid.Column="1"
-                                                      OnContent="" OffContent=""
-                                                      IsChecked="{Binding ShowPosition}" />
-                                    </Grid>
-                                </Border>
-                                <Border Classes="row compact">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label" Text="Show cells" />
-                                        <ToggleSwitch Grid.Column="1"
-                                                      OnContent="" OffContent=""
-                                                      IsChecked="{Binding ShowCells}" />
-                                    </Grid>
-                                </Border>
-                            </StackPanel>
-
-                            <StackPanel IsVisible="{Binding IsDefinitionsPage}">
-                                <StackPanel DataContext="{Binding Repositories}"
-                                            x:DataType="viewModels:RepositorySettingsViewModel">
-                                    <TextBlock Classes="page-title" Text="Definitions" />
-
-                                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                                        <TextBlock Classes="section" Margin="0" VerticalAlignment="Center" Text="Repositories" />
-                                        <Button Classes="text"
-                                                Grid.Column="1"
-                                                MinHeight="0"
-                                                Padding="0,5"
-                                                Content="Restore default"
-                                                Command="{Binding ResetCommand}" />
-                                    </Grid>
-
+                        <StackPanel IsVisible="{Binding IsDefinitionsPage}">
+                          <StackPanel DataContext="{Binding Repositories}" x:DataType="viewModels:RepositorySettingsViewModel">
+                            <TextBlock Classes="page-title" Text="Definitions" />
+                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                <TextBlock Classes="section" Margin="0" VerticalAlignment="Center" Text="Repositories" />
+                                <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" Content="Restore default" Command="{Binding ResetCommand}" />
+                            </Grid>
+                            <Border Padding="6" Background="{DynamicResource GraphiteRecessBrush}" BorderBrush="#111B21" BorderThickness="1">
+                                <StackPanel>
                                     <ItemsControl ItemsSource="{Binding Repositories}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="viewModels:RepositoryRowViewModel">
-                                                <Border Padding="0,14"
-                                                        BorderThickness="0,1,0,0"
-                                                        BorderBrush="#46525B">
-                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
-                                                        <StackPanel Spacing="5">
-                                                            <TextBlock FontSize="12"
-                                                                       FontWeight="Medium"
-                                                                       Text="{Binding Title}"
-                                                                       TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Classes="muted"
-                                                                       Text="{Binding Location}"
-                                                                       TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock FontSize="11"
-                                                                       Foreground="{DynamicResource SettingsAmberBrush}"
-                                                                       Text="{Binding Summary}"
-                                                                       IsVisible="{Binding IsReachable}" />
-                                                            <TextBlock FontSize="11"
-                                                                       Foreground="#FFC0B6"
-                                                                       TextWrapping="Wrap"
-                                                                       Text="{Binding Error}"
-                                                                       IsVisible="{Binding HasError}" />
+                                                <Border Padding="10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource GraphiteRuleBrush}">
+                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                                        <StackPanel Spacing="6">
+                                                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                                                            <TextBlock Classes="muted" Text="{Binding Location}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}" />
+                                                            <TextBlock FontSize="11" Foreground="{DynamicResource GraphiteSuccessBrush}" Text="{Binding Summary}" TextWrapping="Wrap" IsVisible="{Binding IsReachable}" />
+                                                            <TextBlock FontSize="11" Foreground="{DynamicResource GraphiteErrorBrush}" TextWrapping="Wrap" Text="{Binding Error}" IsVisible="{Binding HasError}" />
                                                         </StackPanel>
-                                                        <Button Classes="plate"
-                                                                Grid.Column="1"
-                                                                Content="Remove"
-                                                                Command="{Binding RemoveCommand}" />
+                                                        <controls:AppButton Grid.Column="1" VerticalAlignment="Top" Variant="Secondary" Size="Compact" Content="Remove" Command="{Binding RemoveCommand}" />
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-
-                                    <TextBlock Classes="muted"
-                                               Padding="0,18"
-                                               TextWrapping="Wrap"
-                                               FontSize="12"
-                                               Text="No repositories configured. Add a URL or a local path below."
-                                               IsVisible="{Binding HasNoRepositories}" />
-                                    <TextBlock Classes="muted"
-                                               Padding="0,18"
-                                               FontSize="12"
-                                               Text="Checking repositories…"
-                                               IsVisible="{Binding IsLoading}" />
-                                    <TextBlock FontSize="11"
-                                               Foreground="#FFC0B6"
-                                               TextWrapping="Wrap"
-                                               Text="{Binding Warnings}"
-                                               IsVisible="{Binding HasWarnings}" />
-
-                                    <controls:ActionInputField Margin="0,24,0,0"
-                                                               Label="Add repository"
-                                                               Placeholder="https://example.com/index.json or /path/to/index.json"
-                                                               Text="{Binding NewLocation, Mode=TwoWay}"
-                                                               ActionText="Add"
-                                                               Command="{Binding AddCommand}"
-                                                               ValidationMessage="{Binding LocationError}" />
+                                    <TextBlock Classes="muted" Padding="10,16" TextWrapping="Wrap" FontSize="12"
+                                               Text="No repositories configured. Add a URL or a local path below." IsVisible="{Binding HasNoRepositories}" />
+                                    <TextBlock Classes="muted" Padding="10,16" Text="Checking repositories…" IsVisible="{Binding IsLoading}" />
+                                    <TextBlock FontSize="11" Foreground="{DynamicResource GraphiteErrorBrush}" TextWrapping="Wrap" Text="{Binding Warnings}" IsVisible="{Binding HasWarnings}" />
                                 </StackPanel>
-                            </StackPanel>
+                            </Border>
+                            <controls:ActionInputField Classes="graphite" Margin="0,20,0,0" Label="Add repository"
+                                                       Placeholder="https://example.com/index.json or /path/to/index.json"
+                                                       Text="{Binding NewLocation, Mode=TwoWay}" ActionText="Add" Command="{Binding AddCommand}" ValidationMessage="{Binding LocationError}" />
+                          </StackPanel>
+                        </StackPanel>
 
-                            <StackPanel IsVisible="{Binding IsAdvancedPage}">
-                                <TextBlock Classes="page-title" Text="Advanced" />
-
-                                <TextBlock Classes="section" Margin="0,0,0,6" Text="Local settings" />
-                                <Border Classes="row">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Classes="label tip"
-                                                   Text="Settings folder"
-                                                   ToolTip.Tip="Preferences are stored in settings.json." />
-                                        <Button Classes="plate"
-                                                Grid.Column="1"
-                                                Content="Open folder"
-                                                Click="OnOpenFolderClick" />
-                                    </Grid>
-                                </Border>
-                                <TextBlock Classes="muted"
-                                           Margin="0,10,0,0"
-                                           FontFamily="monospace"
-                                           TextWrapping="Wrap"
-                                           Text="{Binding SettingsDirectory}" />
-                            </StackPanel>
-                        </Panel>
-                    </ScrollViewer>
-                </Grid>
+                        <StackPanel IsVisible="{Binding IsAdvancedPage}">
+                            <TextBlock Classes="page-title" Text="Advanced" />
+                            <TextBlock Classes="section" Margin="0,0,0,10" Text="Local settings" />
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Settings folder" />
+                                    <controls:AppButton Grid.Column="1" Variant="Secondary" Content="Open folder" Click="OnOpenFolderClick" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Classes="muted" Margin="10,12,10,0" FontFamily="monospace" TextWrapping="Wrap" Text="{Binding SettingsDirectory}" />
+                        </StackPanel>
+                    </Panel>
+                </ScrollViewer>
+            </Grid>
+            <Border Grid.Row="2" BorderBrush="#111B21" BorderThickness="0,1,0,0" Padding="10,6">
+                <TextBlock Classes="muted" Text="Preferences save automatically" />
             </Border>
         </Grid>
     </Border>

@@ -1,0 +1,57 @@
+.study-header { display: flex; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--rule); font-size: 12px; color: var(--muted); }
+.settings-study { max-width: 920px; padding: 32px 24px; margin: auto; }
+.study-intro { margin-bottom: 24px; }
+.study-intro p { font-size: 12px; }
+.settings-window { height: 520px; width: 760px; max-width: 100%; display: flex; flex-direction: column; border: 1px solid #10171c; padding: 3px; background: var(--panel); box-shadow: inset 0 1px #ffffff24, 0 12px 32px #0006; }
+.window-heading { min-height: 39px; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #3d4952; border-bottom: 1px solid #182026; }
+.window-heading span { font-size: 11px; color: var(--muted); }
+.window-content { min-height: 0; flex: 1; display: grid; grid-template-columns: 156px minmax(0, 1fr); margin-top: 3px; }
+.settings-nav { padding: 12px 8px; display: flex; flex-direction: column; gap: 6px; background: #252d33; border-right: 1px solid #10171b; box-shadow: inset -1px 0 #ffffff14; }
+.settings-nav button { text-align: left; color: var(--text); padding: 9px 10px; border: 1px solid #151d22; background: #39434b; border-radius: 2px; box-shadow: var(--raised); font-size: 12px; font-weight: 600; }
+.settings-nav button:hover { background: #4b5861; }
+.settings-nav button[aria-current] { background: #514b3e; border-color: var(--accent); color: #ffe0a5; box-shadow: var(--inset); }
+.settings-content { overflow-y: auto; scrollbar-color: var(--edge) var(--well); padding: 18px 16px 24px; background: #29333a; }
+.settings-content section { margin: 0; }
+.settings-content h2 { font-size: 18px; margin-bottom: 18px; }
+.group-heading { display: flex; align-items: center; gap: 12px; margin: 20px 0 10px; font-size: 13px; }
+.group-heading::after { content: ''; flex: 1; height: 10px; background: repeating-linear-gradient(0deg, #182026 0 1px, #ffffff0c 1px 2px, transparent 2px 4px); opacity: .35; }
+.settings-content h2 + .group-heading { margin-top: 0; }
+.settings-window .settings-row { padding: 11px 10px; }
+.settings-window .settings-row p { max-width: 32ch; }
+.window-footer { display: flex; justify-content: space-between; gap: 12px; min-height: 32px; align-items: center; padding: 6px 10px; border-top: 1px solid #111b21; color: var(--muted); font-size: 10px; }
+.repository-heading { justify-content: space-between; }
+.repository-heading::after { display: none; }
+.settings-study input::placeholder { color: var(--muted); opacity: 1; }
+.repository-list { padding: 6px; border: 1px solid #111b21; background: var(--well); margin-bottom: 20px; }
+.repository-row { padding: 10px; border-bottom: 1px solid var(--rule); }
+.repository-row:last-child { border-bottom: 0; }
+.repository-row header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.repository-row strong { font-size: 12px; }
+.repository-row p { font-size: 11px; overflow-wrap: anywhere; margin-top: 6px; }
+.repository-row .repository-status { color: var(--success); }
+.repository-row .repository-status.danger-text { color: var(--error); }
+.repository-list .empty-state { padding: 16px 10px; border: 0; }
+.repository-list .notice { margin: 4px; }
+.folder-path { padding: 12px 10px; font-size: 11px; overflow-wrap: anywhere; }
+.folder-path code { display: inline-block; margin-top: 5px; font-size: 12px; color: var(--text); }
+.study-controls { display: flex; gap: 12px; align-items: center; margin: 20px 0; color: var(--muted); }
+.study-controls select { width: 180px; }
+.pattern-review { max-width: 760px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.pattern-review summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+.pattern-review + .pattern-review { margin-top: 16px; }
+.pattern-content { padding-top: 16px; }
+.pattern-content > p { font-size: 12px; }
+.reuse-note { margin-top: 16px; }
+@media (max-width: 740px) {
+  .settings-study { padding: 24px 16px; }
+  .window-content { grid-template-columns: 140px minmax(0, 1fr); }
+  .settings-content { padding: 16px 12px 24px; }
+  .window-footer { flex-wrap: wrap; gap: 2px 12px; }
+}
+@media (max-width: 520px) {
+  .study-header { padding: 12px 16px; flex-wrap: wrap; gap: 4px; }
+  .window-content { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .settings-nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid #10171b; padding: 8px; }
+  .settings-nav button { padding: 8px; }
+  .study-controls { flex-wrap: wrap; }
+}
