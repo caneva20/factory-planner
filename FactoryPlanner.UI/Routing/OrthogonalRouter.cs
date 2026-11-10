@@ -21,7 +21,10 @@ internal sealed record RouteRequest(Point Start, Point End, object? Net = null,
 /// <summary>A net whose wires should run on one shared lane instead of neighbouring lanes.</summary>
 internal sealed record TrunkNet(object Port);
 
-internal sealed record OccupiedRoute(IReadOnlyList<Point> Points, object? Net = null);
+internal sealed record OccupiedRoute(IReadOnlyList<Point> Points, object? Net = null) {
+    // Cached once per entry so the windowed prefilter never re-derives it from the points per call.
+    public Rect Bounds { get; } = OrthogonalRouter.Bounds(Points);
+}
 
 internal static class OrthogonalRouter {
     private const double LaneSpacing = EditorConstants.GridSpacing;
@@ -51,17 +54,29 @@ internal static class OrthogonalRouter {
     public static OrthogonalRoute Route(RouteRequest request, IReadOnlyList<Rect> obstacles,
         IReadOnlyList<OccupiedRoute> occupiedRoutes) {
         var window = new Rect(request.Start, request.End).Normalize().Inflate(WindowMargin);
-        var nearObstacles = obstacles.Where(rect => rect.Intersects(window) || rect.Contains(request.Start)
-            || rect.Contains(request.End)).ToArray();
-        var nearRoutes = occupiedRoutes.Where(route => Bounds(route.Points).Intersects(window)).ToArray();
-        if (nearObstacles.Length == obstacles.Count && nearRoutes.Length == occupiedRoutes.Count) {
+        var obstacleScratch = new Rect[obstacles.Count];
+        var obstacleCount = 0;
+        for (var index = 0; index < obstacles.Count; index++) {
+            var rect = obstacles[index];
+            if (rect.Intersects(window) || rect.Contains(request.Start) || rect.Contains(request.End)) {
+                obstacleScratch[obstacleCount++] = rect;
+            }
+        }
+        var routeScratch = new OccupiedRoute[occupiedRoutes.Count];
+        var routeCount = 0;
+        for (var index = 0; index < occupiedRoutes.Count; index++) {
+            if (!occupiedRoutes[index].Bounds.Intersects(window)) continue;
+            routeScratch[routeCount++] = occupiedRoutes[index];
+        }
+        if (obstacleCount == obstacles.Count && routeCount == occupiedRoutes.Count) {
             return RouteWithin(request, obstacles, occupiedRoutes);
         }
-        var windowed = RouteWithin(request, nearObstacles, nearRoutes);
+        var windowed = RouteWithin(request, new ArraySegment<Rect>(obstacleScratch, 0, obstacleCount),
+            new ArraySegment<OccupiedRoute>(routeScratch, 0, routeCount));
         return windowed.UsedFallback ? RouteWithin(request, obstacles, occupiedRoutes) : windowed;
     }
 
-    private static Rect Bounds(IReadOnlyList<Point> points) {
+    internal static Rect Bounds(IReadOnlyList<Point> points) {
         double left = double.MaxValue, top = double.MaxValue, right = double.MinValue, bottom = double.MinValue;
         foreach (var point in points) {
             left = Math.Min(left, point.X);

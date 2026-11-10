@@ -127,15 +127,23 @@ public partial class PlanEditor {
     // keep their routes and count as occupied from the start.
     private void RouteWires(IReadOnlyList<KeyValuePair<NodeConnection, ConnectionPathView>> wires, Rect[] obstacles,
         HashSet<int>? reroute) {
-        for (var index = 0; index < wires.Count; index++) {
+        var count = wires.Count;
+        // One OccupiedRoute per wire, built at first use: frozen wires never change, and a rerouted
+        // wire is only referenced by wires after it, which see its redrawn points. A redraw therefore
+        // allocates one entry per wire instead of one per wire pair.
+        var entries = new OccupiedRoute[count];
+        var slice = new OccupiedRoute[count];
+        for (var index = 0; index < count; index++) {
             if (reroute != null && !reroute.Contains(index)) continue;
             var (connection, path) = wires[index];
-            var occupied = wires
-                .Where((_, other) => other != index && (reroute == null ? other < index
-                    : !reroute.Contains(other) || other < index))
-                .Select(other => new OccupiedRoute(other.Value.RoutingPoints, NetOf(other.Key)))
-                .ToArray();
-            UpdateConnection(connection, path, obstacles, occupied);
+            var taken = 0;
+            for (var other = 0; other < count; other++) {
+                if (other == index) continue;
+                if (reroute == null ? other >= index : reroute.Contains(other) && other >= index) continue;
+                slice[taken++] = entries[other] ??= new OccupiedRoute(
+                    wires[other].Value.RoutingPoints, NetOf(wires[other].Key));
+            }
+            UpdateConnection(connection, path, obstacles, new ArraySegment<OccupiedRoute>(slice, 0, taken));
         }
     }
 
