@@ -173,18 +173,24 @@ public sealed class RoutingBenchmarkTests {
         return new Scenario("corridor", obstacles.ToArray(), requests);
     }
 
-    // Sequential full passes mirror PlanEditor.RouteWires: each wire routes against every predecessor.
+    // Sequential full passes mirror PlanEditor.RouteWires: each wire routes against every predecessor,
+    // sharing one OccupiedRoute per wire through a reused slice buffer.
     private static PassResult RunPass(Scenario scenario) {
-        var results = new IReadOnlyList<Point>[scenario.Wires.Length];
-        var previous = new List<(IReadOnlyList<Point> Points, object? Net)>();
+        var count = scenario.Wires.Length;
+        var entries = new OccupiedRoute[count];
+        var slice = new OccupiedRoute[count];
+        var results = new IReadOnlyList<Point>[count];
         var fallbackCount = 0;
-        for (var i = 0; i < scenario.Wires.Length; i++) {
-            var (start, end, net) = scenario.Wires[i];
-            var occupied = previous.Select(entry => new OccupiedRoute(entry.Points, entry.Net)).ToArray();
-            var route = OrthogonalRouter.Route(new RouteRequest(start, end, net), scenario.Obstacles, occupied);
+        for (var index = 0; index < count; index++) {
+            var (start, end, net) = scenario.Wires[index];
+            var taken = 0;
+            for (var other = 0; other < index; other++) {
+                slice[taken++] = entries[other] ??= new OccupiedRoute(results[other], scenario.Wires[other].Net);
+            }
+            var route = OrthogonalRouter.Route(new RouteRequest(start, end, net), scenario.Obstacles,
+                new ArraySegment<OccupiedRoute>(slice, 0, taken));
             if (route.UsedFallback) fallbackCount++;
-            results[i] = route.Points;
-            previous.Add((route.Points, net));
+            results[index] = route.Points;
         }
         return new PassResult(results, fallbackCount);
     }
@@ -227,20 +233,23 @@ public sealed class RoutingBenchmarkTests {
 
     private static void RunPartial(Scenario scenario, PassResult baseline, int rerouteCount) {
         // Wires with array index < rerouteCount reroute; the other wires never reroute. Sibling nets
-        // follow each occupied wire, matching PlanEditor.RouteWires.
-        var fresh = new (IReadOnlyList<Point> Points, object? Net)[rerouteCount];
+        // follow each occupied wire, and entries are built at first reference like the editor's redraw.
+        var count = scenario.Wires.Length;
+        var entries = new OccupiedRoute[count];
+        var slice = new OccupiedRoute[count];
+        var fresh = new IReadOnlyList<Point>[rerouteCount];
         for (var i = 0; i < rerouteCount; i++) {
             var (start, end, net) = scenario.Wires[i];
-            var occupied = new List<OccupiedRoute>();
-            for (var other = 0; other < baseline.Points.Length; other++) {
-                if (other >= rerouteCount) {
-                    occupied.Add(new OccupiedRoute(baseline.Points[other], scenario.Wires[other].Net));
-                } else if (other < i) {
-                    occupied.Add(new OccupiedRoute(fresh[other].Points, scenario.Wires[other].Net));
-                }
+            var taken = 0;
+            for (var other = 0; other < count; other++) {
+                if (other == i) continue;
+                if (other < rerouteCount && other >= i) continue;
+                var points = other < rerouteCount ? fresh[other] : baseline.Points[other];
+                slice[taken++] = entries[other] ??= new OccupiedRoute(points, scenario.Wires[other].Net);
             }
-            var route = OrthogonalRouter.Route(new RouteRequest(start, end, net), scenario.Obstacles, occupied.ToArray());
-            fresh[i] = (route.Points, net);
+            var route = OrthogonalRouter.Route(new RouteRequest(start, end, net), scenario.Obstacles,
+                new ArraySegment<OccupiedRoute>(slice, 0, taken));
+            fresh[i] = route.Points;
         }
     }
 
