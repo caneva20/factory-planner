@@ -29,6 +29,7 @@ public sealed class RoutingBenchmarkTests {
     [AvaloniaFact]
     public void Benchmarks() {
         if (Environment.GetEnvironmentVariable("FACTPLANNER_PERF") != "1") return;
+        RoutingPerf.Reset(); // the run prints the router's internal phase totals, so start at zero
         var report = new BenchReport();
         var fingerprints = new List<string>();
         RunAll(report, fingerprints);
@@ -61,6 +62,11 @@ public sealed class RoutingBenchmarkTests {
 
         MeasureHoverSweep(report, denseResult.Points);
         MeasurePolylineSweep(report, denseResult.Points);
+
+        report.Add(
+            $"route core   {(RoutingPerf.RouterSetupMicros + RoutingPerf.RouterSearchMicros) / 1000.0,9:F2} ms",
+            $"setup {RoutingPerf.RouterSetupMicros / 1000.0:F2} ms, search {RoutingPerf.RouterSearchMicros / 1000.0:F2} ms "
+            + "across every route above (setup = coordinate grid plus edge tables, search = the queue loop)");
     }
 
     private sealed record Scenario(string Name, Rect[] Obstacles, (Point Start, Point End, object? Net)[] Wires);
