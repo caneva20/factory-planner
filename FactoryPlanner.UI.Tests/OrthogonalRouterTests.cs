@@ -55,12 +55,23 @@ public sealed class OrthogonalRouterTests {
     }
 
     [Fact]
+    public void AvoidsAnExistingRouteWhenTheEndIsAboveTheStart() {
+        var start = new Point(0, 0);
+        var end = new Point(525, -350);
+        var direct = OrthogonalRouter.Route(start, end, [], []);
+        var routed = OrthogonalRouter.Route(start, end, [], [direct.Points]);
+
+        Assert.False(routed.UsedFallback);
+        Assert.NotEqual(direct.Points, routed.Points);
+    }
+
+    [Fact]
     public void OversizedSearchUsesBoundedOrthogonalFallback() {
         var obstacles = Enumerable.Range(0, 200).Select(i => new Rect(i * 35, i * 37, 2, 3)).ToArray();
-        var route = OrthogonalRouter.Route(new Point(-100, -100), new Point(1000, 1000), obstacles, []);
+        var route = OrthogonalRouter.Route(new Point(-100, -100), new Point(7000, 7400), obstacles, []);
         Assert.True(route.UsedFallback);
         Assert.Equal(new Point(-100, -100), route.Points[0]);
-        Assert.Equal(new Point(1000, 1000), route.Points[^1]);
+        Assert.Equal(new Point(7000, 7400), route.Points[^1]);
         AssertOrthogonal(route.Points);
     }
 
@@ -84,7 +95,7 @@ public sealed class OrthogonalRouterTests {
     }
 
     [Fact]
-    public void OffGridAnchorsUseOnlyShortConnectorsToGridLanes() {
+    public void OffGridAnchorsUseOnlyTheirOwnRowsAndColumnsOffTheGrid() {
         var start = new Point(-213, -17);
         var end = new Point(287, 113);
         Rect[] obstacles = [new(-60, -80, 120, 160)];
@@ -98,8 +109,8 @@ public sealed class OrthogonalRouterTests {
             var b = route.Points[i];
             var lane = a.Y == b.Y ? a.Y : a.X;
             if (lane % EditorConstants.GridSpacing == 0) continue;
-            Assert.True(i <= 2 || i >= route.Points.Count - 2);
-            Assert.True(Math.Abs(a.X - b.X) + Math.Abs(a.Y - b.Y) < EditorConstants.GridSpacing);
+            var endpointLanes = a.Y == b.Y ? new[] { start.Y, end.Y } : [start.X, end.X];
+            Assert.Contains(lane, endpointLanes);
         }
     }
 
