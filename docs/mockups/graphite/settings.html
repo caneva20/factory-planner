@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Application settings · Graphite study</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="components-industrial.css">
+  <link rel="stylesheet" href="settings-patterns.css">
+  <link rel="stylesheet" href="settings.css">
+  <script src="settings-patterns.js" defer></script>
+  <script src="settings.js" defer></script>
+</head>
+<body>
+  <header class="study-header"><a href="components.html">Graphite references</a><span>Application settings · Proposal</span></header>
+  <main class="settings-study">
+    <div class="study-intro"><h1>Application settings</h1><p>HTML study. Changes reset on reload. Repository results are simulated, with no network or file access.</p></div>
+    <div class="settings-window settings-patterns" aria-label="Settings window study">
+      <header class="window-heading"><strong>Settings</strong><span>Factory Planner</span></header>
+      <div class="window-content">
+        <nav class="settings-nav" aria-label="Settings categories">
+          <button type="button" aria-current="page" data-page="general">General</button>
+          <button type="button" data-page="canvas">Canvas</button>
+          <button type="button" data-page="definitions">Definitions</button>
+          <button type="button" data-page="advanced">Advanced</button>
+        </nav>
+        <div class="settings-content">
+          <section id="general" aria-labelledby="general-title">
+            <h2 id="general-title">General</h2>
+            <h3 class="group-heading">Appearance</h3>
+            <div class="settings-row"><div><span class="setting-label" id="theme-label">Theme</span></div><div class="segments" role="radiogroup" aria-labelledby="theme-label" data-setting="theme"><button role="radio" aria-checked="true" tabindex="0" data-value="Auto">Auto</button><button role="radio" aria-checked="false" tabindex="-1" data-value="Light">Light</button><button role="radio" aria-checked="false" tabindex="-1" data-value="Dark">Dark</button></div></div>
+            <div class="settings-row"><div><label for="show-names">Show item names</label></div><label class="switch"><input id="show-names" data-setting="showItemNames" type="checkbox" role="switch" aria-label="Show item names" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div>
+            <h3 class="group-heading">Saving</h3>
+            <div class="settings-row"><div><label for="autosave">Autosave</label></div><label class="switch"><input id="autosave" data-setting="autosave" type="checkbox" role="switch" aria-label="Autosave" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div>
+            <div class="settings-row"><div><label class="setting-label" for="save-interval">Save interval</label></div><div class="setting-number"><input id="save-interval" data-setting="saveInterval" type="number" min="1" max="1440" step="1" value="2"><span>min</span></div></div>
+          </section>
+          <section id="canvas" aria-labelledby="canvas-title" hidden>
+            <h2 id="canvas-title">Canvas</h2>
+            <h3 class="group-heading">Grid</h3>
+            <div class="settings-row"><div><label for="show-grid">Show grid</label></div><label class="switch"><input id="show-grid" data-setting="showGrid" type="checkbox" role="switch" aria-label="Show grid" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div>
+            <div class="settings-row"><div><label for="snap-grid">Snap to grid</label></div><label class="switch"><input id="snap-grid" data-setting="snapToGrid" type="checkbox" role="switch" aria-label="Snap to grid" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div>
+            <div class="settings-row"><div><label for="grid-strength">Grid strength</label></div><div class="range-control" data-slider data-snap-step="5" data-setting="gridStrength"><div class="slider-track"><input id="grid-strength" type="range" min="0" max="100" step="1" value="50"><div class="snap-points" aria-label="Grid strength presets"><button data-snap="0" style="--position:0" aria-label="Grid strength 0 percent">0</button><button data-snap="25" style="--position:.25" aria-label="Grid strength 25 percent">25</button><button data-snap="50" style="--position:.5" aria-label="Grid strength 50 percent">50</button><button data-snap="75" style="--position:.75" aria-label="Grid strength 75 percent">75</button><button data-snap="100" style="--position:1" aria-label="Grid strength 100 percent">100</button></div></div><label class="range-number"><input type="number" min="0" max="100" step="1" value="50" aria-label="Grid strength percent"><span>%</span></label></div></div>
+            <div class="settings-row"><div><label for="fifth-line">Emphasize every fifth line</label></div><label class="switch"><input id="fifth-line" data-setting="emphasizeFifthLine" type="checkbox" role="switch" aria-label="Emphasize every fifth line" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div>
+            <h3 class="group-heading">Connections</h3>
+            <div class="settings-row"><div><label for="connection-style">Connection style</label></div><select id="connection-style" data-setting="connectionStyle"><option>Orthogonal</option><option selected>Auto-routed orthogonal</option><option>Curved</option></select></div>
+            <div class="settings-row"><div><label class="setting-label setting-tip" for="wire-layout" tabindex="0" data-tip="Only used with auto-routed orthogonal connections." aria-describedby="wire-layout-help">Wires from one output</label><span id="wire-layout-help" hidden>Only used with auto-routed orthogonal connections.</span></div><select id="wire-layout" data-setting="wireLayout" aria-describedby="wire-layout-help"><option>Side by side</option><option>Shared trunk</option><option>Independent</option></select></div>
+            <div class="settings-row"><div><label for="connection-color">Connection color</label></div><select id="connection-color" data-setting="connectionColor"><option>Per item</option><option>From item icon</option></select></div>
+            <h3 class="group-heading">Readouts</h3>
+            <div class="settings-row"><div><label for="show-position">Show position</label></div><label class="switch"><input id="show-position" data-setting="showPosition" type="checkbox" role="switch" aria-label="Show position" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div>
+            <div class="settings-row"><div><label for="show-cells">Show cells</label></div><label class="switch"><input id="show-cells" data-setting="showCells" type="checkbox" role="switch" aria-label="Show cells" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div>
+          </section>
+          <section id="definitions" aria-labelledby="definitions-title" hidden>
+            <h2 id="definitions-title">Definitions</h2>
+            <div class="group-heading repository-heading"><h3>Repositories</h3><button class="button compact secondary" id="restore-default">Restore default</button></div>
+            <div id="repository-list" class="repository-list" aria-live="polite"></div>
+            <form id="repository-form" class="form-field"><label for="repository-location">Add repository</label><div class="input-action"><input id="repository-location" placeholder="https://example.com/index.json or /path/to/index.json" aria-describedby="repository-error" autocomplete="off"><button class="button primary">Add</button></div><p class="validation" id="repository-error" role="alert" hidden></p></form>
+          </section>
+          <section id="advanced" aria-labelledby="advanced-title" hidden>
+            <h2 id="advanced-title">Advanced</h2><h3 class="group-heading">Local settings</h3>
+            <div class="settings-row"><div><span class="setting-label">Settings folder</span></div><button class="button secondary" id="open-folder">Open folder</button></div>
+            <p class="folder-path">Example location<br><code>~/.config/FactoryPlanner/</code></p>
+            <p class="notice info" id="folder-notice" role="status" hidden>Browser simulation only. No folder was opened.</p>
+          </section>
+        </div>
+      </div>
+      <footer class="window-footer"><span>Preferences save automatically</span><span id="save-status" role="status">Demo only · No files changed</span></footer>
+    </div>
+    <div class="study-controls"><label for="repository-scenario">Repository demo state</label><select id="repository-scenario"><option value="sample">Local sample</option><option value="loading">Loading</option><option value="empty">Empty</option><option value="error">Unreachable</option></select></div>
+    <details class="pattern-review"><summary>Shared composition review</summary><div class="pattern-content settings-patterns" id="pattern-review"><p>These patterns reuse the approved controls. Their behavior has no dependency on the component gallery or this window.</p><h3 class="group-heading">Label, help, control</h3><div class="settings-row"><div><label for="review-switch">Boolean setting</label><p>Help stays beside its label. The control stays right-aligned.</p></div><label class="switch"><input id="review-switch" type="checkbox" role="switch" aria-label="Boolean setting" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div><h3 class="group-heading">Exclusive choice</h3><div class="settings-row"><div><span class="setting-label" id="review-choice-label">Short, related options</span><p>Arrow keys move and select. Tab leaves the group.</p></div><div class="segments" role="radiogroup" aria-labelledby="review-choice-label"><button role="radio" aria-checked="true" tabindex="0" data-value="First">First</button><button role="radio" aria-checked="false" tabindex="-1" data-value="Second">Second</button></div></div><h3 class="group-heading">Slider, value, presets</h3><p>The Canvas grid-strength row composes a slider, optional numeric entry, and clickable preset marks. Dragging snaps in 5% steps; typing accepts intermediate integers.</p><p class="reuse-note">Window navigation and repository rows remain settings-specific. This is a composition proposal, not a new Avalonia control API.</p></div></details>
+    <details class="pattern-review"><summary>Isolated slider composition</summary>
+      <div class="pattern-content settings-patterns" id="slider-review">
+        <div class="settings-row"><div><label for="review-range">Slider, value, presets</label><p>Independent of the window's grid-strength setting.</p></div>
+          <div class="range-control" data-slider data-snap-step="25">
+            <div class="slider-track"><input id="review-range" type="range" min="0" max="100" step="1" value="50">
+              <div class="snap-points" aria-label="Example presets"><button data-snap="0" style="--position:0" aria-label="Example 0 percent">0</button><button data-snap="25" style="--position:.25" aria-label="Example 25 percent">25</button><button data-snap="50" style="--position:.5" aria-label="Example 50 percent">50</button><button data-snap="75" style="--position:.75" aria-label="Example 75 percent">75</button><button data-snap="100" style="--position:1" aria-label="Example 100 percent">100</button></div>
+            </div><label class="range-number"><input type="number" min="0" max="100" step="1" value="50" aria-label="Example percent"><span>%</span></label>
+          </div>
+        </div>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

@@ -47,6 +47,33 @@
         <Style Selector="Button.action-input-button:disabled /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Opacity" Value="0.45" />
         </Style>
+        <Style Selector="UserControl.graphite TextBox.action-input">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
+            <Setter Property="PlaceholderForeground" Value="{DynamicResource GraphiteMutedBrush}" />
+        </Style>
+        <Style Selector="UserControl.graphite TextBox.action-input:pointerover /template/ Border#PART_BorderElement, UserControl.graphite TextBox.action-input:focus /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+        </Style>
+        <Style Selector="UserControl.graphite Button.action-input-button">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="2" />
+        </Style>
+        <Style Selector="UserControl.graphite Button.action-input-button /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GraphiteAmberBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+            <Setter Property="Foreground" Value="#252A2D" />
+        </Style>
+        <Style Selector="UserControl.graphite Button.action-input-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource GraphiteAmberHoverBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+        </Style>
     </UserControl.Styles>
     <StackPanel Spacing="8">
         <TextBlock FontSize="12"

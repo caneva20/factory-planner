@@ -93,6 +93,36 @@ public sealed class SettingsViewModelTests : IDisposable {
         Assert.False(viewModel.IsGeneralPage);
     }
 
+    [Fact]
+    public void WireLayoutAvailabilityTracksStyleWithoutChangingItsValue() {
+        var settings = CreateSettings();
+        using var viewModel = CreateViewModel(settings);
+        viewModel.ConnectionBundling = ConnectionBundling.Merge;
+
+        foreach (var style in Enum.GetValues<ConnectionStyle>()) {
+            viewModel.ConnectionStyle = style;
+            Assert.Equal(style == ConnectionStyle.AutoRoutedOrthogonal, viewModel.IsConnectionBundlingAvailable);
+            Assert.Equal(ConnectionBundling.Merge, viewModel.ConnectionBundling);
+        }
+
+        settings.ConnectionStyle = ConnectionStyle.AutoRoutedOrthogonal;
+        Assert.True(viewModel.IsConnectionBundlingAvailable);
+        Assert.Equal(ConnectionBundling.Merge, CreateSettings().ConnectionBundling);
+    }
+
+    [Fact]
+    public void GridStrengthEntryPreservesIntermediateIntegersAndIgnoresEmptyInput() {
+        var settings = CreateSettings();
+        using var viewModel = CreateViewModel(settings);
+
+        viewModel.GridStrengthPercentInput = 37;
+        viewModel.GridStrengthPercentInput = null;
+
+        Assert.Equal(37, viewModel.GridStrengthPercent);
+        Assert.Equal(37m, viewModel.GridStrengthPercentInput);
+        Assert.Equal(.37, CreateSettings().GridStrength);
+    }
+
     public void Dispose() {
         if (Directory.Exists(_temporaryPath)) {
             Directory.Delete(_temporaryPath, true);
