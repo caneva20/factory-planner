@@ -4,7 +4,7 @@
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <FactoryGraphVersion Condition="'$(FactoryGraphVersion)' == ''">0.2.0</FactoryGraphVersion>
+        <FactoryGraphVersion Condition="'$(FactoryGraphVersion)' == ''">0.3.0</FactoryGraphVersion>
     </PropertyGroup>
 
     <ItemGroup>
