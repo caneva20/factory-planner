@@ -112,6 +112,9 @@ public sealed class PlanCalculationSnapshotFactory {
         }
 
         var accepted = new List<NodeConnection>();
+        var supplyDestinations = new Dictionary<SupplyNode, List<Guid>>();
+        var supplyConnections = new Dictionary<SupplyNode, List<Guid>>();
+        var targetOutlets = new Dictionary<TargetNode, List<Guid>>();
         var connected = new HashSet<Guid>();
         foreach (var connection in plan.Connections) {
             var reference = new GraphElementReference(GraphElementKind.Connection, connection.Id);
@@ -122,7 +125,7 @@ public sealed class PlanCalculationSnapshotFactory {
                 || !ports.TryGetValue(connection.InputPort, out var input)
                 || output.NodeId != connection.OutputNode.Id || input.NodeId != connection.InputNode.Id
                 || !output.IsOutput || input.IsOutput || output.ItemId != input.ItemId
-                || !BoundaryConnections.CanAdd(accepted, connection.OutputNode, connection.InputNode)) {
+                || !BoundaryConnections.CanAdd(connection.OutputNode, connection.InputNode)) {
                 Error(PlanDiagnosticCodes.InvalidConnection, "Connect matching items between supported nodes.", reference);
                 continue;
             }
@@ -131,13 +134,21 @@ public sealed class PlanCalculationSnapshotFactory {
             connected.Add(input.PortId);
             switch (connection.OutputNode, connection.InputNode) {
                 case (SupplyNode supply, RecipeNode):
-                    supplies.Add(new Supply(supply.Id, input.NodeId, input.ItemId, supply.MaximumRate));
-                    elements[new GraphElementReference(GraphElementKind.Supply, supply.Id)] =
-                        new PlanElementReference(supply.Id, output.PortId, connection.Id);
+                    if (!supplyDestinations.TryGetValue(supply, out var destinations)) {
+                        destinations = supplyDestinations[supply] = [];
+                        supplyConnections[supply] = [];
+                    }
+                    if (!destinations.Contains(input.NodeId)) {
+                        destinations.Add(input.NodeId);
+                    }
+                    supplyConnections[supply].Add(connection.Id);
                     break;
                 case (RecipeNode, TargetNode target):
                     products.Add(new ProductOutlet(connection.Id, output.NodeId, output.ItemId));
-                    targets.Add(new Target(target.Id, connection.Id, target.Rate));
+                    if (!targetOutlets.TryGetValue(target, out var outlets)) {
+                        outlets = targetOutlets[target] = [];
+                    }
+                    outlets.Add(connection.Id);
                     elements[new GraphElementReference(GraphElementKind.ProductOutlet, connection.Id)] =
                         new PlanElementReference(target.Id, input.PortId, connection.Id);
                     break;
@@ -145,6 +156,16 @@ public sealed class PlanCalculationSnapshotFactory {
                     connections.Add(new ItemConnection(connection.Id, output.NodeId, input.NodeId, input.ItemId));
                     break;
             }
+        }
+
+        foreach (var (supply, destinations) in supplyDestinations) {
+            supplies.Add(new Supply(supply.Id, destinations, supply.ItemId, supply.MaximumRate));
+            var shared = supplyConnections[supply].Count > 1;
+            elements[new GraphElementReference(GraphElementKind.Supply, supply.Id)] = new PlanElementReference(
+                supply.Id, supply.OutputPorts.Cast<NodePort>().Single().Id, shared ? null : supplyConnections[supply][0]);
+        }
+        foreach (var (target, outlets) in targetOutlets) {
+            targets.Add(new Target(target.Id, outlets, target.Rate));
         }
 
         foreach (var node in plan.Nodes) {
@@ -173,7 +194,7 @@ public sealed class PlanCalculationSnapshotFactory {
                 } else if (!itemPorts.Any(port => connected.Contains(port.PortId))) {
                     var reference = new GraphElementReference(GraphElementKind.Supply, endpoint.PortId);
                     elements[reference] = element;
-                    supplies.Add(new Supply(endpoint.PortId, endpoint.NodeId, endpoint.ItemId, IsFallback: true));
+                    supplies.Add(new Supply(endpoint.PortId, [endpoint.NodeId], endpoint.ItemId, IsFallback: true));
                     diagnostics.Add(new SolveDiagnostic(PlanDiagnosticCodes.MissingSupply, DiagnosticSeverity.Warning,
                         "Input has no supply connection. Assuming an unlimited supply.", [reference]));
                 }
@@ -198,9 +219,9 @@ public sealed class PlanCalculationSnapshotFactory {
         var productGroups = products.ToDictionary(product => product.Id, product => product.SourceMachineGroupId);
         var lineGroups = groups.ToLookup(group => lineMap.LineOf(group.Id));
         var lineConnections = connections.ToLookup(connection => lineMap.LineOf(connection.SourceMachineGroupId));
-        var lineSupplies = supplies.ToLookup(supply => lineMap.LineOf(supply.DestinationMachineGroupId));
+        var lineSupplies = supplies.ToLookup(supply => lineMap.LineOf(supply.DestinationMachineGroupIds[0]));
         var lineProducts = products.ToLookup(product => lineMap.LineOf(product.SourceMachineGroupId));
-        var lineTargets = targets.ToLookup(target => lineMap.LineOf(productGroups[target.ProductOutletId]));
+        var lineTargets = targets.ToLookup(target => lineMap.LineOf(productGroups[target.ProductOutletIds[0]]));
         var lineSurplus = surplus.ToLookup(outlet => lineMap.LineOf(outlet.SourceMachineGroupId));
         var lineOverflow = overflow.ToLookup(outlet => lineMap.LineOf(outlet.SourceMachineGroupId));
 

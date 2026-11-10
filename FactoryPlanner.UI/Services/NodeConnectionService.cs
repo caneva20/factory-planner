@@ -39,9 +39,7 @@ public class NodeConnectionService {
                && outputPort is NodePort { ItemId: { } outputItem }
                && inputPort is NodePort { ItemId: { } inputItem }
                && outputItem == inputItem
-               && BoundaryConnections.CanAdd(
-                   Connections.Where(connection => connection.OutputPort != outputPort || connection.InputPort != inputPort),
-                   outputNode, inputNode);
+               && BoundaryConnections.CanAdd(outputNode, inputNode);
     }
 
     public bool AddConnection(NodeConnection connection) {

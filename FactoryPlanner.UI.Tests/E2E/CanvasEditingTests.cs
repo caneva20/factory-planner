@@ -547,7 +547,7 @@ public sealed class CanvasEditingTests {
     [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
-    public void BoundaryRejectsASecondRecipeConnection(bool supply) {
+    public void BoundaryAcceptsASecondRecipeConnection(bool supply) {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(550, 250), "Press");
         var firstView = NodeViews(app).Single();
@@ -571,7 +571,8 @@ public sealed class CanvasEditingTests {
         app.Drag(CenterOf(app, supply ? boundaryPort : secondPort),
             CenterOf(app, supply ? secondPort : boundaryPort));
 
-        Assert.Same(original, Assert.Single(Plan(app).Connections));
+        Assert.Equal(2, Plan(app).Connections.Count);
+        Assert.Contains(original, Plan(app).Connections);
         Assert.Equal(3, Plan(app).Nodes.Count);
         Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
         Assert.Empty(app.Window.OwnedWindows);

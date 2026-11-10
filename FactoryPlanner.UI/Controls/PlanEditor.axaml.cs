@@ -1123,7 +1123,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         var newPort = (sourceIsInput ? node.OutputPorts.Cast<NodePort>() : node.InputPorts.Cast<NodePort>())
             .First(port => port.ItemId == itemId);
 
-        if (!BoundaryConnections.CanAdd(_nodeConnectionService.Connections,
+        if (!BoundaryConnections.CanAdd(
                 sourceIsInput ? node : sourceNode, sourceIsInput ? sourceNode : node)) return;
 
         node.Position = GetAnchoredNodePosition(dropPosition, NodeLayout.GetPortAnchorOffset(node, newPort));

@@ -459,6 +459,43 @@ public sealed class FactoryGraphCalculationTests {
         Assert.Contains(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidBoundary);
     }
 
+    [Fact]
+    public void SupplySharedByTwoRecipesBecomesOneSupplyWithOneLimit() {
+        var (plan, first, supply, target) = CreatePlan();
+        var second = CreateRecipe();
+        supply.MaximumRate = 6;
+        plan.Nodes.Add(second);
+        plan.Connections.Add(new NodeConnection(supply, 0, second, 0));
+        plan.Connections.Add(new NodeConnection(second, 0, target, 0));
+
+        var snapshot = Capture(plan);
+        var request = RequestOf(snapshot);
+        var graphSupply = Assert.Single(request.Graph.Supplies);
+        Assert.Equal([first.Id, second.Id], graphSupply.DestinationMachineGroupIds);
+        Assert.Equal(6, graphSupply.Capacity);
+
+        var result = new FactoryGraphCalculator().Calculate(snapshot);
+        Assert.Equal(SolveStatus.Optimal, result.Solve.Status);
+        Assert.Equal(5, Assert.Single(result.Solve.Graph!.Supplies).ProvidedRate, 6);
+    }
+
+    [Fact]
+    public void TargetFedByTwoRecipesBecomesOneTargetWithBothOutlets() {
+        var (plan, _, _, target) = CreatePlan();
+        var second = CreateRecipe();
+        plan.Nodes.Add(second);
+        plan.Connections.Add(new NodeConnection(second, 0, target, 0));
+
+        var snapshot = Capture(plan);
+        var graphTarget = Assert.Single(RequestOf(snapshot).Targets);
+        Assert.Equal(plan.Connections.Where(connection => connection.InputNode == target).Select(connection => connection.Id),
+            graphTarget.ProductOutletIds);
+
+        var result = new FactoryGraphCalculator().Calculate(snapshot);
+        Assert.Equal(SolveStatus.Optimal, result.Solve.Status);
+        Assert.Equal(2.5, Assert.Single(result.Solve.Graph!.Targets).AchievedRate, 6);
+    }
+
     private static SolveRequest RequestOf(PlanCalculationSnapshot snapshot) => Assert.Single(snapshot.Lines).Request!;
 
     private static PlanCalculationSnapshot Capture(Plan plan) =>

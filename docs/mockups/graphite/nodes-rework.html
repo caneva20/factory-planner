@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Factory Planner · Node rework proposal</title>
+<style>
+:root{color-scheme:dark;--canvas:#191d21;--surface:#30383e;--raised:#39434b;--hover:#46535e;--recess:#20282e;--field:#182127;--border:#67737b;--border-hover:#8d99a1;--sep:#47545e;--text:#efeee7;--muted:#bac3c9;--accent:#e2bc77;--accent-hover:#efcc8e;--focus:#cfe3f1;--warn-fg:#f0c58c;--warn-bg:#45392a;--err-fg:#ffc0ac;--err-bg:#512e29;--info-fg:#ccdbe5;--info-bg:#283740}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--text);font:13px/1.4 system-ui,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+h1{font-size:20px;font-weight:600;margin:0 0 4px}h2{font-size:16px;font-weight:600;margin:0 0 4px}h3{font-size:13px;font-weight:600;margin:0 0 6px}
+p{margin:0;color:var(--muted)}small,.cap{font-size:12px;color:var(--muted)}
+header.page{padding:24px 32px 16px;border-bottom:1px solid var(--sep);display:flex;justify-content:space-between;gap:24px;align-items:center}
+.tag{font-size:11px;border:1px solid var(--sep);border-radius:2px;padding:4px 8px;color:var(--muted);white-space:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:12px 32px;background:var(--surface);border-bottom:1px solid var(--sep)}
+.grp{display:flex;align-items:center;gap:8px}.grp>span{font-size:12px;font-weight:600;color:var(--muted)}
+.seg{display:flex}.seg button{height:28px;padding:0 12px;background:var(--raised);border:1px solid var(--border);margin-left:-1px;cursor:pointer}
+.seg button:first-child{margin-left:0;border-radius:2px 0 0 2px}.seg button:last-child{border-radius:0 2px 2px 0}
+.seg button:hover{background:var(--hover)}.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#252a2d;font-weight:600;position:relative}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;z-index:1;position:relative}
+main{padding:20px 32px 40px;max-width:1880px;margin:auto}
+section{margin-top:28px}section:first-child{margin-top:0}
+.intro{display:flex;justify-content:space-between;gap:16px;margin-bottom:10px;align-items:end}
+.canvas{border:1px solid var(--sep);border-radius:3px;overflow:auto;background:var(--canvas)}
+.canvas.h{max-height:560px}.canvas.v{max-height:760px}
+.world,.stage{position:relative;background-image:radial-gradient(#3d4851 1px,transparent 1px);background-size:25px 25px;background-position:-12.5px -12.5px}
+.wires{position:absolute;left:0;top:0;pointer-events:none}
+.wires .base{fill:none;stroke:var(--canvas);stroke-width:7;stroke-linejoin:round}.wires .w{fill:none;stroke-width:3;stroke-linejoin:round}
+.status{display:flex;justify-content:space-between;padding:6px 12px;background:var(--surface);border-top:1px solid var(--sep);font-size:12px;color:var(--muted)}
+
+/* ---- Node housing ---- */
+.nd{position:absolute;left:0;top:0;width:0;height:0}
+.body,.tab,.nbadge{position:absolute}
+.body{background:var(--surface);display:flex;flex-direction:column;border-radius:3px}
+.body::after,.tab::before{content:"";position:absolute;inset:0;border:1px solid var(--border);border-radius:inherit;pointer-events:none}
+.nd:hover .body::after{border-color:var(--border-hover)}
+.body:focus-visible,.tab:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.body.focus-sim{outline:2px solid var(--focus);outline-offset:3px}
+.nd.hover-sim .body::after{border-color:var(--border-hover)}.nd.hover-sim .hd{background:var(--hover)}
+
+.hd{flex:0 0 25px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--raised);border:0;border-bottom:1px solid var(--sep);border-radius:3px 3px 0 0;text-align:left;cursor:pointer;font-size:12px;overflow:hidden}
+.hd:hover{background:var(--hover)}.hd b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rib{flex:1;min-width:6px;height:9px;background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 4px)}
+.chg{display:none;font-size:11px;color:var(--muted)}
+.nd.sel .chg,.hd:hover .chg,.hd:focus-visible .chg{display:inline}.nd.sel .rib,.hd:hover .rib,.hd:focus-visible .rib{display:none}.hd:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}.hd{white-space:nowrap}
+.hd .chg{margin-left:auto}
+
+.hero{flex:1;background:var(--recess);border-bottom:1px solid var(--sep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 12px;min-height:0}
+.slot{--s:64px;width:var(--s);height:var(--s);background:var(--raised);border:1px solid var(--border);border-radius:2px;display:grid;place-items:center;flex:none}
+.slot svg{width:calc(var(--s) - 12px);height:calc(var(--s) - 12px)}
+.slot.bare{background:none;border:0}.slot.bare svg{width:var(--s);height:var(--s)}
+.s16{--s:16px}.s24{--s:24px}.s48{--s:48px}.s64{--s:64px}
+.mname{font-size:16px;font-weight:600;line-height:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msub{font-size:11px;color:var(--muted);line-height:15px}
+.hero.b{flex:0 0 75px;flex-direction:row;justify-content:flex-start;gap:10px;padding:0 12px}
+.hero.b .tx{min-width:0}.hero.b .mname{font-size:15px}
+.rate{flex:0 0 50px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;color:var(--muted)}
+.rate strong{font-size:16px;font-weight:600;color:var(--text)}.rate strong small{font-weight:400;font-size:11px;margin-left:2px}
+
+/* machine count */
+.cnt{flex:0 0 50px;display:flex;align-items:center;justify-content:center;gap:8px}
+.cnt .unit{font-size:12px;color:var(--muted);min-width:56px}
+/* Rest: plain text. Hover: faint edge. Focus: full field. Padding is constant, so the text never moves. */
+.fld{display:flex;align-items:center;gap:6px;min-width:60px;height:28px;padding:0 8px;background:transparent;border-radius:2px;position:relative;cursor:text}
+.fld::after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none}
+.fld .pre{color:var(--muted)}
+.fld input{field-sizing:content;min-width:2ch;max-width:9ch;background:none;border:0;outline:0;padding:0;font:inherit;font-weight:600;color:var(--text);text-align:left;font-variant-numeric:tabular-nums;cursor:text}
+.fld:hover::after{box-shadow:inset 0 0 0 1px var(--sep)}
+.fld:focus-within{background:var(--field);outline:2px solid var(--focus);outline-offset:2px}
+.fld:focus-within::after{box-shadow:inset 0 0 0 1px var(--border)}
+.fld.ro,.fld.dis{cursor:default}.fld.ro input,.fld.dis input{cursor:default}.fld.ro:hover::after,.fld.dis:hover::after{box-shadow:none}
+.fld.ro:focus-within::after{box-shadow:inset 0 0 0 1px var(--sep)}
+.fld.dis input,.fld.dis .pre{color:var(--muted);font-weight:400}
+.fld.sim-hover::after{box-shadow:inset 0 0 0 1px var(--sep)}
+.fld.sim-focus{background:var(--field);outline:2px solid var(--focus);outline-offset:2px}.fld.sim-focus::after{box-shadow:inset 0 0 0 1px var(--border)}
+.fld.bad{background:var(--field)}.fld.bad::after,.fld.bad:hover::after,.fld.bad:focus-within::after{box-shadow:inset 0 0 0 1px var(--err-fg)}
+.cerr{position:absolute;display:flex;gap:6px;align-items:center;width:max-content;max-width:225px;padding:5px 8px;background:var(--err-bg);color:var(--err-fg);border-radius:2px;font-size:11px;line-height:1.3;box-shadow:inset 0 0 0 1px #ffc0ac55;z-index:5}
+.cerr[hidden]{display:none}
+
+/* vacant */
+.vac .body{background:var(--canvas)}.vac .body::after{border-style:dashed}.vac .hd{background:transparent}.vac .slot{background:transparent;border-style:dashed;border-color:var(--sep)}.vac .mname{color:var(--muted)}.vac .hero{background:transparent}
+
+/* selection: one flush amber edge on body and tabs, no layout change */
+.nd.sel .body::after,.nd.sel .tab::before{border-width:2px;border-color:var(--accent)}
+.nd.sel .tab.l::before{border-right-width:0}.nd.sel .tab.r::before{border-left-width:0}.nd.sel .tab.t::before{border-bottom-width:0}.nd.sel .tab.b::before{border-top-width:0}
+.nd.sel:hover .body::after{border-color:var(--accent-hover)}
+
+/* ---- Port tabs ---- */
+.tab{background:var(--surface);display:flex;align-items:center;gap:5px;padding:0 5px;cursor:pointer}
+.tab.h{width:100px;height:50px}.tab.v{width:75px;height:75px;flex-direction:column;justify-content:center;gap:2px;text-align:center;padding:0 4px}
+.tab.l{border-radius:3px 0 0 3px}.tab.r{border-radius:0 3px 3px 0}.tab.t{border-radius:3px 3px 0 0}.tab.b{border-radius:0 0 3px 3px}
+.tab.l::before{border-right-width:0}.tab.r::before{border-left-width:0}.tab.t::before{border-bottom-width:0}.tab.b::before{border-top-width:0}
+.tab:hover{background:var(--hover)}.tab:hover::before{border-color:var(--border-hover)}
+.tab .t{min-width:0;display:flex;flex-direction:column;line-height:1.25;max-width:100%}
+.tab .n{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .r{font-size:13px;font-weight:600;white-space:nowrap}.tab .r small{font-size:10px;font-weight:400;margin-left:1px}
+.sock{position:absolute;background:var(--item);border-radius:1px;box-shadow:0 0 0 1px var(--canvas)}
+.tab.l .sock{left:-3px;top:calc(50% - 8px);width:6px;height:16px}.tab.r .sock{right:-3px;top:calc(50% - 8px);width:6px;height:16px}
+.tab.t .sock{top:-3px;left:calc(50% - 8px);width:16px;height:6px}.tab.b .sock{bottom:-3px;left:calc(50% - 8px);width:16px;height:6px}
+.tab.free .sock{background:var(--field);box-shadow:inset 0 0 0 2px var(--item),0 0 0 1px var(--canvas)}
+
+/* diagnostics keep their own colour, text and icon */
+.bdg{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px;border-radius:2px;font-size:11px;font-weight:600;white-space:nowrap}
+.bdg.warn{background:var(--warn-bg);color:var(--warn-fg);box-shadow:inset 0 0 0 1px #f0c58c66}.bdg.err{background:var(--err-bg);color:var(--err-fg);box-shadow:inset 0 0 0 1px #ffc0ac66}
+.ico{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab .bdg{position:absolute;top:-12px;right:-4px;z-index:3}
+
+/* ---- Specimens ---- */
+.specs{display:flex;flex-wrap:wrap;gap:16px}
+.spec{border:1px solid var(--sep);border-radius:3px;background:var(--surface);overflow:hidden}
+.spec .stage{height:290px;width:475px}.spec.v .stage{width:325px;height:400px}
+.spec figcaption{padding:8px 12px;border-top:1px solid var(--sep);font-size:12px;color:var(--muted)}.spec figcaption b{color:var(--text)}
+.fields{display:flex;flex-wrap:wrap;gap:16px}
+.fcell{background:var(--surface);border:1px solid var(--sep);border-radius:3px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-width:210px}
+.fcell .cnt{flex:none;justify-content:flex-start;position:relative}
+.tbl{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--sep);font-size:12px}
+.tbl th{text-align:left;padding:8px 12px;background:var(--raised);font-weight:600;border-bottom:1px solid var(--sep)}
+.tbl td{padding:8px 12px;vertical-align:top;border-top:1px solid var(--sep);color:var(--muted)}.tbl td:first-child{white-space:nowrap}.tbl td b{color:var(--text)}
+code{font-size:11px;color:var(--text);background:var(--recess);padding:0 4px;border-radius:2px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.notes>div{background:var(--surface);border:1px solid var(--sep);border-radius:3px;padding:12px 16px}
+.notes ul{margin:0;padding-left:18px;color:var(--muted)}.notes li{margin:4px 0}.notes li b{color:var(--text);font-weight:600}
+</style></head><body>
+<!-- Proposal only. Follows DESIGN.md: solid fills, steel framing, flush amber selection, 25px application grid. Icons are placeholders for EditorIconRegistry. -->
+<header class="page"><div><h1>Factory Planner / Node rework</h1><p>Machine-first nodes, attached port tabs and an editable machine count, in the approved graphite style.</p></div><span class="tag">Proposal · not implemented · dark only</span></header>
+<nav class="bar" aria-label="Mockup options">
+  <div class="grp"><span>Flow</span><div class="seg"><button data-flow="h" aria-pressed="true">Horizontal</button><button data-flow="v" aria-pressed="false">Vertical</button></div></div>
+  <div class="grp"><span>Planning mode</span><div class="seg"><button data-mode="cap" aria-pressed="true">Capacity-driven · count editable</button><button data-mode="tgt" aria-pressed="false">Target-driven · count read-only</button></div></div>
+  <span class="cap">Click a node to select it. In capacity mode, type a count and press Enter.</span>
+</nav>
+<main>
+<section>
+  <div class="intro"><div><h2>Production chain</h2><p>The machine leads each node. The recipe moves to the header, and the count becomes a field.</p></div><small id="flowNote"></small></div>
+  <div class="canvas h" id="canvas"><div class="world" id="world"></div><div class="status"><span id="modeNote"></span><span>25px grid · tabs attached to the flow sides · no IN/OUT labels</span></div></div>
+</section>
+
+<section>
+  <div class="intro"><div><h2>Node states</h2><p>Selection is a flush amber edge on body and tabs. Diagnostics keep their own colours and always carry text and an icon.</p></div></div>
+  <div class="specs" id="specs"></div>
+</section>
+
+<section>
+  <div class="intro"><div><h2>Machine count field</h2><p>At rest the count is plain text. Click or Tab in to reveal the 28px field. Enter or blur commits, Escape reverts. Read-only never shows an edit frame.</p></div></div>
+  <div class="fields" id="fields"></div>
+</section>
+
+<section>
+  <div class="intro"><div><h2>Shared components</h2><p>Every piece above comes from one of these. The mockup builds each from a single helper, so a second consumer reuses it instead of copying it.</p></div></div>
+  <table class="tbl">
+    <thead><tr><th>Component</th><th>Used here</th><th>Next consumers</th><th>Avalonia owner</th></tr></thead>
+    <tbody>
+      <tr><td><b>NodeFrame</b><br><small>1px steel edge, hover edge, flush amber selection, dashed vacant</small></td><td>Node body, every port tab</td><td>Groups, any future graph element</td><td>Shared style resources in <code>Styles</code>. Not a control. Replaces the 3px border and <code>BoxShadow</code> in <code>NodeView</code> and the outline and tint geometry in <code>NodePortView</code>.</td></tr>
+      <tr><td><b>ItemSlot</b><br><small>16, 24, 48, 64px; framed or bare; dashed when empty</small></td><td>Header recipe icon, port tab, machine hero, boundary item, vacant plus</td><td>Recipe picker rows, inspector</td><td>Small control wrapping the existing <code>RecipeItemIcon</code> with a size and frame. Check the picker's markup before committing to it.</td></tr>
+      <tr><td><b>CountField</b><br><small>× prefix, unit suffix; text at rest, field on focus; read-only, invalid, disabled</small></td><td>Node count row</td><td>Inspector, boundary rate editing, plan settings</td><td>New control on the <code>field-control</code> style. Takes over <code>NodeView.CommitMachineCount</code> and its 0–1,000,000 limit. Error text uses the existing <code>ValidationMessage</code>.</td></tr>
+      <tr><td><b>NodeHeader</b><br><small>25px button: icon, title, rib, “Change”</small></td><td>Recipe and boundary nodes</td><td>Panel and section headers via the shared rib</td><td>Stays inside <code>NodeView</code>. Only the rib brush becomes a shared resource that <code>SectionHeader</code> can use.</td></tr>
+      <tr><td><b>DiagnosticBadge</b><br><small>icon + text, severity colours</small></td><td>Node and port badges</td><td>Plan status, sidebar rows</td><td>Existing <code>CalculationIssueBadge</code>. Needs the DESIGN severity tokens (its colours differ today) and a port-sized placement.</td></tr>
+      <tr><td><b>PortTab</b><br><small>attached tab, item socket, free or connected</small></td><td>All ports, both flows</td><td>—</td><td>Existing <code>NodePortView</code>, restyled with NodeFrame and ItemSlot. Geometry stays in <code>NodeLayout</code>.</td></tr>
+      <tr><td><b>RateReadout</b><br><small>tabular number plus unit</small></td><td>Tab rate, boundary rate, “each” caption</td><td>Canvas readout, sidebar</td><td>A text style on <code>AppText</code>, not a control. <code>ValueLabel</code> is a preformatted string today, so the small “/min” needs a decision (see assumptions).</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:10px"><b style="color:var(--text)">Suggested order</b> (each step ships alone and updates its own snapshots): 1 tokens and NodeFrame · 2 ItemSlot · 3 NodeView re-layout with the machine hero and header · 4 CountField, read-only first · 5 DiagnosticBadge tokens.</p>
+</section>
+
+<section>
+  <div class="notes">
+    <div><h3>What changed from the current node</h3><ul>
+      <li><b>Machine is the hero.</b> A 64px machine slot with its name at 16px, replacing the 72px recipe tile and the 18px footer icon.</li>
+      <li><b>Recipe moves to the header.</b> One 25px row with icon and name. Hover or selection reveals “Change”.</li>
+      <li><b>Count is an inline-edit field.</b> It sits in its own 50px row as plain text and becomes a field on click or focus, instead of an always-boxed input beside a tiny icon.</li>
+      <li><b>Flat materials.</b> No card shadow, 3px border or amber glow. Frames are 1px steel, selection is 2px amber.</li>
+      <li><b>Ports.</b> 4×2 cell tabs (3×3 vertical) show icon, name and rate. Sockets are item-coloured. A free port is hollow.</li>
+      <li><b>Boundaries shrink</b> to 7×6 cells, with the rate as the large value.</li>
+    </ul></div>
+    <div><h3>Assumptions to confirm</h3><ul>
+      <li>“Working machine” means the machine that runs the recipe (Stone furnace, Assembling machine). It is not a running or idle status.</li>
+      <li>Tab geometry is unchanged: the app's 125×50 tab hides 25px under the body, so only the 100px outside is drawn here. Vertical tabs are 75×100 with 75px visible.</li>
+      <li>Boundary body size 175×150 is new. The app uses the recipe size today.</li>
+      <li>The small “/min” beside rates needs a structured value and unit. Today <code>ValueLabel</code> is one string and the guide says not to recalculate it. Either keep one string at one weight, or approve a split.</li>
+      <li>Light theme is not shown. No light palette is approved.</li>
+      <li>Machine and item art are placeholders. The app uses <code>EditorIconRegistry</code>.</li>
+    </ul></div>
+  </div>
+</section>
+</main>
+<script>
+const D={
+ore:'<path fill="#786856" d="m6 43 7-26 19-8 20 13 5 25-24 10z"/><path fill="#b8a48a" d="m13 17 19-8 9 21-22 9z"/><path fill="#947f65" d="m19 39 22-9 16 17-24 10z"/>',
+plate:'<path fill="#788797" d="m5 34 34-19 21 13v15L25 60 5 46z"/><path fill="#c9d2d6" d="m5 34 34-19 21 13-35 19z"/><path fill="#a0afb5" d="m25 47 35-19v15L25 60z"/>',
+gear:'<path fill="#897e64" stroke="#c7b998" stroke-width="3" d="m25 7 14 0 2 8 7 4 9-2 6 12-7 7-1 7 4 7-11 9-8-4-8 1-5 7-13-5 1-9-5-6-9-1 1-14 9-3 4-7z"/><circle cx="32" cy="34" r="12" fill="#343a2e" stroke="#e5d9b9" stroke-width="4"/>',
+furnace:'<path fill="#7b8070" d="M10 12h44v45H10z"/><path fill="#b0b59b" d="M7 8h50v9H7zM7 52h50v8H7z"/><path fill="#23291f" d="M18 22h28v26H18z"/><path fill="#c8853e" d="m21 46 2-14 7 5 6-12 7 14v7z"/><path fill="#f6ca6f" d="m27 46 5-9 6 9z"/>',
+assembler:'<path fill="#657968" d="M8 19h48v39H8z"/><path fill="#a6b79a" d="M5 14h54v9H5zM6 54h52v7H6z"/><path fill="#293b2e" d="M16 29h31v20H16z"/><path fill="#bfb18a" d="M25 5h13v29H25zM20 30h24v10H20z"/><path stroke="#dbe5c8" stroke-width="3" d="M13 26h5m28 0h6"/>',
+plus:'<path fill="none" stroke="#bac3c9" stroke-width="4" d="M32 14v36M14 32h36"/>'};
+const art=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${D[k]}</svg>`;
+/* Shared builders: each maps to one component in the "Shared components" table. */
+const slot=(k,s,bare)=>`<span class="slot s${s}${bare?' bare':''}">${art(k)}</span>`;   // ItemSlot
+const rd=v=>`${typeof v==='number'?fmt(v):v}<small>/min</small>`;                                            // RateReadout
+const ITEM={ore:{n:'Iron ore',c:'#d4bda0'},plate:{n:'Iron plates',c:'#b6d0e0'},gear:{n:'Iron gears',c:'#dbca9f'}};
+const fmt=n=>String(+Number(n).toFixed(3));
+const px=r=>`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
+const tri='<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 19 18H1Z"/><path d="M10 7v5m0 2v2"/></svg>';
+const dot='<svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5.5v5.5m0 2.5v1"/></svg>';
+const badge=(sev,t,title)=>`<span class="bdg ${sev}" title="${title}">${sev==='warn'?tri:dot}${t}</span>`;
+
+function tabRects(b,o,n,input){const r=[];for(let i=0;i<n;i++){
+  if(o==='h'){const p=75,a=Math.round(((b.h-(n-1)*p-50)/2)/25)*25+i*p;r.push({x:input?b.x-100:b.x+b.w,y:b.y+a,w:100,h:50})}
+  else{const p=100,a=Math.round(((b.w-(n-1)*p-75)/2)/25)*25+i*p;r.push({x:b.x+a,y:input?b.y-75:b.y+b.h,w:75,h:75})}}return r}
+function anchor(r,o,input){return o==='h'?{x:input?r.x:r.x+r.w,y:r.y+r.h/2}:{x:r.x+r.w/2,y:input?r.y:r.y+r.h}}
+
+function tabHTML(p,r,o,input){const it=ITEM[p.item],side=o==='h'?(input?'l':'r'):(input?'t':'b');
+  return `<div class="tab ${o} ${side}${p.free?' free':''}" tabindex="0" role="button" style="${px(r)};--item:${it.c}" title="${it.n}, ${fmt(p.rate)} per minute" aria-label="${input?'Input':'Output'}: ${it.n}, ${fmt(p.rate)} per minute">${slot(p.item,24,1)}<span class="t"><span class="n">${it.n}</span><span class="r">${rd(p.rate)}</span></span><i class="sock"></i>${p.badge||''}</div>`}
+
+function countField(s,live){
+  if(s.vacant)return `<div class="cnt"><label class="fld dis" title="Choose a recipe first"><span class="pre">×</span><input value="—" readonly tabindex="-1" aria-label="Machine count, unavailable"></label><span class="unit">machines</span></div>`;
+  const ro=s.ro;
+  return `<div class="cnt"><label class="fld${ro?' ro':''}${s.bad?' bad':''}" title="${ro?'Computed from the production goal':'Machine count'}"><span class="pre">×</span><input ${live?`data-count="${s.id}"`:''} value="${fmt(s.count)}" inputmode="decimal" ${ro?'readonly':''} ${s.bad?'aria-invalid="true"':''} aria-label="${s.machine} machine count${ro?', computed':''}"></label><span class="unit">${s.count===1?'machine':'machines'}</span></div>`}
+
+function nodeHTML(s,o,b,live){
+  const ins=tabRects(b,o,s.ins.length,true),outs=tabRects(b,o,s.outs.length,false);
+  let inner;
+  if(s.kind==='recipe')inner=`<button class="hd" title="Change recipe">${slot(s.recipeArt,16,1)}<b>${s.recipe}</b><span class="rib"></span><span class="chg">Change</span></button><div class="hero">${slot(s.machineArt,64)}<div class="mname" title="${s.machine}">${s.machine}</div><div class="msub">${s.per} /min each</div></div>${countField(s,live)}`;
+  else if(s.kind==='vacant')inner=`<button class="hd" title="Choose recipe">${slot('plus',16,1)}<b>Choose recipe</b><span class="rib"></span></button><div class="hero">${slot('plus',64)}<div class="mname">No machine</div><div class="msub">Appears once a recipe is chosen</div></div>${countField(s,live)}`;
+  else inner=`<button class="hd" title="Edit product and rate"><b>${s.title}</b><span class="rib"></span><span class="chg">Edit</span></button><div class="hero b">${slot(s.item,48)}<div class="tx"><div class="mname">${ITEM[s.item].n}</div><div class="msub">${s.sub}</div></div></div><div class="rate"><span>${s.label}</span><strong>${rd(s.value)}</strong></div>`;
+  const nb=s.badge?`<span class="nbadge" style="left:${b.x+8}px;top:${b.y-28}px">${s.badge}</span>`:'';
+  const err=s.errText?`<div class="cerr" role="alert" style="left:${b.x}px;top:${b.y+b.h+8}px">${dot}<span>${s.errText}</span></div>`:'';
+  const cls=['nd',s.sel?'sel':'',s.vacant?'vac':'',s.hover?'hover-sim':''].join(' ');
+  return `<div class="${cls}" data-id="${s.id||''}"><div class="body${s.focus?' focus-sim':''}" tabindex="0" role="group" aria-label="${s.aria}" style="${px(b)}">${inner}</div>${s.ins.map((p,i)=>tabHTML(p,ins[i],o,true)).join('')}${s.outs.map((p,i)=>tabHTML(p,outs[i],o,false)).join('')}${nb}${err}</div>`}
+
+/* ---- live chain ---- */
+const S={flow:'h',mode:'cap',sel:'furn',count:{furn:4,asm:2},bad:{}};
+const BODY={h:{sup:{x:150,y:125,w:175,h:150},furn:{x:575,y:100,w:225,h:200},asm:{x:1050,y:150,w:225,h:200},goal:{x:1525,y:125,w:175,h:150}},
+            v:{sup:{x:175,y:125,w:175,h:150},furn:{x:150,y:475,w:225,h:200},asm:{x:200,y:875,w:225,h:200},goal:{x:225,y:1275,w:175,h:150}}};
+const WORLD={h:{w:1800,h:450},v:{w:650,h:1500}};
+function specs(){const f=S.count.furn,a=S.count.asm,ro=S.mode==='tgt';
+  const goal=ro?60:a*30;
+  const bad=id=>S.bad[id];
+  return [
+   {id:'sup',kind:'supply',title:'External supply',item:'ore',sub:'Available input',label:'Limit',value:'≤ 300',ins:[],outs:[{item:'ore',rate:f*30}],aria:'External supply, Iron ore'},
+   {id:'furn',kind:'recipe',recipe:'Iron plates',recipeArt:'plate',machine:'Stone furnace',machineArt:'furnace',per:30,count:f,ro,bad:bad('furn'),errText:bad('furn'),ins:[{item:'ore',rate:f*30}],outs:[{item:'plate',rate:f*30}],aria:`Iron plates, Stone furnace, ${fmt(f)} machines`},
+   {id:'asm',kind:'recipe',recipe:'Iron gears',recipeArt:'gear',machine:'Assembling machine',machineArt:'assembler',per:30,count:a,ro,bad:bad('asm'),errText:bad('asm'),ins:[{item:'plate',rate:a*60}],outs:[{item:'gear',rate:a*30}],aria:`Iron gears, Assembling machine, ${fmt(a)} machines`},
+   {id:'goal',kind:'goal',title:'Production goal',item:'gear',sub:ro?'Required output':'Resulting output',label:ro?'Target':'Output',value:fmt(goal),ins:[{item:'gear',rate:goal}],outs:[],aria:'Production goal, Iron gears'}
+  ].map(s=>({...s,sel:s.id===S.sel}))}
+
+function render(){
+  const o=S.flow,w=document.getElementById('world'),sp=specs(),W=WORLD[o];
+  w.style.width=W.w+'px';w.style.height=W.h+'px';
+  document.getElementById('canvas').className='canvas '+o;
+  document.getElementById('flowNote').textContent=o==='h'?'Inputs on the left · outputs on the right':'Inputs above · outputs below';
+  document.getElementById('modeNote').textContent=S.mode==='cap'?'Capacity-driven · rates follow the machine counts you enter':'Target-driven · machine counts are computed from the goal';
+  const wires=[];
+  for(let i=0;i<3;i++){const a=sp[i],b=sp[i+1];
+    const ra=tabRects(BODY[o][a.id],o,1,false)[0],rb=tabRects(BODY[o][b.id],o,1,true)[0];
+    const p=anchor(ra,o,false),q=anchor(rb,o,true),c=ITEM[a.outs[0].item].c;
+    const d=o==='h'?`M${p.x} ${p.y}H${(p.x+q.x)/2}V${q.y}H${q.x}`:`M${p.x} ${p.y}V${(p.y+q.y)/2}H${q.x}V${q.y}`;
+    wires.push(`<path class="base" d="${d}"/><path class="w" stroke="${c}" d="${d}"/>`)}
+  w.innerHTML=`<svg class="wires" width="${W.w}" height="${W.h}" viewBox="0 0 ${W.w} ${W.h}" aria-hidden="true">${wires.join('')}</svg>`+sp.map(s=>nodeHTML(s,o,BODY[o][s.id],true)).join('');
+}
+function select(id){S.sel=id;document.querySelectorAll('#world .nd').forEach(n=>n.classList.toggle('sel',n.dataset.id===id))}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-flow]');if(f){S.flow=f.dataset.flow;document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',b===f));render();return}
+  const m=e.target.closest('[data-mode]');if(m){S.mode=m.dataset.mode;S.bad={};document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b===m));render();return}
+  const n=e.target.closest('#world .nd');if(n)select(n.dataset.id)});
+document.addEventListener('focusin',e=>{const n=e.target.closest('#world .nd');if(n&&n.dataset.id!==S.sel)select(n.dataset.id)});
+document.addEventListener('keydown',e=>{const b=e.target.closest('#world .body');if(b&&e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(b.closest('.nd').dataset.id)}});
+document.addEventListener('keydown',e=>{const i=e.target.closest('input[data-count]');if(i&&e.key==='Escape'){delete S.bad[i.dataset.count];render();select(i.dataset.count)}});
+document.addEventListener('change',e=>{const i=e.target.closest('input[data-count]');if(!i)return;
+  const id=i.dataset.count,v=Number(i.value),keep=document.activeElement===i;
+  if(!i.value.trim()||!Number.isFinite(v)||v<=0||v>1000000){S.bad[id]='Enter a number above 0, up to 1,000,000.'}
+  else{delete S.bad[id];S.count[id]=v}
+  render();select(id);const next=document.querySelector(`#world input[data-count="${id}"]`);if(S.bad[id]&&next)next.value=i.value;if(keep&&next)next.focus({preventScroll:true})});
+
+/* ---- static specimens ---- */
+function specimen(title,desc,s,o='h'){
+  const b=o==='h'?{x:125,y:50,w:225,h:s.h||200}:{x:50,y:100,w:225,h:200};
+  const ins=s.ins||[],outs=s.outs||[];
+  return `<figure class="spec ${o}" style="margin:0"><div class="stage">${nodeHTML({id:'',kind:'recipe',recipe:'Iron plates',recipeArt:'plate',machine:'Stone furnace',machineArt:'furnace',per:30,count:4,ins:[{item:'ore',rate:120}],outs:[{item:'plate',rate:120}],aria:'Iron plates, Stone furnace',...s},o,b,false)}</div><figcaption><b>${title}</b> · ${desc}</figcaption></figure>`}
+const warnTab=badge('warn','W 1','Iron ore is below the required rate');
+document.getElementById('specs').innerHTML=[
+  specimen('Default','solid housing, 1px steel frame, connected sockets',{}),
+  specimen('Hover','edge contrast rises, header turns neutral hover',{hover:true}),
+  specimen('Selected','flush 2px amber on body and both tabs, bounds unchanged',{sel:true}),
+  specimen('Keyboard focus','separate outer ring, not amber',{focus:true}),
+  specimen('Selected with warning','amber keeps meaning “selected”; the warning has its own badge',{sel:true,badge:badge('warn','W 1','Input below the required rate'),ins:[{item:'ore',rate:120,badge:warnTab}]}),
+  specimen('Error and invalid count','danger frame on the field plus a message, never colour alone',{badge:badge('err','E 1','Recipe produces nothing'),bad:true,errText:'Enter a number above 0, up to 1,000,000.',count:0}),
+  specimen('Two inputs','tabs on a 75px pitch, centred on the grid',{h:225,machine:'Assembling machine',machineArt:'assembler',recipe:'Gear box',recipeArt:'gear',ins:[{item:'plate',rate:120},{item:'gear',rate:60,free:true}],outs:[{item:'gear',rate:30}]}),
+  specimen('Vacant','dashed frame, count disabled, no ports',{kind:'vacant',vacant:true,ins:[],outs:[],aria:'Choose recipe'}),
+  specimen('Vertical flow, selected','same materials, tabs attached top and bottom',{sel:true,h:200},'v')
+].join('');
+
+/* ---- field states ---- */
+const cell=(t,html)=>`<div class="fcell"><h3>${t}</h3>${html}</div>`;
+const fld=(cls,val,extra='')=>`<div class="cnt"><label class="fld ${cls}"><span class="pre">×</span><input value="${val}" ${cls.includes('ro')||cls.includes('dis')?'readonly':''} ${extra} aria-label="Machine count"></label><span class="unit">machines</span></div>`;
+document.getElementById('fields').innerHTML=[
+ cell('Editable, at rest',`${fld('','2.5')}<p class="cap">Plain text, no frame.</p>`),
+ cell('Hover',`${fld('','2.5','data-sim="hover"')}<p class="cap">A faint edge says “click to edit”.</p>`),
+ cell('Editing (focused)',`${fld('','2.5','data-sim="focus"')}<p class="cap">Recessed field, steel edge, outer focus ring.</p>`),
+ cell('Read-only (computed)',`${fld('ro','2.5')}<p class="cap">Target-driven, or first release.</p>`),
+ cell('Invalid',`${fld('bad','0','aria-invalid="true"')}<div class="cerr" style="position:static" role="alert">${dot}<span>Enter a number above 0, up to 1,000,000.</span></div>`),
+ cell('Disabled (no recipe)',fld('dis','—'))
+].join('');
+document.querySelector('#fields [data-sim=hover]').closest('.fld').classList.add('sim-hover');
+document.querySelector('#fields [data-sim=focus]').closest('.fld').classList.add('sim-focus');
+render();
+</script></body></html>

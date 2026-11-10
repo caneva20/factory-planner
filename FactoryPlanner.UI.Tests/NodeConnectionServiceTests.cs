@@ -6,33 +6,27 @@ namespace FactoryPlanner.UI.Tests;
 
 public sealed class NodeConnectionServiceTests {
     [Fact]
-    public void SupplyAllowsOneConsumerAndExistingConnectionRemainsRemovable() {
+    public void SupplyFeedsSeveralConsumersAndConnectionsRemainRemovable() {
         var supply = new SupplyNode("ore", default);
         var first = Recipe();
         var second = Recipe();
         var service = Service(supply, first, second);
         Assert.True(service.AddConnection(new NodeConnection(supply, 0, first, 0)));
-        Assert.True(service.CanConnect(supply.OutputPorts[0], first.InputPorts[0]));
-        Assert.False(service.CanConnect(supply.OutputPorts[0], second.InputPorts[0]));
-        Assert.False(service.AddConnection(new NodeConnection(supply, 0, second, 0)));
-        service.CreateConnection(supply.OutputPorts[0], second.InputPorts[0]);
-        Assert.Single(service.Connections);
+        Assert.True(service.AddConnection(new NodeConnection(supply, 0, second, 0)));
+        Assert.Equal(2, service.Connections.Count);
         service.RemoveConnection(service.Connections[0]);
-        Assert.True(service.CanConnect(supply.OutputPorts[0], second.InputPorts[0]));
+        Assert.Single(service.Connections);
     }
 
     [Fact]
-    public void TargetAllowsOneProducerThroughEveryInsertionPath() {
+    public void TargetReceivesSeveralProducers() {
         var target = new TargetNode("ore", 1, default);
         var first = Recipe();
         var second = Recipe();
         var service = Service(target, first, second);
-        service.CreateConnection(first.OutputPorts[0], target.InputPorts[0]);
-        Assert.True(service.CanConnect(first.OutputPorts[0], target.InputPorts[0]));
-        Assert.False(service.CanConnect(second.OutputPorts[0], target.InputPorts[0]));
-        Assert.False(service.AddConnection(new NodeConnection(second, 0, target, 0)));
-        service.CreateConnection(second.OutputPorts[0], target.InputPorts[0]);
-        Assert.Single(service.Connections);
+        Assert.True(service.AddConnection(new NodeConnection(first, 0, target, 0)));
+        Assert.True(service.AddConnection(new NodeConnection(second, 0, target, 0)));
+        Assert.Equal(2, service.Connections.Count);
     }
 
     [Fact]
