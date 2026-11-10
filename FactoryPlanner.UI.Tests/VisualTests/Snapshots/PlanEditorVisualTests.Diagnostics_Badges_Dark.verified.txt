@@ -1080,7 +1080,7 @@
                                 M11: 0.5584313725490196,
                                 M22: 0.5584313725490196,
                                 M31: 36.078431372549005,
-                                M32: 81.24509803921569,
+                                M32: 94.74509803921569,
                                 M33: 1.0
                               }
                             },
@@ -5559,12 +5559,6 @@
                 Spacing: 4.0,
                 Children: [
                   {
-                    Type: TextBlock,
-                    FontSize: 11.0,
-                    Text: Incomplete plan,
-                    Name: CalculationStatus
-                  },
-                  {
                     Type: Button,
                     Content: Review plan settings,
                     HorizontalAlignment: Left,
@@ -5590,7 +5584,7 @@
                 ]
               },
               Padding: 12,6,12,6,
-              IsVisible: true,
+              IsVisible: false,
               Name: CalculationStatusBar
             }
           ]
