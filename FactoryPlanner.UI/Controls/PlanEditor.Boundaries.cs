@@ -77,7 +77,7 @@ public partial class PlanEditor {
             if (owner is not RecipeNode || source is not NodePort sourcePort || sourcePort.ItemId != edit.ItemId) return;
             var outputNode = isSupply ? node : owner;
             var inputNode = isSupply ? owner : node;
-            if (!BoundaryConnections.CanAdd(_nodeConnectionService.Connections, outputNode, inputNode)) return;
+            if (!BoundaryConnections.CanAdd(outputNode, inputNode)) return;
             var port = isSupply ? node.OutputPorts.Cast<IPort>().Single() : node.InputPorts.Single();
             if (position == null && _portPositions.TryGetValue(source, out var anchor)) {
                 point = new Point(anchor.X + (isSupply ? -240 : 240), anchor.Y);

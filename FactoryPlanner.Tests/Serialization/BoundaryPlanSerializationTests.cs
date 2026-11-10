@@ -66,7 +66,7 @@ public sealed class BoundaryPlanSerializationTests {
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void BoundaryConnectionsCannotBeShared(bool supplyBoundary) {
+    public void DuplicatePortPairsAreRejected(bool supplyBoundary) {
         var plan = CreatePlan();
         var connection = plan.Connections[supplyBoundary ? 0 : 1];
         plan.Connections.Add(new NodeConnection(connection.OutputNode, connection.OutputPort,
