@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using System;
 
 namespace FactoryPlanner.UI.Controls;
@@ -139,14 +140,21 @@ internal sealed class GridCanvas : Decorator {
         }
 
         var gridSpacing = EditorConstants.GridSpacing * Zoom;
-        var gridPen = new Pen(GridBrush);
-        using (context.PushOpacity(GridStrength * 0.4)) {
-            DrawGrid(context, gridSpacing, gridPen);
-        }
+        DrawGrid(context, gridSpacing, GridStrength * 0.4);
         if (ShowMajorGridLines) {
-            using (context.PushOpacity(GridStrength)) {
-                DrawGrid(context, gridSpacing * 5, gridPen);
-            }
+            DrawGrid(context, gridSpacing * 5, GridStrength);
+        }
+    }
+
+    // A solid grid brush takes the opacity into its colour; a pushed opacity layer costs a viewport-sized
+    // offscreen pass per grid level on every frame, so only other brushes use one.
+    private void DrawGrid(DrawingContext context, double gridSpacing, double opacity) {
+        if (GridBrush is ISolidColorBrush solid) {
+            DrawGrid(context, gridSpacing, new Pen(new ImmutableSolidColorBrush(solid.Color, solid.Opacity * opacity)));
+            return;
+        }
+        using (context.PushOpacity(opacity)) {
+            DrawGrid(context, gridSpacing, new Pen(GridBrush));
         }
     }
 

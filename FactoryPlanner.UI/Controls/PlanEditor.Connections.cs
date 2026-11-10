@@ -68,7 +68,19 @@ public partial class PlanEditor {
         }
         if (_routingPending) return;
         _routingPending = true;
-        Dispatcher.UIThread.Post(() => {
+        // The animation frame runs at the start of the next frame, before its layout pass, so wires move in
+        // the same frame as their nodes; a Background job alone runs after that frame is committed. Port
+        // anchors follow their node until layout re-measures them (PortAnchor), so routing this early sees
+        // the moved ports. The Background job covers frames the renderer holds back (it skips animation
+        // frames while the compositor is busy) and hosts without a frame clock; whichever runs first routes.
+        TopLevel.GetTopLevel(this)?.RequestAnimationFrame(_ => RunPendingRouting());
+        Dispatcher.UIThread.Post(RunPendingRouting, DispatcherPriority.Background);
+    }
+
+    private void RunPendingRouting() {
+        if (!_routingPending) return;
+        var jobStarted = Stopwatch.GetTimestamp();
+        try {
             _routingPending = false;
             if (_disposed) return;
             var movedNodes = _movedNodes.ToArray();
@@ -81,7 +93,9 @@ public partial class PlanEditor {
             }
             foreach (var node in movedNodes) RecordDragVisit(node, null);
             _dragFromPositions.Clear();
-        }, DispatcherPriority.Background);
+        } finally {
+            RoutingPerf.RecordJob((Stopwatch.GetTimestamp() - jobStarted) * 1_000_000 / Stopwatch.Frequency);
+        }
     }
 
     private DispatcherTimer CreateSettleTimer() {

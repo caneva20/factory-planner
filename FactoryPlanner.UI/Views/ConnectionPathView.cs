@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using FactoryPlanner.UI.Routing;
 using static FactoryPlanner.UI.EditorConstants;
@@ -17,17 +19,21 @@ internal sealed class ConnectionPathView : Control {
     private Color? _accent;
     private Geometry? _route;
     private Geometry? _arrow;
-    private IBrush _stroke = Brushes.Gray;
+    private ISolidColorBrush _stroke = Brushes.Gray;
     private readonly List<Geometry> _legs = [];
     // Route points per leg, aligned with _legs: null marks curved legs, which still hit-test by walking
     // their geometry. Orthogonal legs hit-test these polylines directly.
     private readonly List<IReadOnlyList<Point>?> _legPoints = [];
     // Anchors of the last populated route; matching anchors and leg points let Draw skip identical redraws.
     private IReadOnlyList<Point> _anchors = [];
+    // Per-leg memos aligned with the last populated legs: unchanged routing inputs skip the router call.
+    private RouteLegCache?[] _legCaches = [];
     // Render pens, rebuilt only when the stroke or severity actually changes. Theme-invariant pens are static.
     private static readonly Pen UnderlayPen = new(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 7);
     private static readonly Pen UnderlayInnerPen = new(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 4);
     private static readonly DashStyle ConnectionDash = new([1d, 7d / 3], 0);
+    // Baked into the pulse brush instead of pushed as an opacity layer, which costs an offscreen pass per wire.
+    private const double PulseOpacity = .45;
     private Pen? _severityPen;
     private Pen _highlightPen = new(Brushes.Gray, 5);
     private Pen _pulsePen = new(Brushes.Gray, 1.5);
@@ -101,6 +107,7 @@ internal sealed class ConnectionPathView : Control {
         // skip the rebuild and the invalidation, keeping RoutingPoints identity stable for callers that
         // hold a reference to it.
         var legPoints = new List<IReadOnlyList<Point>?>(anchors.Count - 1);
+        var legCaches = anchors.Count - 1 == _legCaches.Length ? _legCaches : new RouteLegCache?[anchors.Count - 1];
         for (var i = 1; i < anchors.Count; i++) {
             var a = anchors[i - 1];
             var b = anchors[i];
@@ -108,8 +115,9 @@ internal sealed class ConnectionPathView : Control {
             var outgoing = i == 1 ? startDirection : direction;
             var incoming = i == anchors.Count - 1 ? endDirection : -direction;
             legPoints.Add(ComputeLegPoints(a, b, outgoing, incoming, i == 1, i == anchors.Count - 1, style,
-                obstacles, occupiedRoutes, net));
+                obstacles, occupiedRoutes, net, legCaches[i - 1] ??= new RouteLegCache()));
         }
+        _legCaches = legCaches;
 
         if (SamePoints(anchors, _anchors) && SameLegPoints(legPoints)) return;
 
@@ -148,10 +156,10 @@ internal sealed class ConnectionPathView : Control {
     /// <summary>Route points of one leg, or null for curved legs whose geometry follows the endpoints.</summary>
     private IReadOnlyList<Point>? ComputeLegPoints(Point a, Point b, Vector outgoing, Vector incoming,
         bool isFirst, bool isLast, ConnectionStyle style, IReadOnlyList<Rect>? obstacles,
-        IReadOnlyList<OccupiedRoute>? occupiedRoutes, object? net) {
+        IReadOnlyList<OccupiedRoute>? occupiedRoutes, object? net, RouteLegCache cache) {
         switch (style) {
             case ConnectionStyle.AutoRoutedOrthogonal:
-                return RoutedLegPoints(a, b, outgoing, incoming, isFirst, isLast, obstacles, occupiedRoutes, net);
+                return RoutedLegPoints(a, b, outgoing, incoming, isFirst, isLast, cache, obstacles, occupiedRoutes, net);
             case ConnectionStyle.Orthogonal:
                 return CreateOrthogonalPoints(a, outgoing, b, incoming);
             case ConnectionStyle.Curved:
@@ -162,15 +170,23 @@ internal sealed class ConnectionPathView : Control {
     }
 
     private IReadOnlyList<Point> RoutedLegPoints(Point a, Point b, Vector outgoing, Vector incoming,
-        bool isFirst, bool isLast, IReadOnlyList<Rect>? obstacles, IReadOnlyList<OccupiedRoute>? occupiedRoutes,
-        object? net) {
+        bool isFirst, bool isLast, RouteLegCache cache, IReadOnlyList<Rect>? obstacles,
+        IReadOnlyList<OccupiedRoute>? occupiedRoutes, object? net) {
         var leadStart = isFirst ? a + outgoing * GridSpacing : a;
         var leadEnd = isLast ? b + incoming * GridSpacing : b;
+        // Matching leg inputs plus an unchanged windowed dependency set reproduce the stored segment
+        // exactly, so the router call (and its per-leg grid build) is skipped for this leg.
+        if (cache.Reuse(a, b, outgoing, incoming, isFirst, isLast, net, obstacles ?? [], occupiedRoutes ?? [])) {
+            return cache.Compose(a, b);
+        }
+        var routeStarted = Stopwatch.GetTimestamp();
         var routed = OrthogonalRouter.Route(
             new RouteRequest(leadStart, leadEnd, net,
                 isFirst ? AxisOf(outgoing) : null,
                 isLast ? AxisOf(incoming) : null),
             obstacles ?? [], occupiedRoutes ?? []);
+        RoutingPerf.RecordRouter((Stopwatch.GetTimestamp() - routeStarted) * 1_000_000 / Stopwatch.Frequency);
+        cache.Store(a, b, outgoing, incoming, isFirst, isLast, net, routed, obstacles ?? [], occupiedRoutes ?? []);
         var points = new List<Point> { a };
         points.AddRange(routed.Points);
         points.Add(b);
@@ -272,9 +288,7 @@ internal sealed class ConnectionPathView : Control {
         if (InsertionPreview != null || IsHighlighted) {
             context.DrawGeometry(null, _highlightPen, _route);
         }
-        using (context.PushOpacity(.45)) {
-            context.DrawGeometry(null, _pulsePen, _route);
-        }
+        context.DrawGeometry(null, _pulsePen, _route);
         context.DrawGeometry(null, _dashPen, _route);
         if (_arrow != null) {
             context.DrawGeometry(null, _arrowPen, _arrow);
@@ -288,19 +302,24 @@ internal sealed class ConnectionPathView : Control {
         : default;
 
     private void UpdateStroke() {
-        if (!_strokeDirty) return;
-        _strokeDirty = false;
-        if (_accent is { } accent) {
-            _stroke = new SolidColorBrush(accent);
-        } else if (this.TryFindResource("EditorConnectionBrush", ActualThemeVariant, out var resource) && resource is IBrush brush) {
-            _stroke = brush;
+        var strokeStarted = Stopwatch.GetTimestamp();
+        try {
+            if (!_strokeDirty) return;
+            _strokeDirty = false;
+            if (_accent is { } accent) {
+                _stroke = new SolidColorBrush(accent);
+            } else if (this.TryFindResource("EditorConnectionBrush", ActualThemeVariant, out var resource) && resource is ISolidColorBrush brush) {
+                _stroke = brush;
+            }
+            _highlightPen = new Pen(_stroke, 5);
+            _pulsePen = new Pen(new ImmutableSolidColorBrush(_stroke.Color, _stroke.Opacity * PulseOpacity), 1.5);
+            _dashPen = new Pen(_stroke, 3, ConnectionDash, PenLineCap.Round);
+            _arrowPen = new Pen(_stroke, 2.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+            _previewRingPen = new Pen(_stroke, 2);
+            InvalidateVisual();
+        } finally {
+            RoutingPerf.RecordStroke((Stopwatch.GetTimestamp() - strokeStarted) * 1_000_000 / Stopwatch.Frequency);
         }
-        _highlightPen = new Pen(_stroke, 5);
-        _pulsePen = new Pen(_stroke, 1.5);
-        _dashPen = new Pen(_stroke, 3, ConnectionDash, PenLineCap.Round);
-        _arrowPen = new Pen(_stroke, 2.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-        _previewRingPen = new Pen(_stroke, 2);
-        InvalidateVisual();
     }
 
     private static Geometry? CreateDirectionArrow(Geometry route, double length) {
