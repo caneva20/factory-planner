@@ -1291,7 +1291,7 @@
                                                     B: 241
                                                   }
                                                 },
-                                                Text: …,
+                                                Text: 0,
                                                 VerticalAlignment: Center,
                                                 IsVisible: true,
                                                 Name: ComputedCountText
@@ -1809,7 +1809,7 @@
                                                     B: 241
                                                   }
                                                 },
-                                                Text: …,
+                                                Text: 0,
                                                 VerticalAlignment: Center,
                                                 IsVisible: true,
                                                 Name: ComputedCountText
@@ -2539,7 +2539,7 @@
                                                     B: 241
                                                   }
                                                 },
-                                                Text: …,
+                                                Text: 0,
                                                 VerticalAlignment: Center,
                                                 IsVisible: true,
                                                 Name: ComputedCountText
@@ -3314,7 +3314,7 @@
                                                     B: 241
                                                   }
                                                 },
-                                                Text: …,
+                                                Text: 0,
                                                 VerticalAlignment: Center,
                                                 IsVisible: true,
                                                 Name: ComputedCountText
@@ -4254,7 +4254,7 @@
                                                     B: 241
                                                   }
                                                 },
-                                                Text: …,
+                                                Text: 0,
                                                 VerticalAlignment: Center,
                                                 IsVisible: true,
                                                 Name: ComputedCountText
