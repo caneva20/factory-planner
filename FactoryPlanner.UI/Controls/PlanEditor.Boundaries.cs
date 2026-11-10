@@ -79,7 +79,7 @@ public partial class PlanEditor {
             var inputNode = isSupply ? owner : node;
             if (!BoundaryConnections.CanAdd(outputNode, inputNode)) return;
             var port = isSupply ? node.OutputPorts.Cast<IPort>().Single() : node.InputPorts.Single();
-            if (position == null && _portPositions.TryGetValue(source, out var anchor)) {
+            if (position == null && GetPortPosition(source) is { } anchor) {
                 point = new Point(anchor.X + (isSupply ? -240 : 240), anchor.Y);
             }
             node.Position = GetAnchoredNodePosition(point, NodeLayout.GetPortAnchorOffset(node, port));

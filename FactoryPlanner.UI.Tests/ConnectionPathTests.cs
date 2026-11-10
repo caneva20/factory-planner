@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Headless.XUnit;
+using FactoryPlanner.UI.Routing;
 using FactoryPlanner.UI.Views;
 
 namespace FactoryPlanner.UI.Tests;
@@ -33,5 +34,25 @@ public sealed class ConnectionPathTests {
         Assert.Equal(0, path.HitTestRoute(new Point(100, 0), 8)!.Value.Leg);
         Assert.Equal(1, path.HitTestRoute(new Point(300, 0), 8)!.Value.Leg);
         Assert.Equal(2, path.HitTestRoute(new Point(500, 0), 8)!.Value.Leg);
+    }
+
+    [AvaloniaFact]
+    public void UnchangedLegsSkipTheRouter() {
+        var path = new ConnectionPathView();
+        var obstacles = new List<Rect> { new Rect(180, 40, 80, 80) };
+        RoutingPerf.Reset();
+        var draw = () => path.Draw(new Point(0, 0), PortSide.Right, new Point(500, 0), PortSide.Left,
+            ConnectionStyle.AutoRoutedOrthogonal, obstacles: obstacles);
+
+        draw();
+        var routedOnFirstDraw = RoutingPerf.CacheRouted;
+        draw();
+        Assert.Equal(routedOnFirstDraw, RoutingPerf.CacheRouted);
+        Assert.True(RoutingPerf.CacheSkips > 0, "an unchanged redraw should serve the leg from its cache.");
+
+        // An obstacle inside the route window is part of the dependency set: the cache must miss.
+        obstacles.Add(new Rect(300, 10, 40, 40));
+        draw();
+        Assert.True(RoutingPerf.CacheRouted > routedOnFirstDraw, "a changed windowed obstacle must route again.");
     }
 }
