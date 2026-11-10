@@ -48,13 +48,16 @@ public sealed class RoutingBenchmarkTests {
         var corridor = CorridorScenario();
         var spread = BundleScenario("bundle-spread", 4, trunk: false, fanout: 6);
         var trunk = BundleScenario("bundle-trunk", 4, trunk: true, fanout: 6);
+        var clusters = ClustersScenario();
 
         MeasureScenario(report, fingerprints, sparse, passes: 3);
         var denseResult = MeasureScenario(report, fingerprints, dense, passes: 3);
         MeasureScenario(report, fingerprints, corridor, passes: 3);
         MeasureScenario(report, fingerprints, spread, passes: 3);
         MeasureScenario(report, fingerprints, trunk, passes: 3);
+        var clustersResult = MeasureScenario(report, fingerprints, clusters, passes: 3);
         MeasurePartialReroute(report, dense);
+        MeasurePartialLocalReroute(report, clusters);
 
         MeasureHoverSweep(report, denseResult.Points);
         MeasurePolylineSweep(report, denseResult.Points);
@@ -90,14 +93,17 @@ public sealed class RoutingBenchmarkTests {
         public int Below(int max) => (int)(Next() * max);
     }
 
-    private static List<Rect> PlaceNodes(Lcg random, int count) {
+    private static List<Rect> PlaceNodes(Lcg random, int count) =>
+        PlaceNodesIn(random, count, new Rect(0, 0, CanvasWidth, CanvasHeight));
+
+    private static List<Rect> PlaceNodesIn(Lcg random, int count, Rect bounds) {
         var nodes = new List<Rect>();
         for (var created = 0; created < count; created++) {
             for (var attempt = 0; attempt < 40; attempt++) {
                 var width = LaneSpacing * (1 + random.Below(6));
                 var height = LaneSpacing * (2 + random.Below(4));
-                var x = Math.Round(random.Next() * (CanvasWidth - width * 3) / LaneSpacing) * LaneSpacing;
-                var y = Math.Round(random.Next() * (CanvasHeight - height * 3) / LaneSpacing) * LaneSpacing;
+                var x = Math.Round((bounds.X + random.Next() * (bounds.Width - width * 3)) / LaneSpacing) * LaneSpacing;
+                var y = Math.Round((bounds.Y + random.Next() * (bounds.Height - height * 3)) / LaneSpacing) * LaneSpacing;
                 if (nodes.Any(existing => existing.Inflate(LaneSpacing * 2).Intersects(new Rect(x, y, width, height)))) continue;
                 nodes.Add(new Rect(x, y, width, height));
                 break;
@@ -173,6 +179,29 @@ public sealed class RoutingBenchmarkTests {
         return new Scenario("corridor", obstacles.ToArray(), requests);
     }
 
+    // Two disjoint dense clusters far apart plus a few inter-cluster wires, modelling plans that
+    // hold several unrelated graphs: dragging inside cluster A should only cost wires near it.
+    // The clusters deliberately extend beyond the shared canvas constants.
+    private static Scenario ClustersScenario() {
+        var random = new Lcg(777);
+        var clusterA = PlaceNodesIn(random, 12, new Rect(LaneSpacing, LaneSpacing, LaneSpacing * 64, LaneSpacing * 24));
+        var clusterB = PlaceNodesIn(random, 12, new Rect(LaneSpacing * 92, LaneSpacing * 52, LaneSpacing * 64, LaneSpacing * 24));
+        var nodes = clusterA.Concat(clusterB).ToList();
+        var requests = new List<(Point Start, Point End, object? Net)>();
+        foreach (var cluster in new[] { clusterA, clusterB }) {
+            for (var wire = 0; wire < 20; wire++) {
+                var (start, end) = WireEndpoints(random, cluster);
+                requests.Add((start, end, null));
+            }
+        }
+        for (var wire = 0; wire < 4; wire++) {
+            var (start, _) = WireEndpoints(random, clusterA);
+            var (_, end) = WireEndpoints(random, clusterB);
+            requests.Add((start, end, null));
+        }
+        return new Scenario("two-clusters", nodes.Select(rect => rect.Inflate(10)).ToArray(), requests.ToArray());
+    }
+
     // Sequential full passes mirror PlanEditor.RouteWires: each wire routes against every predecessor,
     // sharing one OccupiedRoute per wire through a reused slice buffer.
     private static PassResult RunPass(Scenario scenario) {
@@ -210,19 +239,19 @@ public sealed class RoutingBenchmarkTests {
         }
         report.Add(
             $"fullpass  {scenario.Name,-16}{fastest,9:F2} ms",
-            $"{scenario.Wires.Length} wires, {scenario.Obstacles.Length} obstacles, {result!.FallbackCount} fallback routes");
+            $"{scenario.Wires.Length} wires, {scenario.Obstacles.Length} obstacles, {result!.FallbackCount} fallback routes, fingerprint {Fingerprint(scenario.Name, result)}");
         return result!;
     }
 
     // Partial passes mirror the drag pipeline: a few wires reroute, the rest count as occupied as-is.
     private static void MeasurePartialReroute(BenchReport report, Scenario scenario, int rerouteCount = 12) {
         var baseline = RunPass(scenario);
-        RunPartial(scenario, baseline, rerouteCount); // warmup, discarded
+        RunPartial(scenario, baseline, Enumerable.Range(0, rerouteCount).ToHashSet()); // warmup, discarded
 
         var fastest = double.MaxValue;
         for (var pass = 0; pass < 3; pass++) {
             var sw = Stopwatch.StartNew();
-            RunPartial(scenario, baseline, rerouteCount);
+            RunPartial(scenario, baseline, Enumerable.Range(0, rerouteCount).ToHashSet());
             sw.Stop();
             fastest = Math.Min(fastest, sw.Elapsed.TotalMilliseconds);
         }
@@ -231,20 +260,59 @@ public sealed class RoutingBenchmarkTests {
             $"{rerouteCount} of {scenario.Wires.Length} wires reroute, {scenario.Wires.Length - rerouteCount} frozen");
     }
 
-    private static void RunPartial(Scenario scenario, PassResult baseline, int rerouteCount) {
-        // Wires with array index < rerouteCount reroute; the other wires never reroute. Sibling nets
-        // follow each occupied wire, and entries are built at first reference like the editor's redraw.
+    // The proposed drag-tick selection: wires whose endpoints touch a moved node's old or new
+    // footprint, or whose route polyline crosses either head of the sweep, mirroring the future
+    // old+new sweep in PlanEditor.AffectedWires. Frozen wires count as occupied from the start.
+    private static void MeasurePartialLocalReroute(BenchReport report, Scenario scenario) {
+        var baseline = RunPass(scenario);
+        var footprint = scenario.Obstacles[0]; // a cluster A node, inflated by the editor's 10 px margin
+        var swept = new Rect(footprint.X + LaneSpacing * 2, footprint.Y + LaneSpacing, footprint.Width, footprint.Height);
+        var selection = new HashSet<int>();
+        for (var index = 0; index < scenario.Wires.Length; index++) {
+            var (start, end, _) = scenario.Wires[index];
+            if (TouchesFootprint(baseline.Points[index], start, end, footprint)
+                || TouchesFootprint(baseline.Points[index], start, end, swept)) {
+                selection.Add(index);
+            }
+        }
+        RunPartial(scenario, baseline, selection); // warmup, discarded
+
+        var fastest = double.MaxValue;
+        for (var pass = 0; pass < 3; pass++) {
+            var sw = Stopwatch.StartNew();
+            RunPartial(scenario, baseline, selection);
+            sw.Stop();
+            fastest = Math.Min(fastest, sw.Elapsed.TotalMilliseconds);
+        }
+        report.Add(
+            $"drag-local  {scenario.Name,-11}{fastest,9:F2} ms",
+            $"{selection.Count} of {scenario.Wires.Length} wires reroute (one node moved, old+new footprint sweep), {scenario.Wires.Length - selection.Count} frozen");
+    }
+
+    // Endpoint contact plus per-leg interior crossing, exactly what the editor will select on.
+    private static bool TouchesFootprint(IReadOnlyList<Point> polyline, Point start, Point end, Rect footprint) {
+        if (footprint.Contains(start) || footprint.Contains(end)) return true;
+        for (var leg = 1; leg < polyline.Count; leg++) {
+            if (OrthogonalRouter.CrossesInterior(polyline[leg - 1], polyline[leg], footprint)) return true;
+        }
+        return false;
+    }
+
+    private static void RunPartial(Scenario scenario, PassResult baseline, IReadOnlySet<int> reroute) {
+        // Selected wires reroute in wire order, the other wires never reroute. Sibling nets follow each
+        // occupied wire, and entries are built at first reference like the editor's redraw.
         var count = scenario.Wires.Length;
         var entries = new OccupiedRoute[count];
         var slice = new OccupiedRoute[count];
-        var fresh = new IReadOnlyList<Point>[rerouteCount];
-        for (var i = 0; i < rerouteCount; i++) {
+        var fresh = new IReadOnlyList<Point>[count];
+        for (var i = 0; i < count; i++) {
+            if (!reroute.Contains(i)) continue;
             var (start, end, net) = scenario.Wires[i];
             var taken = 0;
             for (var other = 0; other < count; other++) {
                 if (other == i) continue;
-                if (other < rerouteCount && other >= i) continue;
-                var points = other < rerouteCount ? fresh[other] : baseline.Points[other];
+                if (reroute.Contains(other) && other >= i) continue;
+                var points = reroute.Contains(other) ? fresh[other] : baseline.Points[other];
                 slice[taken++] = entries[other] ??= new OccupiedRoute(points, scenario.Wires[other].Net);
             }
             var route = OrthogonalRouter.Route(new RouteRequest(start, end, net), scenario.Obstacles,

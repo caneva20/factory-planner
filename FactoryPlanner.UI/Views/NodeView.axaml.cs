@@ -129,6 +129,15 @@ public partial class NodeView : UserControl {
         set => SetValue(OnMachineCountChangedProperty, value);
     }
 
+    public static readonly StyledProperty<Action?> OnDragCompletedProperty =
+        AvaloniaProperty.Register<NodeView, Action?>(nameof(OnDragCompleted));
+
+    public Action? OnDragCompleted
+    {
+        get => GetValue(OnDragCompletedProperty);
+        set => SetValue(OnDragCompletedProperty, value);
+    }
+
     public NodeView() {
         InitializeComponent();
         NodeIssues.SizeChanged += (_, _) => PositionCalculationIssues();
@@ -313,6 +322,12 @@ public partial class NodeView : UserControl {
         LayoutUpdated -= OnNextLayoutUpdated;
         _portPositionUpdatePending = false;
         _parentCanvas = null;
+        if (_isDragging) {
+            // A teardown mid-drag has no pointer release: surface the completion so pending work
+            // keyed to the drag does not stay pending.
+            _isDragging = false;
+            OnDragCompleted?.Invoke();
+        }
 
         base.OnDetachedFromVisualTree(e);
     }
@@ -365,6 +380,8 @@ public partial class NodeView : UserControl {
         if (_pressedOnTile && !_hasDragged) {
             OnRecipeRequested?.Invoke();
         }
+
+        OnDragCompleted?.Invoke();
     }
 
     protected override void OnPointerMoved(PointerEventArgs e) {
