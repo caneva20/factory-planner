@@ -235,12 +235,18 @@ public partial class NodeView : UserControl {
 
     internal void SetCalculation(PlanningMode mode, decimal? count, IReadOnlyList<PlanDiagnostic> diagnostics) {
         _calculationMode = mode;
-        _computedCount = count;
         _calculationDiagnostics = diagnostics;
         if (Node is RecipeNode) {
             CountBox.IsVisible = mode == PlanningMode.CapacityDriven;
             ComputedCountText.IsVisible = mode == PlanningMode.TargetDriven;
-            ComputedCountText.Text = count?.ToString("0.########", CultureInfo.InvariantCulture) ?? "…";
+            // A null count arrives between results; keep the last computed value visible instead of
+            // flickering to the pending marker. Only a never-computed node shows the marker.
+            if (count is { } value) {
+                _computedCount = value;
+                ComputedCountText.Text = value.ToString("0.########", CultureInfo.InvariantCulture);
+            } else if (_computedCount is null) {
+                ComputedCountText.Text = "…";
+            }
         }
         var nodeDiagnostics = diagnostics.Where(diagnostic => diagnostic.Elements.Any(element =>
             element.NodeId == Node.Id && element.PortId == null && element.ConnectionId == null)).ToArray();

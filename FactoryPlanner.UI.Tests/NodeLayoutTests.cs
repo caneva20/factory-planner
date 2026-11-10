@@ -33,11 +33,36 @@ public sealed class NodeLayoutTests {
             view.SetCalculation(PlanningMode.TargetDriven, 0, []);
             Assert.Equal("0", computed.Text);
             view.SetCalculation(PlanningMode.TargetDriven, null, []);
-            Assert.Equal("…", computed.Text);
+            // While the next result is missing, the last computed count stays visible.
+            Assert.Equal("0", computed.Text);
             view.SetCalculation(PlanningMode.CapacityDriven, 1.25m, []);
             Assert.True(countBox.IsVisible);
             Assert.False(computed.IsVisible);
             Assert.Equal(99.75m, node.MachineCount);
+        } finally {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void ComputedCountsShowPendingOnlyBeforeTheFirstValue() {
+        var node = new RecipeNode("machine", "recipe", default);
+        var view = new NodeView { Node = node, OnPortPositionUpdated = (_, _) => { } };
+        var canvas = new Canvas();
+        canvas.Children.Add(view);
+        var window = new Window { Content = canvas };
+        window.Show();
+        try {
+            var computed = view.FindControl<TextBlock>("ComputedCountText")!;
+
+            view.SetCalculation(PlanningMode.TargetDriven, null, []);
+            Assert.Equal("…", computed.Text);
+
+            view.SetCalculation(PlanningMode.TargetDriven, 24m, []);
+            Assert.Equal("24", computed.Text);
+
+            view.SetCalculation(PlanningMode.TargetDriven, null, []);
+            Assert.Equal("24", computed.Text);
         } finally {
             window.Close();
         }

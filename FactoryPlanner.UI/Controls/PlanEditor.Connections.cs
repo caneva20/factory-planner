@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using FactoryPlanner.Models;
+using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Routing;
 using FactoryPlanner.UI.Views;
 using System;
@@ -263,7 +264,7 @@ public partial class PlanEditor {
             SelectConnection(hit.Key);
             ClearConnectionHover();
             RedrawConnections();
-            MarkDirty();
+            MarkDirty(PlanChangeKind.Layout);
         } else {
             SelectConnection(hit.Key);
         }
@@ -292,13 +293,13 @@ public partial class PlanEditor {
             handle.MoveCompleted += () => {
                 if (!changed) return;
                 changed = false;
-                MarkDirty();
+                MarkDirty(PlanChangeKind.Layout);
             };
             handle.RemoveRequested += () => {
                 connection.Waypoints.RemoveAt(pointIndex);
                 SelectConnection(connection);
                 RedrawConnections();
-                MarkDirty();
+                MarkDirty(PlanChangeKind.Layout);
             };
             _waypointHandles.Add(handle);
             NodeCanvas.Children.Add(handle);

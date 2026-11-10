@@ -221,6 +221,11 @@ public partial class WorkspaceView : UserControl {
         selectedPlan.ContentReplaced += OnPlanContentReplaced;
         editor.CalculationFeedbackChanged += OnCalculationFeedbackChanged;
         CalculationStatusBar.IsVisible = true;
+        // The bound editor has no previous feedback to keep, so show the pending state until its
+        // first calculation lands instead of inheriting the previous bind's text and badges.
+        CalculationStatus.Text = "Calculating…";
+        CalculationFailure.IsVisible = false;
+        CalculationSettingsIssue.IsVisible = false;
         editor.EnableCalculation(_workspace.Calculations);
         _planEditor = editor;
         editor.ContentChanged += OnContentChanged;

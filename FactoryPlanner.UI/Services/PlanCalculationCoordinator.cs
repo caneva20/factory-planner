@@ -24,14 +24,20 @@ public sealed class PlanCalculationCoordinator : IDisposable {
         _session = session;
         _service = service;
         _executor = executor;
-        _session.ContentChanged += Invalidate;
+        _session.ContentChanged += OnSessionContentChanged;
+    }
+
+    private void OnSessionContentChanged(PlanChangeKind change) {
+        // Layout changes (positions, orientation, groups) cannot alter the solve, so they keep the
+        // displayed feedback and the running calculation untouched.
+        if (change == PlanChangeKind.Layout) return;
+        Invalidate();
     }
 
     public void Invalidate() {
         Dispatcher.UIThread.VerifyAccess();
         if (_disposed) return;
         _revision++;
-        FeedbackChanged?.Invoke(null);
         if (_running || _scheduled) return;
         _scheduled = true;
         Dispatcher.UIThread.Post(() => {
@@ -76,7 +82,7 @@ public sealed class PlanCalculationCoordinator : IDisposable {
         if (_disposed) return;
         _disposed = true;
         _revision++;
-        _session.ContentChanged -= Invalidate;
+        _session.ContentChanged -= OnSessionContentChanged;
         _lifetime.Cancel();
         FeedbackChanged = null;
     }
