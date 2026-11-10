@@ -116,8 +116,8 @@ internal static class OrthogonalRouter {
             ? 1 - (net is TrunkNet ? TrunkDiscount : SiblingDiscount * 1.5) : 1;
         var width = x.Length;
         var height = y.Length;
-        var horizontal = new EdgeTable(x, y);
-        var vertical = new EdgeTable(y, x);
+        var horizontal = new EdgeTable(x, y, RouteAxis.Horizontal);
+        var vertical = new EdgeTable(y, x, RouteAxis.Vertical);
         var siblingMode = net is TrunkNet ? SiblingMode.Trunk : SiblingMode.Parallel;
         foreach (var rect in obstacles) {
             horizontal.AddObstacle(rect.Left, rect.Right, rect.Top, rect.Bottom);
@@ -135,6 +135,8 @@ internal static class OrthogonalRouter {
         }
         horizontal.Finish(siblingMode);
         vertical.Finish(siblingMode);
+        horizontal.FoldAnchorRelaxation(obstacles, start, end);
+        vertical.FoldAnchorRelaxation(obstacles, start, end);
 
         var stateCount = width * height * 3;
         var costs = new double[stateCount];
@@ -180,10 +182,12 @@ internal static class OrthogonalRouter {
                 var edge = direction == 0
                     ? table.Index(row, Math.Min(column, nextColumn))
                     : table.Index(column, Math.Min(row, nextRow));
-                // An embedded manual anchor may enter or leave its node on a straight ray only.
-                if (table.Blocked[edge] && obstacles.Any(rect => CrossesInterior(point, next, rect)
-                    && !AllowsAnchorLead(start, point, next, rect)
-                    && !AllowsAnchorLead(end, next, point, rect))) return;
+                // Interior edges open only where a port's straight lead-out crosses them; directions
+                // differ because leaving a start anchor moves outward, entering an end one inward.
+                if (table.Blocked[edge]) {
+                    var rising = nextRow > row || nextColumn > column;
+                    if (!(rising ? table.RelaxForward[edge] : table.RelaxBackward[edge])) return;
+                }
 
                 var nextIndex = nextRow * width + nextColumn;
                 var nextState = nextIndex * 3 + direction;
@@ -230,20 +234,26 @@ internal static class OrthogonalRouter {
         private readonly double[] _lines;
         private readonly double[] _shared;
         private readonly double[] _adjacent;
+        private readonly RouteAxis _axis;
         private readonly int _stride;
 
-        public EdgeTable(double[] positions, double[] lines) {
+        public EdgeTable(double[] positions, double[] lines, RouteAxis axis) {
             _positions = positions;
             _lines = lines;
+            _axis = axis;
             _stride = positions.Length - 1;
             var count = Math.Max(0, _stride) * lines.Length;
             Blocked = new bool[count];
+            RelaxForward = new bool[count];
+            RelaxBackward = new bool[count];
             Extra = new double[count];
             _shared = new double[count];
             _adjacent = new double[count];
         }
 
         public bool[] Blocked { get; }
+        public bool[] RelaxForward { get; }
+        public bool[] RelaxBackward { get; }
         public double[] Extra { get; }
 
         public int Index(int line, int position) => line * _stride + position;
@@ -308,6 +318,53 @@ internal static class OrthogonalRouter {
                 Extra[edge] -= mode == SiblingMode.Trunk
                     ? _shared[edge] * TrunkDiscount
                     : _shared[edge] * SiblingDiscount + _adjacent[edge] * SiblingDiscount / 2;
+            }
+        }
+
+        /// <summary>
+        /// Folds the search's blocked-edge relaxation rule into RelaxForward/RelaxBackward so a visit is
+        /// a pair of flag checks. An embedded manual anchor may enter or leave its node on a straight
+        /// ray only; that lead applies on the start's or end's own line, and per travel direction
+        /// because the lead must cross the obstacle away from a start anchor or toward an end anchor.
+        /// Every other blocked edge keeps the flag: one of its crossing obstacles always denies both
+        /// leads. Must run after all obstacles are added and before the search visits edges.
+        /// </summary>
+        public void FoldAnchorRelaxation(IReadOnlyList<Rect> obstacles, Point start, Point end) {
+            var horizontal = _axis == RouteAxis.Horizontal;
+            RelaxRow(obstacles, start, end, horizontal ? start.Y : start.X);
+            RelaxRow(obstacles, start, end, horizontal ? end.Y : end.X);
+        }
+
+        // Fills the relax flags for the blocked edges along `line`, reusing the visit-time predicate in
+        // both argument orders so forward and backward crossings stay independent decisions.
+        private void RelaxRow(IReadOnlyList<Rect> obstacles, Point start, Point end, double line) {
+            var row = Array.BinarySearch(_lines, line);
+            if (row < 0) return;
+            var horizontal = _axis == RouteAxis.Horizontal;
+            var first = row * _stride;
+            for (var edge = 0; edge < _stride; edge++) {
+                var index = first + edge;
+                if (!Blocked[index]) continue;
+                Point from, to;
+                if (horizontal) {
+                    from = new Point(_positions[edge], line);
+                    to = new Point(_positions[edge + 1], line);
+                } else {
+                    from = new Point(line, _positions[edge]);
+                    to = new Point(line, _positions[edge + 1]);
+                }
+
+                var forward = true;
+                var backward = true;
+                var crossed = false;
+                foreach (var rect in obstacles) {
+                    if (!CrossesInterior(from, to, rect)) continue;
+                    crossed = true;
+                    forward &= AllowsAnchorLead(start, from, to, rect) || AllowsAnchorLead(end, to, from, rect);
+                    backward &= AllowsAnchorLead(start, to, from, rect) || AllowsAnchorLead(end, from, to, rect);
+                }
+                if (!crossed || forward) RelaxForward[index] = true;
+                if (!crossed || backward) RelaxBackward[index] = true;
             }
         }
 
