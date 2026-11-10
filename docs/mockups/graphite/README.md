@@ -19,6 +19,10 @@ The component gallery's solid-fill treatment is authoritative for shared materia
 - Themed dropdown option lists, including those inside dialogs, rather than only themed closed fields.
 - Nodes and port tabs align to a common grid in both orientations, without visible IN/OUT labels. Body and ports use the same flush selection treatment.
 
+## Unapproved studies
+
+- [Layout and overlay gallery](layouts.html): interactive windows, containers, split panes, inspector tabs, modals, popups, menus, progress, recovery, and empty results. These proposals await review and do not extend the approved standard. Window behavior is a browser simulation, not OS integration or application behavior.
+
 ## Reference boundaries
 
 The HTML and its example data are documentation, not production UI. No settings, game support, control APIs, or new notice severity variants are introduced by these specimens. Do not port their DOM implementation into Avalonia or add a second component library.
