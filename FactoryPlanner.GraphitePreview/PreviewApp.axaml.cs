@@ -9,7 +9,8 @@ public sealed partial class PreviewApp : Application {
 
     public override void OnFrameworkInitializationCompleted() {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = new ControlsWindow();
+            desktop.MainWindow = Environment.GetCommandLineArgs().Contains("--nodes")
+                ? new NodesWindow() : new ControlsWindow();
         base.OnFrameworkInitializationCompleted();
     }
 }

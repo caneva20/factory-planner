@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Factory Planner · Node rework proposal</title>
+<link rel="stylesheet" href="components.css">
+<link rel="stylesheet" href="components-industrial.css">
 <style>
-:root{color-scheme:dark;--canvas:#191d21;--surface:#30383e;--raised:#39434b;--hover:#46535e;--recess:#20282e;--field:#182127;--border:#67737b;--border-hover:#8d99a1;--sep:#47545e;--text:#efeee7;--muted:#bac3c9;--accent:#e2bc77;--accent-hover:#efcc8e;--focus:#cfe3f1;--warn-fg:#f0c58c;--warn-bg:#45392a;--err-fg:#ffc0ac;--err-bg:#512e29;--info-fg:#ccdbe5;--info-bg:#283740}
+:root{--surface:var(--panel);--node-head:var(--head);--recess:var(--well);--border:var(--edge);--border-hover:#8d99a1;--sep:var(--rule);--focus:#cfe3f1;--warn-fg:var(--warning);--warn-bg:var(--warning-bg);--err-fg:var(--error);--err-bg:var(--error-bg)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--canvas);color:var(--text);font:13px/1.4 system-ui,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
 button{font:inherit;color:inherit}
@@ -11,18 +13,20 @@ header.page{padding:24px 32px 16px;border-bottom:1px solid var(--sep);display:fl
 .tag{font-size:11px;border:1px solid var(--sep);border-radius:2px;padding:4px 8px;color:var(--muted);white-space:nowrap}
 .bar{display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:12px 32px;background:var(--surface);border-bottom:1px solid var(--sep)}
 .grp{display:flex;align-items:center;gap:8px}.grp>span{font-size:12px;font-weight:600;color:var(--muted)}
-.seg{display:flex}.seg button{height:28px;padding:0 12px;background:var(--raised);border:1px solid var(--border);margin-left:-1px;cursor:pointer}
-.seg button:first-child{margin-left:0;border-radius:2px 0 0 2px}.seg button:last-child{border-radius:0 2px 2px 0}
-.seg button:hover{background:var(--hover)}.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#252a2d;font-weight:600;position:relative}
-.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;z-index:1;position:relative}
-main{padding:20px 32px 40px;max-width:1880px;margin:auto}
-section{margin-top:28px}section:first-child{margin-top:0}
+.bar .segments{flex-wrap:wrap}.bar .segments button{white-space:normal}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline-color:var(--focus)}
+body>main{padding:20px 32px 40px;max-width:1880px;margin:auto}
+body>main>section{margin:28px 0 0;padding:0;background:none;border:0;box-shadow:none}body>main>section:first-child{margin-top:0}
 .intro{display:flex;justify-content:space-between;gap:16px;margin-bottom:10px;align-items:end}
 .canvas{border:1px solid var(--sep);border-radius:3px;overflow:auto;background:var(--canvas)}
 .canvas.h{max-height:560px}.canvas.v{max-height:760px}
-.world,.stage{position:relative;background-image:radial-gradient(#3d4851 1px,transparent 1px);background-size:25px 25px;background-position:-12.5px -12.5px}
+.world,.stage{position:relative;background-color:var(--canvas);background-image:radial-gradient(#3d4851 1px,transparent 1px);background-size:25px 25px;background-position:-12.5px -12.5px}
 .wires{position:absolute;left:0;top:0;pointer-events:none}
-.wires .base{fill:none;stroke:var(--canvas);stroke-width:7;stroke-linejoin:round}.wires .w{fill:none;stroke-width:3;stroke-linejoin:round}
+.wires path{fill:none;stroke-linejoin:round}
+.wires .base{stroke:var(--canvas);stroke-width:7}
+.wires .w{stroke-width:3;stroke-dasharray:10 6;stroke-linecap:round}
+.wire-ink.highlighted .w{stroke-width:4;stroke-dasharray:none}
+.wire-ink{opacity:.9}.wire-ink.highlighted{opacity:1}
 .status{display:flex;justify-content:space-between;padding:6px 12px;background:var(--surface);border-top:1px solid var(--sep);font-size:12px;color:var(--muted)}
 
 /* ---- Node housing ---- */
@@ -33,20 +37,32 @@ section{margin-top:28px}section:first-child{margin-top:0}
 .nd:hover .body::after{border-color:var(--border-hover)}
 .body:focus-visible,.tab:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 .body.focus-sim{outline:2px solid var(--focus);outline-offset:3px}
-.nd.hover-sim .body::after{border-color:var(--border-hover)}.nd.hover-sim .hd{background:var(--hover)}
+.nd.hover-sim .body::after{border-color:var(--border-hover)}.nd.hover-sim .hero{background:var(--hover)}
 
-.hd{flex:0 0 25px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--raised);border:0;border-bottom:1px solid var(--sep);border-radius:3px 3px 0 0;text-align:left;cursor:pointer;font-size:12px;overflow:hidden}
-.hd:hover{background:var(--hover)}.hd b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hd{flex:0 0 25px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--node-head);border:0;border-bottom:1px solid var(--sep);border-radius:3px 3px 0 0;text-align:left;font-size:12px;overflow:hidden;white-space:nowrap}
+.hd b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rib{flex:1;min-width:6px;height:9px;background:repeating-linear-gradient(90deg,#ffffff0d 0 1px,transparent 1px 4px)}
-.chg{display:none;font-size:11px;color:var(--muted)}
-.nd.sel .chg,.hd:hover .chg,.hd:focus-visible .chg{display:inline}.nd.sel .rib,.hd:hover .rib,.hd:focus-visible .rib{display:none}.hd:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}.hd{white-space:nowrap}
-.hd .chg{margin-left:auto}
+.act{display:none;font-size:11px;line-height:15px;color:var(--text)}
+button.hero{border:0;font:inherit;color:inherit;width:100%;cursor:pointer;text-align:inherit}button.hero:hover,.nd.hover-sim .hero{background:var(--hover)}button.hero:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+button.hero:hover .act,button.hero:focus-visible .act,.nd.hover-sim .act{display:block}button.hero:hover .msub,button.hero:focus-visible .msub,.nd.hover-sim .msub{display:none}
+
 
 .hero{flex:1;background:var(--recess);border-bottom:1px solid var(--sep);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 12px;min-height:0}
-.slot{--s:64px;width:var(--s);height:var(--s);background:var(--raised);border:1px solid var(--border);border-radius:2px;display:grid;place-items:center;flex:none}
+.slot{--s:64px;width:var(--s);height:var(--s);background:var(--node-head);border:1px solid var(--border);border-radius:2px;display:grid;place-items:center;flex:none}
 .slot svg{width:calc(var(--s) - 12px);height:calc(var(--s) - 12px)}
 .slot.bare{background:none;border:0}.slot.bare svg{width:var(--s);height:var(--s)}
-.s16{--s:16px}.s24{--s:24px}.s48{--s:48px}.s64{--s:64px}
+.s16{--s:16px}.s32{--s:32px}.s24{--s:24px}.s48{--s:48px}.s64{--s:64px}
+.mach{display:block;flex:none}
+.prod{display:flex;gap:2px;margin-top:4px}
+.prod .slot{background:none;border:0}.prod .slot svg{width:24px;height:24px}
+.prod .more{display:grid;place-items:center;height:24px;min-width:15px;box-sizing:border-box;font-size:11px;font-weight:600;color:var(--muted)}
+/* Machine left, text right. Products sit under the rate. Boundary nodes (.b) keep their own row layout. */
+.hero:not(.b){display:grid;grid-template-columns:96px minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:12px;row-gap:0;padding:0 12px;text-align:left;align-items:center;justify-items:start}
+.hero:not(.b) .mach{grid-row:1/6;grid-column:1}.hero:not(.b) .mach .slot{--s:96px}
+.hero:not(.b)>:not(.mach){grid-column:2;max-width:100%}
+.hero:not(.b) .mname{grid-row:2;white-space:normal;line-height:18px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hero:not(.b) .msub,.hero:not(.b) .act{grid-row:3}.hero:not(.b) .prod{grid-row:4}
+.hero{position:relative}
 .mname{font-size:16px;font-weight:600;line-height:20px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .msub{font-size:11px;color:var(--muted);line-height:15px}
 .hero.b{flex:0 0 75px;flex-direction:row;justify-content:flex-start;gap:10px;padding:0 12px}
@@ -61,13 +77,19 @@ section{margin-top:28px}section:first-child{margin-top:0}
 .fld{display:flex;align-items:center;gap:6px;min-width:60px;height:28px;padding:0 8px;background:transparent;border-radius:2px;position:relative;cursor:text}
 .fld::after{content:"";position:absolute;inset:0;border-radius:2px;pointer-events:none}
 .fld .pre{color:var(--muted)}
-.fld input{field-sizing:content;min-width:2ch;max-width:9ch;background:none;border:0;outline:0;padding:0;font:inherit;font-weight:600;color:var(--text);text-align:left;font-variant-numeric:tabular-nums;cursor:text}
+.fld input:not([type=checkbox],[type=range]){field-sizing:content;width:auto;min-width:2ch;max-width:9ch;min-height:0;height:20px;background:none;border:0;box-shadow:none;outline:0;padding:0;font:inherit;font-weight:600;color:var(--text);text-align:left;font-variant-numeric:tabular-nums;cursor:text}
 .fld:hover::after{box-shadow:inset 0 0 0 1px var(--sep)}
 .fld:focus-within{background:var(--field);outline:2px solid var(--focus);outline-offset:2px}
 .fld:focus-within::after{box-shadow:inset 0 0 0 1px var(--border)}
 .fld.ro,.fld.dis{cursor:default}.fld.ro input,.fld.dis input{cursor:default}.fld.ro:hover::after,.fld.dis:hover::after{box-shadow:none}
-.fld.ro:focus-within::after{box-shadow:inset 0 0 0 1px var(--sep)}
-.fld.dis input,.fld.dis .pre{color:var(--muted);font-weight:400}
+.fld.ro:focus-within{background:transparent;outline:0}.fld.ro:focus-within::after{box-shadow:none}
+.fld.ro input:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.fld.ro input:not([type=checkbox],[type=range]),.fld.dis input:not([type=checkbox],[type=range]){cursor:default}
+.fld.dis input:not([type=checkbox],[type=range]),.fld.dis .pre{color:var(--muted);font-weight:400}
+/* Light theme: the app keeps node tokens identical in both themes and only the canvas changes (EditorBackgroundBrush #F3F3F3, EditorGridBrush #D8D8D8). */
+body.light .world,body.light .stage{--canvas:#f3f3f3;background-color:#f3f3f3;background-image:radial-gradient(#d8d8d8 1px,transparent 1px)}
+body.light .canvas{background:#f3f3f3}
+body.light .vac{--text:#252b30;--muted:#5b6670;--sep:#8c98a1}
 .fld.sim-hover::after{box-shadow:inset 0 0 0 1px var(--sep)}
 .fld.sim-focus{background:var(--field);outline:2px solid var(--focus);outline-offset:2px}.fld.sim-focus::after{box-shadow:inset 0 0 0 1px var(--border)}
 .fld.bad{background:var(--field)}.fld.bad::after,.fld.bad:hover::after,.fld.bad:focus-within::after{box-shadow:inset 0 0 0 1px var(--err-fg)}
@@ -75,7 +97,7 @@ section{margin-top:28px}section:first-child{margin-top:0}
 .cerr[hidden]{display:none}
 
 /* vacant */
-.vac .body{background:var(--canvas)}.vac .body::after{border-style:dashed}.vac .hd{background:transparent}.vac .slot{background:transparent;border-style:dashed;border-color:var(--sep)}.vac .mname{color:var(--muted)}.vac .hero{background:transparent}
+.vac .body{background:var(--canvas)}.vac .body::after{border-style:dashed}.vac .hd{background:transparent;color:var(--text)}.vac .slot{background:transparent;border-style:dashed;border-color:var(--sep)}.vac .mname{color:var(--muted)}.vac .hero{background:transparent}.vac button.hero:hover{background:rgba(128,138,148,.18)}
 
 /* selection: one flush amber edge on body and tabs, no layout change */
 .nd.sel .body::after,.nd.sel .tab::before{border-width:2px;border-color:var(--accent)}
@@ -90,7 +112,7 @@ section{margin-top:28px}section:first-child{margin-top:0}
 .tab:hover{background:var(--hover)}.tab:hover::before{border-color:var(--border-hover)}
 .tab .t{min-width:0;display:flex;flex-direction:column;line-height:1.25;max-width:100%}
 .tab .n{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab .r{font-size:13px;font-weight:600;white-space:nowrap}.tab .r small{font-size:10px;font-weight:400;margin-left:1px}
+.tab .r{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab .r small{font-size:10px;font-weight:400;margin-left:1px}
 .sock{position:absolute;background:var(--item);border-radius:1px;box-shadow:0 0 0 1px var(--canvas)}
 .tab.l .sock{left:-3px;top:calc(50% - 8px);width:6px;height:16px}.tab.r .sock{right:-3px;top:calc(50% - 8px);width:6px;height:16px}
 .tab.t .sock{top:-3px;left:calc(50% - 8px);width:16px;height:6px}.tab.b .sock{bottom:-3px;left:calc(50% - 8px);width:16px;height:6px}
@@ -111,24 +133,60 @@ section{margin-top:28px}section:first-child{margin-top:0}
 .fcell{background:var(--surface);border:1px solid var(--sep);border-radius:3px;padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-width:210px}
 .fcell .cnt{flex:none;justify-content:flex-start;position:relative}
 .tbl{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--sep);font-size:12px}
-.tbl th{text-align:left;padding:8px 12px;background:var(--raised);font-weight:600;border-bottom:1px solid var(--sep)}
+.tbl th{text-align:left;padding:8px 12px;background:var(--node-head);font-weight:600;border-bottom:1px solid var(--sep)}
 .tbl td{padding:8px 12px;vertical-align:top;border-top:1px solid var(--sep);color:var(--muted)}.tbl td:first-child{white-space:nowrap}.tbl td b{color:var(--text)}
 code{font-size:11px;color:var(--text);background:var(--recess);padding:0 4px;border-radius:2px}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
 .notes>div{background:var(--surface);border:1px solid var(--sep);border-radius:3px;padding:12px 16px}
 .notes ul{margin:0;padding-left:18px;color:var(--muted)}.notes li{margin:4px 0}.notes li b{color:var(--text);font-weight:600}
+.table-scroll{overflow:auto}.spec{max-width:100%}.spec .stage{overflow:auto}.spec figcaption{max-width:475px}.spec .stage.tall{height:515px}
+.tab{border:0;font:inherit;color:inherit;text-align:left}.msub,.act{overflow-wrap:anywhere}
+.action-note{margin-top:8px;min-height:18px}
+.wire-gallery{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+.wire-spec{margin:0;width:402px;max-width:100%;border:1px solid var(--sep);border-radius:3px;overflow:hidden;background:var(--surface)}
+.wire-spec figcaption{padding:10px 12px;border-top:1px solid var(--sep);font-size:12px;color:var(--muted)}
+.wire-spec figcaption b{display:block;margin-bottom:4px;color:var(--text)}
+.wire-diagram{width:400px;max-width:100%;overflow:auto;display:flex;justify-content:center}
+.wire-diagram svg{display:block;flex:none}.wire-diagram .wires{position:static}
+.wire-diagram .terminal{fill:var(--surface);stroke:var(--border);stroke-width:1}
+.wire-diagram .terminal.selected{stroke:var(--accent);stroke-width:2}
+.wire-diagram .diagram-label{fill:var(--muted);font:12px 'Segoe UI',Arial,sans-serif;text-anchor:middle}
+body.light .wire-diagram .diagram-label{fill:#5b6670}
+.wire-diagram .obstacle-label{fill:var(--text);font:12px 'Segoe UI',Arial,sans-serif;text-anchor:middle}
+.wire-heading{margin:20px 0 10px}.wire-key{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0}
+.wire-key>span{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.wire-key i{width:32px;height:3px;background:var(--item)}
+.wire-contract{margin-top:12px}
+.wire-state-pair{margin:16px 0}.wire-state-pair h4{margin:0 0 8px;font-size:13px}
+@media(max-width:600px){header.page{padding:20px 16px;align-items:flex-start;flex-direction:column;gap:12px}.bar{padding:12px 16px;gap:12px}.grp{flex-wrap:wrap;max-width:100%}body>main{padding:20px 16px 32px}.intro,.status{flex-direction:column;align-items:flex-start;gap:8px}.specs{display:block}.spec{margin-bottom:16px!important}.spec .stage{width:475px;max-width:100%}.spec.v .stage{width:325px;max-width:100%}}
 </style></head><body>
 <!-- Proposal only. Follows DESIGN.md: solid fills, steel framing, flush amber selection, 25px application grid. Icons are placeholders for EditorIconRegistry. -->
-<header class="page"><div><h1>Factory Planner / Node rework</h1><p>Machine-first nodes, attached port tabs and an editable machine count, in the approved graphite style.</p></div><span class="tag">Proposal · not implemented · dark only</span></header>
+<header class="page"><div><h1>Factory Planner / Node rework</h1><p>Machine-first nodes, attached port tabs and an editable machine count, in the approved graphite style.</p></div><span class="tag">Proposal · not implemented · dark and light canvas</span></header>
 <nav class="bar" aria-label="Mockup options">
-  <div class="grp"><span>Flow</span><div class="seg"><button data-flow="h" aria-pressed="true">Horizontal</button><button data-flow="v" aria-pressed="false">Vertical</button></div></div>
-  <div class="grp"><span>Planning mode</span><div class="seg"><button data-mode="cap" aria-pressed="true">Capacity-driven · count editable</button><button data-mode="tgt" aria-pressed="false">Target-driven · count read-only</button></div></div>
+  <div class="grp"><span id="flow-label">Flow</span><div class="segments" role="radiogroup" aria-labelledby="flow-label" data-choice="flow"><button role="radio" data-value="h" aria-checked="true" tabindex="0">Horizontal</button><button role="radio" data-value="v" aria-checked="false" tabindex="-1">Vertical</button></div></div>
+  <div class="grp"><span id="mode-label">Planning mode</span><div class="segments" role="radiogroup" aria-labelledby="mode-label" data-choice="mode"><button role="radio" data-value="cap" aria-checked="true" tabindex="0">Capacity-driven · count editable</button><button role="radio" data-value="tgt" aria-checked="false" tabindex="-1">Target-driven · count read-only</button></div></div>
+  <div class="grp"><span id="theme-label">Theme</span><div class="segments" role="radiogroup" aria-labelledby="theme-label" data-choice="theme"><button role="radio" data-value="dark" aria-checked="true" tabindex="0">Dark</button><button role="radio" data-value="light" aria-checked="false" tabindex="-1">Light</button></div></div>
   <span class="cap">Click a node to select it. In capacity mode, type a count and press Enter.</span>
 </nav>
 <main>
 <section>
-  <div class="intro"><div><h2>Production chain</h2><p>The machine leads each node. The recipe moves to the header, and the count becomes a field.</p></div><small id="flowNote"></small></div>
+  <div class="intro"><div><h2>Production chain</h2><p>The machine leads each node, with the recipe and its products beside it. The header names the machine, and the count becomes a field.</p></div><small id="flowNote"></small></div>
   <div class="canvas h" id="canvas"><div class="world" id="world"></div><div class="status"><span id="modeNote"></span><span>25px grid · tabs attached to the flow sides · no IN/OUT labels</span></div></div>
+  <p class="cap action-note" id="actionNote" role="status">Recipe, boundary and connection actions report their intent here. Editors are outside this study.</p>
+</section>
+
+<section>
+  <div class="intro"><div><h2 id="wires-heading">Wires and connection paths</h2><p>Paths meet the item sockets on the flow sides. The same item color runs from output to input, even when a node is selected. Change Flow or Theme above to inspect these examples.</p></div></div>
+  <div class="wire-key" id="wireKey" aria-label="Wire and socket item colors"></div>
+  <h3 class="wire-heading" id="wire-states-heading">Item colors and wire states</h3>
+  <p class="cap">Normal wires use clean, elongated dashes. Highlighted wires become solid in the same item color. No black backing or inner line; routes and socket positions stay fixed.</p>
+  <div id="wireStates" aria-labelledby="wire-states-heading"></div>
+  <h3 class="wire-heading">Connection styles</h3>
+  <div class="wire-gallery" id="wireStyles" aria-labelledby="wires-heading"></div>
+  <h3 class="wire-heading">One output, three destinations</h3>
+  <p class="cap" style="margin-bottom:10px">Fan-out comparisons apply only to auto-routed orthogonal connections. All three destinations receive the same item.</p>
+  <div class="wire-gallery" id="wireBundles"></div>
+  <p class="cap wire-contract">Illustrative routes, not an obstacle-routing implementation or saved settings. Normal wires use a 3px item stroke with 10px dashes and 6px gaps at 90% opacity. Highlighted wires use a solid 4px stroke at full opacity. Canvas-colored clearance separates nearby paths without a visible dark border. This is a visual comparison only; highlight behavior is unchanged. Crossings, junction markers and arrowheads remain outside this study.</p>
 </section>
 
 <section>
@@ -142,43 +200,44 @@ code{font-size:11px;color:var(--text);background:var(--recess);padding:0 4px;bor
 </section>
 
 <section>
-  <div class="intro"><div><h2>Shared components</h2><p>Every piece above comes from one of these. The mockup builds each from a single helper, so a second consumer reuses it instead of copying it.</p></div></div>
-  <table class="tbl">
-    <thead><tr><th>Component</th><th>Used here</th><th>Next consumers</th><th>Avalonia owner</th></tr></thead>
+  <div class="intro"><div><h2>Shared foundations and local node parts</h2><p>The study reuses graphite tokens, industrial choice buttons and the existing keyboard behavior. Node geometry and editing policy stay local. No new Avalonia controls are approved here.</p></div></div>
+  <div class="table-scroll"><table class="tbl">
+    <thead><tr><th>Part</th><th>HTML reuse</th><th>Production boundary</th></tr></thead>
     <tbody>
-      <tr><td><b>NodeFrame</b><br><small>1px steel edge, hover edge, flush amber selection, dashed vacant</small></td><td>Node body, every port tab</td><td>Groups, any future graph element</td><td>Shared style resources in <code>Styles</code>. Not a control. Replaces the 3px border and <code>BoxShadow</code> in <code>NodeView</code> and the outline and tint geometry in <code>NodePortView</code>.</td></tr>
-      <tr><td><b>ItemSlot</b><br><small>16, 24, 48, 64px; framed or bare; dashed when empty</small></td><td>Header recipe icon, port tab, machine hero, boundary item, vacant plus</td><td>Recipe picker rows, inspector</td><td>Small control wrapping the existing <code>RecipeItemIcon</code> with a size and frame. Check the picker's markup before committing to it.</td></tr>
-      <tr><td><b>CountField</b><br><small>× prefix, unit suffix; text at rest, field on focus; read-only, invalid, disabled</small></td><td>Node count row</td><td>Inspector, boundary rate editing, plan settings</td><td>New control on the <code>field-control</code> style. Takes over <code>NodeView.CommitMachineCount</code> and its 0–1,000,000 limit. Error text uses the existing <code>ValidationMessage</code>.</td></tr>
-      <tr><td><b>NodeHeader</b><br><small>25px button: icon, title, rib, “Change”</small></td><td>Recipe and boundary nodes</td><td>Panel and section headers via the shared rib</td><td>Stays inside <code>NodeView</code>. Only the rib brush becomes a shared resource that <code>SectionHeader</code> can use.</td></tr>
-      <tr><td><b>DiagnosticBadge</b><br><small>icon + text, severity colours</small></td><td>Node and port badges</td><td>Plan status, sidebar rows</td><td>Existing <code>CalculationIssueBadge</code>. Needs the DESIGN severity tokens (its colours differ today) and a port-sized placement.</td></tr>
-      <tr><td><b>PortTab</b><br><small>attached tab, item socket, free or connected</small></td><td>All ports, both flows</td><td>—</td><td>Existing <code>NodePortView</code>, restyled with NodeFrame and ItemSlot. Geometry stays in <code>NodeLayout</code>.</td></tr>
-      <tr><td><b>RateReadout</b><br><small>tabular number plus unit</small></td><td>Tab rate, boundary rate, “each” caption</td><td>Canvas readout, sidebar</td><td>A text style on <code>AppText</code>, not a control. <code>ValueLabel</code> is a preformatted string today, so the small “/min” needs a decision (see assumptions).</td></tr>
+      <tr><td><b>Graphite materials and choices</b></td><td><code>components.css</code>, <code>components-industrial.css</code> and <code>initializeSettingsPatterns</code>. Choice groups support arrows, Home, End and one Tab stop.</td><td>Reuse shared theme resources and existing controls. This study does not change them.</td></tr>
+      <tr><td><b>Housing, header and port tabs</b></td><td>Local node markup, steel frames and flush amber selection. Shared palette, node-specific geometry.</td><td><code>NodeView</code>, <code>NodePortView</code> and <code>NodeLayout</code> retain their responsibilities.</td></tr>
+      <tr><td><b>Connection paths</b></td><td>Local SVG studies use the same wire strokes and item colors as the chain. Route and fan-out examples are illustrative.</td><td><code>ConnectionPathView</code> owns production paths and honors existing connection-style preferences. Routing and bundling algorithms are not changed here.</td></tr>
+      <tr><td><b>Item art and product row</b></td><td>Local slot and product helpers. Three icons maximum, then +N. Art is illustrative.</td><td>Reuse <code>RecipeItemIcon</code> and <code>EditorIconRegistry</code>. No wrapper control without a demonstrated second use.</td></tr>
+      <tr><td><b>Inline count</b></td><td>Local field treatment with editable, computed, unavailable and invalid states. Accepted values are above 0 and at most 1,000,000.</td><td>Count commits stay with <code>NodeView.CommitMachineCount</code>; calculation stays with the existing calculation owner. A field must not own planning policy.</td></tr>
+      <tr><td><b>Diagnostics</b></td><td>Local badge helper using shared severity tokens, text and icons.</td><td>Reuse <code>CalculationIssueBadge</code>. Placement remains node-specific.</td></tr>
+      <tr><td><b>Rate strings</b></td><td>One formatted string, including /min, at one weight.</td><td>Preserve <code>ValueLabel</code>. No structured value/unit contract change.</td></tr>
     </tbody>
-  </table>
-  <p style="margin-top:10px"><b style="color:var(--text)">Suggested order</b> (each step ships alone and updates its own snapshots): 1 tokens and NodeFrame · 2 ItemSlot · 3 NodeView re-layout with the machine hero and header · 4 CountField, read-only first · 5 DiagnosticBadge tokens.</p>
+  </table></div>
+  <p style="margin-top:10px">HTML study only. A production implementation should use mounted headless state assertions for interactions and maintain only the sanctioned visual smoke baselines.</p>
 </section>
 
 <section>
   <div class="notes">
     <div><h3>What changed from the current node</h3><ul>
-      <li><b>Machine is the hero.</b> A 64px machine slot with its name at 16px, replacing the 72px recipe tile and the 18px footer icon.</li>
-      <li><b>Recipe moves to the header.</b> One 25px row with icon and name. Hover or selection reveals “Change”.</li>
+      <li><b>Machine is the hero.</b> A 96px machine slot sits left, replacing the 72px recipe tile and the 18px footer icon. The header names the machine. Beside it are the recipe name at 16px, the per-machine rate and the product icons.</li>
+      <li><b>Header is a label, not a target.</b> A 25px row with the machine icon and name. The machine and recipe area is the button that opens the recipe picker. Hover or keyboard focus tints it and swaps the “each” line for “Change recipe”.</li>
       <li><b>Count is an inline-edit field.</b> It sits in its own 50px row as plain text and becomes a field on click or focus, instead of an always-boxed input beside a tiny icon.</li>
       <li><b>Flat materials.</b> No card shadow, 3px border or amber glow. Frames are 1px steel, selection is 2px amber.</li>
       <li><b>Ports.</b> 4×2 cell tabs (3×3 vertical) show icon, name and rate. Sockets are item-coloured. A free port is hollow.</li>
-      <li><b>Boundaries shrink</b> to 7×6 cells, with the rate as the large value.</li>
+      <li><b>Proposed boundary size.</b> 7×6 cells, with the rate as the large value. This geometry is not approved.</li>
     </ul></div>
     <div><h3>Assumptions to confirm</h3><ul>
       <li>“Working machine” means the machine that runs the recipe (Stone furnace, Assembling machine). It is not a running or idle status.</li>
       <li>Tab geometry is unchanged: the app's 125×50 tab hides 25px under the body, so only the 100px outside is drawn here. Vertical tabs are 75×100 with 75px visible.</li>
       <li>Boundary body size 175×150 is new. The app uses the recipe size today.</li>
-      <li>The small “/min” beside rates needs a structured value and unit. Today <code>ValueLabel</code> is one string and the guide says not to recalculate it. Either keep one string at one weight, or approve a split.</li>
-      <li>Light theme is not shown. No light palette is approved.</li>
+      <li>Rates retain the existing single-string contract, including the unit. Target mode uses a fixed 60/min gear goal and computes this example chain backwards. Capacity mode shows independent machine capacities, not a solver result.</li>
+      <li>Light shows the app's current behaviour: graphite nodes on the light canvas. No light node palette is approved, so none is invented here. A light node palette needs explicit approval first.</li>
       <li>Machine and item art are placeholders. The app uses <code>EditorIconRegistry</code>.</li>
     </ul></div>
   </div>
 </section>
 </main>
+<script src="settings-patterns.js"></script>
 <script>
 const D={
 ore:'<path fill="#786856" d="m6 43 7-26 19-8 20 13 5 25-24 10z"/><path fill="#b8a48a" d="m13 17 19-8 9 21-22 9z"/><path fill="#947f65" d="m19 39 22-9 16 17-24 10z"/>',
@@ -188,9 +247,10 @@ furnace:'<path fill="#7b8070" d="M10 12h44v45H10z"/><path fill="#b0b59b" d="M7 8
 assembler:'<path fill="#657968" d="M8 19h48v39H8z"/><path fill="#a6b79a" d="M5 14h54v9H5zM6 54h52v7H6z"/><path fill="#293b2e" d="M16 29h31v20H16z"/><path fill="#bfb18a" d="M25 5h13v29H25zM20 30h24v10H20z"/><path stroke="#dbe5c8" stroke-width="3" d="M13 26h5m28 0h6"/>',
 plus:'<path fill="none" stroke="#bac3c9" stroke-width="4" d="M32 14v36M14 32h36"/>'};
 const art=k=>`<svg viewBox="0 0 64 64" aria-hidden="true">${D[k]}</svg>`;
-/* Shared builders: each maps to one component in the "Shared components" table. */
-const slot=(k,s,bare)=>`<span class="slot s${s}${bare?' bare':''}">${art(k)}</span>`;   // ItemSlot
-const rd=v=>`${typeof v==='number'?fmt(v):v}<small>/min</small>`;                                            // RateReadout
+/* Node-local markup helpers. These do not define new application controls. */
+const products=outs=>{const shown=outs.slice(0,3),more=outs.length-shown.length;return `<span class="prod" aria-label="Produces ${outs.map(o=>ITEM[o.item].n).join(', ')}">${shown.map(o=>`<span title="${ITEM[o.item].n}">${slot(o.item,24)}</span>`).join('')}${more>0?`<span class="more">+${more}</span>`:''}</span>`};
+const slot=(k,s,bare)=>`<span class="slot s${s}${bare?' bare':''}">${art(k)}</span>`;
+const rd=v=>`${typeof v==='number'?fmt(v):v} /min`;
 const ITEM={ore:{n:'Iron ore',c:'#d4bda0'},plate:{n:'Iron plates',c:'#b6d0e0'},gear:{n:'Iron gears',c:'#dbca9f'}};
 const fmt=n=>String(+Number(n).toFixed(3));
 const px=r=>`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px`;
@@ -204,31 +264,31 @@ function tabRects(b,o,n,input){const r=[];for(let i=0;i<n;i++){
 function anchor(r,o,input){return o==='h'?{x:input?r.x:r.x+r.w,y:r.y+r.h/2}:{x:r.x+r.w/2,y:input?r.y:r.y+r.h}}
 
 function tabHTML(p,r,o,input){const it=ITEM[p.item],side=o==='h'?(input?'l':'r'):(input?'t':'b');
-  return `<div class="tab ${o} ${side}${p.free?' free':''}" tabindex="0" role="button" style="${px(r)};--item:${it.c}" title="${it.n}, ${fmt(p.rate)} per minute" aria-label="${input?'Input':'Output'}: ${it.n}, ${fmt(p.rate)} per minute">${slot(p.item,24,1)}<span class="t"><span class="n">${it.n}</span><span class="r">${rd(p.rate)}</span></span><i class="sock"></i>${p.badge||''}</div>`}
+  return `<button type="button" class="tab ${o} ${side}${p.free?' free':''}" style="${px(r)};--item:${it.c}" title="${it.n}, ${fmt(p.rate)} per minute" aria-label="${input?'Input':'Output'}: ${it.n}, ${fmt(p.rate)} per minute">${slot(p.item,24,1)}<span class="t"><span class="n">${it.n}</span><span class="r">${rd(p.rate)}</span></span><i class="sock"></i>${p.badge||''}</button>`}
 
 function countField(s,live){
-  if(s.vacant)return `<div class="cnt"><label class="fld dis" title="Choose a recipe first"><span class="pre">×</span><input value="—" readonly tabindex="-1" aria-label="Machine count, unavailable"></label><span class="unit">machines</span></div>`;
+  if(s.vacant)return `<div class="cnt"><label class="fld dis" title="Choose a recipe first"><span class="pre">×</span><input value="—" disabled aria-label="Machine count, unavailable"></label><span class="unit">machines</span></div>`;
   const ro=s.ro;
-  return `<div class="cnt"><label class="fld${ro?' ro':''}${s.bad?' bad':''}" title="${ro?'Computed from the production goal':'Machine count'}"><span class="pre">×</span><input ${live?`data-count="${s.id}"`:''} value="${fmt(s.count)}" inputmode="decimal" ${ro?'readonly':''} ${s.bad?'aria-invalid="true"':''} aria-label="${s.machine} machine count${ro?', computed':''}"></label><span class="unit">${s.count===1?'machine':'machines'}</span></div>`}
+  return `<div class="cnt"><label class="fld${ro?' ro':''}${s.bad?' bad':''}" title="${ro?'Computed from the production goal':'Machine count'}"><span class="pre">×</span><input ${live?`data-count="${s.id}"`:''} value="${s.count}" inputmode="decimal" ${ro?'readonly':''} ${s.bad?`aria-invalid="true"${live?` aria-describedby="count-error-${s.id}"`:''}`:''} aria-label="${s.machine} machine count${ro?', computed':''}"></label><span class="unit">${s.count===1?'machine':'machines'}</span></div>`}
 
 function nodeHTML(s,o,b,live){
   const ins=tabRects(b,o,s.ins.length,true),outs=tabRects(b,o,s.outs.length,false);
   let inner;
-  if(s.kind==='recipe')inner=`<button class="hd" title="Change recipe">${slot(s.recipeArt,16,1)}<b>${s.recipe}</b><span class="rib"></span><span class="chg">Change</span></button><div class="hero">${slot(s.machineArt,64)}<div class="mname" title="${s.machine}">${s.machine}</div><div class="msub">${s.per} /min each</div></div>${countField(s,live)}`;
-  else if(s.kind==='vacant')inner=`<button class="hd" title="Choose recipe">${slot('plus',16,1)}<b>Choose recipe</b><span class="rib"></span></button><div class="hero">${slot('plus',64)}<div class="mname">No machine</div><div class="msub">Appears once a recipe is chosen</div></div>${countField(s,live)}`;
-  else inner=`<button class="hd" title="Edit product and rate"><b>${s.title}</b><span class="rib"></span><span class="chg">Edit</span></button><div class="hero b">${slot(s.item,48)}<div class="tx"><div class="mname">${ITEM[s.item].n}</div><div class="msub">${s.sub}</div></div></div><div class="rate"><span>${s.label}</span><strong>${rd(s.value)}</strong></div>`;
+   if(s.kind==='recipe')inner=`<div class="hd">${slot(s.machineArt,16,1)}<b title="${s.machine}">${s.machine}</b><span class="rib"></span></div><button class="hero" title="Change recipe"><span class="mach">${slot(s.machineArt,64)}</span><div class="mname" title="${s.recipe}">${s.recipe}</div><div class="msub">${s.per} /min each</div><div class="act">Change recipe</div>${products(s.outs)}</button>${countField(s,live)}`;
+  else if(s.kind==='vacant')inner=`<div class="hd"><b>No machine</b><span class="rib"></span></div><button class="hero" title="Choose recipe"><span class="mach">${slot('plus',64)}</span><div class="mname">Choose recipe</div><div class="msub">The machine appears once chosen</div></button>${countField(s,live)}`;
+  else inner=`<div class="hd"><b>${s.title}</b><span class="rib"></span></div><button class="hero b" title="Edit product and rate">${slot(s.item,48)}<div class="tx"><div class="mname">${ITEM[s.item].n}</div><div class="msub">${s.sub}</div><div class="act">Edit product and rate</div></div></button><div class="rate"><span>${s.label}</span><strong>${rd(s.value)}</strong></div>`;
   const nb=s.badge?`<span class="nbadge" style="left:${b.x+8}px;top:${b.y-28}px">${s.badge}</span>`:'';
-  const err=s.errText?`<div class="cerr" role="alert" style="left:${b.x}px;top:${b.y+b.h+8}px">${dot}<span>${s.errText}</span></div>`:'';
+   const err=s.errText?`<div class="cerr" ${live?`id="count-error-${s.id}"`:''} role="alert" style="left:${b.x}px;top:${b.y+b.h+8}px">${dot}<span>${s.errText}</span></div>`:'';
   const cls=['nd',s.sel?'sel':'',s.vacant?'vac':'',s.hover?'hover-sim':''].join(' ');
   return `<div class="${cls}" data-id="${s.id||''}"><div class="body${s.focus?' focus-sim':''}" tabindex="0" role="group" aria-label="${s.aria}" style="${px(b)}">${inner}</div>${s.ins.map((p,i)=>tabHTML(p,ins[i],o,true)).join('')}${s.outs.map((p,i)=>tabHTML(p,outs[i],o,false)).join('')}${nb}${err}</div>`}
 
 /* ---- live chain ---- */
-const S={flow:'h',mode:'cap',sel:'furn',count:{furn:4,asm:2},bad:{}};
+const S={flow:'h',mode:'cap',sel:'furn',count:{furn:4,asm:2},bad:{},draft:{}};
 const BODY={h:{sup:{x:150,y:125,w:175,h:150},furn:{x:575,y:100,w:225,h:200},asm:{x:1050,y:150,w:225,h:200},goal:{x:1525,y:125,w:175,h:150}},
             v:{sup:{x:175,y:125,w:175,h:150},furn:{x:150,y:475,w:225,h:200},asm:{x:200,y:875,w:225,h:200},goal:{x:225,y:1275,w:175,h:150}}};
 const WORLD={h:{w:1800,h:450},v:{w:650,h:1500}};
-function specs(){const f=S.count.furn,a=S.count.asm,ro=S.mode==='tgt';
-  const goal=ro?60:a*30;
+function specs(){const ro=S.mode==='tgt',goal=ro?60:S.count.asm*30;
+   const a=ro?goal/30:S.count.asm,f=ro?a*60/30:S.count.furn;
   const bad=id=>S.bad[id];
   return [
    {id:'sup',kind:'supply',title:'External supply',item:'ore',sub:'Available input',label:'Limit',value:'≤ 300',ins:[],outs:[{item:'ore',rate:f*30}],aria:'External supply, Iron ore'},
@@ -242,42 +302,141 @@ function render(){
   w.style.width=W.w+'px';w.style.height=W.h+'px';
   document.getElementById('canvas').className='canvas '+o;
   document.getElementById('flowNote').textContent=o==='h'?'Inputs on the left · outputs on the right':'Inputs above · outputs below';
-  document.getElementById('modeNote').textContent=S.mode==='cap'?'Capacity-driven · rates follow the machine counts you enter':'Target-driven · machine counts are computed from the goal';
+   document.getElementById('modeNote').textContent=S.mode==='cap'?'Capacity study · independent machine rates, not a solved flow':'Target study · fixed 60/min goal → 2 assemblers → 4 furnaces';
   const wires=[];
   for(let i=0;i<3;i++){const a=sp[i],b=sp[i+1];
     const ra=tabRects(BODY[o][a.id],o,1,false)[0],rb=tabRects(BODY[o][b.id],o,1,true)[0];
     const p=anchor(ra,o,false),q=anchor(rb,o,true),c=ITEM[a.outs[0].item].c;
     const d=o==='h'?`M${p.x} ${p.y}H${(p.x+q.x)/2}V${q.y}H${q.x}`:`M${p.x} ${p.y}V${(p.y+q.y)/2}H${q.x}V${q.y}`;
-    wires.push(`<path class="base" d="${d}"/><path class="w" stroke="${c}" d="${d}"/>`)}
-  w.innerHTML=`<svg class="wires" width="${W.w}" height="${W.h}" viewBox="0 0 ${W.w} ${W.h}" aria-hidden="true">${wires.join('')}</svg>`+sp.map(s=>nodeHTML(s,o,BODY[o][s.id],true)).join('');
+    wires.push(wireInk([d],c))}
+   w.innerHTML=`<svg class="wires" width="${W.w}" height="${W.h}" viewBox="0 0 ${W.w} ${W.h}" aria-hidden="true">${wires.join('')}</svg>`+sp.map(s=>nodeHTML(s,o,BODY[o][s.id],true)).join('');
+   w.querySelectorAll('input[data-count]').forEach(input=>{
+     if(Object.hasOwn(S.draft,input.dataset.count))input.value=S.draft[input.dataset.count];
+   });
+   renderWireStudy();
+}
+
+/* Paint underlays before colored layers so branches cannot erase each other. */
+function wireInk(paths,color,state='normal'){
+  const layers=['base','w'];
+  return `<g class="wire-ink ${state}">${layers.map(cls=>paths.map(d=>`<path class="${cls}" d="${d}"${cls==='base'?'':` stroke="${color}"`}/>`).join('')).join('')}</g>`;
+}
+
+/* Fixed schematic routes explain existing choices without imitating a router. */
+function wireDiagram(id,title,description,paths,options={}){
+  const vertical=S.flow==='v',itemKey=options.item??'plate',item=ITEM[itemKey],color=item.c,state=options.state??'normal';
+  const width=vertical?250:400,height=vertical?400:250;
+  const targets=options.fanOut?[50,125,200]:[175];
+  const sourceY=options.fanOut?125:75;
+  const point=(x,y)=>vertical?{x:y,y:x}:{x,y};
+  function terminal(x,y,output,selected=false){
+    const center=point(x,y),socket=point(x+(output?25:-25),y);
+    const labelY=vertical?(output?center.y-35:center.y+45):center.y-35;
+    return `<rect class="terminal${selected?' selected':''}" x="${center.x-25}" y="${center.y-25}" width="50" height="50" rx="2"/>
+      <rect x="${socket.x-(vertical?8:3)}" y="${socket.y-(vertical?3:8)}" width="${vertical?16:6}" height="${vertical?6:16}" rx="1" fill="${color}"/>
+      <text class="diagram-label" x="${center.x}" y="${labelY}">${output?'Output':'Input'}</text>`;
+  }
+  const obstacle=options.obstacle?'<rect class="terminal" x="160" y="85" width="80" height="80" rx="2"/>':'';
+  const obstacleCenter=point(200,125);
+  const obstacleLabel=options.obstacle?`<text class="obstacle-label" x="${obstacleCenter.x}" y="${obstacleCenter.y+5}">Node</text>`:'';
+  const transform=vertical?' transform="matrix(0 1 1 0 0 0)"':'';
+  const strokes=wireInk(paths,color,state);
+  return `<figure class="wire-spec" data-wire-example="${id}" data-wire-item="${itemKey}" data-wire-state="${state}"><div class="wire-diagram stage"><svg class="wires" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="wire-title-${id} wire-desc-${id}">
+    <title id="wire-title-${id}">${title}, ${item.n}, ${state}, ${vertical?'vertical':'horizontal'} flow</title><desc id="wire-desc-${id}">${description}</desc>
+    <g${transform}>${obstacle}${strokes}</g>${obstacleLabel}${terminal(50,sourceY,true,options.selected)}${targets.map(y=>terminal(350,y,false)).join('')}
+    </svg></div><figcaption><b>${title}</b>${description}</figcaption></figure>`;
+}
+function renderWireStudy(){
+  document.getElementById('wireKey').innerHTML=Object.entries(ITEM).map(([key,item])=>`<span>${slot(key,24,true)}<i style="--item:${item.c}" aria-hidden="true"></i>${item.n}</span>`).join('');
+  document.getElementById('wireStates').innerHTML=Object.entries(ITEM).map(([key,item])=>`<div class="wire-state-pair"><h4>${item.n}</h4><div class="wire-gallery">${['normal','highlighted'].map(state=>wireDiagram(`${key}-${state}`,state==='normal'?'Normal':'Highlighted',`${item.n} · ${state==='normal'?'Longer dashes, no backing or inner line.':'Solid item-colored line. Same route and socket positions.'}`,['M75 75H200V175H325'],{item:key,state})).join('')}</div></div>`).join('');
+  document.getElementById('wireStyles').innerHTML=[
+    wireDiagram('orthogonal','Orthogonal','A midpoint elbow. Amber marks the selected source node; the wire and sockets retain the item color.',['M75 75H200V175H325'],{selected:true}),
+    wireDiagram('auto','Auto-routed orthogonal','Iron ore. An illustrative detour around a node. Port anchors stay fixed; the route goes around the housing.',['M75 75H125V50H275V175H325'],{obstacle:true,item:'ore'}),
+    wireDiagram('curved','Curved','Iron gears. A smooth path leaves the output and enters the input along the flow direction.',['M75 75C200 75 200 175 325 175'],{item:'gear'})
+  ].join('');
+  document.getElementById('wireBundles').innerHTML=[
+    wireDiagram('side-by-side','Side by side','Separate paths occupy nearby lanes. Small lane offsets distinguish wires; they do not change the 25px node grid.',['M75 125H100V113H194V50H325','M75 125H325','M75 125H100V137H206V200H325'],{fanOut:true}),
+    wireDiagram('shared-trunk','Shared trunk','One visible trunk branches toward three inputs. The shared segments carry the same item, not a mixture of item colors.',['M75 125H200','M200 50V200','M200 50H325','M200 125H325','M200 200H325'],{fanOut:true}),
+    wireDiagram('independent','Independent','Each connection takes its own route. No shared corridor or trunk is implied by this schematic.',['M75 125H125V50H325','M75 125H325','M75 125H275V200H325'],{fanOut:true})
+  ].join('');
 }
 function select(id){S.sel=id;document.querySelectorAll('#world .nd').forEach(n=>n.classList.toggle('sel',n.dataset.id===id))}
+document.querySelector('.bar').addEventListener('setting-choice',e=>{
+   const choice=e.target.dataset.choice;
+   if(choice==='theme'){document.body.classList.toggle('light',e.detail==='light');return}
+   S[choice]=e.detail;
+   if(choice==='mode'){S.bad={};S.draft={}}
+   render();
+});
+initializeSettingsPatterns(document.querySelector('.bar'));
 document.addEventListener('click',e=>{
-  const f=e.target.closest('[data-flow]');if(f){S.flow=f.dataset.flow;document.querySelectorAll('[data-flow]').forEach(b=>b.setAttribute('aria-pressed',b===f));render();return}
-  const m=e.target.closest('[data-mode]');if(m){S.mode=m.dataset.mode;S.bad={};document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b===m));render();return}
-  const n=e.target.closest('#world .nd');if(n)select(n.dataset.id)});
+   const n=e.target.closest('#world .nd');if(n)select(n.dataset.id);
+   const port=e.target.closest('.tab'),hero=e.target.closest('.hero');
+   if(port)document.getElementById('actionNote').textContent=`Connection action: ${port.getAttribute('aria-label')}. Connection editor is not included.`;
+   else if(hero)document.getElementById('actionNote').textContent=`${hero.title}. Picker and boundary editor are not included.`;
+});
 document.addEventListener('focusin',e=>{const n=e.target.closest('#world .nd');if(n&&n.dataset.id!==S.sel)select(n.dataset.id)});
 document.addEventListener('keydown',e=>{const b=e.target.closest('#world .body');if(b&&e.target===b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(b.closest('.nd').dataset.id)}});
-document.addEventListener('keydown',e=>{const i=e.target.closest('input[data-count]');if(i&&e.key==='Escape'){delete S.bad[i.dataset.count];render();select(i.dataset.count)}});
-document.addEventListener('change',e=>{const i=e.target.closest('input[data-count]');if(!i)return;
-  const id=i.dataset.count,v=Number(i.value),keep=document.activeElement===i;
-  if(!i.value.trim()||!Number.isFinite(v)||v<=0||v>1000000){S.bad[id]='Enter a number above 0, up to 1,000,000.'}
-  else{delete S.bad[id];S.count[id]=v}
-  render();select(id);const next=document.querySelector(`#world input[data-count="${id}"]`);if(S.bad[id]&&next)next.value=i.value;if(keep&&next)next.focus({preventScroll:true})});
+function commitCount(input,revert=false){
+   if(input.readOnly)return;
+   const id=input.dataset.count,value=Number(input.value);
+   if(revert){delete S.bad[id];delete S.draft[id];input.value=String(S.count[id])}
+   else if(!input.value.trim()||!Number.isFinite(value)||value<=0||value>1000000){
+     S.bad[id]='Enter a number above 0, up to 1,000,000.';S.draft[id]=input.value;
+   }
+   else{delete S.bad[id];delete S.draft[id];S.count[id]=value;input.value=String(value)}
+   updateReadouts();
+   updateCountValidation(input);
+}
+// Patch in place so blur does not remove the next click or Tab target.
+function updateReadouts(){
+   for(const state of specs()){
+     const node=document.querySelector(`#world .nd[data-id="${state.id}"]`);
+     const preview=document.createElement('template');
+     preview.innerHTML=nodeHTML(state,S.flow,BODY[S.flow][state.id],true);
+     node.querySelector('.body').setAttribute('aria-label',state.aria);
+     for(const selector of ['.tab .r','.rate strong','.cnt .unit']){
+       const values=preview.content.querySelectorAll(selector);
+       node.querySelectorAll(selector).forEach((label,index)=>label.textContent=values[index].textContent);
+     }
+     const ports=preview.content.querySelectorAll('.tab');
+     node.querySelectorAll('.tab').forEach((port,index)=>{
+       port.title=ports[index].title;
+       port.setAttribute('aria-label',ports[index].getAttribute('aria-label'));
+     });
+   }
+}
+function updateCountValidation(input){
+   const id=input.dataset.count,node=input.closest('.nd'),field=input.closest('.fld');
+   node.querySelector('.cerr')?.remove();
+   field.classList.toggle('bad',Boolean(S.bad[id]));
+   if(S.bad[id]){
+     input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',`count-error-${id}`);
+     const b=BODY[S.flow][id];
+     node.insertAdjacentHTML('beforeend',`<div id="count-error-${id}" class="cerr" role="alert" style="left:${b.x}px;top:${b.y+b.h+8}px">${dot}<span>${S.bad[id]}</span></div>`);
+   }else{input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby')}
+}
+document.addEventListener('keydown',e=>{
+   const input=e.target.closest('input[data-count]');
+   if(input&&!e.isComposing&&['Enter','Escape'].includes(e.key)){e.preventDefault();commitCount(input,e.key==='Escape')}
+});
+document.addEventListener('focusout',e=>{const input=e.target.closest('input[data-count]');if(input)commitCount(input)});
 
 /* ---- static specimens ---- */
 function specimen(title,desc,s,o='h'){
   const b=o==='h'?{x:125,y:50,w:225,h:s.h||200}:{x:50,y:100,w:225,h:200};
   const ins=s.ins||[],outs=s.outs||[];
-  return `<figure class="spec ${o}" style="margin:0"><div class="stage">${nodeHTML({id:'',kind:'recipe',recipe:'Iron plates',recipeArt:'plate',machine:'Stone furnace',machineArt:'furnace',per:30,count:4,ins:[{item:'ore',rate:120}],outs:[{item:'plate',rate:120}],aria:'Iron plates, Stone furnace',...s},o,b,false)}</div><figcaption><b>${title}</b> · ${desc}</figcaption></figure>`}
+   return `<figure class="spec ${o}" style="margin:0"><div class="stage${s.h>250?' tall':''}">${nodeHTML({id:'',kind:'recipe',recipe:'Iron plates',recipeArt:'plate',machine:'Stone furnace',machineArt:'furnace',per:30,count:4,ins:[{item:'ore',rate:120}],outs:[{item:'plate',rate:120}],aria:'Iron plates, Stone furnace',...s},o,b,false)}</div><figcaption><b>${title}</b> · ${desc}</figcaption></figure>`}
 const warnTab=badge('warn','W 1','Iron ore is below the required rate');
 document.getElementById('specs').innerHTML=[
   specimen('Default','solid housing, 1px steel frame, connected sockets',{}),
-  specimen('Hover','edge contrast rises, header turns neutral hover',{hover:true}),
+  specimen('Hover','edge contrast rises, the machine area tints and offers “Change recipe”',{hover:true}),
   specimen('Selected','flush 2px amber on body and both tabs, bounds unchanged',{sel:true}),
   specimen('Keyboard focus','separate outer ring, not amber',{focus:true}),
   specimen('Selected with warning','amber keeps meaning “selected”; the warning has its own badge',{sel:true,badge:badge('warn','W 1','Input below the required rate'),ins:[{item:'ore',rate:120,badge:warnTab}]}),
   specimen('Error and invalid count','danger frame on the field plus a message, never colour alone',{badge:badge('err','E 1','Recipe produces nothing'),bad:true,errText:'Enter a number above 0, up to 1,000,000.',count:0}),
+   specimen('Product overflow','illustrative five-output recipe, three icons and +2; each port remains available',{h:425,machine:'Multi-output machine',machineArt:'assembler',recipe:'Multi-output fixture',ins:[{item:'ore',rate:120}],outs:[{item:'plate',rate:60},{item:'gear',rate:30},{item:'ore',rate:10},{item:'plate',rate:5},{item:'gear',rate:2}]}),
+   specimen('Long labels','machine header truncates; recipe is limited to two lines. Full names remain in tooltips.',{machine:'Assembling machine with a very long variant name',recipe:'Precision mechanical assembly with reinforced iron components',outs:[{item:'gear',rate:123456.789}]}),
   specimen('Two inputs','tabs on a 75px pitch, centred on the grid',{h:225,machine:'Assembling machine',machineArt:'assembler',recipe:'Gear box',recipeArt:'gear',ins:[{item:'plate',rate:120},{item:'gear',rate:60,free:true}],outs:[{item:'gear',rate:30}]}),
   specimen('Vacant','dashed frame, count disabled, no ports',{kind:'vacant',vacant:true,ins:[],outs:[],aria:'Choose recipe'}),
   specimen('Vertical flow, selected','same materials, tabs attached top and bottom',{sel:true,h:200},'v')
@@ -285,12 +444,12 @@ document.getElementById('specs').innerHTML=[
 
 /* ---- field states ---- */
 const cell=(t,html)=>`<div class="fcell"><h3>${t}</h3>${html}</div>`;
-const fld=(cls,val,extra='')=>`<div class="cnt"><label class="fld ${cls}"><span class="pre">×</span><input value="${val}" ${cls.includes('ro')||cls.includes('dis')?'readonly':''} ${extra} aria-label="Machine count"></label><span class="unit">machines</span></div>`;
+const fld=(cls,val,extra='')=>`<div class="cnt"><label class="fld ${cls}"><span class="pre">×</span><input value="${val}" ${cls.includes('ro')?'readonly':''} ${cls.includes('dis')?'disabled':''} ${extra} aria-label="Machine count"></label><span class="unit">machines</span></div>`;
 document.getElementById('fields').innerHTML=[
  cell('Editable, at rest',`${fld('','2.5')}<p class="cap">Plain text, no frame.</p>`),
  cell('Hover',`${fld('','2.5','data-sim="hover"')}<p class="cap">A faint edge says “click to edit”.</p>`),
  cell('Editing (focused)',`${fld('','2.5','data-sim="focus"')}<p class="cap">Recessed field, steel edge, outer focus ring.</p>`),
- cell('Read-only (computed)',`${fld('ro','2.5')}<p class="cap">Target-driven, or first release.</p>`),
+ cell('Read-only, computed',`${fld('ro','2.5')}<p class="cap">Selectable text. No editable field frame.</p>`),
  cell('Invalid',`${fld('bad','0','aria-invalid="true"')}<div class="cerr" style="position:static" role="alert">${dot}<span>Enter a number above 0, up to 1,000,000.</span></div>`),
  cell('Disabled (no recipe)',fld('dis','—'))
 ].join('');

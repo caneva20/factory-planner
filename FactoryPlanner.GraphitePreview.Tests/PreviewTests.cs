@@ -26,6 +26,8 @@ public sealed class PreviewTests {
     [InlineData("containers", 720, 480)]
     [InlineData("dialogs", 1000, 860)]
     [InlineData("dialogs", 720, 480)]
+    [InlineData("nodes", 1000, 860)]
+    [InlineData("nodes", 720, 480)]
     public void WindowsRender(string specimen, int width, int height) {
         using var scope = new WindowScope(CreateWindow(specimen));
         var window = scope.Window;
@@ -233,6 +235,7 @@ public sealed class PreviewTests {
         "controls" => new ControlsWindow(),
         "containers" => new ContainersWindow(),
         "dialogs" => new DialogsWindow(),
+        "nodes" => new NodesWindow(),
         _ => throw new ArgumentOutOfRangeException(nameof(specimen))
     };
 
