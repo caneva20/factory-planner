@@ -51,7 +51,7 @@ public sealed class EditorUndoStateTests {
         Assert.Contains(node, plan.Nodes);
         Assert.Contains(fixture.Editor.GetVisualDescendants().OfType<NodeView>(), view => view.Node == node);
 
-        Press(fixture, Key.Z, RawInputModifiers.Control | RawInputModifiers.Shift, PhysicalKey.Z);
+        Press(fixture, Key.Y, RawInputModifiers.Control, PhysicalKey.Y);
         Assert.Equal(nodeCount - 1, plan.Nodes.Count);
     }
 

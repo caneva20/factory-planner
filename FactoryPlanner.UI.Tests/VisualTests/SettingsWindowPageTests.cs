@@ -1,6 +1,9 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -41,7 +44,7 @@ public sealed class SettingsWindowPageTests {
             window.Show();
             var navigation = window.FindControl<ListBox>("PageNav")!;
             var scroll = window.FindControl<ScrollViewer>("SettingsScrollViewer")!;
-            var titles = new[] { "General", "Canvas", "Definitions", "Advanced" };
+            var titles = new[] { "General", "Canvas", "Definitions", "Keybindings", "Advanced" };
             for (var page = 0; page < titles.Length; page++) {
                 navigation.SelectedIndex = page;
                 Dispatcher.UIThread.RunJobs();
@@ -124,11 +127,108 @@ public sealed class SettingsWindowPageTests {
     }
 
     [AvaloniaFact]
-    public async Task AdvancedPageShowsTheSettingsDirectory() {
+    public async Task KeybindingsPageListsEveryActionAndRebindsOnKeyPress() {
         var (window, viewModel, directory) = await Open(3);
         try {
-            Assert.True(viewModel.IsAdvancedPage);
+            Assert.True(viewModel.IsKeybindingsPage);
             Assert.Equal(3, window.FindControl<ListBox>("PageNav")!.SelectedIndex);
+            var page = window.FindControl<Control>("KeybindingsPage")!;
+            var buttons = page.GetVisualDescendants().OfType<Button>().ToList();
+            Assert.Equal(KeyActionCatalog.All.Count, buttons.Count(b => b.Content as string == "Change"));
+            var saveRow = viewModel.Shortcuts.VisibleRows.Single(r => r.Info.Action == KeyAction.Save);
+            Assert.Equal(["Ctrl", "+", "S"], saveRow.Keycaps.Select(k => k.Text));
+            Assert.Contains(page.GetVisualDescendants().OfType<Border>(), b => b.Classes.Contains("keycap"));
+            Assert.False(window.FindControl<Control>("KeybindingNotice")!.IsVisible);
+
+            var change = buttons.First(b => AutomationProperties.GetName(b) == "Change shortcut for Save plan");
+            change.Command!.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains(page.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Press a shortcut…");
+
+            window.KeyPress(Key.R, RawInputModifiers.Control, PhysicalKey.R, "r");
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(KeyAction.Save, viewModel.Keybindings.Resolve(Key.R, KeyModifiers.Control));
+            Assert.Null(viewModel.Keybindings.Resolve(Key.S, KeyModifiers.Control));
+            Assert.True(window.IsVisible);
+
+            buttons.First(b => AutomationProperties.GetName(b) == "Change shortcut for Rotate selected nodes")
+                .Command!.Execute(null);
+            window.KeyPress(Key.G, RawInputModifiers.Control, PhysicalKey.G, "g");
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(window.FindControl<Control>("KeybindingNotice")!.IsVisible);
+            Assert.Null(viewModel.Keybindings.GetGesture(KeyAction.GroupNodes));
+        } finally {
+            await Close(window);
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task FilterNarrowsTheTableAndResetAllRestoresDefaults() {
+        var (window, viewModel, directory) = await Open(3);
+        try {
+            viewModel.Keybindings.Assign(KeyAction.Save, new KeyGesture(Key.OemPeriod, KeyModifiers.Control));
+            Dispatcher.UIThread.RunJobs();
+            var customized = window.GetVisualDescendants().OfType<TextBlock>().Count(t => t.Text == "CUSTOM" && t.IsEffectivelyVisible);
+            Assert.Equal(1, customized);
+
+            window.FindControl<TextBox>("KeybindingFilter")!.Text = "save";
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(2, viewModel.Shortcuts.VisibleRows.Count);
+
+            viewModel.Shortcuts.Filter = "zzz";
+            Assert.True(viewModel.Shortcuts.HasNoMatches);
+
+            viewModel.Shortcuts.Filter = "";
+            viewModel.Shortcuts.ResetAllCommand.Execute(null);
+            Assert.Equal(KeyAction.Save, viewModel.Keybindings.Resolve(Key.S, KeyModifiers.Control));
+            Assert.Equal(KeyActionCatalog.All.Count, viewModel.Shortcuts.VisibleRows.Count);
+        } finally {
+            await Close(window);
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task EscapeCancelsCaptureWithoutClosingSettings() {
+        var (window, viewModel, directory) = await Open(3);
+        try {
+            viewModel.Shortcuts.ToggleCapture(KeyAction.Save);
+            window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Null(viewModel.Shortcuts.CapturingAction);
+            Assert.True(window.IsVisible);
+            Assert.Equal(KeyAction.Save, viewModel.Keybindings.Resolve(Key.S, KeyModifiers.Control));
+        } finally {
+            await Close(window);
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task InvalidCaptureShowsAnErrorAndKeepsCapturing() {
+        var (window, viewModel, directory) = await Open(3);
+        try {
+            viewModel.Shortcuts.ToggleCapture(KeyAction.Save);
+            window.KeyPress(Key.K, RawInputModifiers.None, PhysicalKey.K, "k");
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(KeyAction.Save, viewModel.Shortcuts.CapturingAction);
+            Assert.True(window.FindControl<Control>("KeybindingError")!.IsVisible);
+            Assert.Equal(KeyAction.Save, viewModel.Keybindings.Resolve(Key.S, KeyModifiers.Control));
+        } finally {
+            await Close(window);
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task AdvancedPageShowsTheSettingsDirectory() {
+        var (window, viewModel, directory) = await Open(4);
+        try {
+            Assert.True(viewModel.IsAdvancedPage);
+            Assert.Equal(4, window.FindControl<ListBox>("PageNav")!.SelectedIndex);
             Assert.Equal(viewModel.SettingsDirectory,
                 window.FindControl<TextBlock>("SettingsDirectoryText")!.Text);
         } finally {

@@ -38,6 +38,7 @@ public partial class MainWindow : Window {
         _definitionUpdateWorkflow = new DefinitionUpdateWorkflow(workspaceApplication, this);
         ConfigureScreens();
         ConfigureMenu();
+        MainMenu.ShowKeybindings(settingsService.Keybindings);
 
         TitleBar.HomeRequested += OnHomeRequested;
         Closing += OnWindowClosing;
@@ -191,14 +192,13 @@ public partial class MainWindow : Window {
     }
 
     private async void OnKeyDown(object? sender, KeyEventArgs e) {
-        //TODO: We should add a better way to handle shortcuts
-        switch (e.Key, e.KeyModifiers) {
-            case (Key.OemComma, KeyModifiers.Control):
+        switch (_settingsService.Keybindings.Resolve(e.Key, e.KeyModifiers)) {
+            case KeyAction.OpenSettings:
                 e.Handled = true;
                 OnSettingsRequested();
 
                 break;
-            case (Key.N, KeyModifiers.Control):
+            case KeyAction.CreateNew:
                 e.Handled = true;
 
                 if (HomeScreen.IsVisible) {
@@ -208,12 +208,12 @@ public partial class MainWindow : Window {
                 }
 
                 break;
-            case (Key.O, KeyModifiers.Control):
+            case KeyAction.OpenFactory:
                 e.Handled = true;
                 OnOpenFactoryRequested();
 
                 break;
-            case (Key.S, KeyModifiers.Control):
+            case KeyAction.Save:
                 e.Handled = true;
 
                 if (_workspaceApplication.ActiveWorkspace?.SelectedPlan is {
@@ -223,7 +223,7 @@ public partial class MainWindow : Window {
                 }
 
                 break;
-            case (Key.S, KeyModifiers.Control | KeyModifiers.Shift):
+            case KeyAction.SaveAll:
                 e.Handled = true;
 
                 if (_workspaceApplication.ActiveWorkspace?.HasUnsavedChanges == true) {
