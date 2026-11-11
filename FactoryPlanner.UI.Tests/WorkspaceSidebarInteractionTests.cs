@@ -325,10 +325,11 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             var model = Assert.IsType<WorkspaceSidebarViewModel>(sidebar.DataContext);
             model.IsActivityPanelVisible = false;
             var editor = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);
-            editor.EnableCalculation(new DiagnosticService(new(PlanCalculationStatus.InvalidPlan,
+            var invalid = new PlanCalculationFeedback(PlanCalculationStatus.InvalidPlan,
                 new Dictionary<Guid, decimal>(), [new(PlanDiagnosticCodes.InvalidSettings,
-                    PlanDiagnosticSeverity.Error, "Choose a compatible objective.", [])])));
-            await VisualTests.CalculationVisualTestSupport.WaitForStatus(view, "Incomplete plan");
+                    PlanDiagnosticSeverity.Error, "Choose a compatible objective.", [])]);
+            editor.EnableCalculation(new DiagnosticService(invalid));
+            await VisualTests.CalculationVisualTestSupport.WaitForFeedback(editor, invalid);
 
             var review = view.FindControl<Button>("CalculationSettingsIssue")!;
             Assert.True(review.IsEffectivelyVisible);
@@ -339,9 +340,9 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.True(model.IsActivityPanelVisible);
 
-            editor.EnableCalculation(new DiagnosticService(new(PlanCalculationStatus.Optimal,
-                new Dictionary<Guid, decimal>(), [])));
-            await VisualTests.CalculationVisualTestSupport.WaitForStatus(view, "Calculated");
+            var optimal = new PlanCalculationFeedback(PlanCalculationStatus.Optimal, new Dictionary<Guid, decimal>(), []);
+            editor.EnableCalculation(new DiagnosticService(optimal));
+            await VisualTests.CalculationVisualTestSupport.WaitForFeedback(editor, optimal);
             Assert.False(review.IsVisible);
             Assert.False(sidebar.FindControl<TextBlock>("SettingsCalculationError")!.IsVisible);
         } finally {
@@ -359,8 +360,9 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
         window.Show();
         try {
             var editor = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);
-            editor.EnableCalculation(new DiagnosticService(PlanCalculationFeedback.Failure()));
-            await VisualTests.CalculationVisualTestSupport.WaitForStatus(view, "Calculation failed");
+            var broken = PlanCalculationFeedback.Failure();
+            editor.EnableCalculation(new DiagnosticService(broken));
+            await VisualTests.CalculationVisualTestSupport.WaitForFeedback(editor, broken);
             var failure = view.FindControl<TextBlock>("CalculationFailure")!;
             Assert.True(failure.IsEffectivelyVisible);
             Assert.Equal("Calculation failed.", failure.Text);

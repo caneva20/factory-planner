@@ -318,6 +318,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     private void MarkDirty(PlanChangeKind change) {
         UpdateEmptyPlanAction();
+        UpdateGraphFrames();
         if (_planSession.History.IsReplaying) {
             // The session settles its state and broadcasts the command's change once the replay ends.
             ContentChanged?.Invoke();

@@ -224,6 +224,7 @@ public sealed class PlanCalculationSnapshotFactory {
         var lineTargets = targets.ToLookup(target => lineMap.LineOf(productGroups[target.ProductOutletIds[0]]));
         var lineSurplus = surplus.ToLookup(outlet => lineMap.LineOf(outlet.SourceMachineGroupId));
         var lineOverflow = overflow.ToLookup(outlet => lineMap.LineOf(outlet.SourceMachineGroupId));
+        var lineNodes = plan.Nodes.ToLookup(node => lineMap.LineOf(node.Id), node => node.Id);
 
         var lines = new List<PlanCalculationLine>();
         for (var line = 0; line < lineMap.Count; line++) {
@@ -237,7 +238,8 @@ public sealed class PlanCalculationSnapshotFactory {
                     lineSupplies[line].ToArray(), lineProducts[line].ToArray(), lineSurplus[line].ToArray(),
                     lineTargets[line].ToArray());
             }
-            lines.Add(new PlanCalculationLine(request, lineOverflow[line].ToArray(), lineDiagnostics[line].AsReadOnly()));
+            lines.Add(new PlanCalculationLine(request, lineOverflow[line].ToArray(), lineDiagnostics[line].AsReadOnly(),
+                lineNodes[line].ToArray()));
         }
         return new PlanCalculationSnapshot(lines.AsReadOnly(), elements.ToFrozenDictionary(), planDiagnostics.AsReadOnly());
     }
