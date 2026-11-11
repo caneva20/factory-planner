@@ -31,6 +31,14 @@ public sealed class NodeGroup : IEditorItem {
         Color = color;
     }
 
+    internal void Restore(string name, NodeGroupColor color, IEnumerable<Node> nodes) {
+        Name = name;
+        Color = color;
+        var restoredNodes = nodes.ToList();
+        _nodes.Clear();
+        _nodes.AddRange(restoredNodes);
+    }
+
     internal void Add(IEnumerable<Node> nodes) {
         _nodes.AddRange(nodes);
     }

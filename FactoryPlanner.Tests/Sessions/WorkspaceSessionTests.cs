@@ -395,6 +395,69 @@ public sealed class WorkspaceSessionTests : IDisposable {
         Assert.Equal(new PlanSettings(), session.SelectedPlan.Plan.Settings);
     }
 
+    [Fact]
+    public void UndoingBackToTheSavedPointRestoresSavedState() {
+        var plan = CreatePlan("Plan", "Content");
+        var (_, session) = CreateSession(plan);
+        var planSession = session.SelectedPlan!;
+        var kinds = new List<PlanChangeKind>();
+        planSession.ContentChanged += kinds.Add;
+
+        planSession.History.Execute(new NoopCommand(PlanChangeKind.Layout));
+        planSession.MarkDirty(PlanChangeKind.Layout);
+        Assert.Equal(PlanSessionState.Dirty, planSession.State);
+
+        Assert.True(planSession.Undo());
+        Assert.Equal(PlanSessionState.Saved, planSession.State);
+        Assert.True(planSession.Redo());
+        Assert.Equal(PlanSessionState.Dirty, planSession.State);
+        Assert.False(planSession.Redo());
+        Assert.Equal([PlanChangeKind.Layout, PlanChangeKind.Layout, PlanChangeKind.Layout], kinds);
+    }
+
+    [Fact]
+    public void SavingMovesTheSavedPointAndDiscardingClearsHistory() {
+        var plan = CreatePlan("Plan", "Content");
+        var (_, session) = CreateSession(plan);
+        var planSession = session.SelectedPlan!;
+
+        planSession.History.Execute(new NoopCommand(PlanChangeKind.Content));
+        planSession.MarkDirty();
+        session.SavePlan(plan.Id);
+        planSession.Undo();
+        Assert.Equal(PlanSessionState.Dirty, planSession.State);
+        planSession.Redo();
+        Assert.Equal(PlanSessionState.Saved, planSession.State);
+
+        planSession.History.Execute(new NoopCommand(PlanChangeKind.Content));
+        planSession.MarkDirty();
+        session.DiscardPlan(plan.Id);
+
+        Assert.False(planSession.History.CanUndo);
+        Assert.False(planSession.History.CanRedo);
+    }
+
+    [Fact]
+    public void ReplayingOnADraftKeepsItADraft() {
+        var (_, session) = CreateSession();
+        var draft = session.CreateDraft("Draft");
+
+        draft.History.Execute(new NoopCommand(PlanChangeKind.Content));
+        draft.Undo();
+
+        Assert.Equal(PlanSessionState.Draft, draft.State);
+    }
+
+    private sealed class NoopCommand(PlanChangeKind change) : IUndoableCommand {
+        public PlanChangeKind Change { get; } = change;
+
+        public void Execute() {
+        }
+
+        public void Undo() {
+        }
+    }
+
     private (WorkspaceRepository Repository, WorkspaceSession Session) CreateSession(params Plan[] plans) {
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
 

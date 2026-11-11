@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
+using FactoryPlanner.UI.Commands;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using FactoryPlanner.UI.Views;
@@ -34,23 +35,29 @@ public partial class PlanEditor {
         if (edit == null || _disposed || !ReferenceEquals(ownerWindow, TopLevel.GetTopLevel(this))
             || !_nodeService.Nodes.Contains(node)) return;
         var itemChanged = itemId != edit.ItemId;
-        if (node is SupplyNode editedSupply) {
-            if (!itemChanged && editedSupply.MaximumRate == edit.RatePerSecond) return;
-            editedSupply.ChangeItem(edit.ItemId);
-            editedSupply.MaximumRate = edit.RatePerSecond;
-        } else {
-            var target = (TargetNode)node;
-            if (edit.RatePerSecond is not { } targetRate || (!itemChanged && target.Rate == targetRate)) return;
-            target.ChangeItem(edit.ItemId);
-            target.Rate = targetRate;
+        var newRate = edit.RatePerSecond;
+        if (node is SupplyNode currentSupply) {
+            if (!itemChanged && currentSupply.MaximumRate == newRate) return;
+        } else if (newRate is not { } || (!itemChanged && ((TargetNode)node).Rate == newRate)) {
+            return;
         }
-        if (itemChanged) {
-            foreach (var connection in _nodeConnectionService.Connections
-                .Where(connection => connection.InputNode == node || connection.OutputNode == node).ToList()) {
-                _nodeConnectionService.RemoveConnection(connection);
+        NodeDefinitionCommand.Record(History, _nodeService, _nodeConnectionService, _recipes, node, () => {
+            if (node is SupplyNode editedSupply) {
+                editedSupply.ChangeItem(edit.ItemId);
+                editedSupply.MaximumRate = newRate;
+            } else {
+                var target = (TargetNode)node;
+                target.ChangeItem(edit.ItemId);
+                target.Rate = newRate.GetValueOrDefault();
             }
-            _recipes.Resolve(node);
-        }
+            if (itemChanged) {
+                foreach (var connection in _nodeConnectionService.Connections
+                    .Where(connection => connection.InputNode == node || connection.OutputNode == node).ToList()) {
+                    _nodeConnectionService.RemoveConnection(connection);
+                }
+                _recipes.Resolve(node);
+            }
+        });
         RefreshNodeView(node);
         MarkDirty();
     }
@@ -83,14 +90,15 @@ public partial class PlanEditor {
                 point = new Point(anchor.X + (isSupply ? -240 : 240), anchor.Y);
             }
             node.Position = GetAnchoredNodePosition(point, NodeLayout.GetPortAnchorOffset(node, port));
-            _nodeService.Add(node);
-            _nodeConnectionService.CreateConnection(
+            using var batch = History.BeginBatch();
+            History.Execute(new AddNodeCommand(_nodeService, node));
+            UpdateConnection(
                 isSupply ? node.OutputPorts[0] : (IOutputPort)source,
                 isSupply ? (IInputPort)source : node.InputPorts[0]);
         } else {
             var size = NodeLayout.GetSize(node);
             node.Position = ApplyGridSnapping(new Position(point.X - size.Width / 2, point.Y - size.Height / 2));
-            _nodeService.Add(node);
+            History.Execute(new AddNodeCommand(_nodeService, node));
         }
     }
 }

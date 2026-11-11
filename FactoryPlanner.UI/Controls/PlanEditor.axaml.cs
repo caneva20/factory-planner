@@ -9,6 +9,7 @@ using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Commands;
 using FactoryPlanner.UI.Routing;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
@@ -61,6 +62,9 @@ public partial class PlanEditor : UserControl, IDisposable {
     private bool _isNodeMoveInProgress;
     private bool _pendingContentChanged;
     private PlanChangeKind _pendingChangeKind = PlanChangeKind.Layout;
+    private readonly Dictionary<Node, Position> _moveOrigins = [];
+
+    private UndoHistory History => _planSession.History;
 
     public event Action? ContentChanged;
     public event Action<double, double, double>? ViewportChanged;
@@ -147,8 +151,10 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         _nodeService.OnNodeAdded += OnNodeAdded;
         _nodeService.OnNodeRemoved += OnNodeRemoved;
+        _nodeService.OnNodeChanged += OnNodeChanged;
         _nodeConnectionService.OnConnectionAdded += OnConnectionAdded;
         _nodeConnectionService.OnConnectionRemoved += OnConnectionRemoved;
+        _nodeConnectionService.OnConnectionChanged += OnConnectionChanged;
         UpdateEmptyPlanAction();
     }
 
@@ -237,8 +243,10 @@ public partial class PlanEditor : UserControl, IDisposable {
         _nodeGroupService.GroupRemoved -= RemoveGroup;
         _nodeService.OnNodeAdded -= OnNodeAdded;
         _nodeService.OnNodeRemoved -= OnNodeRemoved;
+        _nodeService.OnNodeChanged -= OnNodeChanged;
         _nodeConnectionService.OnConnectionAdded -= OnConnectionAdded;
         _nodeConnectionService.OnConnectionRemoved -= OnConnectionRemoved;
+        _nodeConnectionService.OnConnectionChanged -= OnConnectionChanged;
 
         ContentChanged = null;
         ViewportChanged = null;
@@ -262,14 +270,60 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void OnConnectionRemoved(NodeConnection connection) {
+        if (connection == _selectedConnection) {
+            SelectConnection(null);
+        }
+
         RemoveConnectionPath(connection);
         MarkDirty();
+    }
+
+    // Raised when an undo or redo changes a node in place: its view, wires and group frame follow the model.
+    private void OnNodeChanged(Node node) {
+        if (!_nodeViews.TryGetValue(node, out var view)) {
+            return;
+        }
+
+        Canvas.SetLeft(view, node.Position.X);
+        Canvas.SetTop(view, node.Position.Y);
+        PrunePortPositions();
+        RefreshNodeView(node);
+        UpdateGroupBounds(_nodeGroupService.GetGroup(node));
+        ScheduleConnectionRouting();
+        MarkDirty();
+    }
+
+    private void OnConnectionChanged(NodeConnection connection) {
+        if (!_paths.ContainsKey(connection)) {
+            return;
+        }
+
+        if (connection == _selectedConnection) {
+            SelectConnection(connection);
+        }
+
+        RedrawConnections();
+        MarkDirty(PlanChangeKind.Layout);
+    }
+
+    private void PrunePortPositions() {
+        var live = _nodeService.Nodes.SelectMany(node => node.InputPorts.Cast<IPort>().Concat(node.OutputPorts)).ToHashSet();
+
+        foreach (var port in _portPositions.Keys.Where(port => !live.Contains(port)).ToList()) {
+            _portPositions.Remove(port);
+        }
     }
 
     private void MarkDirty() => MarkDirty(PlanChangeKind.Content);
 
     private void MarkDirty(PlanChangeKind change) {
         UpdateEmptyPlanAction();
+        if (_planSession.History.IsReplaying) {
+            // The session settles its state and broadcasts the command's change once the replay ends.
+            ContentChanged?.Invoke();
+            return;
+        }
+
         if (_isNodeMoveInProgress) {
             // A move drag lands thousands of position-dirty marks; the header, sidebar and
             // calculation surfaces refresh on a single flush when the drag completes instead.
@@ -295,12 +349,25 @@ public partial class PlanEditor : UserControl, IDisposable {
         if (!_isNodeMoveInProgress) return;
         PerfOverlay.DragCompleted();
         _isNodeMoveInProgress = false;
+        RecordNodeMoves();
         if (_pendingContentChanged) {
             _pendingContentChanged = false;
             var change = _pendingChangeKind;
             _pendingChangeKind = PlanChangeKind.Layout;
             MarkDirty(change);
         }
+    }
+
+    private void RecordNodeMoves() {
+        using var batch = History.BeginBatch();
+
+        foreach (var (node, origin) in _moveOrigins) {
+            if (!node.Position.Equals(origin) && _nodeViews.ContainsKey(node)) {
+                History.Record(NodeValueCommands.Move(_nodeService, node, origin, node.Position));
+            }
+        }
+
+        _moveOrigins.Clear();
     }
 
     private void AddNode(Node node) {
@@ -323,13 +390,21 @@ public partial class PlanEditor : UserControl, IDisposable {
             OnDragCompleted = CompleteNodeMove,
             OnPortPressed = StartDrawingConnection,
             OnPortHoverChanged = HandlePortHover,
-            OnMachineCountChanged = MarkDirty
+            OnMachineCountChanged = previous => RecordMachineCount(node, previous)
         };
 
         AddCanvasChild(view);
         _nodeViews.Add(node, view);
 
         SetNodePosition(node, view, node.Position);
+    }
+
+    private void RecordMachineCount(Node node, decimal previous) {
+        if (node is RecipeNode recipe) {
+            History.Record(NodeValueCommands.SetMachineCount(_nodeService, recipe, previous, recipe.MachineCount));
+        }
+
+        MarkDirty();
     }
 
     private void ActivateNode(Node node, KeyModifiers modifiers) {
@@ -373,7 +448,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             new Position(pointerPosition.X - size.Width / 2, pointerPosition.Y - size.Height / 2)
         );
 
-        _nodeService.Add(node);
+        History.Execute(new AddNodeCommand(_nodeService, node));
     }
 
     private async void ChangeRecipe(Node node) {
@@ -387,19 +462,23 @@ public partial class PlanEditor : UserControl, IDisposable {
             return;
         }
 
-        var removedPorts = _recipes.ChangeRecipe(recipeNode, choice).ToHashSet();
+        if (recipeNode.RecipeId == choice.RecipeId && recipeNode.MachineId == choice.MachineId) return;
 
-        foreach (var port in removedPorts) {
-            _portPositions.Remove(port);
-        }
+        NodeDefinitionCommand.Record(History, _nodeService, _nodeConnectionService, _recipes, recipeNode, () => {
+            var removedPorts = _recipes.ChangeRecipe(recipeNode, choice).ToHashSet();
 
-        var staleConnections = _nodeConnectionService.Connections
-            .Where(connection => removedPorts.Contains(connection.InputPort) || removedPorts.Contains(connection.OutputPort))
-            .ToList();
+            foreach (var port in removedPorts) {
+                _portPositions.Remove(port);
+            }
 
-        foreach (var connection in staleConnections) {
-            _nodeConnectionService.RemoveConnection(connection);
-        }
+            var staleConnections = _nodeConnectionService.Connections
+                .Where(connection => removedPorts.Contains(connection.InputPort) || removedPorts.Contains(connection.OutputPort))
+                .ToList();
+
+            foreach (var connection in staleConnections) {
+                _nodeConnectionService.RemoveConnection(connection);
+            }
+        });
 
         RefreshNodeView(node);
 
@@ -522,6 +601,10 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     private void SetNodePosition(Node node, NodeView view, Position position) {
         var from = node.Position;
+
+        if (_isNodeMoveInProgress) {
+            _moveOrigins.TryAdd(node, from);
+        }
 
         node.Position = position;
 
@@ -649,6 +732,19 @@ public partial class PlanEditor : UserControl, IDisposable {
             return;
         }
 
+        if (e.Key == Key.Z && e.KeyModifiers == KeyModifiers.Control) {
+            Undo();
+            e.Handled = true;
+            return;
+        }
+
+        if ((e.Key == Key.Y && e.KeyModifiers == KeyModifiers.Control)
+            || (e.Key == Key.Z && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift))) {
+            Redo();
+            e.Handled = true;
+            return;
+        }
+
         if (e.Key == Key.R && e.KeyModifiers == KeyModifiers.None && _selectionService.SelectedNodes.Count > 0) {
             RotateNodes(_selectionService.SelectedNodes);
             e.Handled = true;
@@ -671,21 +767,41 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
     }
 
+    public bool CanUndo => History.CanUndo;
+
+    public bool CanRedo => History.CanRedo;
+
+    public void Undo() => Replay(_planSession.Undo);
+
+    public void Redo() => Replay(_planSession.Redo);
+
+    // A drag or a half-drawn wire is mid-gesture; replaying under it would corrupt both.
+    private void Replay(Func<bool> replay) {
+        if (_isNodeMoveInProgress || _isDrawingConnection || _recipePicker != null) {
+            return;
+        }
+
+        replay();
+    }
+
     private void RotateNodes(IEnumerable<Node> nodes) {
         var affectedGroups = new HashSet<NodeGroup>();
+        using var batch = History.BeginBatch();
 
         foreach (var node in nodes.Distinct().ToList()) {
-            if (!_nodeViews.TryGetValue(node, out var view)) {
+            if (!_nodeViews.ContainsKey(node)) {
                 continue;
             }
 
-            node.Orientation = node.Orientation switch {
+            var before = node.Orientation;
+            node.Orientation = before switch {
                 NodeOrientation.Horizontal => NodeOrientation.Vertical,
                 NodeOrientation.Vertical => NodeOrientation.Left,
                 NodeOrientation.Left => NodeOrientation.Up,
                 NodeOrientation.Up => NodeOrientation.Horizontal,
                 _ => throw new ArgumentOutOfRangeException(nameof(node.Orientation))
             };
+            History.Record(NodeValueCommands.Rotate(_nodeService, node, before, node.Orientation));
             RefreshNodeView(node);
 
             if (_nodeGroupService.GetGroup(node) is { } group) {
@@ -701,13 +817,15 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private bool RemoveNodes(IEnumerable<Node> nodes) {
-        var removedAny = false;
+        var command = new RemoveNodesCommand(_nodeService, _nodeConnectionService, _nodeGroupService, nodes);
 
-        foreach (var node in nodes.Distinct().ToList()) {
-            removedAny |= _nodeService.Remove(node);
+        if (command.IsEmpty) {
+            return false;
         }
 
-        return removedAny;
+        History.Execute(command);
+
+        return true;
     }
 
     private void RemoveNode(Node node) {
@@ -723,23 +841,25 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
     }
 
+    private void EditGroups(Action edit) => GroupStateCommand.Record(History, _nodeGroupService, edit);
+
     private void CreateGroupFromSelection() {
-        _nodeGroupService.CreateGroup(GetContextActionNodes());
+        EditGroups(() => _nodeGroupService.CreateGroup(GetContextActionNodes()));
     }
 
     private void RemoveSelectionFromGroups() {
-        _nodeGroupService.RemoveFromGroups(GetContextActionNodes());
+        EditGroups(() => _nodeGroupService.RemoveFromGroups(GetContextActionNodes()));
     }
 
     private void AddSelectionToTargetGroup() {
         if (_selectionService.Target is NodeGroup group) {
-            _nodeGroupService.AddToGroup(group, _selectionService.SelectedNodes);
+            EditGroups(() => _nodeGroupService.AddToGroup(group, _selectionService.SelectedNodes));
         }
     }
 
     private void SetTargetGroupColor(NodeGroupColor color) {
         if (_selectionService.Target is NodeGroup group) {
-            _nodeGroupService.SetGroupColor(group, color);
+            EditGroups(() => _nodeGroupService.SetGroupColor(group, color));
         }
     }
 
@@ -749,7 +869,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             OnActivated = () => _selectionService.Select(group),
             OnDragged = MoveGroup,
             OnDragCompleted = CompleteNodeMove,
-            OnRenameRequested = name => _nodeGroupService.RenameGroup(group, name)
+            OnRenameRequested = name => EditGroups(() => _nodeGroupService.RenameGroup(group, name))
         };
 
         NodeCanvas.Children.Insert(0, view);
@@ -809,6 +929,23 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     private void RegisterContextMenuActions(EditorContextMenuService contextMenuService) {
         contextMenuService.Register(
+            new EditorContextMenuAction {
+                Header = "_Undo",
+                InputGesture = new KeyGesture(Key.Z, KeyModifiers.Control),
+                IsVisible = () => _selectionService.Target == null,
+                IsEnabled = () => CanUndo,
+                Execute = Undo
+            },
+            new EditorContextMenuAction {
+                Header = "_Redo",
+                InputGesture = new KeyGesture(Key.Y, KeyModifiers.Control),
+                IsVisible = () => _selectionService.Target == null,
+                IsEnabled = () => CanRedo,
+                Execute = Redo
+            },
+            new EditorContextMenuSeparator {
+                IsVisible = () => _selectionService.Target == null
+            },
             new EditorContextMenuAction {
             Header = "Add production _goal",
                 IsVisible = () => _selectionService.Target == null,
@@ -1223,22 +1360,35 @@ public partial class PlanEditor : UserControl, IDisposable {
                 sourceIsInput ? node : sourceNode, sourceIsInput ? sourceNode : node)) return;
 
         node.Position = GetAnchoredNodePosition(dropPosition, NodeLayout.GetPortAnchorOffset(node, newPort));
-        _nodeService.Add(node);
 
-        _nodeConnectionService.AddConnection(
+        using var batch = History.BeginBatch();
+        History.Execute(new AddNodeCommand(_nodeService, node));
+        AddRecordedConnection(
             source is IInputPort inputPort
                 ? new NodeConnection(node, (IOutputPort)newPort, sourceNode, inputPort)
                 : new NodeConnection(sourceNode, (IOutputPort)source, node, (IInputPort)newPort)
         );
     }
 
+    private void AddRecordedConnection(NodeConnection connection) {
+        if (_nodeConnectionService.AddConnection(connection)) {
+            History.Record(new AddConnectionCommand(_nodeConnectionService, connection));
+        }
+    }
+
     private void UpdateConnection(IOutputPort outputPort, IInputPort inputPort) {
         var existingConnection = _nodeConnectionService.GetConnection(outputPort, inputPort);
 
         if (existingConnection != null) {
-            _nodeConnectionService.RemoveConnection(existingConnection);
-        } else {
-            _nodeConnectionService.CreateConnection(outputPort, inputPort);
+            History.Execute(new RemoveConnectionCommand(_nodeConnectionService, existingConnection));
+            return;
+        }
+
+        var outputNode = _nodeService.GetNodeFromPort(outputPort);
+        var inputNode = _nodeService.GetNodeFromPort(inputPort);
+
+        if (outputNode != null && inputNode != null && _nodeConnectionService.CanConnect(outputPort, inputPort)) {
+            AddRecordedConnection(new NodeConnection(outputNode, outputPort, inputNode, inputPort));
         }
     }
 }
