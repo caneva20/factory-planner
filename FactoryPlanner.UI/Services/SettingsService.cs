@@ -220,6 +220,14 @@ public sealed class SettingsService {
     public SettingsService(string settingsDirectory) {
         SettingsDirectory = settingsDirectory;
         _settings = Load();
+        Keybindings = new KeybindingService(_settings.Keybindings, SaveKeybindings);
+    }
+
+    public KeybindingService Keybindings { get; }
+
+    private void SaveKeybindings(IReadOnlyDictionary<string, string> overrides) {
+        _settings = _settings with { Keybindings = overrides };
+        Save();
     }
 
     public void RecordRecentFactory(string path, string name) {
@@ -335,6 +343,7 @@ public sealed class SettingsService {
         public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];
         public IReadOnlyList<string> Repositories { get; init; } = DefaultRepositories;
+        public IReadOnlyDictionary<string, string> Keybindings { get; init; } = new Dictionary<string, string>();
 
         public static IReadOnlyList<string> DefaultRepositories { get; } = [DefaultRepository.IndexLocation];
     }

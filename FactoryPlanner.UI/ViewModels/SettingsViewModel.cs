@@ -14,10 +14,15 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
     public SettingsViewModel(WorkspaceApplication workspaceApplication, SettingsService settings) {
         _settings = settings;
         Repositories = new RepositorySettingsViewModel(workspaceApplication, settings);
+        Shortcuts = new KeybindingSettingsViewModel(settings.Keybindings);
         _settings.PreferencesChanged += OnPreferencesChanged;
     }
 
     public RepositorySettingsViewModel Repositories { get; }
+
+    public KeybindingSettingsViewModel Shortcuts { get; }
+
+    public KeybindingService Keybindings => _settings.Keybindings;
 
     public IReadOnlyList<SettingsOption> AppearanceOptions { get; } = [
         new(AppearanceMode.Auto, "Auto"),
@@ -45,13 +50,14 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
     public string SettingsDirectory => _settings.SettingsDirectory;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsGeneralPage), nameof(IsCanvasPage), nameof(IsDefinitionsPage), nameof(IsAdvancedPage))]
+    [NotifyPropertyChangedFor(nameof(IsGeneralPage), nameof(IsCanvasPage), nameof(IsDefinitionsPage), nameof(IsKeybindingsPage), nameof(IsAdvancedPage))]
     public partial int SelectedPage { get; set; }
 
     public bool IsGeneralPage => SelectedPage == 0;
     public bool IsCanvasPage => SelectedPage == 1;
     public bool IsDefinitionsPage => SelectedPage == 2;
-    public bool IsAdvancedPage => SelectedPage == 3;
+    public bool IsKeybindingsPage => SelectedPage == 3;
+    public bool IsAdvancedPage => SelectedPage == 4;
 
     public AppearanceMode Appearance
     {
@@ -144,7 +150,12 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         set => _settings.ShowCells = value;
     }
 
-    public void Dispose() => _settings.PreferencesChanged -= OnPreferencesChanged;
+    public void Dispose() {
+        _settings.PreferencesChanged -= OnPreferencesChanged;
+        Shortcuts.Dispose();
+    }
+
+    partial void OnSelectedPageChanged(int value) => Shortcuts.CancelCapture();
 
     private void OnPreferencesChanged() => OnPropertyChanged(string.Empty);
 }

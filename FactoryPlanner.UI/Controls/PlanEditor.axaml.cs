@@ -733,38 +733,36 @@ public partial class PlanEditor : UserControl, IDisposable {
             return;
         }
 
-        if (e.Key == Key.Z && e.KeyModifiers == KeyModifiers.Control) {
-            Undo();
-            e.Handled = true;
-            return;
-        }
+        switch (_settingsService.Keybindings.Resolve(e.Key, e.KeyModifiers)) {
+            case KeyAction.Undo:
+                Undo();
+                e.Handled = true;
 
-        if ((e.Key == Key.Y && e.KeyModifiers == KeyModifiers.Control)
-            || (e.Key == Key.Z && e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift))) {
-            Redo();
-            e.Handled = true;
-            return;
-        }
+                break;
+            case KeyAction.Redo:
+                Redo();
+                e.Handled = true;
 
-        if (e.Key == Key.R && e.KeyModifiers == KeyModifiers.None && _selectionService.SelectedNodes.Count > 0) {
-            RotateNodes(_selectionService.SelectedNodes);
-            e.Handled = true;
-            return;
-        }
+                break;
+            case KeyAction.RotateNodes when _selectionService.SelectedNodes.Count > 0:
+                RotateNodes(_selectionService.SelectedNodes);
+                e.Handled = true;
 
-        if (e.Key == Key.Delete && RemoveNodes(_selectionService.SelectedNodes)) {
-            e.Handled = true;
-            return;
-        }
+                break;
+            case KeyAction.DeleteNodes when RemoveNodes(_selectionService.SelectedNodes):
+                e.Handled = true;
 
-        if (e.Key == Key.G && e.KeyModifiers == KeyModifiers.Control) {
-            CreateGroupFromSelection();
-            e.Handled = true;
-        }
+                break;
+            case KeyAction.GroupNodes:
+                CreateGroupFromSelection();
+                e.Handled = true;
 
-        if ((e.Key is Key.D0 or Key.NumPad0) && e.KeyModifiers == KeyModifiers.Control) {
-            FitToContent();
-            e.Handled = true;
+                break;
+            case KeyAction.FitToContent:
+                FitToContent();
+                e.Handled = true;
+
+                break;
         }
     }
 
@@ -932,14 +930,14 @@ public partial class PlanEditor : UserControl, IDisposable {
         contextMenuService.Register(
             new EditorContextMenuAction {
                 Header = "_Undo",
-                InputGesture = new KeyGesture(Key.Z, KeyModifiers.Control),
+                InputGesture = () => _settingsService.Keybindings.GetGesture(KeyAction.Undo),
                 IsVisible = () => _selectionService.Target == null,
                 IsEnabled = () => CanUndo,
                 Execute = Undo
             },
             new EditorContextMenuAction {
                 Header = "_Redo",
-                InputGesture = new KeyGesture(Key.Y, KeyModifiers.Control),
+                InputGesture = () => _settingsService.Keybindings.GetGesture(KeyAction.Redo),
                 IsVisible = () => _selectionService.Target == null,
                 IsEnabled = () => CanRedo,
                 Execute = Redo
@@ -965,13 +963,13 @@ public partial class PlanEditor : UserControl, IDisposable {
             },
             new EditorContextMenuAction {
                 Header = "_Remove node",
-                InputGesture = new KeyGesture(Key.Delete),
+                InputGesture = () => _settingsService.Keybindings.GetGesture(KeyAction.DeleteNodes),
                 IsVisible = () => _selectionService.Target is Node,
                 Execute = () => RemoveNodes(GetContextActionNodes())
             },
             new EditorContextMenuAction {
                 Header = "Ro_tate node",
-                InputGesture = new KeyGesture(Key.R),
+                InputGesture = () => _settingsService.Keybindings.GetGesture(KeyAction.RotateNodes),
                 IsVisible = () => _selectionService.Target is Node,
                 Execute = () => RotateNodes(GetContextActionNodes())
             },
@@ -980,7 +978,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             },
             new EditorContextMenuAction {
                 Header = "Create _group",
-                InputGesture = new KeyGesture(Key.G, KeyModifiers.Control),
+                InputGesture = () => _settingsService.Keybindings.GetGesture(KeyAction.GroupNodes),
                 IsEnabled = () => GetContextActionNodes().Count > 0,
                 Execute = CreateGroupFromSelection
             },

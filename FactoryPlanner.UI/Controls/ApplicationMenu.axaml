@@ -3,8 +3,8 @@
              x:Class="FactoryPlanner.UI.Controls.ApplicationMenu">
     <Menu Height="31" Background="Transparent">
         <MenuItem Header="_File" Padding="12,0" CornerRadius="0">
-            <MenuItem Header="_Open Factory..."
-                      InputGesture="Ctrl+O"
+            <MenuItem x:Name="OpenFactoryMenuItem"
+                      Header="_Open Factory..."
                       Click="OnOpenFactoryClick" />
             <MenuItem x:Name="CloseFactoryMenuItem"
                       Header="_Close Factory"
@@ -13,12 +13,10 @@
             <Separator />
             <MenuItem x:Name="SaveMenuItem"
                       Header="_Save"
-                      InputGesture="Ctrl+S"
                       IsEnabled="False"
                       Click="OnSaveClick" />
             <MenuItem x:Name="SaveAllMenuItem"
                       Header="Save _All"
-                      InputGesture="Ctrl+Shift+S"
                       IsEnabled="False"
                       Click="OnSaveAllClick" />
             <MenuItem x:Name="SaveFactoryAsMenuItem"
@@ -43,8 +41,8 @@
                       IsEnabled="False"
                       Click="OnImportFromFactoryClick" />
             <Separator />
-            <MenuItem Header="_Settings"
-                      InputGesture="Ctrl+OemComma"
+            <MenuItem x:Name="SettingsMenuItem"
+                      Header="_Settings"
                       Click="OnSettingsClick" />
             <Separator />
             <MenuItem Header="E_xit" Click="OnExitClick" />
