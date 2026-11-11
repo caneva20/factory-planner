@@ -1058,54 +1058,235 @@
                                   Children: [
                                     {
                                       Type: Border,
-                                      CornerRadius: 5,5,5,5,
                                       Child: {
                                         Type: Grid,
-                                        RowSpacing: 9.0,
                                         Background: Transparent,
-                                        Margin: 7,
                                         Children: [
                                           {
                                             Type: Border,
-                                            Background: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 57,
-                                                G: 67,
-                                                B: 75
-                                              }
-                                            },
                                             BorderBrush: {
                                               Type: SolidColorBrush,
                                               Color: {
                                                 A: 255,
-                                                R: 19,
-                                                G: 27,
-                                                B: 32
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
                                               }
                                             },
                                             BorderThickness: 0,0,0,1,
                                             Child: {
-                                              Type: TextBlock,
-                                              FontSize: 12.0,
-                                              FontWeight: DemiBold,
-                                              Foreground: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 237,
-                                                  G: 240,
-                                                  B: 241
+                                              Type: Grid,
+                                              ColumnSpacing: 6.0,
+                                              Children: [
+                                                {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Foreground: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 211,
+                                                      G: 221,
+                                                      B: 228
+                                                    }
+                                                  },
+                                                  Width: 16.0,
+                                                  Height: 16.0,
+                                                  Name: HeaderIcon
+                                                },
+                                                {
+                                                  Type: TextBlock,
+                                                  FontSize: 12.0,
+                                                  FontWeight: DemiBold,
+                                                  Foreground: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 239,
+                                                      G: 238,
+                                                      B: 231
+                                                    }
+                                                  },
+                                                  Text: External supply,
+                                                  TextTrimming: {},
+                                                  MaxWidth: 165.0,
+                                                  VerticalAlignment: Center,
+                                                  Name: MachineName
+                                                },
+                                                {
+                                                  Type: Path,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Stroke: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 103,
+                                                      G: 115,
+                                                      B: 123
+                                                    }
+                                                  },
+                                                  Width: 13.0,
+                                                  Height: 11.0,
+                                                  HorizontalAlignment: Left
                                                 }
-                                              },
-                                              Text: External supply,
-                                              TextTrimming: {},
-                                              VerticalAlignment: Center,
-                                              Name: MachineName
+                                              ]
                                             },
-                                            Padding: 10,0,10,0,
+                                            Padding: 8,0,8,0,
                                             Name: HeaderBar
+                                          },
+                                          {
+                                            Type: Border,
+                                            Child: {
+                                              Type: Grid,
+                                              ColumnSpacing: 12.0,
+                                              Name: TileHost,
+                                              Children: [
+                                                {
+                                                  Type: Border,
+                                                  Background: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 32,
+                                                      G: 40,
+                                                      B: 46
+                                                    }
+                                                  },
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 71,
+                                                      G: 84,
+                                                      B: 94
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,
+                                                  Child: {
+                                                    Type: Grid,
+                                                    Children: [
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 211,
+                                                            G: 221,
+                                                            B: 228
+                                                          }
+                                                        },
+                                                        Width: 84.0,
+                                                        Height: 84.0,
+                                                        IsVisible: false,
+                                                        Name: MachineIcon
+                                                      },
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 211,
+                                                            G: 221,
+                                                            B: 228
+                                                          }
+                                                        },
+                                                        Width: 48.0,
+                                                        Height: 48.0,
+                                                        IsVisible: true,
+                                                        Name: RecipeIcon
+                                                      },
+                                                      {
+                                                        Type: Border,
+                                                        BorderBrush: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 207,
+                                                            G: 227,
+                                                            B: 241
+                                                          }
+                                                        },
+                                                        BorderThickness: 2,
+                                                        CornerRadius: 2,2,2,2,
+                                                        IsHitTestVisible: false,
+                                                        Margin: 3
+                                                      }
+                                                    ]
+                                                  },
+                                                  Focusable: true,
+                                                  Cursor: {},
+                                                  Width: 96.0,
+                                                  Height: 96.0,
+                                                  Margin: 12,0,0,0,
+                                                  Name: MachineSlot
+                                                },
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 3.0,
+                                                  Margin: 0,6,12,6,
+                                                  VerticalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 16.0,
+                                                      FontWeight: DemiBold,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 239,
+                                                          G: 238,
+                                                          B: 231
+                                                        }
+                                                      },
+                                                      LineHeight: 18.0,
+                                                      MaxLines: 2,
+                                                      Text: Iron ore,
+                                                      TextWrapping: Wrap,
+                                                      TextTrimming: {},
+                                                      Name: RecipeName
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 11.0,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 186,
+                                                          G: 195,
+                                                          B: 201
+                                                        }
+                                                      },
+                                                      MaxLines: 2,
+                                                      Text: Available input,
+                                                      TextWrapping: Wrap,
+                                                      TextTrimming: {},
+                                                      Name: MachineSubtitle
+                                                    },
+                                                    {
+                                                      Type: StackPanel,
+                                                      Spacing: 2.0,
+                                                      Orientation: Horizontal,
+                                                      Margin: 0,4,0,0,
+                                                      Name: ProductPreview
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
                                           },
                                           {
                                             Type: Border,
@@ -1122,158 +1303,124 @@
                                               Type: SolidColorBrush,
                                               Color: {
                                                 A: 255,
-                                                R: 19,
-                                                G: 27,
-                                                B: 32
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
                                               }
                                             },
-                                            BorderThickness: 1,
-                                            CornerRadius: 2,2,2,2,
+                                            BorderThickness: 0,1,0,0,
                                             Child: {
                                               Type: Grid,
-                                              ColumnSpacing: 10.0,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  Background: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 24,
-                                                      G: 33,
-                                                      B: 39
-                                                    }
-                                                  },
-                                                  Width: 65.0,
-                                                  Height: 72.0,
-                                                  Name: TileHost,
+                                                  Type: StackPanel,
+                                                  Spacing: 8.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  VerticalAlignment: Center,
+                                                  IsVisible: false,
+                                                  Name: MachineCountPanel,
                                                   Children: [
                                                     {
-                                                      Type: PathIcon,
-                                                      Data: {
-                                                        Type: StreamGeometry
-                                                      },
+                                                      Type: Grid,
+                                                      IsVisible: false,
+                                                      Name: AuthoredCountField,
+                                                      Children: [
+                                                        {
+                                                          Type: TextBox,
+                                                          Text: ,
+                                                          IsVisible: false,
+                                                          Name: CountBox
+                                                        },
+                                                        {
+                                                          Type: Border,
+                                                          Background: {
+                                                            Type: SolidColorBrush,
+                                                            Color: {
+                                                              A: 255,
+                                                              R: 226,
+                                                              G: 188,
+                                                              B: 119
+                                                            }
+                                                          },
+                                                          CornerRadius: 2,2,2,2,
+                                                          IsHitTestVisible: false,
+                                                          Width: 4.0,
+                                                          Height: 4.0,
+                                                          Margin: 0,3,3,0,
+                                                          HorizontalAlignment: Right,
+                                                          VerticalAlignment: Top,
+                                                          IsVisible: false,
+                                                          Name: ManualCountIndicator
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      Padding: 8,0,8,0,
+                                                      FontSize: 18.0,
+                                                      FontWeight: DemiBold,
                                                       Foreground: {
                                                         Type: SolidColorBrush,
                                                         Color: {
                                                           A: 255,
-                                                          R: 211,
-                                                          G: 221,
-                                                          B: 228
+                                                          R: 239,
+                                                          G: 238,
+                                                          B: 231
                                                         }
                                                       },
-                                                      Width: 48.0,
-                                                      Height: 48.0,
-                                                      Name: RecipeIcon
+                                                      Text: …,
+                                                      TextTrimming: {},
+                                                      Focusable: true,
+                                                      Height: 28.0,
+                                                      MinWidth: 60.0,
+                                                      MaxWidth: 130.0,
+                                                      VerticalAlignment: Center,
+                                                      IsVisible: false,
+                                                      Name: ComputedCountText
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 12.0,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 186,
+                                                          G: 195,
+                                                          B: 201
+                                                        }
+                                                      },
+                                                      Text: machines,
+                                                      VerticalAlignment: Center
                                                     }
                                                   ]
                                                 },
                                                 {
                                                   Type: TextBlock,
-                                                  FontSize: 12.0,
-                                                  FontWeight: DemiBold,
+                                                  FontSize: 15.0,
                                                   Foreground: {
                                                     Type: SolidColorBrush,
                                                     Color: {
                                                       A: 255,
-                                                      R: 237,
-                                                      G: 240,
-                                                      B: 241
+                                                      R: 239,
+                                                      G: 238,
+                                                      B: 231
                                                     }
                                                   },
-                                                  MaxLines: 3,
-                                                  Text: Iron ore,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
+                                                  Text: ≤ 300 /min,
+                                                  HorizontalAlignment: Center,
                                                   VerticalAlignment: Center,
-                                                  Name: RecipeName
+                                                  IsVisible: true,
+                                                  Name: BoundaryRateText
                                                 }
                                               ]
                                             },
-                                            Padding: 10,7,10,7
+                                            Name: NodeFooter
                                           },
                                           {
-                                            Type: StackPanel,
-                                            Spacing: 7.0,
-                                            Orientation: Horizontal,
-                                            HorizontalAlignment: Center,
-                                            IsVisible: false,
-                                            Name: MachineCountPanel,
-                                            Children: [
-                                              {
-                                                Type: PathIcon,
-                                                Data: {
-                                                  Type: StreamGeometry
-                                                },
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 211,
-                                                    G: 221,
-                                                    B: 228
-                                                  }
-                                                },
-                                                Width: 18.0,
-                                                Height: 18.0,
-                                                Name: MachineIcon
-                                              },
-                                              {
-                                                Type: TextBlock,
-                                                FontSize: 11.0,
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 210,
-                                                    G: 220,
-                                                    B: 228
-                                                  }
-                                                },
-                                                Text: ×,
-                                                VerticalAlignment: Center
-                                              },
-                                              {
-                                                Type: TextBox,
-                                                Text: ,
-                                                IsVisible: false,
-                                                Name: CountBox
-                                              },
-                                              {
-                                                Type: TextBlock,
-                                                FontSize: 15.0,
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 237,
-                                                    G: 240,
-                                                    B: 241
-                                                  }
-                                                },
-                                                VerticalAlignment: Center,
-                                                IsVisible: false,
-                                                Name: ComputedCountText
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            Type: TextBlock,
-                                            FontSize: 15.0,
-                                            Foreground: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 237,
-                                                G: 240,
-                                                B: 241
-                                              }
-                                            },
-                                            Text: ≤ 300 /min,
-                                            HorizontalAlignment: Center,
-                                            VerticalAlignment: Center,
-                                            IsVisible: true,
-                                            Name: BoundaryRateText
+                                            Type: Border,
+                                            IsHitTestVisible: false
                                           }
                                         ]
                                       },
@@ -1284,8 +1431,8 @@
                                     },
                                     {
                                       Type: Rectangle,
-                                      RadiusX: 5.0,
-                                      RadiusY: 5.0,
+                                      RadiusX: 3.0,
+                                      RadiusY: 3.0,
                                       Width: 225.0,
                                       Height: 200.0,
                                       IsVisible: false,
@@ -1295,12 +1442,52 @@
                                     {
                                       Type: Border,
                                       BorderThickness: 2,
-                                      CornerRadius: 5,5,5,5,
                                       IsHitTestVisible: false,
                                       Width: 225.0,
                                       Height: 200.0,
                                       ZIndex: 3,
                                       Name: CalculationOutline
+                                    },
+                                    {
+                                      Type: Border,
+                                      Background: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 24,
+                                          G: 33,
+                                          B: 39
+                                        }
+                                      },
+                                      BorderBrush: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 255,
+                                          G: 192,
+                                          B: 172
+                                        }
+                                      },
+                                      BorderThickness: 1,
+                                      CornerRadius: 2,2,2,2,
+                                      Child: {
+                                        Type: TextBlock,
+                                        FontSize: 11.0,
+                                        Foreground: {
+                                          Type: SolidColorBrush,
+                                          Color: {
+                                            A: 255,
+                                            R: 239,
+                                            G: 238,
+                                            B: 231
+                                          }
+                                        },
+                                        Text: Enter a count above 0, up to 1,000,000.
+                                      },
+                                      Padding: 8,5,8,5,
+                                      IsVisible: false,
+                                      ZIndex: 21,
+                                      Name: CountError
                                     },
                                     {
                                       Type: CalculationIssueBadge,
@@ -1351,97 +1538,13 @@
                                               {
                                                 Type: Path,
                                                 Data: {
-                                                  Type: RectangleGeometry,
-                                                  RadiusX: 4.0,
-                                                  RadiusY: 4.0,
-                                                  Rect: {
-                                                    X: 1.0,
-                                                    Y: 1.0,
-                                                    Width: 123.0,
-                                                    Height: 48.0,
-                                                    Position: {
-                                                      X: 1.0,
-                                                      Y: 1.0
-                                                    },
-                                                    Size: {
-                                                      AspectRatio: 2.5625,
-                                                      Width: 123.0,
-                                                      Height: 48.0
-                                                    },
-                                                    Right: 124.0,
-                                                    Bottom: 49.0,
-                                                    Left: 1.0,
-                                                    Top: 1.0,
-                                                    TopLeft: {
-                                                      X: 1.0,
-                                                      Y: 1.0
-                                                    },
-                                                    TopRight: {
-                                                      X: 124.0,
-                                                      Y: 1.0
-                                                    },
-                                                    BottomLeft: {
-                                                      X: 1.0,
-                                                      Y: 49.0
-                                                    },
-                                                    BottomRight: {
-                                                      X: 124.0,
-                                                      Y: 49.0
-                                                    },
-                                                    Center: {
-                                                      X: 62.5,
-                                                      Y: 25.0
-                                                    }
-                                                  }
-                                                },
-                                                StrokeThickness: 2.0,
-                                                Name: Outline
+                                                  Type: StreamGeometry
+                                                }
                                               },
                                               {
                                                 Type: Path,
                                                 Data: {
-                                                  Type: RectangleGeometry,
-                                                  RadiusX: 3.0,
-                                                  RadiusY: 3.0,
-                                                  Rect: {
-                                                    X: 2.0,
-                                                    Y: 2.0,
-                                                    Width: 121.0,
-                                                    Height: 46.0,
-                                                    Position: {
-                                                      X: 2.0,
-                                                      Y: 2.0
-                                                    },
-                                                    Size: {
-                                                      AspectRatio: 2.630434782608696,
-                                                      Width: 121.0,
-                                                      Height: 46.0
-                                                    },
-                                                    Right: 123.0,
-                                                    Bottom: 48.0,
-                                                    Left: 2.0,
-                                                    Top: 2.0,
-                                                    TopLeft: {
-                                                      X: 2.0,
-                                                      Y: 2.0
-                                                    },
-                                                    TopRight: {
-                                                      X: 123.0,
-                                                      Y: 2.0
-                                                    },
-                                                    BottomLeft: {
-                                                      X: 2.0,
-                                                      Y: 48.0
-                                                    },
-                                                    BottomRight: {
-                                                      X: 123.0,
-                                                      Y: 48.0
-                                                    },
-                                                    Center: {
-                                                      X: 62.5,
-                                                      Y: 25.0
-                                                    }
-                                                  }
+                                                  Type: StreamGeometry
                                                 },
                                                 Fill: {
                                                   Type: SolidColorBrush,
@@ -1454,14 +1557,21 @@
                                                   Opacity: 1.0
                                                 },
                                                 IsHitTestVisible: false,
-                                                Opacity: 0.14,
-                                                Name: Tint
+                                                Opacity: 0.22,
+                                                Name: ItemTint
+                                              },
+                                              {
+                                                Type: Path,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Name: Outline
                                               },
                                               {
                                                 Type: StackPanel,
-                                                Spacing: 4.0,
+                                                Spacing: 5.0,
                                                 Orientation: Horizontal,
-                                                Margin: 25,0,6,0,
+                                                Margin: 25,0,5,0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
                                                 Name: PortContent,
@@ -1480,7 +1590,7 @@
                                                         B: 238
                                                       }
                                                     },
-                                                    Width: 20.0,
+                                                    Width: 24.0,
                                                     Height: 24.0,
                                                     HorizontalAlignment: Center,
                                                     VerticalAlignment: Center,
@@ -1488,42 +1598,72 @@
                                                   },
                                                   {
                                                     Type: StackPanel,
-                                                    Spacing: 2.0,
-                                                    Width: 63.0,
+                                                    Spacing: 1.0,
+                                                    Width: 61.0,
                                                     VerticalAlignment: Center,
                                                     Name: PortCopy,
                                                     Children: [
                                                       {
                                                         Type: TextBlock,
-                                                        FontSize: 10.0,
+                                                        FontSize: 11.0,
                                                         Foreground: {
                                                           Type: SolidColorBrush,
                                                           Color: {
                                                             A: 255,
-                                                            R: 224,
-                                                            G: 232,
-                                                            B: 238
+                                                            R: 186,
+                                                            G: 195,
+                                                            B: 201
                                                           }
                                                         },
                                                         Text: Iron ore,
+                                                        TextAlignment: Left,
                                                         TextTrimming: {},
                                                         Name: ProductText
                                                       },
                                                       {
                                                         Type: TextBlock,
-                                                        FontSize: 14.0,
+                                                        FontSize: 13.0,
                                                         FontWeight: DemiBold,
                                                         Foreground: {
                                                           Type: SolidColorBrush,
                                                           Color: {
                                                             A: 255,
-                                                            R: 210,
-                                                            G: 220,
-                                                            B: 228
+                                                            R: 239,
+                                                            G: 238,
+                                                            B: 231
                                                           }
                                                         },
-                                                        IsVisible: false,
+                                                        Text: 60/min,
+                                                        TextAlignment: Left,
+                                                        Inlines: [
+                                                          {
+                                                            Type: Run,
+                                                            Text: 60
+                                                          },
+                                                          {
+                                                            Type: Run,
+                                                            Text: /min,
+                                                            FontSize: 9.0
+                                                          }
+                                                        ],
+                                                        IsVisible: true,
                                                         Name: ValueText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        FontSize: 8.0,
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 186,
+                                                            G: 195,
+                                                            B: 201
+                                                          }
+                                                        },
+                                                        Text: SAMPLE,
+                                                        IsVisible: true,
+                                                        Name: SampleRateText
                                                       }
                                                     ]
                                                   }
@@ -1531,19 +1671,35 @@
                                               },
                                               {
                                                 Type: Border,
-                                                BorderThickness: 2,
-                                                CornerRadius: 2,2,2,2,
+                                                BorderThickness: 3,
                                                 IsHitTestVisible: false,
                                                 Width: 10.0,
-                                                Height: 16.0,
+                                                Height: 20.0,
                                                 HorizontalAlignment: Right,
                                                 VerticalAlignment: Center,
+                                                UseLayoutRounding: false,
                                                 RenderTransform: {
                                                   Type: TranslateTransform,
                                                   X: 5.0,
                                                   Y: 0.0
                                                 },
                                                 Name: Socket
+                                              },
+                                              {
+                                                Type: Border,
+                                                BorderBrush: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 207,
+                                                    G: 227,
+                                                    B: 241
+                                                  }
+                                                },
+                                                BorderThickness: 2,
+                                                CornerRadius: 3,3,3,3,
+                                                IsHitTestVisible: false,
+                                                Margin: -3
                                               }
                                             ]
                                           },
@@ -1575,54 +1731,254 @@
                                   Children: [
                                     {
                                       Type: Border,
-                                      CornerRadius: 5,5,5,5,
                                       Child: {
                                         Type: Grid,
-                                        RowSpacing: 9.0,
                                         Background: Transparent,
-                                        Margin: 7,
                                         Children: [
                                           {
                                             Type: Border,
-                                            Background: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 57,
-                                                G: 67,
-                                                B: 75
-                                              }
-                                            },
                                             BorderBrush: {
                                               Type: SolidColorBrush,
                                               Color: {
                                                 A: 255,
-                                                R: 19,
-                                                G: 27,
-                                                B: 32
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
                                               }
                                             },
                                             BorderThickness: 0,0,0,1,
                                             Child: {
-                                              Type: TextBlock,
-                                              FontSize: 12.0,
-                                              FontWeight: DemiBold,
-                                              Foreground: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 237,
-                                                  G: 240,
-                                                  B: 241
+                                              Type: Grid,
+                                              ColumnSpacing: 6.0,
+                                              Children: [
+                                                {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Foreground: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 211,
+                                                      G: 221,
+                                                      B: 228
+                                                    }
+                                                  },
+                                                  Width: 16.0,
+                                                  Height: 16.0,
+                                                  Name: HeaderIcon
+                                                },
+                                                {
+                                                  Type: TextBlock,
+                                                  FontSize: 12.0,
+                                                  FontWeight: DemiBold,
+                                                  Foreground: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 239,
+                                                      G: 238,
+                                                      B: 231
+                                                    }
+                                                  },
+                                                  Text: Smelter,
+                                                  TextTrimming: {},
+                                                  MaxWidth: 165.0,
+                                                  VerticalAlignment: Center,
+                                                  Name: MachineName
+                                                },
+                                                {
+                                                  Type: Path,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Stroke: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 103,
+                                                      G: 115,
+                                                      B: 123
+                                                    }
+                                                  },
+                                                  Width: 13.0,
+                                                  Height: 11.0,
+                                                  HorizontalAlignment: Left
                                                 }
-                                              },
-                                              Text: Smelter,
-                                              TextTrimming: {},
-                                              VerticalAlignment: Center,
-                                              Name: MachineName
+                                              ]
                                             },
-                                            Padding: 10,0,10,0,
+                                            Padding: 8,0,8,0,
                                             Name: HeaderBar
+                                          },
+                                          {
+                                            Type: Border,
+                                            Child: {
+                                              Type: Grid,
+                                              ColumnSpacing: 12.0,
+                                              Name: TileHost,
+                                              Children: [
+                                                {
+                                                  Type: Border,
+                                                  Background: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 32,
+                                                      G: 40,
+                                                      B: 46
+                                                    }
+                                                  },
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 71,
+                                                      G: 84,
+                                                      B: 94
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,
+                                                  Child: {
+                                                    Type: Grid,
+                                                    Children: [
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 211,
+                                                            G: 221,
+                                                            B: 228
+                                                          }
+                                                        },
+                                                        Width: 84.0,
+                                                        Height: 84.0,
+                                                        IsVisible: true,
+                                                        Name: MachineIcon
+                                                      },
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 211,
+                                                            G: 221,
+                                                            B: 228
+                                                          }
+                                                        },
+                                                        Width: 48.0,
+                                                        Height: 48.0,
+                                                        IsVisible: false,
+                                                        Name: RecipeIcon
+                                                      },
+                                                      {
+                                                        Type: Border,
+                                                        BorderBrush: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 207,
+                                                            G: 227,
+                                                            B: 241
+                                                          }
+                                                        },
+                                                        BorderThickness: 2,
+                                                        CornerRadius: 2,2,2,2,
+                                                        IsHitTestVisible: false,
+                                                        Margin: 3
+                                                      }
+                                                    ]
+                                                  },
+                                                  Focusable: true,
+                                                  Cursor: {},
+                                                  Width: 96.0,
+                                                  Height: 96.0,
+                                                  Margin: 12,0,0,0,
+                                                  Name: MachineSlot
+                                                },
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 3.0,
+                                                  Margin: 0,6,12,6,
+                                                  VerticalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 16.0,
+                                                      FontWeight: DemiBold,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 239,
+                                                          G: 238,
+                                                          B: 231
+                                                        }
+                                                      },
+                                                      LineHeight: 18.0,
+                                                      MaxLines: 2,
+                                                      Text: Smelt iron,
+                                                      TextWrapping: Wrap,
+                                                      TextTrimming: {},
+                                                      Name: RecipeName
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 11.0,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 186,
+                                                          G: 195,
+                                                          B: 201
+                                                        }
+                                                      },
+                                                      MaxLines: 2,
+                                                      Text: ,
+                                                      TextWrapping: Wrap,
+                                                      TextTrimming: {},
+                                                      Name: MachineSubtitle
+                                                    },
+                                                    {
+                                                      Type: StackPanel,
+                                                      Spacing: 2.0,
+                                                      Orientation: Horizontal,
+                                                      Margin: 0,4,0,0,
+                                                      Name: ProductPreview,
+                                                      Children: [
+                                                        {
+                                                          Type: RecipeItemIcon,
+                                                          Data: {
+                                                            Type: StreamGeometry
+                                                          },
+                                                          Foreground: {
+                                                            Type: SolidColorBrush,
+                                                            Color: {
+                                                              A: 255,
+                                                              R: 211,
+                                                              G: 221,
+                                                              B: 228
+                                                            }
+                                                          },
+                                                          Width: 24.0,
+                                                          Height: 24.0
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
                                           },
                                           {
                                             Type: Border,
@@ -1639,159 +1995,124 @@
                                               Type: SolidColorBrush,
                                               Color: {
                                                 A: 255,
-                                                R: 19,
-                                                G: 27,
-                                                B: 32
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
                                               }
                                             },
-                                            BorderThickness: 1,
-                                            CornerRadius: 2,2,2,2,
+                                            BorderThickness: 0,1,0,0,
                                             Child: {
                                               Type: Grid,
-                                              ColumnSpacing: 10.0,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  Background: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 24,
-                                                      G: 33,
-                                                      B: 39
-                                                    }
-                                                  },
-                                                  Width: 65.0,
-                                                  Height: 72.0,
-                                                  Name: TileHost,
+                                                  Type: StackPanel,
+                                                  Spacing: 8.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  VerticalAlignment: Center,
+                                                  IsVisible: true,
+                                                  Name: MachineCountPanel,
                                                   Children: [
                                                     {
-                                                      Type: PathIcon,
-                                                      Data: {
-                                                        Type: StreamGeometry
-                                                      },
+                                                      Type: Grid,
+                                                      IsVisible: true,
+                                                      Name: AuthoredCountField,
+                                                      Children: [
+                                                        {
+                                                          Type: TextBox,
+                                                          Text: 2.5,
+                                                          IsVisible: true,
+                                                          Name: CountBox
+                                                        },
+                                                        {
+                                                          Type: Border,
+                                                          Background: {
+                                                            Type: SolidColorBrush,
+                                                            Color: {
+                                                              A: 255,
+                                                              R: 226,
+                                                              G: 188,
+                                                              B: 119
+                                                            }
+                                                          },
+                                                          CornerRadius: 2,2,2,2,
+                                                          IsHitTestVisible: false,
+                                                          Width: 4.0,
+                                                          Height: 4.0,
+                                                          Margin: 0,3,3,0,
+                                                          HorizontalAlignment: Right,
+                                                          VerticalAlignment: Top,
+                                                          IsVisible: true,
+                                                          Name: ManualCountIndicator
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      Padding: 8,0,8,0,
+                                                      FontSize: 18.0,
+                                                      FontWeight: DemiBold,
                                                       Foreground: {
                                                         Type: SolidColorBrush,
                                                         Color: {
                                                           A: 255,
-                                                          R: 211,
-                                                          G: 221,
-                                                          B: 228
+                                                          R: 239,
+                                                          G: 238,
+                                                          B: 231
                                                         }
                                                       },
-                                                      Width: 48.0,
-                                                      Height: 48.0,
-                                                      Name: RecipeIcon
+                                                      Text: 2.5,
+                                                      TextTrimming: {},
+                                                      Focusable: true,
+                                                      Height: 28.0,
+                                                      MinWidth: 60.0,
+                                                      MaxWidth: 130.0,
+                                                      VerticalAlignment: Center,
+                                                      IsVisible: false,
+                                                      Name: ComputedCountText
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 12.0,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 186,
+                                                          G: 195,
+                                                          B: 201
+                                                        }
+                                                      },
+                                                      Text: machines,
+                                                      VerticalAlignment: Center
                                                     }
                                                   ]
                                                 },
                                                 {
                                                   Type: TextBlock,
-                                                  FontSize: 12.0,
-                                                  FontWeight: DemiBold,
+                                                  FontSize: 15.0,
                                                   Foreground: {
                                                     Type: SolidColorBrush,
                                                     Color: {
                                                       A: 255,
-                                                      R: 237,
-                                                      G: 240,
-                                                      B: 241
+                                                      R: 239,
+                                                      G: 238,
+                                                      B: 231
                                                     }
                                                   },
-                                                  MaxLines: 3,
-                                                  Text: Smelt iron,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
+                                                  Text: ,
+                                                  HorizontalAlignment: Center,
                                                   VerticalAlignment: Center,
-                                                  Name: RecipeName
+                                                  IsVisible: false,
+                                                  Name: BoundaryRateText
                                                 }
                                               ]
                                             },
-                                            Padding: 10,7,10,7
+                                            Name: NodeFooter
                                           },
                                           {
-                                            Type: StackPanel,
-                                            Spacing: 7.0,
-                                            Orientation: Horizontal,
-                                            HorizontalAlignment: Center,
-                                            IsVisible: true,
-                                            Name: MachineCountPanel,
-                                            Children: [
-                                              {
-                                                Type: PathIcon,
-                                                Data: {
-                                                  Type: StreamGeometry
-                                                },
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 211,
-                                                    G: 221,
-                                                    B: 228
-                                                  }
-                                                },
-                                                Width: 18.0,
-                                                Height: 18.0,
-                                                Name: MachineIcon
-                                              },
-                                              {
-                                                Type: TextBlock,
-                                                FontSize: 11.0,
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 210,
-                                                    G: 220,
-                                                    B: 228
-                                                  }
-                                                },
-                                                Text: ×,
-                                                VerticalAlignment: Center
-                                              },
-                                              {
-                                                Type: TextBox,
-                                                Text: 2.5,
-                                                IsVisible: true,
-                                                Name: CountBox
-                                              },
-                                              {
-                                                Type: TextBlock,
-                                                FontSize: 15.0,
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 237,
-                                                    G: 240,
-                                                    B: 241
-                                                  }
-                                                },
-                                                Text: 2.5,
-                                                VerticalAlignment: Center,
-                                                IsVisible: false,
-                                                Name: ComputedCountText
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            Type: TextBlock,
-                                            FontSize: 15.0,
-                                            Foreground: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 237,
-                                                G: 240,
-                                                B: 241
-                                              }
-                                            },
-                                            Text: ,
-                                            HorizontalAlignment: Center,
-                                            VerticalAlignment: Center,
-                                            IsVisible: false,
-                                            Name: BoundaryRateText
+                                            Type: Border,
+                                            IsHitTestVisible: false
                                           }
                                         ]
                                       },
@@ -1802,8 +2123,8 @@
                                     },
                                     {
                                       Type: Rectangle,
-                                      RadiusX: 5.0,
-                                      RadiusY: 5.0,
+                                      RadiusX: 3.0,
+                                      RadiusY: 3.0,
                                       Width: 225.0,
                                       Height: 200.0,
                                       IsVisible: false,
@@ -1813,12 +2134,52 @@
                                     {
                                       Type: Border,
                                       BorderThickness: 2,
-                                      CornerRadius: 5,5,5,5,
                                       IsHitTestVisible: false,
                                       Width: 225.0,
                                       Height: 200.0,
                                       ZIndex: 3,
                                       Name: CalculationOutline
+                                    },
+                                    {
+                                      Type: Border,
+                                      Background: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 24,
+                                          G: 33,
+                                          B: 39
+                                        }
+                                      },
+                                      BorderBrush: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 255,
+                                          G: 192,
+                                          B: 172
+                                        }
+                                      },
+                                      BorderThickness: 1,
+                                      CornerRadius: 2,2,2,2,
+                                      Child: {
+                                        Type: TextBlock,
+                                        FontSize: 11.0,
+                                        Foreground: {
+                                          Type: SolidColorBrush,
+                                          Color: {
+                                            A: 255,
+                                            R: 239,
+                                            G: 238,
+                                            B: 231
+                                          }
+                                        },
+                                        Text: Enter a count above 0, up to 1,000,000.
+                                      },
+                                      Padding: 8,5,8,5,
+                                      IsVisible: false,
+                                      ZIndex: 21,
+                                      Name: CountError
                                     },
                                     {
                                       Type: CalculationIssueBadge,
@@ -1862,97 +2223,13 @@
                                               {
                                                 Type: Path,
                                                 Data: {
-                                                  Type: RectangleGeometry,
-                                                  RadiusX: 4.0,
-                                                  RadiusY: 4.0,
-                                                  Rect: {
-                                                    X: 1.0,
-                                                    Y: 1.0,
-                                                    Width: 123.0,
-                                                    Height: 48.0,
-                                                    Position: {
-                                                      X: 1.0,
-                                                      Y: 1.0
-                                                    },
-                                                    Size: {
-                                                      AspectRatio: 2.5625,
-                                                      Width: 123.0,
-                                                      Height: 48.0
-                                                    },
-                                                    Right: 124.0,
-                                                    Bottom: 49.0,
-                                                    Left: 1.0,
-                                                    Top: 1.0,
-                                                    TopLeft: {
-                                                      X: 1.0,
-                                                      Y: 1.0
-                                                    },
-                                                    TopRight: {
-                                                      X: 124.0,
-                                                      Y: 1.0
-                                                    },
-                                                    BottomLeft: {
-                                                      X: 1.0,
-                                                      Y: 49.0
-                                                    },
-                                                    BottomRight: {
-                                                      X: 124.0,
-                                                      Y: 49.0
-                                                    },
-                                                    Center: {
-                                                      X: 62.5,
-                                                      Y: 25.0
-                                                    }
-                                                  }
-                                                },
-                                                StrokeThickness: 2.0,
-                                                Name: Outline
+                                                  Type: StreamGeometry
+                                                }
                                               },
                                               {
                                                 Type: Path,
                                                 Data: {
-                                                  Type: RectangleGeometry,
-                                                  RadiusX: 3.0,
-                                                  RadiusY: 3.0,
-                                                  Rect: {
-                                                    X: 2.0,
-                                                    Y: 2.0,
-                                                    Width: 121.0,
-                                                    Height: 46.0,
-                                                    Position: {
-                                                      X: 2.0,
-                                                      Y: 2.0
-                                                    },
-                                                    Size: {
-                                                      AspectRatio: 2.630434782608696,
-                                                      Width: 121.0,
-                                                      Height: 46.0
-                                                    },
-                                                    Right: 123.0,
-                                                    Bottom: 48.0,
-                                                    Left: 2.0,
-                                                    Top: 2.0,
-                                                    TopLeft: {
-                                                      X: 2.0,
-                                                      Y: 2.0
-                                                    },
-                                                    TopRight: {
-                                                      X: 123.0,
-                                                      Y: 2.0
-                                                    },
-                                                    BottomLeft: {
-                                                      X: 2.0,
-                                                      Y: 48.0
-                                                    },
-                                                    BottomRight: {
-                                                      X: 123.0,
-                                                      Y: 48.0
-                                                    },
-                                                    Center: {
-                                                      X: 62.5,
-                                                      Y: 25.0
-                                                    }
-                                                  }
+                                                  Type: StreamGeometry
                                                 },
                                                 Fill: {
                                                   Type: SolidColorBrush,
@@ -1965,14 +2242,21 @@
                                                   Opacity: 1.0
                                                 },
                                                 IsHitTestVisible: false,
-                                                Opacity: 0.14,
-                                                Name: Tint
+                                                Opacity: 0.22,
+                                                Name: ItemTint
+                                              },
+                                              {
+                                                Type: Path,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Name: Outline
                                               },
                                               {
                                                 Type: StackPanel,
-                                                Spacing: 4.0,
+                                                Spacing: 5.0,
                                                 Orientation: Horizontal,
-                                                Margin: 6,0,25,0,
+                                                Margin: 5,0,25,0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
                                                 Name: PortContent,
@@ -1991,7 +2275,7 @@
                                                         B: 238
                                                       }
                                                     },
-                                                    Width: 20.0,
+                                                    Width: 24.0,
                                                     Height: 24.0,
                                                     HorizontalAlignment: Center,
                                                     VerticalAlignment: Center,
@@ -1999,42 +2283,72 @@
                                                   },
                                                   {
                                                     Type: StackPanel,
-                                                    Spacing: 2.0,
-                                                    Width: 63.0,
+                                                    Spacing: 1.0,
+                                                    Width: 61.0,
                                                     VerticalAlignment: Center,
                                                     Name: PortCopy,
                                                     Children: [
                                                       {
                                                         Type: TextBlock,
-                                                        FontSize: 10.0,
+                                                        FontSize: 11.0,
                                                         Foreground: {
                                                           Type: SolidColorBrush,
                                                           Color: {
                                                             A: 255,
-                                                            R: 224,
-                                                            G: 232,
-                                                            B: 238
+                                                            R: 186,
+                                                            G: 195,
+                                                            B: 201
                                                           }
                                                         },
                                                         Text: Iron ore,
+                                                        TextAlignment: Left,
                                                         TextTrimming: {},
                                                         Name: ProductText
                                                       },
                                                       {
                                                         Type: TextBlock,
-                                                        FontSize: 14.0,
+                                                        FontSize: 13.0,
                                                         FontWeight: DemiBold,
                                                         Foreground: {
                                                           Type: SolidColorBrush,
                                                           Color: {
                                                             A: 255,
-                                                            R: 210,
-                                                            G: 220,
-                                                            B: 228
+                                                            R: 239,
+                                                            G: 238,
+                                                            B: 231
                                                           }
                                                         },
-                                                        IsVisible: false,
+                                                        Text: 60/min,
+                                                        TextAlignment: Left,
+                                                        Inlines: [
+                                                          {
+                                                            Type: Run,
+                                                            Text: 60
+                                                          },
+                                                          {
+                                                            Type: Run,
+                                                            Text: /min,
+                                                            FontSize: 9.0
+                                                          }
+                                                        ],
+                                                        IsVisible: true,
                                                         Name: ValueText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        FontSize: 8.0,
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 186,
+                                                            G: 195,
+                                                            B: 201
+                                                          }
+                                                        },
+                                                        Text: SAMPLE,
+                                                        IsVisible: true,
+                                                        Name: SampleRateText
                                                       }
                                                     ]
                                                   }
@@ -2042,19 +2356,35 @@
                                               },
                                               {
                                                 Type: Border,
-                                                BorderThickness: 2,
-                                                CornerRadius: 2,2,2,2,
+                                                BorderThickness: 3,
                                                 IsHitTestVisible: false,
                                                 Width: 10.0,
-                                                Height: 16.0,
+                                                Height: 20.0,
                                                 HorizontalAlignment: Left,
                                                 VerticalAlignment: Center,
+                                                UseLayoutRounding: false,
                                                 RenderTransform: {
                                                   Type: TranslateTransform,
                                                   X: -5.0,
                                                   Y: 0.0
                                                 },
                                                 Name: Socket
+                                              },
+                                              {
+                                                Type: Border,
+                                                BorderBrush: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 207,
+                                                    G: 227,
+                                                    B: 241
+                                                  }
+                                                },
+                                                BorderThickness: 2,
+                                                CornerRadius: 3,3,3,3,
+                                                IsHitTestVisible: false,
+                                                Margin: -3
                                               }
                                             ]
                                           },
@@ -2081,97 +2411,13 @@
                                               {
                                                 Type: Path,
                                                 Data: {
-                                                  Type: RectangleGeometry,
-                                                  RadiusX: 4.0,
-                                                  RadiusY: 4.0,
-                                                  Rect: {
-                                                    X: 1.0,
-                                                    Y: 1.0,
-                                                    Width: 123.0,
-                                                    Height: 48.0,
-                                                    Position: {
-                                                      X: 1.0,
-                                                      Y: 1.0
-                                                    },
-                                                    Size: {
-                                                      AspectRatio: 2.5625,
-                                                      Width: 123.0,
-                                                      Height: 48.0
-                                                    },
-                                                    Right: 124.0,
-                                                    Bottom: 49.0,
-                                                    Left: 1.0,
-                                                    Top: 1.0,
-                                                    TopLeft: {
-                                                      X: 1.0,
-                                                      Y: 1.0
-                                                    },
-                                                    TopRight: {
-                                                      X: 124.0,
-                                                      Y: 1.0
-                                                    },
-                                                    BottomLeft: {
-                                                      X: 1.0,
-                                                      Y: 49.0
-                                                    },
-                                                    BottomRight: {
-                                                      X: 124.0,
-                                                      Y: 49.0
-                                                    },
-                                                    Center: {
-                                                      X: 62.5,
-                                                      Y: 25.0
-                                                    }
-                                                  }
-                                                },
-                                                StrokeThickness: 2.0,
-                                                Name: Outline
+                                                  Type: StreamGeometry
+                                                }
                                               },
                                               {
                                                 Type: Path,
                                                 Data: {
-                                                  Type: RectangleGeometry,
-                                                  RadiusX: 3.0,
-                                                  RadiusY: 3.0,
-                                                  Rect: {
-                                                    X: 2.0,
-                                                    Y: 2.0,
-                                                    Width: 121.0,
-                                                    Height: 46.0,
-                                                    Position: {
-                                                      X: 2.0,
-                                                      Y: 2.0
-                                                    },
-                                                    Size: {
-                                                      AspectRatio: 2.630434782608696,
-                                                      Width: 121.0,
-                                                      Height: 46.0
-                                                    },
-                                                    Right: 123.0,
-                                                    Bottom: 48.0,
-                                                    Left: 2.0,
-                                                    Top: 2.0,
-                                                    TopLeft: {
-                                                      X: 2.0,
-                                                      Y: 2.0
-                                                    },
-                                                    TopRight: {
-                                                      X: 123.0,
-                                                      Y: 2.0
-                                                    },
-                                                    BottomLeft: {
-                                                      X: 2.0,
-                                                      Y: 48.0
-                                                    },
-                                                    BottomRight: {
-                                                      X: 123.0,
-                                                      Y: 48.0
-                                                    },
-                                                    Center: {
-                                                      X: 62.5,
-                                                      Y: 25.0
-                                                    }
-                                                  }
+                                                  Type: StreamGeometry
                                                 },
                                                 Fill: {
                                                   Type: SolidColorBrush,
@@ -2184,14 +2430,21 @@
                                                   Opacity: 1.0
                                                 },
                                                 IsHitTestVisible: false,
-                                                Opacity: 0.14,
-                                                Name: Tint
+                                                Opacity: 0.22,
+                                                Name: ItemTint
+                                              },
+                                              {
+                                                Type: Path,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Name: Outline
                                               },
                                               {
                                                 Type: StackPanel,
-                                                Spacing: 4.0,
+                                                Spacing: 5.0,
                                                 Orientation: Horizontal,
-                                                Margin: 25,0,6,0,
+                                                Margin: 25,0,5,0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
                                                 Name: PortContent,
@@ -2210,7 +2463,7 @@
                                                         B: 238
                                                       }
                                                     },
-                                                    Width: 20.0,
+                                                    Width: 24.0,
                                                     Height: 24.0,
                                                     HorizontalAlignment: Center,
                                                     VerticalAlignment: Center,
@@ -2218,42 +2471,72 @@
                                                   },
                                                   {
                                                     Type: StackPanel,
-                                                    Spacing: 2.0,
-                                                    Width: 63.0,
+                                                    Spacing: 1.0,
+                                                    Width: 61.0,
                                                     VerticalAlignment: Center,
                                                     Name: PortCopy,
                                                     Children: [
                                                       {
                                                         Type: TextBlock,
-                                                        FontSize: 10.0,
+                                                        FontSize: 11.0,
                                                         Foreground: {
                                                           Type: SolidColorBrush,
                                                           Color: {
                                                             A: 255,
-                                                            R: 224,
-                                                            G: 232,
-                                                            B: 238
+                                                            R: 186,
+                                                            G: 195,
+                                                            B: 201
                                                           }
                                                         },
                                                         Text: Iron ingot,
+                                                        TextAlignment: Left,
                                                         TextTrimming: {},
                                                         Name: ProductText
                                                       },
                                                       {
                                                         Type: TextBlock,
-                                                        FontSize: 14.0,
+                                                        FontSize: 13.0,
                                                         FontWeight: DemiBold,
                                                         Foreground: {
                                                           Type: SolidColorBrush,
                                                           Color: {
                                                             A: 255,
-                                                            R: 210,
-                                                            G: 220,
-                                                            B: 228
+                                                            R: 239,
+                                                            G: 238,
+                                                            B: 231
                                                           }
                                                         },
-                                                        IsVisible: false,
+                                                        Text: 60/min,
+                                                        TextAlignment: Left,
+                                                        Inlines: [
+                                                          {
+                                                            Type: Run,
+                                                            Text: 60
+                                                          },
+                                                          {
+                                                            Type: Run,
+                                                            Text: /min,
+                                                            FontSize: 9.0
+                                                          }
+                                                        ],
+                                                        IsVisible: true,
                                                         Name: ValueText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        FontSize: 8.0,
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 186,
+                                                            G: 195,
+                                                            B: 201
+                                                          }
+                                                        },
+                                                        Text: SAMPLE,
+                                                        IsVisible: true,
+                                                        Name: SampleRateText
                                                       }
                                                     ]
                                                   }
@@ -2261,19 +2544,35 @@
                                               },
                                               {
                                                 Type: Border,
-                                                BorderThickness: 2,
-                                                CornerRadius: 2,2,2,2,
+                                                BorderThickness: 3,
                                                 IsHitTestVisible: false,
                                                 Width: 10.0,
-                                                Height: 16.0,
+                                                Height: 20.0,
                                                 HorizontalAlignment: Right,
                                                 VerticalAlignment: Center,
+                                                UseLayoutRounding: false,
                                                 RenderTransform: {
                                                   Type: TranslateTransform,
                                                   X: 5.0,
                                                   Y: 0.0
                                                 },
                                                 Name: Socket
+                                              },
+                                              {
+                                                Type: Border,
+                                                BorderBrush: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 207,
+                                                    G: 227,
+                                                    B: 241
+                                                  }
+                                                },
+                                                BorderThickness: 2,
+                                                CornerRadius: 3,3,3,3,
+                                                IsHitTestVisible: false,
+                                                Margin: -3
                                               }
                                             ]
                                           },
@@ -2305,54 +2604,235 @@
                                   Children: [
                                     {
                                       Type: Border,
-                                      CornerRadius: 5,5,5,5,
                                       Child: {
                                         Type: Grid,
-                                        RowSpacing: 9.0,
                                         Background: Transparent,
-                                        Margin: 7,
                                         Children: [
                                           {
                                             Type: Border,
-                                            Background: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 57,
-                                                G: 67,
-                                                B: 75
-                                              }
-                                            },
                                             BorderBrush: {
                                               Type: SolidColorBrush,
                                               Color: {
                                                 A: 255,
-                                                R: 19,
-                                                G: 27,
-                                                B: 32
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
                                               }
                                             },
                                             BorderThickness: 0,0,0,1,
                                             Child: {
-                                              Type: TextBlock,
-                                              FontSize: 12.0,
-                                              FontWeight: DemiBold,
-                                              Foreground: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 237,
-                                                  G: 240,
-                                                  B: 241
+                                              Type: Grid,
+                                              ColumnSpacing: 6.0,
+                                              Children: [
+                                                {
+                                                  Type: PathIcon,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Foreground: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 211,
+                                                      G: 221,
+                                                      B: 228
+                                                    }
+                                                  },
+                                                  Width: 16.0,
+                                                  Height: 16.0,
+                                                  Name: HeaderIcon
+                                                },
+                                                {
+                                                  Type: TextBlock,
+                                                  FontSize: 12.0,
+                                                  FontWeight: DemiBold,
+                                                  Foreground: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 239,
+                                                      G: 238,
+                                                      B: 231
+                                                    }
+                                                  },
+                                                  Text: Production goal,
+                                                  TextTrimming: {},
+                                                  MaxWidth: 165.0,
+                                                  VerticalAlignment: Center,
+                                                  Name: MachineName
+                                                },
+                                                {
+                                                  Type: Path,
+                                                  Data: {
+                                                    Type: StreamGeometry
+                                                  },
+                                                  Stroke: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 103,
+                                                      G: 115,
+                                                      B: 123
+                                                    }
+                                                  },
+                                                  Width: 13.0,
+                                                  Height: 11.0,
+                                                  HorizontalAlignment: Left
                                                 }
-                                              },
-                                              Text: Production goal,
-                                              TextTrimming: {},
-                                              VerticalAlignment: Center,
-                                              Name: MachineName
+                                              ]
                                             },
-                                            Padding: 10,0,10,0,
+                                            Padding: 8,0,8,0,
                                             Name: HeaderBar
+                                          },
+                                          {
+                                            Type: Border,
+                                            Child: {
+                                              Type: Grid,
+                                              ColumnSpacing: 12.0,
+                                              Name: TileHost,
+                                              Children: [
+                                                {
+                                                  Type: Border,
+                                                  Background: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 32,
+                                                      G: 40,
+                                                      B: 46
+                                                    }
+                                                  },
+                                                  BorderBrush: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 71,
+                                                      G: 84,
+                                                      B: 94
+                                                    }
+                                                  },
+                                                  BorderThickness: 1,
+                                                  Child: {
+                                                    Type: Grid,
+                                                    Children: [
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 211,
+                                                            G: 221,
+                                                            B: 228
+                                                          }
+                                                        },
+                                                        Width: 84.0,
+                                                        Height: 84.0,
+                                                        IsVisible: false,
+                                                        Name: MachineIcon
+                                                      },
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 211,
+                                                            G: 221,
+                                                            B: 228
+                                                          }
+                                                        },
+                                                        Width: 48.0,
+                                                        Height: 48.0,
+                                                        IsVisible: true,
+                                                        Name: RecipeIcon
+                                                      },
+                                                      {
+                                                        Type: Border,
+                                                        BorderBrush: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 207,
+                                                            G: 227,
+                                                            B: 241
+                                                          }
+                                                        },
+                                                        BorderThickness: 2,
+                                                        CornerRadius: 2,2,2,2,
+                                                        IsHitTestVisible: false,
+                                                        Margin: 3
+                                                      }
+                                                    ]
+                                                  },
+                                                  Focusable: true,
+                                                  Cursor: {},
+                                                  Width: 96.0,
+                                                  Height: 96.0,
+                                                  Margin: 12,0,0,0,
+                                                  Name: MachineSlot
+                                                },
+                                                {
+                                                  Type: StackPanel,
+                                                  Spacing: 3.0,
+                                                  Margin: 0,6,12,6,
+                                                  VerticalAlignment: Center,
+                                                  Children: [
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 16.0,
+                                                      FontWeight: DemiBold,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 239,
+                                                          G: 238,
+                                                          B: 231
+                                                        }
+                                                      },
+                                                      LineHeight: 18.0,
+                                                      MaxLines: 2,
+                                                      Text: Iron ingot,
+                                                      TextWrapping: Wrap,
+                                                      TextTrimming: {},
+                                                      Name: RecipeName
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 11.0,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 186,
+                                                          G: 195,
+                                                          B: 201
+                                                        }
+                                                      },
+                                                      MaxLines: 2,
+                                                      Text: Required output,
+                                                      TextWrapping: Wrap,
+                                                      TextTrimming: {},
+                                                      Name: MachineSubtitle
+                                                    },
+                                                    {
+                                                      Type: StackPanel,
+                                                      Spacing: 2.0,
+                                                      Orientation: Horizontal,
+                                                      Margin: 0,4,0,0,
+                                                      Name: ProductPreview
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
                                           },
                                           {
                                             Type: Border,
@@ -2369,158 +2849,124 @@
                                               Type: SolidColorBrush,
                                               Color: {
                                                 A: 255,
-                                                R: 19,
-                                                G: 27,
-                                                B: 32
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
                                               }
                                             },
-                                            BorderThickness: 1,
-                                            CornerRadius: 2,2,2,2,
+                                            BorderThickness: 0,1,0,0,
                                             Child: {
                                               Type: Grid,
-                                              ColumnSpacing: 10.0,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  Background: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 24,
-                                                      G: 33,
-                                                      B: 39
-                                                    }
-                                                  },
-                                                  Width: 65.0,
-                                                  Height: 72.0,
-                                                  Name: TileHost,
+                                                  Type: StackPanel,
+                                                  Spacing: 8.0,
+                                                  Orientation: Horizontal,
+                                                  HorizontalAlignment: Center,
+                                                  VerticalAlignment: Center,
+                                                  IsVisible: false,
+                                                  Name: MachineCountPanel,
                                                   Children: [
                                                     {
-                                                      Type: PathIcon,
-                                                      Data: {
-                                                        Type: StreamGeometry
-                                                      },
+                                                      Type: Grid,
+                                                      IsVisible: false,
+                                                      Name: AuthoredCountField,
+                                                      Children: [
+                                                        {
+                                                          Type: TextBox,
+                                                          Text: ,
+                                                          IsVisible: false,
+                                                          Name: CountBox
+                                                        },
+                                                        {
+                                                          Type: Border,
+                                                          Background: {
+                                                            Type: SolidColorBrush,
+                                                            Color: {
+                                                              A: 255,
+                                                              R: 226,
+                                                              G: 188,
+                                                              B: 119
+                                                            }
+                                                          },
+                                                          CornerRadius: 2,2,2,2,
+                                                          IsHitTestVisible: false,
+                                                          Width: 4.0,
+                                                          Height: 4.0,
+                                                          Margin: 0,3,3,0,
+                                                          HorizontalAlignment: Right,
+                                                          VerticalAlignment: Top,
+                                                          IsVisible: false,
+                                                          Name: ManualCountIndicator
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      Padding: 8,0,8,0,
+                                                      FontSize: 18.0,
+                                                      FontWeight: DemiBold,
                                                       Foreground: {
                                                         Type: SolidColorBrush,
                                                         Color: {
                                                           A: 255,
-                                                          R: 211,
-                                                          G: 221,
-                                                          B: 228
+                                                          R: 239,
+                                                          G: 238,
+                                                          B: 231
                                                         }
                                                       },
-                                                      Width: 48.0,
-                                                      Height: 48.0,
-                                                      Name: RecipeIcon
+                                                      Text: …,
+                                                      TextTrimming: {},
+                                                      Focusable: true,
+                                                      Height: 28.0,
+                                                      MinWidth: 60.0,
+                                                      MaxWidth: 130.0,
+                                                      VerticalAlignment: Center,
+                                                      IsVisible: false,
+                                                      Name: ComputedCountText
+                                                    },
+                                                    {
+                                                      Type: TextBlock,
+                                                      FontSize: 12.0,
+                                                      Foreground: {
+                                                        Type: SolidColorBrush,
+                                                        Color: {
+                                                          A: 255,
+                                                          R: 186,
+                                                          G: 195,
+                                                          B: 201
+                                                        }
+                                                      },
+                                                      Text: machines,
+                                                      VerticalAlignment: Center
                                                     }
                                                   ]
                                                 },
                                                 {
                                                   Type: TextBlock,
-                                                  FontSize: 12.0,
-                                                  FontWeight: DemiBold,
+                                                  FontSize: 15.0,
                                                   Foreground: {
                                                     Type: SolidColorBrush,
                                                     Color: {
                                                       A: 255,
-                                                      R: 237,
-                                                      G: 240,
-                                                      B: 241
+                                                      R: 239,
+                                                      G: 238,
+                                                      B: 231
                                                     }
                                                   },
-                                                  MaxLines: 3,
-                                                  Text: Iron ingot,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
+                                                  Text: 75 /min,
+                                                  HorizontalAlignment: Center,
                                                   VerticalAlignment: Center,
-                                                  Name: RecipeName
+                                                  IsVisible: true,
+                                                  Name: BoundaryRateText
                                                 }
                                               ]
                                             },
-                                            Padding: 10,7,10,7
+                                            Name: NodeFooter
                                           },
                                           {
-                                            Type: StackPanel,
-                                            Spacing: 7.0,
-                                            Orientation: Horizontal,
-                                            HorizontalAlignment: Center,
-                                            IsVisible: false,
-                                            Name: MachineCountPanel,
-                                            Children: [
-                                              {
-                                                Type: PathIcon,
-                                                Data: {
-                                                  Type: StreamGeometry
-                                                },
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 211,
-                                                    G: 221,
-                                                    B: 228
-                                                  }
-                                                },
-                                                Width: 18.0,
-                                                Height: 18.0,
-                                                Name: MachineIcon
-                                              },
-                                              {
-                                                Type: TextBlock,
-                                                FontSize: 11.0,
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 210,
-                                                    G: 220,
-                                                    B: 228
-                                                  }
-                                                },
-                                                Text: ×,
-                                                VerticalAlignment: Center
-                                              },
-                                              {
-                                                Type: TextBox,
-                                                Text: ,
-                                                IsVisible: false,
-                                                Name: CountBox
-                                              },
-                                              {
-                                                Type: TextBlock,
-                                                FontSize: 15.0,
-                                                Foreground: {
-                                                  Type: SolidColorBrush,
-                                                  Color: {
-                                                    A: 255,
-                                                    R: 237,
-                                                    G: 240,
-                                                    B: 241
-                                                  }
-                                                },
-                                                VerticalAlignment: Center,
-                                                IsVisible: false,
-                                                Name: ComputedCountText
-                                              }
-                                            ]
-                                          },
-                                          {
-                                            Type: TextBlock,
-                                            FontSize: 15.0,
-                                            Foreground: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 237,
-                                                G: 240,
-                                                B: 241
-                                              }
-                                            },
-                                            Text: 75 /min,
-                                            HorizontalAlignment: Center,
-                                            VerticalAlignment: Center,
-                                            IsVisible: true,
-                                            Name: BoundaryRateText
+                                            Type: Border,
+                                            IsHitTestVisible: false
                                           }
                                         ]
                                       },
@@ -2531,8 +2977,8 @@
                                     },
                                     {
                                       Type: Rectangle,
-                                      RadiusX: 5.0,
-                                      RadiusY: 5.0,
+                                      RadiusX: 3.0,
+                                      RadiusY: 3.0,
                                       Width: 225.0,
                                       Height: 200.0,
                                       IsVisible: false,
@@ -2542,12 +2988,52 @@
                                     {
                                       Type: Border,
                                       BorderThickness: 2,
-                                      CornerRadius: 5,5,5,5,
                                       IsHitTestVisible: false,
                                       Width: 225.0,
                                       Height: 200.0,
                                       ZIndex: 3,
                                       Name: CalculationOutline
+                                    },
+                                    {
+                                      Type: Border,
+                                      Background: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 24,
+                                          G: 33,
+                                          B: 39
+                                        }
+                                      },
+                                      BorderBrush: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 255,
+                                          G: 192,
+                                          B: 172
+                                        }
+                                      },
+                                      BorderThickness: 1,
+                                      CornerRadius: 2,2,2,2,
+                                      Child: {
+                                        Type: TextBlock,
+                                        FontSize: 11.0,
+                                        Foreground: {
+                                          Type: SolidColorBrush,
+                                          Color: {
+                                            A: 255,
+                                            R: 239,
+                                            G: 238,
+                                            B: 231
+                                          }
+                                        },
+                                        Text: Enter a count above 0, up to 1,000,000.
+                                      },
+                                      Padding: 8,5,8,5,
+                                      IsVisible: false,
+                                      ZIndex: 21,
+                                      Name: CountError
                                     },
                                     {
                                       Type: CalculationIssueBadge,
@@ -2591,97 +3077,13 @@
                                               {
                                                 Type: Path,
                                                 Data: {
-                                                  Type: RectangleGeometry,
-                                                  RadiusX: 4.0,
-                                                  RadiusY: 4.0,
-                                                  Rect: {
-                                                    X: 1.0,
-                                                    Y: 1.0,
-                                                    Width: 123.0,
-                                                    Height: 48.0,
-                                                    Position: {
-                                                      X: 1.0,
-                                                      Y: 1.0
-                                                    },
-                                                    Size: {
-                                                      AspectRatio: 2.5625,
-                                                      Width: 123.0,
-                                                      Height: 48.0
-                                                    },
-                                                    Right: 124.0,
-                                                    Bottom: 49.0,
-                                                    Left: 1.0,
-                                                    Top: 1.0,
-                                                    TopLeft: {
-                                                      X: 1.0,
-                                                      Y: 1.0
-                                                    },
-                                                    TopRight: {
-                                                      X: 124.0,
-                                                      Y: 1.0
-                                                    },
-                                                    BottomLeft: {
-                                                      X: 1.0,
-                                                      Y: 49.0
-                                                    },
-                                                    BottomRight: {
-                                                      X: 124.0,
-                                                      Y: 49.0
-                                                    },
-                                                    Center: {
-                                                      X: 62.5,
-                                                      Y: 25.0
-                                                    }
-                                                  }
-                                                },
-                                                StrokeThickness: 2.0,
-                                                Name: Outline
+                                                  Type: StreamGeometry
+                                                }
                                               },
                                               {
                                                 Type: Path,
                                                 Data: {
-                                                  Type: RectangleGeometry,
-                                                  RadiusX: 3.0,
-                                                  RadiusY: 3.0,
-                                                  Rect: {
-                                                    X: 2.0,
-                                                    Y: 2.0,
-                                                    Width: 121.0,
-                                                    Height: 46.0,
-                                                    Position: {
-                                                      X: 2.0,
-                                                      Y: 2.0
-                                                    },
-                                                    Size: {
-                                                      AspectRatio: 2.630434782608696,
-                                                      Width: 121.0,
-                                                      Height: 46.0
-                                                    },
-                                                    Right: 123.0,
-                                                    Bottom: 48.0,
-                                                    Left: 2.0,
-                                                    Top: 2.0,
-                                                    TopLeft: {
-                                                      X: 2.0,
-                                                      Y: 2.0
-                                                    },
-                                                    TopRight: {
-                                                      X: 123.0,
-                                                      Y: 2.0
-                                                    },
-                                                    BottomLeft: {
-                                                      X: 2.0,
-                                                      Y: 48.0
-                                                    },
-                                                    BottomRight: {
-                                                      X: 123.0,
-                                                      Y: 48.0
-                                                    },
-                                                    Center: {
-                                                      X: 62.5,
-                                                      Y: 25.0
-                                                    }
-                                                  }
+                                                  Type: StreamGeometry
                                                 },
                                                 Fill: {
                                                   Type: SolidColorBrush,
@@ -2694,14 +3096,21 @@
                                                   Opacity: 1.0
                                                 },
                                                 IsHitTestVisible: false,
-                                                Opacity: 0.14,
-                                                Name: Tint
+                                                Opacity: 0.22,
+                                                Name: ItemTint
+                                              },
+                                              {
+                                                Type: Path,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Name: Outline
                                               },
                                               {
                                                 Type: StackPanel,
-                                                Spacing: 4.0,
+                                                Spacing: 5.0,
                                                 Orientation: Horizontal,
-                                                Margin: 6,0,25,0,
+                                                Margin: 5,0,25,0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
                                                 Name: PortContent,
@@ -2720,7 +3129,7 @@
                                                         B: 238
                                                       }
                                                     },
-                                                    Width: 20.0,
+                                                    Width: 24.0,
                                                     Height: 24.0,
                                                     HorizontalAlignment: Center,
                                                     VerticalAlignment: Center,
@@ -2728,42 +3137,72 @@
                                                   },
                                                   {
                                                     Type: StackPanel,
-                                                    Spacing: 2.0,
-                                                    Width: 63.0,
+                                                    Spacing: 1.0,
+                                                    Width: 61.0,
                                                     VerticalAlignment: Center,
                                                     Name: PortCopy,
                                                     Children: [
                                                       {
                                                         Type: TextBlock,
-                                                        FontSize: 10.0,
+                                                        FontSize: 11.0,
                                                         Foreground: {
                                                           Type: SolidColorBrush,
                                                           Color: {
                                                             A: 255,
-                                                            R: 224,
-                                                            G: 232,
-                                                            B: 238
+                                                            R: 186,
+                                                            G: 195,
+                                                            B: 201
                                                           }
                                                         },
                                                         Text: Iron ingot,
+                                                        TextAlignment: Left,
                                                         TextTrimming: {},
                                                         Name: ProductText
                                                       },
                                                       {
                                                         Type: TextBlock,
-                                                        FontSize: 14.0,
+                                                        FontSize: 13.0,
                                                         FontWeight: DemiBold,
                                                         Foreground: {
                                                           Type: SolidColorBrush,
                                                           Color: {
                                                             A: 255,
-                                                            R: 210,
-                                                            G: 220,
-                                                            B: 228
+                                                            R: 239,
+                                                            G: 238,
+                                                            B: 231
                                                           }
                                                         },
-                                                        IsVisible: false,
+                                                        Text: 60/min,
+                                                        TextAlignment: Left,
+                                                        Inlines: [
+                                                          {
+                                                            Type: Run,
+                                                            Text: 60
+                                                          },
+                                                          {
+                                                            Type: Run,
+                                                            Text: /min,
+                                                            FontSize: 9.0
+                                                          }
+                                                        ],
+                                                        IsVisible: true,
                                                         Name: ValueText
+                                                      },
+                                                      {
+                                                        Type: TextBlock,
+                                                        FontSize: 8.0,
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 186,
+                                                            G: 195,
+                                                            B: 201
+                                                          }
+                                                        },
+                                                        Text: SAMPLE,
+                                                        IsVisible: true,
+                                                        Name: SampleRateText
                                                       }
                                                     ]
                                                   }
@@ -2771,19 +3210,35 @@
                                               },
                                               {
                                                 Type: Border,
-                                                BorderThickness: 2,
-                                                CornerRadius: 2,2,2,2,
+                                                BorderThickness: 3,
                                                 IsHitTestVisible: false,
                                                 Width: 10.0,
-                                                Height: 16.0,
+                                                Height: 20.0,
                                                 HorizontalAlignment: Left,
                                                 VerticalAlignment: Center,
+                                                UseLayoutRounding: false,
                                                 RenderTransform: {
                                                   Type: TranslateTransform,
                                                   X: -5.0,
                                                   Y: 0.0
                                                 },
                                                 Name: Socket
+                                              },
+                                              {
+                                                Type: Border,
+                                                BorderBrush: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 207,
+                                                    G: 227,
+                                                    B: 241
+                                                  }
+                                                },
+                                                BorderThickness: 2,
+                                                CornerRadius: 3,3,3,3,
+                                                IsHitTestVisible: false,
+                                                Margin: -3
                                               }
                                             ]
                                           },

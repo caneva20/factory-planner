@@ -14,6 +14,13 @@
             <SolidColorBrush x:Key="NodeHeaderBrush" Color="#39434B" />
             <SolidColorBrush x:Key="NodeBayBrush" Color="#20282E" />
             <SolidColorBrush x:Key="NodeBayBorderBrush" Color="#131B20" />
+            <SolidColorBrush x:Key="NodeSeparatorBrush" Color="#47545E" />
+            <SolidColorBrush x:Key="NodeTextBrush" Color="#EFEEE7" />
+            <SolidColorBrush x:Key="NodeMutedBrush" Color="#BAC3C9" />
+            <SolidColorBrush x:Key="NodeFocusBrush" Color="#CFE3F1" />
+            <SolidColorBrush x:Key="NodeCountErrorBrush" Color="#FFC0AC" />
+            <SolidColorBrush x:Key="NodeHoverBrush" Color="#46535E" />
+            <SolidColorBrush x:Key="NodeHoverBorderBrush" Color="#8D99A1" />
             <SolidColorBrush x:Key="NodeFieldBrush" Color="#182127" />
             <SolidColorBrush x:Key="NodeIconForegroundBrush" Color="#D3DDE4" />
             <SolidColorBrush x:Key="NodeTitleForegroundBrush" Color="#EDF0F1" />
@@ -89,6 +96,13 @@
             <SolidColorBrush x:Key="NodeHeaderBrush" Color="#39434B" />
             <SolidColorBrush x:Key="NodeBayBrush" Color="#20282E" />
             <SolidColorBrush x:Key="NodeBayBorderBrush" Color="#131B20" />
+            <SolidColorBrush x:Key="NodeSeparatorBrush" Color="#47545E" />
+            <SolidColorBrush x:Key="NodeTextBrush" Color="#EFEEE7" />
+            <SolidColorBrush x:Key="NodeMutedBrush" Color="#BAC3C9" />
+            <SolidColorBrush x:Key="NodeFocusBrush" Color="#CFE3F1" />
+            <SolidColorBrush x:Key="NodeCountErrorBrush" Color="#FFC0AC" />
+            <SolidColorBrush x:Key="NodeHoverBrush" Color="#46535E" />
+            <SolidColorBrush x:Key="NodeHoverBorderBrush" Color="#8D99A1" />
             <SolidColorBrush x:Key="NodeFieldBrush" Color="#182127" />
             <SolidColorBrush x:Key="NodeIconForegroundBrush" Color="#D3DDE4" />
             <SolidColorBrush x:Key="NodeTitleForegroundBrush" Color="#EDF0F1" />

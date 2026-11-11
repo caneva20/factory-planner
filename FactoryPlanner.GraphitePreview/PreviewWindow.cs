@@ -16,6 +16,7 @@ public abstract class PreviewWindow : Window {
             Specimens.Text(subtitle, "muted"),
             Specimens.Row(
                 Navigation("Controls", () => new ControlsWindow()),
+                Navigation("Nodes", () => new NodesWindow()),
                 Navigation("Containers & lists", () => new ContainersWindow()),
                 Navigation("Dialogs & overlays", () => new DialogsWindow())));
         header.Margin = new Thickness(24, 20, 24, 8);

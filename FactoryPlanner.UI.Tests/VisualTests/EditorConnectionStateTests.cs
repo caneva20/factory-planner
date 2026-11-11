@@ -20,6 +20,37 @@ public sealed class EditorConnectionStateTests {
     private static readonly Point Waypoint = new(475, 350);
 
     [AvaloniaFact]
+    public async Task HighlightUsesSolidItemInkWithoutChangingTheRoute() {
+        foreach (var theme in new[] { ThemeVariant.Dark, ThemeVariant.Light }) {
+            using var fixture = PlanEditorStateFixture.Open(1100, 720, theme,
+                ConnectionStyle.AutoRoutedOrthogonal, waypoint: true);
+            var paths = await SettleRoutes(fixture, all => all.Length == 4 && all.All(path => path.RoutingPoints.Count > 0));
+            var wire = paths[0];
+            wire.SetInsertionPreview(null);
+            wire.SetHighlighted(false);
+            var route = wire.RoutingPoints;
+            var normal = wire.WirePen;
+            Assert.Equal(3, normal.Thickness);
+            Assert.Equal(new[] { 10d / 3, 2d }, normal.DashStyle!.Dashes);
+            Assert.Equal(.9, wire.Opacity);
+
+            wire.SetHighlighted(true);
+            Assert.Equal(4, wire.WirePen.Thickness);
+            Assert.Null(wire.WirePen.DashStyle);
+            Assert.Same(normal.Brush, wire.WirePen.Brush);
+            Assert.Equal(1, wire.Opacity);
+            Assert.Same(route, wire.RoutingPoints);
+
+            wire.SetHighlighted(false);
+            Assert.Same(normal, wire.WirePen);
+            wire.SetInsertionPreview(Waypoint);
+            Assert.Equal(4, wire.WirePen.Thickness);
+            Assert.Null(wire.WirePen.DashStyle);
+            Assert.Same(route, wire.RoutingPoints);
+        }
+    }
+
+    [AvaloniaFact]
     public async Task AutoRoutedWiresRouteThroughEditedWaypoints() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark,
             ConnectionStyle.AutoRoutedOrthogonal, waypoint: true);

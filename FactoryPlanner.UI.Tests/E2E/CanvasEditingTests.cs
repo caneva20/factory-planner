@@ -63,7 +63,7 @@ public sealed class CanvasEditingTests {
         app.Drag(CenterOf(app, output), CenterOf(app, input));
         Assert.Single(Plan(app).Connections);
 
-        app.Click(views[1].FindControl<Control>("TileHost")!);
+        app.Click(views[1].MachineSlot);
         PickRecipe(app, "Smelt");
 
         var node = Plan(app).Nodes[1];
@@ -151,7 +151,8 @@ public sealed class CanvasEditingTests {
         AddNodeAt(app, new Point(300, 300));
         AddNodeAt(app, new Point(800, 300));
 
-        var origin = CanvasPoint(app, new Point(200, 200));
+        // Start on empty canvas, not the first node's top-left header edge at (200, 200).
+        var origin = CanvasPoint(app, new Point(150, 150));
         app.Drag(origin, CanvasPoint(app, new Point(1250, 550)));
         app.Press(Key.G, RawInputModifiers.Control);
 
@@ -390,11 +391,17 @@ public sealed class CanvasEditingTests {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(250, 250));
         var node = Plan(app).Nodes[0];
-        app.Click(NodeViews(app)[0].FindControl<Control>("TileHost")!);
+        app.Click(NodeViews(app)[0].MachineSlot);
         var picker = Assert.Single(app.Window.GetVisualDescendants().OfType<RecipePicker>());
         Assert.Equal("Change recipe", picker.Model.Title);
         Assert.Empty(picker.FindControl<ListBox>("BoundaryList")!.Items);
-        app.Click(app.Find<Control>("PickerLayer"));
+        var outside = app.Find<Control>("PickerLayer").TranslatePoint(new Point(8, 8), app.Window)!.Value;
+        var pickerOrigin = picker.TranslatePoint(default, app.Window)!.Value;
+        Assert.False(new Rect(pickerOrigin, picker.Bounds.Size).Contains(outside));
+        app.Window.MouseMove(outside);
+        app.Window.MouseDown(outside, MouseButton.Left);
+        app.Window.MouseUp(outside, MouseButton.Left);
+        AppHarness.Settle();
         Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
         Assert.Same(node, Assert.Single(Plan(app).Nodes));
         Assert.Equal("smelt", Assert.IsType<RecipeNode>(node).RecipeId);
@@ -404,7 +411,7 @@ public sealed class CanvasEditingTests {
     public void PickerDoesNotRunCanvasDeleteOrRotationShortcuts() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(250, 250));
-        app.Click(NodeViews(app)[0].FindControl<Control>("TileHost")!);
+        app.Click(NodeViews(app)[0].MachineSlot);
         var node = Plan(app).Nodes[0];
         var orientation = node.Orientation;
         app.Find<ListBox>("ChoiceList").Focus();
@@ -529,7 +536,7 @@ public sealed class CanvasEditingTests {
         editor.FitToContent();
         AppHarness.Settle();
         var boundaryView = NodeViews(app).Single(view => ReferenceEquals(view.Node, boundary));
-        app.Click(boundaryView.TileHost);
+        app.Click(boundaryView.MachineSlot);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
         app.Find<TextBox>("RateInput", edit).Text = "120";
 
@@ -946,7 +953,7 @@ public sealed class CanvasEditingTests {
         var editor = app.Window.GetVisualDescendants().OfType<PlanEditor>().Single();
         editor.FitToContent();
         AppHarness.Settle();
-        app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).TileHost);
+        app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).MachineSlot);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
         Assert.True(edit.Model.CanChooseItem);
         var replacement = edit.Model.Items.First(item => item.Id != edit.Model.SelectedItem!.Id);
@@ -1004,7 +1011,7 @@ public sealed class CanvasEditingTests {
         var editor = app.Window.GetVisualDescendants().OfType<PlanEditor>().Single();
         editor.FitToContent();
         AppHarness.Settle();
-        app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).TileHost);
+        app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).MachineSlot);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
         if (cancel) app.Find<ListBox>("ItemInput", edit).SelectedItem = edit.Model.Items.First(item => item.Id != originalItem);
         app.Find<TextBox>("RateInput", edit).Text = "120";

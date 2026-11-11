@@ -18,6 +18,12 @@
             <SolidColorBrush x:Key="MutedBrush" Color="#BAC3C9" />
             <SolidColorBrush x:Key="SelectedBrush" Color="#504735" />
             <SolidColorBrush x:Key="ErrorBrush" Color="#FFC0AC" />
+            <SolidColorBrush x:Key="NodeTextBrush" Color="#EFEEE7" />
+            <SolidColorBrush x:Key="NodeFocusBrush" Color="#CFE3F1" />
+            <SolidColorBrush x:Key="NodeSeparatorBrush" Color="#47545E" />
+            <SolidColorBrush x:Key="NodeFieldBrush" Color="#182127" />
+            <SolidColorBrush x:Key="NodeBorderBrush" Color="#67737B" />
+            <SolidColorBrush x:Key="NodeCountErrorBrush" Color="#FFC0AC" />
             <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#BAC3C9" />
             <SolidColorBrush x:Key="SliderTrackFill" Color="#182127" />
             <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#182127" />
@@ -40,5 +46,6 @@
         <FluentTheme />
         <StyleInclude Source="avares://FactoryPlanner.GraphitePreview/Styles.axaml" />
         <StyleInclude Source="avares://FactoryPlanner.GraphitePreview/ValueControls.axaml" />
+        <StyleInclude Source="avares://FactoryPlanner.GraphitePreview/NodeCountStyles.axaml" />
     </Application.Styles>
 </Application>
