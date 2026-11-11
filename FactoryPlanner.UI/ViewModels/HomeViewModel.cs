@@ -2,11 +2,13 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FactoryPlanner.Definitions;
+using FactoryPlanner.Diagnostics;
 using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -40,6 +42,12 @@ public sealed partial class HomeViewModel : ViewModelBase {
 
     [ObservableProperty]
     public partial RecentFactoryItemViewModel? Continue { get; private set; }
+
+    [ObservableProperty]
+    public partial bool IsOpening { get; private set; }
+
+    [ObservableProperty]
+    public partial string? OpeningFactoryName { get; private set; }
 
     [ObservableProperty]
     public partial IReadOnlyList<RecentFactoryItemViewModel> Recents { get; private set; } = [];
@@ -150,14 +158,36 @@ public sealed partial class HomeViewModel : ViewModelBase {
     }
 
     public async Task OpenFactory(string path) {
+        if (IsOpening) {
+            return;
+        }
+
         try {
-            var workspace = _workspaceApplication.OpenFactory(path);
+            IsOpening = true;
+            OpeningFactoryName = ResolveFactoryName(path);
+            using var total = LoadPerf.Begin("HomeViewModel.OpenFactory total (open + show)", path);
+
+            WorkspaceSession workspace;
+
+            using (LoadPerf.Begin("WorkspaceApplication.OpenFactoryAsync")) {
+                workspace = await _workspaceApplication.OpenFactoryAsync(path);
+            }
+
             _settingsService.RecordRecentFactory(path, workspace.Workspace.Name);
             WorkspaceOpened?.Invoke(workspace);
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             RefreshRecents();
             await _showError("Unable to Open Factory", exception.Message);
+        } finally {
+            IsOpening = false;
+            OpeningFactoryName = null;
         }
+    }
+
+    private string ResolveFactoryName(string path) {
+        return Continue?.Path == path ? Continue.Name
+            : _otherRecents.FirstOrDefault(item => item.Path == path)?.Name
+            ?? Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar));
     }
 
     private async Task CreateFactory(CreateFactoryResult result) {

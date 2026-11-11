@@ -148,7 +148,7 @@ internal sealed class FactoryCloneWorkflow {
         }
 
         try {
-            var workspace = _workspaceApplication.SwitchFactory(destinationPath, UnsavedChangesChoice.Discard);
+            var workspace = await _workspaceApplication.SwitchFactoryAsync(destinationPath, UnsavedChangesChoice.Discard);
 
             if (workspace != null) {
                 _showWorkspace(workspace);

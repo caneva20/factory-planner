@@ -17,6 +17,12 @@
                 <controls:EmptyState Width="320"
                                      HorizontalAlignment="Center"
                                      VerticalAlignment="Center"
+                                     IsVisible="{Binding IsLoadingPlan}"
+                                     Title="Loading plan"
+                                     Description="Preparing the editor." />
+                <controls:EmptyState Width="320"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
                                      IsVisible="{Binding IsPlanEmpty}"
                                      Title="No plan selected"
                                      Description="Create or select a plan from the sidebar." />

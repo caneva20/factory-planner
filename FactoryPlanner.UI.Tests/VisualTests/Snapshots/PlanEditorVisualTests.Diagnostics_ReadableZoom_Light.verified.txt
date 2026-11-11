@@ -5530,6 +5530,26 @@
                   HorizontalAlignment: Center,
                   VerticalAlignment: Center,
                   IsVisible: false
+                },
+                {
+                  Type: EmptyState,
+                  Content: {
+                    Type: StackPanel,
+                    Spacing: 7.0,
+                    HorizontalAlignment: Stretch,
+                    Children: [
+                      {
+                        Type: TextBlock
+                      },
+                      {
+                        Type: TextBlock
+                      }
+                    ]
+                  },
+                  Width: 320.0,
+                  HorizontalAlignment: Center,
+                  VerticalAlignment: Center,
+                  IsVisible: false
                 }
               ]
             },
@@ -5593,6 +5613,7 @@
     },
     DataContext: {
       IsPlanEmpty: false,
+      IsLoadingPlan: false,
       IsMismatch: false,
       MismatchMessage: 
     }

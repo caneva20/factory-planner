@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using FactoryPlanner.Calculation;
+using FactoryPlanner.Diagnostics;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
@@ -362,6 +363,7 @@ public partial class WorkspaceSidebar : UserControl {
     }
 
     private async Task RunOperation(string errorTitle, Action operation) {
+        using var operationPhase = LoadPerf.Begin("Sidebar.RunOperation", errorTitle);
         try {
             operation();
             RefreshAndNotify();

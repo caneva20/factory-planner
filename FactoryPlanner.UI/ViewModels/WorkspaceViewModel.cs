@@ -7,6 +7,9 @@ public sealed partial class WorkspaceViewModel : ViewModelBase {
     public partial bool IsPlanEmpty { get; set; } = true;
 
     [ObservableProperty]
+    public partial bool IsLoadingPlan { get; set; }
+
+    [ObservableProperty]
     public partial bool IsMismatch { get; set; }
 
     [ObservableProperty]

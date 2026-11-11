@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using FactoryPlanner.Definitions;
+using FactoryPlanner.Diagnostics;
 using FactoryPlanner.Models;
 
 namespace FactoryPlanner.Persistence;
@@ -28,42 +29,63 @@ public sealed class WorkspaceRepository {
     }
 
     public WorkspaceLoadResult Load() {
-        var manifest = LoadManifest();
+        using var total = LoadPerf.Begin("repository.Load total");
+        var (manifest, document) = LoadManifestWithDocument();
 
-        var activePlans = manifest.Workspace.ReferencedPlanIds
-            .Select(planId => LoadPlan(planId, manifest.Workspace.Game))
-            .ToArray();
+        WorkspaceLoadResult result;
+        PlanLoadResult[] activePlans;
 
-        foreach (var loadedPlan in activePlans.OfType<LoadedPlanResult>()) {
-            manifest.Workspace.AddPlan(loadedPlan.Plan);
+        using (LoadPerf.Begin("active plans", $"{manifest.Workspace.ReferencedPlanIds.Count} referenced")) {
+            activePlans = manifest.Workspace.ReferencedPlanIds
+                .Select(planId => LoadPlan(planId, manifest.Workspace.Game))
+                .ToArray();
+
+            foreach (var loadedPlan in activePlans.OfType<LoadedPlanResult>()) {
+                manifest.Workspace.AddPlan(loadedPlan.Plan);
+            }
         }
 
-        return new WorkspaceLoadResult {
-            Workspace = manifest.Workspace,
-            Definition = manifest.Definition,
-            SelectedPlanId = manifest.SelectedPlanId,
-            PlanViewports = manifest.PlanViewports,
-            ActivePlans = activePlans,
-            TrashedPlans = LoadTrash(manifest.Workspace.Game)
-        };
+        using (LoadPerf.Begin("trashed plans")) {
+            result = new WorkspaceLoadResult {
+                Workspace = manifest.Workspace,
+                Definition = manifest.Definition,
+                Document = document,
+                SelectedPlanId = manifest.SelectedPlanId,
+                PlanViewports = manifest.PlanViewports,
+                ActivePlans = activePlans,
+                TrashedPlans = LoadTrash(manifest.Workspace.Game)
+            };
+        }
+
+        return result;
     }
 
-    public WorkspaceManifestState LoadManifest() {
-        var manifestJson = File.ReadAllText(Path.Combine(RootPath, ManifestFileName));
-        var manifest = WorkspaceManifestSerializer.Deserialize(manifestJson);
+    public WorkspaceManifestState LoadManifest() => LoadManifestWithDocument().Manifest;
+
+    private (WorkspaceManifestState Manifest, GameDefinitionDocument Document) LoadManifestWithDocument() {
+        using var phase = LoadPerf.Begin("LoadManifest (incl. definition)");
+        string manifestJson;
+        WorkspaceManifestState manifest;
+
+        using (LoadPerf.Begin("factory.json read+parse")) {
+            manifestJson = File.ReadAllText(Path.Combine(RootPath, ManifestFileName));
+            manifest = WorkspaceManifestSerializer.Deserialize(manifestJson);
+        }
 
         var game = manifest.Workspace.Game;
-        var definitionGame = LoadDefinition().Game;
+        var document = LoadDefinition();
+        var definitionGame = document.Game;
 
         if (definitionGame.Id != game.GameId || definitionGame.Version != game.VersionId || definitionGame.Variant != game.VariantId) {
             throw new InvalidDataException("The embedded definition does not match the factory game.");
         }
 
-        return manifest;
+        return (manifest, document);
     }
 
     public GameDefinitionDocument LoadDefinition() {
         var path = Path.Combine(RootPath, DefinitionFileName);
+        using var phase = LoadPerf.Begin("definition.json read+parse");
 
         return File.Exists(path)
             ? GameDefinitionParser.Parse(File.ReadAllText(path))

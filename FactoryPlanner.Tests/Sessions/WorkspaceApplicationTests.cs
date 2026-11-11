@@ -120,18 +120,18 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
-    public void OpenFailureDoesNotReplaceTheActiveWorkspace() {
+    public async Task OpenFailureDoesNotReplaceTheActiveWorkspace() {
         var activePath = CreateTemporaryPath();
         var invalidPath = CreateTemporaryPath();
         var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(activePath, "Active", FactoryGame);
 
-        Assert.Throws<FileNotFoundException>(() => application.OpenFactory(invalidPath));
+        await Assert.ThrowsAsync<FileNotFoundException>(() => application.OpenFactoryAsync(invalidPath));
         Assert.Same(active, application.ActiveWorkspace);
     }
 
     [Fact]
-    public void OpenFactoryRestoresTheSelectedPlanAndViewport() {
+    public async Task OpenFactoryRestoresTheSelectedPlanAndViewport() {
         var path = CreateTemporaryPath();
         var workspace = new FactoryWorkspace(Guid.NewGuid(), "Factory", FactoryGame);
         var plan = new Plan(Guid.NewGuid(), "Plan", FactoryGame);
@@ -150,7 +150,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         ]);
 
         var application = new WorkspaceApplication(TestDefinitions.Source);
-        var session = application.OpenFactory(path);
+        var session = await application.OpenFactoryAsync(path);
 
         Assert.Same(session, application.ActiveWorkspace);
         Assert.Equal(plan.Id, session.SelectedPlanId);
@@ -258,15 +258,15 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
-    public void SwitchFactoryLoadsTheDestinationBeforeDiscardingTheCurrentWorkspace() {
+    public async Task SwitchFactoryLoadsTheDestinationBeforeDiscardingTheCurrentWorkspace() {
         var activePath = CreateTemporaryPath();
         var invalidPath = CreateTemporaryPath();
         var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(activePath, "Active", FactoryGame);
         var draft = active.CreateDraft("Draft");
 
-        Assert.Throws<FileNotFoundException>(() =>
-            application.SwitchFactory(invalidPath, UnsavedChangesChoice.Discard)
+        await Assert.ThrowsAsync<FileNotFoundException>(() =>
+            application.SwitchFactoryAsync(invalidPath, UnsavedChangesChoice.Discard)
         );
 
         Assert.Same(active, application.ActiveWorkspace);
@@ -275,17 +275,17 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
-    public void SwitchFactoryAppliesSaveDiscardAndCancelChoices() {
+    public async Task SwitchFactoryAppliesSaveDiscardAndCancelChoices() {
         var saveSourcePath = CreateTemporaryPath();
         var saveDestinationPath = CreateStoredFactory("Save Destination");
         var saveApplication = new WorkspaceApplication(TestDefinitions.Source);
         var saveSource = saveApplication.CreateFactory(saveSourcePath, "Save Source", FactoryGame);
         var savedDraft = saveSource.CreateDraft("Saved Draft");
 
-        Assert.Null(saveApplication.SwitchFactory(saveDestinationPath, UnsavedChangesChoice.Cancel));
+        Assert.Null(await saveApplication.SwitchFactoryAsync(saveDestinationPath, UnsavedChangesChoice.Cancel));
         Assert.Same(saveSource, saveApplication.ActiveWorkspace);
 
-        var saveDestination = saveApplication.SwitchFactory(
+        var saveDestination = await saveApplication.SwitchFactoryAsync(
             saveDestinationPath,
             UnsavedChangesChoice.Save
         );
@@ -309,7 +309,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         );
         discardSource.CreateDraft("Discarded Draft");
 
-        var discardDestination = discardApplication.SwitchFactory(
+        var discardDestination = await discardApplication.SwitchFactoryAsync(
             discardDestinationPath,
             UnsavedChangesChoice.Discard
         );
@@ -321,7 +321,7 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
-    public void SwitchFactoryKeepsTheCurrentWorkspaceWhenSavingFails() {
+    public async Task SwitchFactoryKeepsTheCurrentWorkspaceWhenSavingFails() {
         var activePath = CreateTemporaryPath();
         var destinationPath = CreateStoredFactory("Destination");
         var application = new WorkspaceApplication(TestDefinitions.Source);
@@ -331,8 +331,8 @@ public sealed class WorkspaceApplicationTests : IDisposable {
         Directory.Delete(activePath, true);
         File.WriteAllText(activePath, "blocks workspace writes");
 
-        Assert.ThrowsAny<IOException>(() =>
-            application.SwitchFactory(destinationPath, UnsavedChangesChoice.Save)
+        await Assert.ThrowsAnyAsync<IOException>(() =>
+            application.SwitchFactoryAsync(destinationPath, UnsavedChangesChoice.Save)
         );
 
         Assert.Same(active, application.ActiveWorkspace);
@@ -340,13 +340,13 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
-    public void SwitchFactoryReusesTheCurrentSessionForTheSameFolder() {
+    public async Task SwitchFactoryReusesTheCurrentSessionForTheSameFolder() {
         var path = CreateTemporaryPath();
         var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(path, "Factory", FactoryGame);
         var draft = active.CreateDraft("Draft");
 
-        var switched = application.SwitchFactory(path, UnsavedChangesChoice.Save);
+        var switched = await application.SwitchFactoryAsync(path, UnsavedChangesChoice.Save);
 
         Assert.Same(active, switched);
         Assert.Same(active, application.ActiveWorkspace);
@@ -357,13 +357,13 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
-    public void OpenFactoryCannotBypassSwitchingWhileAFactoryIsActive() {
+    public async Task OpenFactoryCannotBypassSwitchingWhileAFactoryIsActive() {
         var activePath = CreateTemporaryPath();
         var destinationPath = CreateStoredFactory("Destination");
         var application = new WorkspaceApplication(TestDefinitions.Source);
         var active = application.CreateFactory(activePath, "Active", FactoryGame);
 
-        Assert.Throws<InvalidOperationException>(() => application.OpenFactory(destinationPath));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => application.OpenFactoryAsync(destinationPath));
 
         Assert.Same(active, application.ActiveWorkspace);
     }

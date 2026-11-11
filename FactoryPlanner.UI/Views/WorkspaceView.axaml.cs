@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using FactoryPlanner.Models;
 using FactoryPlanner.Calculation;
+using FactoryPlanner.Diagnostics;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
@@ -47,17 +48,34 @@ public partial class WorkspaceView : UserControl {
         RestartAutosave();
     }
 
-    public void LoadWorkspace(WorkspaceSession workspace) {
+    public void LoadWorkspace(WorkspaceSession workspace, bool deferEditorBinding = false) {
+        using var total = LoadPerf.Begin("WorkspaceView.LoadWorkspace total");
         ReleasePlanEditor();
         if (_workspace != null) _workspace.DefinitionChanged -= OnDefinitionChanged;
         _workspace = workspace;
         _workspace.DefinitionChanged += OnDefinitionChanged;
         _boundPlanSession = null;
         EditorIconLibrary.Current = new EditorIconLibrary(workspace.LoadIcon);
-        Sidebar.LoadWorkspace(workspace);
+
+        using (LoadPerf.Begin("Sidebar.LoadWorkspace")) {
+            Sidebar.LoadWorkspace(workspace);
+        }
 
         RestartAutosave();
-        Refresh();
+
+        if (!deferEditorBinding) {
+            Refresh();
+            return;
+        }
+
+        var hasPlan = workspace.SelectedPlan != null;
+        _viewModel.IsPlanEmpty = !hasPlan;
+        _viewModel.IsLoadingPlan = hasPlan;
+        // Let the workspace screen paint before the editor build blocks the UI thread.
+        Dispatcher.UIThread.Post(() => {
+            if (!ReferenceEquals(_workspace, workspace)) return;
+            Refresh();
+        }, DispatcherPriority.Background);
     }
 
     public void UnloadWorkspace() {
@@ -67,6 +85,7 @@ public partial class WorkspaceView : UserControl {
         _workspace = null;
         _boundPlanSession = null;
         EditorIconLibrary.Current = EditorIconLibrary.Empty;
+        _viewModel.IsLoadingPlan = false;
         Sidebar.UnloadWorkspace();
         SaveStateChanged?.Invoke(false, false);
     }
@@ -104,8 +123,13 @@ public partial class WorkspaceView : UserControl {
             return;
         }
 
-        BindSelectedPlan();
-        Sidebar.Refresh();
+        using (LoadPerf.Begin("BindSelectedPlan")) {
+            BindSelectedPlan();
+        }
+
+        using (LoadPerf.Begin("Sidebar.Refresh")) {
+            Sidebar.Refresh();
+        }
 
         var selectedPlan = workspace.SelectedPlan;
         _viewModel.IsPlanEmpty = selectedPlan == null;
@@ -147,6 +171,21 @@ public partial class WorkspaceView : UserControl {
     }
 
     private void OnSidebarWorkspaceChanged() {
+        var selectedPlan = _workspace?.SelectedPlan;
+        var rebindNeeded = selectedPlan != null
+            && (!ReferenceEquals(selectedPlan, _boundPlanSession)
+                || !ReferenceEquals(_workspace.Calculations, _boundCalculations));
+
+        if (rebindNeeded) {
+            // The editor rebuild is the slow step; let the sidebar click settle and rebind after.
+            _viewModel.IsPlanEmpty = false;
+            Dispatcher.UIThread.Post(() => {
+                if (_workspace != null) Refresh();
+            }, DispatcherPriority.Background);
+
+            return;
+        }
+
         Refresh();
         _planEditor?.Focus();
     }
@@ -217,7 +256,12 @@ public partial class WorkspaceView : UserControl {
             return;
         }
 
-        var editor = new PlanEditor(selectedPlan, _workspace!.Recipes, SettingsService);
+        PlanEditor editor;
+        using (LoadPerf.Begin("PlanEditor ctor",
+                   $"{selectedPlan.Plan.Nodes.Count} nodes, {selectedPlan.Plan.Connections.Count} connections, {selectedPlan.Plan.Groups.Count} groups")) {
+            editor = new PlanEditor(selectedPlan, _workspace!.Recipes, SettingsService);
+        }
+
         selectedPlan.ContentReplaced += OnPlanContentReplaced;
         editor.CalculationFeedbackChanged += OnCalculationFeedbackChanged;
         // The bound editor has no previous feedback to keep, so clear the notices until its
@@ -228,6 +272,7 @@ public partial class WorkspaceView : UserControl {
         editor.ContentChanged += OnContentChanged;
         editor.ViewportChanged += OnViewportChanged;
         EditorHost.Content = editor;
+        _viewModel.IsLoadingPlan = false;
         Dispatcher.UIThread.Post(() => editor.Focus());
     }
 

@@ -113,8 +113,8 @@ public sealed class WorkspaceApplication {
         return ActiveWorkspace = WorkspaceSession.Open(repository);
     }
 
-    public WorkspaceSession OpenFactory(string path) {
-        var workspace = OpenWorkspace(path);
+    public async Task<WorkspaceSession> OpenFactoryAsync(string path) {
+        var workspace = await Task.Run(() => OpenWorkspace(path));
 
         if (ActiveWorkspace != null) {
             throw new InvalidOperationException("Use Switch Factory while another factory is active.");
@@ -123,7 +123,7 @@ public sealed class WorkspaceApplication {
         return ActiveWorkspace = workspace;
     }
 
-    public WorkspaceSession? SwitchFactory(string path, UnsavedChangesChoice choice) {
+    public async Task<WorkspaceSession?> SwitchFactoryAsync(string path, UnsavedChangesChoice choice) {
         if (!Enum.IsDefined(choice)) {
             throw new ArgumentOutOfRangeException(nameof(choice), choice, null);
         }
@@ -140,7 +140,9 @@ public sealed class WorkspaceApplication {
             return ActiveWorkspace;
         }
 
-        var replacement = WorkspaceSession.Open(repository);
+        // Load the replacement before the unsaved choice lands: a failed load keeps the active
+        // workspace exactly as it was.
+        var replacement = await Task.Run(() => WorkspaceSession.Open(repository));
         ApplyUnsavedChoice(ActiveWorkspace, choice);
 
         return ActiveWorkspace = replacement;
