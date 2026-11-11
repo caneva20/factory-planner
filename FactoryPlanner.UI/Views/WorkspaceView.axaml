@@ -25,7 +25,6 @@
                     Background="{DynamicResource WorkspaceSidebarBrush}"
                     BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
                 <StackPanel Spacing="4">
-                    <TextBlock x:Name="CalculationStatus" FontSize="11" />
                     <Button x:Name="CalculationSettingsIssue" IsVisible="False" HorizontalAlignment="Left"
                             Content="Review plan settings" Click="OnReviewPlanSettings" />
                     <TextBlock x:Name="CalculationFailure" IsVisible="False" TextWrapping="Wrap"

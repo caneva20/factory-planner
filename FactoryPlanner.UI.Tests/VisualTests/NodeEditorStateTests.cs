@@ -17,7 +17,7 @@ public sealed class NodeEditorStateTests {
     [AvaloniaFact]
     public async Task MinimumWindowFitsTheWholeGraphByScalingBelowFullZoom() {
         using var fixture = PlanEditorStateFixture.Open(720, 480, ThemeVariant.Dark);
-        await CalculationVisualTestSupport.WaitForStatus(fixture.View, "Incomplete plan");
+        await CalculationVisualTestSupport.WaitForCalculation(fixture.View);
 
         var viewport = fixture.Viewport;
         Assert.InRange(viewport.Zoom, EditorConstants.MinimumZoom, EditorConstants.DefaultZoom);
@@ -44,7 +44,7 @@ public sealed class NodeEditorStateTests {
     [AvaloniaFact]
     public async Task DetailStateSelectsTheSmelterAndDecoratesItsPorts() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
-        await CalculationVisualTestSupport.WaitForStatus(fixture.View, "Incomplete plan");
+        await CalculationVisualTestSupport.WaitForCalculation(fixture.View);
 
         var view = fixture.View.GetVisualDescendants().OfType<NodeView>()
             .Single(candidate => candidate.Node.Label == "Smelt iron");

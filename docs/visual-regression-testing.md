@@ -33,7 +33,7 @@ The pattern for editor state:
 ```csharp
 using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark,
     ConnectionStyle.AutoRoutedOrthogonal, waypoint: true);
-await CalculationVisualTestSupport.WaitForStatus(fixture.View, "Incomplete plan");
+await CalculationVisualTestSupport.WaitForCalculation(fixture.View);
 fixture.EnableCalculation(feedback); // stub service, deterministic
 fixture.Flush();
 Assert.True(fixture.View.GetVisualDescendants().OfType<NodeView>()
