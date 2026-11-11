@@ -380,7 +380,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         if (node is not RecipeNode recipeNode) return;
         if (!_nodeViews.TryGetValue(node, out var view)) return;
 
-        var tile = view.TileHost;
+        var tile = view.MachineSlot;
         var anchor = tile.TranslatePoint(new Point(tile.Bounds.Width, tile.Bounds.Height / 2), this) ?? default;
         if (await PickRecipe(_recipes.Choices, anchor, "Change recipe", $"Current: {node.Label}") is not { } choice
             || _disposed || !_nodeViews.ContainsKey(node)) {
@@ -546,7 +546,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         if (
             _isDrawingConnection
-            || !Equals(e.Source, NodeCanvas)
+            || !IsSelectionBackground(e)
             || pointerPoint.Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonPressed
         ) {
             return;
@@ -563,6 +563,14 @@ public partial class PlanEditor : UserControl, IDisposable {
         UpdateDragSelection(_selectionStart);
         e.Pointer.Capture(NodeCanvas);
         e.Handled = true;
+    }
+
+    private bool IsSelectionBackground(PointerPressedEventArgs e) {
+        if (Equals(e.Source, NodeCanvas)) return true;
+        if (CalculationIssueBadge.ContainsSource(e.Source) || e.Source is not Visual source) return false;
+        if (source is NodePortView || source.FindAncestorOfType<NodePortView>() != null) return false;
+        var node = source as NodeView ?? source.FindAncestorOfType<NodeView>();
+        return node != null && !node.ContainsBody(e.GetPosition(node));
     }
 
     private void OnEditorPointerPressed(object? sender, PointerPressedEventArgs e) {
@@ -615,9 +623,10 @@ public partial class PlanEditor : UserControl, IDisposable {
             new Position(_selectionStart.X, _selectionStart.Y),
             new Position(selectionEnd.X, selectionEnd.Y),
             _nodeViews.Select(pair => {
-                var size = NodeLayout.GetSize(pair.Key);
+                var body = NodeLayout.GetBodyBounds(pair.Key);
 
-                return new NodeSelectionBounds(pair.Key, pair.Key.Position, size.Width, size.Height);
+                return new NodeSelectionBounds(pair.Key,
+                    new Position(pair.Key.Position.X + body.X, pair.Key.Position.Y + body.Y), body.Width, body.Height);
             }),
             _selectionBaseline
         );

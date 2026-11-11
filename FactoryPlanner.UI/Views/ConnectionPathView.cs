@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -28,15 +27,12 @@ internal sealed class ConnectionPathView : Control {
     private IReadOnlyList<Point> _anchors = [];
     // Per-leg memos aligned with the last populated legs: unchanged routing inputs skip the router call.
     private RouteLegCache?[] _legCaches = [];
-    // Render pens, rebuilt only when the stroke or severity actually changes. Theme-invariant pens are static.
-    private static readonly Pen UnderlayPen = new(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 7);
-    private static readonly Pen UnderlayInnerPen = new(new SolidColorBrush(Color.FromRgb(11, 16, 20)), 4);
-    private static readonly DashStyle ConnectionDash = new([1d, 7d / 3], 0);
-    // Baked into the pulse brush instead of pushed as an opacity layer, which costs an offscreen pass per wire.
-    private const double PulseOpacity = .45;
+    // Dash lengths are multiples of the 3px pen width: 10px ink, 6px gap.
+    private static readonly DashStyle ConnectionDash = new([10d / 3, 2d], 0);
+    private Pen _clearancePen = new(Brushes.Transparent, 7);
+    private Pen _clearanceInnerPen = new(Brushes.Transparent, 4);
     private Pen? _severityPen;
-    private Pen _highlightPen = new(Brushes.Gray, 5);
-    private Pen _pulsePen = new(Brushes.Gray, 1.5);
+    private Pen _highlightPen = new(Brushes.Gray, 4, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
     private Pen _dashPen = new(Brushes.Gray, 3, ConnectionDash, PenLineCap.Round);
     private Pen _arrowPen = new(Brushes.Gray, 2.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
     private Pen _previewRingPen = new(Brushes.Gray, 2);
@@ -45,6 +41,7 @@ internal sealed class ConnectionPathView : Control {
     public Point? InsertionPreview { get; private set; }
     public Point? IssueAnchor { get; private set; }
     internal FactoryPlanner.Calculation.PlanDiagnosticSeverity? IssueSeverity { get; private set; }
+    internal IPen WirePen => InsertionPreview != null || IsHighlighted ? _highlightPen : _dashPen;
 
     internal void SetIssueSeverity(FactoryPlanner.Calculation.PlanDiagnosticSeverity? severity) {
         if (IssueSeverity == severity) return;
@@ -280,16 +277,12 @@ internal sealed class ConnectionPathView : Control {
         if (_route == null) {
             return;
         }
-        context.DrawGeometry(null, UnderlayPen, _route);
+        context.DrawGeometry(null, _clearancePen, _route);
         if (_severityPen is { } severityPen) {
             context.DrawGeometry(null, severityPen, _route);
-            context.DrawGeometry(null, UnderlayInnerPen, _route);
+            context.DrawGeometry(null, _clearanceInnerPen, _route);
         }
-        if (InsertionPreview != null || IsHighlighted) {
-            context.DrawGeometry(null, _highlightPen, _route);
-        }
-        context.DrawGeometry(null, _pulsePen, _route);
-        context.DrawGeometry(null, _dashPen, _route);
+        context.DrawGeometry(null, WirePen, _route);
         if (_arrow != null) {
             context.DrawGeometry(null, _arrowPen, _arrow);
         }
@@ -311,9 +304,12 @@ internal sealed class ConnectionPathView : Control {
             } else if (this.TryFindResource("EditorConnectionBrush", ActualThemeVariant, out var resource) && resource is ISolidColorBrush brush) {
                 _stroke = brush;
             }
-            _highlightPen = new Pen(_stroke, 5);
-            _pulsePen = new Pen(new ImmutableSolidColorBrush(_stroke.Color, _stroke.Opacity * PulseOpacity), 1.5);
-            _dashPen = new Pen(_stroke, 3, ConnectionDash, PenLineCap.Round);
+            if (this.TryFindResource("EditorBackgroundBrush", ActualThemeVariant, out var background) && background is IBrush canvas) {
+                _clearancePen = new Pen(canvas, 7);
+                _clearanceInnerPen = new Pen(canvas, 4);
+            }
+            _highlightPen = new Pen(_stroke, 4, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+            _dashPen = new Pen(_stroke, 3, ConnectionDash, PenLineCap.Round, PenLineJoin.Round);
             _arrowPen = new Pen(_stroke, 2.5, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
             _previewRingPen = new Pen(_stroke, 2);
             InvalidateVisual();

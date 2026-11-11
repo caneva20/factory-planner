@@ -260,7 +260,27 @@ Use graphite housings and flush, consistent amber selection on both body and por
 Keep port tabs attached to the flow sides, align bounds and anchors to the grid,
 and do not add visible IN/OUT labels or detached selection glows. Check horizontal
 and vertical layouts without changing persisted position or rotation semantics.
+Tint port housings with the item color over the graphite fill. Keep diagnostic
+and amber interaction outlines distinct from the tint. Wire sockets are 10 px
+deep and 20 px wide, centered on the existing anchors in every orientation.
+Select nodes by their body bounds, not the complete rectangle around the ports.
+The machine-icon bay alone opens recipe or boundary editing by click, Enter, or
+Space. Keep recipe text stable on hover and preserve dragging from the body.
 Display existing port `ValueLabel` strings without calculating replacement rates.
+Missing labels show a presentation-only sample of 1/s, converted to the selected
+rate unit and marked SAMPLE. Never save sample rates into the model.
+Keep the numeric rate at 13 px and any existing slash suffix at 9 px without
+changing the label content.
+
+Machine counts use `FactoryPlanner.UI/Styles/NodeCountStyles.axaml`, also linked
+into the standalone preview as an Avalonia resource. The 18 px count field has a
+transparent resting border, graphite hover and focus states, an outer keyboard
+focus adorner, and an error border for invalid drafts. Every authored capacity
+count has a small amber indicator, including `1`. Computed target-driven counts
+are read-only and have no indicator. Enter or blur commits a valid authored count;
+Escape restores the saved value. Counts must be above zero and at most 1,000,000.
+Preserve authored decimal precision and keep it separate from computed counts.
+
 `R` cycles flow right, down, left, and up. Persisted `Horizontal` and `Vertical`
 values retain their rightward and downward meanings; node positions remain the
 unsnapped top-left of the complete node bounds. Rotation changes those bounds

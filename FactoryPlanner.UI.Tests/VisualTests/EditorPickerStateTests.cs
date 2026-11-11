@@ -86,11 +86,14 @@ public sealed class EditorPickerStateTests {
     }
 
     [AvaloniaFact]
-    public void ClickingATileOpensTheRecipePickerForThatNode() {
+    public void ClickingOnlyTheMachineIconOpensTheRecipePickerForThatNode() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Light);
-        var tile = fixture.View.GetVisualDescendants().OfType<NodeView>()
-            .Single(view => view.Node.Label == MinerLabel).TileHost;
-        fixture.Click(fixture.Center(tile));
+        var view = fixture.View.GetVisualDescendants().OfType<NodeView>()
+            .Single(view => view.Node.Label == MinerLabel);
+        fixture.Click(fixture.Center(view.FindControl<TextBlock>("RecipeName")!));
+        Assert.Empty(fixture.View.GetVisualDescendants().OfType<RecipePicker>());
+        Assert.True(view.IsSelected);
+        fixture.Click(fixture.Center(view.MachineSlot));
 
         var picker = OpenedPicker(fixture);
         Assert.Equal("Change recipe", picker.Model.Title);
@@ -98,6 +101,20 @@ public sealed class EditorPickerStateTests {
         Assert.Equal(fixture.Session!.Recipes.Choices.Count, picker.Model.Matches.Count);
         Assert.Equal("Mine iron", picker.Model.SelectedChoice!.RecipeName);
         Assert.Equal(350, picker.Width);
+    }
+
+    [AvaloniaFact]
+    public void DraggingFromTheMachineBayMovesTheNodeWithoutOpeningThePicker() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var view = fixture.View.GetVisualDescendants().OfType<NodeView>()
+            .Single(view => view.Node.Label == MinerLabel);
+        var position = view.Node.Position;
+        var start = fixture.Center(view.MachineSlot);
+        fixture.Drag(start, start + new Vector(60, 40));
+
+        Assert.NotEqual(position, view.Node.Position);
+        Assert.True(view.IsSelected);
+        Assert.Empty(fixture.View.GetVisualDescendants().OfType<RecipePicker>());
     }
 
     [AvaloniaFact]
