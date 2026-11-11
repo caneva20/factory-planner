@@ -62,6 +62,18 @@ public partial class ApplicationMenu : UserControl {
         ImportFromFactoryRequested?.Invoke();
     }
 
+    public void ShowKeybindings(KeybindingService keybindings) {
+        void Refresh() {
+            OpenFactoryMenuItem.InputGesture = keybindings.GetGesture(KeyAction.OpenFactory);
+            SaveMenuItem.InputGesture = keybindings.GetGesture(KeyAction.Save);
+            SaveAllMenuItem.InputGesture = keybindings.GetGesture(KeyAction.SaveAll);
+            SettingsMenuItem.InputGesture = keybindings.GetGesture(KeyAction.OpenSettings);
+        }
+
+        keybindings.Changed += Refresh;
+        Refresh();
+    }
+
     public void SetSaveState(bool canSave, bool canSaveAll) {
         SaveMenuItem.IsEnabled = canSave;
         SaveAllMenuItem.IsEnabled = canSaveAll;

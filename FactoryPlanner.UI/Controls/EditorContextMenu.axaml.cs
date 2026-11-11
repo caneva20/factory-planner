@@ -41,7 +41,7 @@ public partial class EditorContextMenu : ContextMenu {
             IsEnabled = action.IsEnabled(),
             IsChecked = action.IsChecked?.Invoke() ?? false,
             Icon = action.CreateIcon?.Invoke(),
-            InputGesture = action.InputGesture,
+            InputGesture = action.InputGesture?.Invoke(),
             ToggleType = action.ToggleType,
             GroupName = action.GroupName
         };

@@ -25,7 +25,7 @@ public sealed class EditorContextMenuAction : EditorContextMenuEntry {
     public Func<bool> IsEnabled { get; init; } = () => true;
     public Func<bool>? IsChecked { get; init; }
     public Func<Control>? CreateIcon { get; init; }
-    public KeyGesture? InputGesture { get; init; }
+    public Func<KeyGesture?>? InputGesture { get; init; }
     public MenuItemToggleType ToggleType { get; init; }
     public string? GroupName { get; init; }
 }
