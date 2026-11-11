@@ -1051,6 +1051,57 @@
                     Type: SolidColorBrush,
                     Color: {
                       A: 255,
+                      R: 246,
+                      G: 247,
+                      B: 249
+                    }
+                  },
+                  Child: {
+                    Type: StackPanel,
+                    Spacing: 8.0,
+                    HorizontalAlignment: Center,
+                    VerticalAlignment: Center,
+                    Children: [
+                      {
+                        Type: AppIcon,
+                        Data: {
+                          Type: StreamGeometry
+                        },
+                        Foreground: {
+                          Type: SolidColorBrush,
+                          Color: {
+                            A: 255,
+                            R: 8,
+                            G: 123,
+                            B: 255
+                          }
+                        },
+                        Width: 24.0,
+                        Height: 24.0,
+                        HorizontalAlignment: Center
+                      },
+                      {
+                        Type: AppText,
+                        Text: Opening factory…,
+                        HorizontalAlignment: Center
+                      },
+                      {
+                        Type: AppText,
+                        TextTrimming: {},
+                        MaxWidth: 420.0,
+                        HorizontalAlignment: Center
+                      }
+                    ]
+                  },
+                  IsVisible: false,
+                  Name: OpeningOverlay
+                },
+                {
+                  Type: Border,
+                  Background: {
+                    Type: SolidColorBrush,
+                    Color: {
+                      A: 255,
                       R: 226,
                       G: 240,
                       B: 255
@@ -1202,6 +1253,7 @@
                   IsRunning: false
                 }
               },
+              IsOpening: false,
               Recents: [
                 {
                   Path: {TempPath}factory-planner-visual-home/early-game-starter,
@@ -2217,6 +2269,26 @@
                           Width: 320.0,
                           HorizontalAlignment: Center,
                           VerticalAlignment: Center,
+                          IsVisible: false
+                        },
+                        {
+                          Type: EmptyState,
+                          Content: {
+                            Type: StackPanel,
+                            Spacing: 7.0,
+                            HorizontalAlignment: Stretch,
+                            Children: [
+                              {
+                                Type: TextBlock
+                              },
+                              {
+                                Type: TextBlock
+                              }
+                            ]
+                          },
+                          Width: 320.0,
+                          HorizontalAlignment: Center,
+                          VerticalAlignment: Center,
                           IsVisible: true
                         }
                       ]
@@ -2281,6 +2353,7 @@
             IsVisible: false,
             DataContext: {
               IsPlanEmpty: true,
+              IsLoadingPlan: false,
               IsMismatch: false,
               MismatchMessage: 
             },

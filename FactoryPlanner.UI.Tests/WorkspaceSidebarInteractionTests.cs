@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia.Headless.XUnit;
 using FactoryPlanner.Models;
@@ -36,6 +37,8 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             var mismatchedItem = GetPlanItems(sidebar).Single(item => item.DisplayName == mismatched.Name);
 
             await mismatchedItem.SelectCommand.ExecuteAsync(null);
+            // The editor rebind is deferred to a Background-priority job; drain it.
+            Dispatcher.UIThread.RunJobs();
 
             Assert.Equal(mismatched.Id, session.SelectedPlanId);
             Assert.True(GetPlanItems(sidebar).Single(item => item.DisplayName == mismatched.Name).IsSelected);
@@ -370,6 +373,9 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             Assert.Null(editor.FindControl<Control>("CalculationPanel"));
 
             await GetPlanItems(GetSidebar(view)).Single(item => item.DisplayName == second.Name).SelectCommand.ExecuteAsync(null);
+            // The editor rebind is deferred to a Background-priority job; drain it.
+            Dispatcher.UIThread.RunJobs();
+
             Assert.Null(editor.CalculationFeedback);
             Assert.False(failure.IsVisible);
             Assert.All(editor.GetVisualDescendants().OfType<CalculationIssueBadge>(), badge => Assert.Empty(badge.Diagnostics));

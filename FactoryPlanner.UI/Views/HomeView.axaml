@@ -246,6 +246,28 @@
             </StackPanel>
         </StackPanel>
 
+        <Border x:Name="OpeningOverlay"
+                IsVisible="{Binding IsOpening, FallbackValue=False}"
+                Background="{DynamicResource AppBackgroundBrush}">
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Spacing="8">
+                <controls:AppIcon Width="24"
+                                  Height="24"
+                                  Icon="Play"
+                                  Foreground="{DynamicResource AppAccentBrush}"
+                                  HorizontalAlignment="Center" />
+                <controls:AppText Role="Heading"
+                                  Text="Opening factory…"
+                                  HorizontalAlignment="Center" />
+                <controls:AppText Tone="Muted"
+                                  Text="{Binding OpeningFactoryName}"
+                                  MaxWidth="420"
+                                  TextTrimming="CharacterEllipsis"
+                                  HorizontalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
         <Border x:Name="DropOverlay"
                 IsVisible="False"
                 IsHitTestVisible="False"

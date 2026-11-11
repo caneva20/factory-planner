@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using FactoryPlanner.Models;
 using FactoryPlanner.Tests.Support;
 using FactoryPlanner.Persistence;
@@ -22,7 +23,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
 
     [AvaloniaFact]
     public async Task SaveFactoryAsSavesPlansAndKeepsTheSourceOpenWhenRequested() {
-        var (window, application, settings, source) = CreateWindow("copy-source");
+        var (window, application, settings, source) = await CreateWindow("copy-source");
         var destinationPath = CreatePath("copy-destination");
         var interaction = new TestTransferInteraction {
             DestinationPath = destinationPath,
@@ -50,7 +51,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
 
     [AvaloniaFact]
     public async Task RetargetFactorySwitchesToTheNewFactoryWhenRequested() {
-        var (window, application, settings, source) = CreateWindow("retarget-source");
+        var (window, application, settings, source) = await CreateWindow("retarget-source");
         var sourceFiles = SnapshotFiles(source.RootPath);
         var destinationPath = CreatePath("retarget-destination");
         var interaction = new TestTransferInteraction {
@@ -61,6 +62,9 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
         window.TransferInteraction = interaction;
 
         await window.RetargetFactory();
+
+        // The workspace screen defers the editor bind to a Background-priority job; drain it.
+        Dispatcher.UIThread.RunJobs();
 
         var active = Assert.IsType<WorkspaceSession>(application.ActiveWorkspace);
         Assert.Equal(Path.GetFullPath(destinationPath), active.RootPath);
@@ -83,7 +87,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
 
     [AvaloniaFact]
     public async Task SaveFactoryAsReportsFailureWithoutSwitchingOrReplacingDestination() {
-        var (window, application, settings, source) = CreateWindow("failure-source");
+        var (window, application, settings, source) = await CreateWindow("failure-source");
         var destinationPath = CreatePath("occupied-destination");
         var markerPath = Path.Combine(destinationPath, "keep.txt");
         File.WriteAllText(markerPath, "keep");
@@ -107,7 +111,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
         }
     }
 
-    private (MainWindow Window, WorkspaceApplication Application, SettingsService Settings, WorkspaceSession Source)
+    private async Task<(MainWindow Window, WorkspaceApplication Application, SettingsService Settings, WorkspaceSession Source)>
         CreateWindow(string sourceDirectoryName) {
         var sourcePath = CreatePath(sourceDirectoryName);
         var plan = new Plan(Guid.NewGuid(), "Plan", SourceGame);
@@ -119,7 +123,7 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
         repository.SaveTestManifest(workspace, plan.Id, []);
 
         var application = new WorkspaceApplication(TestDefinitions.Source);
-        var source = application.OpenFactory(sourcePath);
+        var source = await application.OpenFactoryAsync(sourcePath);
         var settings = new SettingsService(CreatePath($"settings-{sourceDirectoryName}")) {
             AutosaveEnabled = false
         };

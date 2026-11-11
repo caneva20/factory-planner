@@ -1,5 +1,6 @@
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Calculation;
+using FactoryPlanner.Diagnostics;
 using FactoryPlanner.Models;
 using FactoryPlanner.Persistence;
 
@@ -47,17 +48,26 @@ public sealed class WorkspaceSession {
         .Any(entry => entry.Session.State is PlanSessionState.Dirty or PlanSessionState.Draft);
 
     private WorkspaceSession(WorkspaceRepository repository, WorkspaceLoadResult loaded) {
+        using var ctor = LoadPerf.Begin("WorkspaceSession ctor total");
         _repository = repository;
         Workspace = loaded.Workspace;
         Definition = loaded.Definition;
-        var definition = repository.LoadDefinition();
-        Recipes = new RecipeCatalog(definition);
-        Calculations = new PlanCalculationService(definition);
+        var definition = loaded.Document;
+
+        using (LoadPerf.Begin("RecipeCatalog", $"{definition.Recipes.Count} recipes, {definition.Items.Count} items")) {
+            Recipes = new RecipeCatalog(definition);
+        }
+
+        using (LoadPerf.Begin("PlanCalculationService")) {
+            Calculations = new PlanCalculationService(definition);
+        }
+
         _persistedSelectedPlanId = loaded.SelectedPlanId;
         SelectedPlanId = loaded.SelectedPlanId;
 
         var viewports = loaded.PlanViewports.ToDictionary(viewport => viewport.PlanId);
 
+        using var entries = LoadPerf.Begin("PlanSession entries (clones each plan)", $"{loaded.ActivePlans.Count} plans");
         _planEntries = loaded.ActivePlans.Select(result => {
             var viewport = viewports.GetValueOrDefault(result.PlanId) ?? CreateDefaultViewport(result.PlanId);
 

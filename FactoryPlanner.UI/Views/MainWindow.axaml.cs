@@ -1,11 +1,14 @@
 using Avalonia.Input;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using FactoryPlanner.Diagnostics;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -74,10 +77,19 @@ public partial class MainWindow : Window {
     }
 
     private void ShowActiveWorkspace(WorkspaceSession workspace) {
-        HomeScreen.IsVisible = false;
-        WorkspaceScreen.IsVisible = true;
-        WorkspaceScreen.LoadWorkspace(workspace);
-        MainMenu.SetWorkspaceOpen(true);
+        using (LoadPerf.Begin("MainWindow.ShowActiveWorkspace")) {
+            HomeScreen.IsVisible = false;
+            WorkspaceScreen.IsVisible = true;
+            // The editor build is the slow step; show the workspace screen first and bind after.
+            WorkspaceScreen.LoadWorkspace(workspace, deferEditorBinding: true);
+            MainMenu.SetWorkspaceOpen(true);
+        }
+
+        var shown = Stopwatch.GetTimestamp();
+        Dispatcher.UIThread.Post(
+            () => LoadPerf.Note($"{Stopwatch.GetElapsedTime(shown).TotalMilliseconds,9:F1} ms  layout+render until UI idle"),
+            DispatcherPriority.Background
+        );
     }
 
     private void ShowHome() {
@@ -114,7 +126,7 @@ public partial class MainWindow : Window {
         }
 
         try {
-            var workspace = _workspaceApplication.SwitchFactory(path, choice.Value);
+            var workspace = await _workspaceApplication.SwitchFactoryAsync(path, choice.Value);
 
             if (workspace == null) {
                 return;
