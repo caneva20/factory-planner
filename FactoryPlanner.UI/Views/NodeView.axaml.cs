@@ -120,10 +120,11 @@ public partial class NodeView : UserControl {
         set => SetValue(OnPortHoverChangedProperty, value);
     }
 
-    public static readonly StyledProperty<Action?> OnMachineCountChangedProperty =
-        AvaloniaProperty.Register<NodeView, Action?>(nameof(OnMachineCountChanged));
+    /// <summary>Raised after the user commits a new machine count; the argument is the previous count.</summary>
+    public static readonly StyledProperty<Action<decimal>?> OnMachineCountChangedProperty =
+        AvaloniaProperty.Register<NodeView, Action<decimal>?>(nameof(OnMachineCountChanged));
 
-    public Action? OnMachineCountChanged
+    public Action<decimal>? OnMachineCountChanged
     {
         get => GetValue(OnMachineCountChangedProperty);
         set => SetValue(OnMachineCountChangedProperty, value);
@@ -498,8 +499,9 @@ public partial class NodeView : UserControl {
             && count is > 0 and <= MaximumMachineCount
             && count != node.MachineCount
         ) {
+            var previous = node.MachineCount;
             node.MachineCount = count;
-            OnMachineCountChanged?.Invoke();
+            OnMachineCountChanged?.Invoke(previous);
         }
 
         CountBox.Text = FormatMachineCount(node.MachineCount);

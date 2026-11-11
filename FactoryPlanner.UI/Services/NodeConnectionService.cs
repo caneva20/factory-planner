@@ -11,9 +11,16 @@ namespace FactoryPlanner.UI.Services;
 public class NodeConnectionService {
     private readonly EventManager<NodeConnection> _connectionAddedManager = new();
     private readonly EventManager<NodeConnection> _connectionRemovedManager = new();
+    private readonly EventManager<NodeConnection> _connectionChangedManager = new();
     private readonly NodeService _nodeService;
 
     public List<NodeConnection> Connections { get; init; } = [];
+
+    public event Action<NodeConnection> OnConnectionChanged
+    {
+        add => _connectionChangedManager.Add(value);
+        remove => _connectionChangedManager.Remove(value);
+    }
 
     public event Action<NodeConnection> OnConnectionAdded
     {
@@ -42,7 +49,9 @@ public class NodeConnectionService {
                && BoundaryConnections.CanAdd(outputNode, inputNode);
     }
 
-    public bool AddConnection(NodeConnection connection) {
+    public bool AddConnection(NodeConnection connection) => AddConnection(connection, Connections.Count);
+
+    public bool AddConnection(NodeConnection connection, int index) {
         if (Connections.Any(existing => existing.Id == connection.Id
                 || existing.OutputPort == connection.OutputPort && existing.InputPort == connection.InputPort)
             || _nodeService.GetNodeFromPort(connection.OutputPort) != connection.OutputNode
@@ -51,12 +60,15 @@ public class NodeConnectionService {
             return false;
         }
 
-        Connections.Add(connection);
+        Connections.Insert(index, connection);
 
         _connectionAddedManager.Fire(connection);
 
         return true;
     }
+
+    /// <summary>Tells listeners a connection's model state changed outside add and remove, so views refresh.</summary>
+    public void NotifyChanged(NodeConnection connection) => _connectionChangedManager.Fire(connection);
 
     public void CreateConnection(IOutputPort outputPort, IInputPort inputPort) {
         var outputNode = _nodeService.GetNodeFromPort(outputPort);
