@@ -27,7 +27,7 @@ Use `Classes="graphite"` on `ActionInputField` within that scope to apply the sh
 ## Required presentation
 
 - Solid graphite fills, restrained edge highlights, steel framing, recessed fields, and near-square corners. No surface shading gradients or selection glows.
-- Flush amber selection without layout movement. Keep keyboard focus distinct and diagnostic colors separate.
+- Flush amber selection edge with a selected fill, without layout movement. Keep keyboard focus distinct and diagnostic colors separate.
 - Use the Autosave-style rectangular switch for boolean settings, not a second checkbox-style appearance. Retain native switch semantics, keyboard operation, and disabled states.
 - Sliders may independently show a numeric input and configured snap points. Keep one synchronized value. Marks are clickable presets; dragging snaps on release. Typed values may fall between marks if the domain permits them. See `DESIGN.md` for keyboard, bounds, and reset rules.
 - Style dropdown option lists and menu popups, including hover, focus, selection, disabled state, and use within dialogs. Styling only the closed field is incomplete.

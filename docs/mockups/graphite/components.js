@@ -56,6 +56,7 @@ const sliders = $$('[data-slider]').map(control => {
   snaps.forEach(value => {
     const button = document.createElement('button');
     button.type = 'button';
+    button.disabled = range.disabled;
     button.dataset.value = value;
     button.textContent = `${value}${range.dataset.unit}`;
     button.setAttribute('aria-label', `Set ${range.labels[0].textContent.toLowerCase()} to ${value}${range.dataset.unit}`);
@@ -129,7 +130,7 @@ document.addEventListener('click', event => {
 });
 document.addEventListener('keydown', event => {
   const radio = event.target.closest('[role=radio]'), plan = event.target.closest('.plan-row'), menuItem = event.target.closest('[role=menuitem]');
-  const group = radio ? [...radio.parentElement.querySelectorAll('[role=radio]')] : plan ? $$('.plan-row:not([aria-disabled=true])') : menuItem ? $$('#plan-menu [role=menuitem]') : [];
+  const group = radio ? [...radio.parentElement.querySelectorAll('[role=radio]')] : plan ? $$('.plan-row:not([aria-disabled=true])') : menuItem ? $$('#plan-menu [role=menuitem]:not(:disabled)') : [];
   if (!group.length || !['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
   event.preventDefault();
   const current = radio || plan || menuItem, index = group.indexOf(current);

@@ -12,6 +12,10 @@ colors:
   field: "#182127"
   border: "#67737B"
   separator: "#47545E"
+  control-edge: "#141D23"
+  selected-fill: "#514B3E"
+  selected-fill-inline: "#504735"
+  selected-text: "#FFE0A5"
   foreground: "#EFEEE7"
   foreground-muted: "#BAC3C9"
   danger: "#FFC0AC"
@@ -63,7 +67,7 @@ The studies are design references, not an implemented Avalonia library. This sta
 
 ## Visual direction
 
-Use compact graphite panels, steel-grey edges, recessed fields, and amber actions and selection. Factorio informs the framing and settings layout, not the application's game identity. Keep the interface suitable for every supported game.
+Use compact graphite panels, steel framing, dark recessed control edges with a light top highlight, recessed fields, and amber actions and selection. Factorio informs the framing and settings layout, not the application's game identity. Keep the interface suitable for every supported game.
 
 - Use solid surface fills. Do not use shading gradients, glossy bevels, glass, or selected-node glows.
 - Retain restrained edge highlights, shallow inset framing, and subtle header ribs. Avoid stacking multiple heavy frames around the same content.
@@ -82,7 +86,11 @@ Use compact graphite panels, steel-grey edges, recessed fields, and amber action
 | Header | `#39434B` | Section headers and raised areas |
 | Recess | `#20282E` | Lists, wells, and inset groups |
 | Field | `#182127` | Editable and read-only inputs |
-| Steel | `#67737B` | Control edges and framing |
+| Steel | `#67737B` | Panel framing, popup and notice borders, snap marks, and the bottom edge of inputs |
+| Control edge | `#141D23` | Border of buttons and segments. Inputs use `#111B21`. Raised controls add a 1px top highlight `#FFFFFF1C` |
+| Selected fill | `#514B3E` | Selected navigation and list rows |
+| Selected fill, inline | `#504735` | Checked segments and dropdown options |
+| Selected text | `#FFE0A5` | Text on a selected fill |
 | Separator | `#47545E` | Internal divisions |
 | Hover | `#46535E` | Neutral hover surfaces |
 | Amber | `#E2BC77` | Primary actions and selection |
@@ -122,13 +130,15 @@ Use `AppIcon` for application icons and `EditorIconRegistry` for editor item ico
 
 ## Interaction rules
 
-- Selection uses a flush amber edge without changing layout. Do not use a detached glow or a side bar as a competing selection language.
+- Selection uses a flush amber edge, a selected fill, and selected text, without changing layout. The edge and fill make the selection; neither alone replaces the other. Do not use a detached glow or a side bar as a competing selection language.
+- Selected text on its fill measures 6.8:1 (`#FFE0A5` on `#514B3E`) and 7.2:1 (on `#504735`). The amber edge measures at least 4.8:1 against either fill.
 - Keyboard focus has a distinct outer ring. Selection alone is not a focus indicator.
 - Show default, hover, pressed, selected, disabled, loading, empty, and error states wherever applicable.
 - Disabled controls remain legible and explain their unavailability when needed.
 - Preserve native keyboard navigation, accessible names, logical tab order, and visible focus.
 - Do not rely on color alone for errors, warnings, unsaved state, or availability.
 - Keep text contrast at least 4.5:1 and meaningful control boundaries and focus indicators at least 3:1 against adjacent colors.
+- Approved exception: the control edge measures 1.4 to 1.7:1 against housing and header fills, and neutral button faces measure 1.5:1 against their housing, so resting controls do not meet the 3:1 boundary rule. Hover and focus must still reach 3:1. Hover brightens the edge to steel (`#9EABB3`, 5.1:1 on housing) and focus uses the amber ring (6.6:1 on housing). Do not rely on the edge alone to show that a control is interactive or in a given state.
 
 ## Component rules
 

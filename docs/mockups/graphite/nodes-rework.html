@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Factory Planner · Node rework proposal</title>
 <link rel="stylesheet" href="components.css">
-<link rel="stylesheet" href="components-industrial.css">
 <style>
 :root{--surface:var(--panel);--node-head:var(--head);--recess:var(--well);--border:var(--edge);--border-hover:#8d99a1;--sep:var(--rule);--focus:#cfe3f1;--warn-fg:var(--warning);--warn-bg:var(--warning-bg);--err-fg:var(--error);--err-bg:var(--error-bg)}
 *{box-sizing:border-box}
@@ -204,7 +203,7 @@ body.light .wire-diagram .diagram-label{fill:#5b6670}
   <div class="table-scroll"><table class="tbl">
     <thead><tr><th>Part</th><th>HTML reuse</th><th>Production boundary</th></tr></thead>
     <tbody>
-      <tr><td><b>Graphite materials and choices</b></td><td><code>components.css</code>, <code>components-industrial.css</code> and <code>initializeSettingsPatterns</code>. Choice groups support arrows, Home, End and one Tab stop.</td><td>Reuse shared theme resources and existing controls. This study does not change them.</td></tr>
+      <tr><td><b>Graphite materials and choices</b></td><td><code>components.css</code> and <code>initializeSettingsPatterns</code>. Choice groups support arrows, Home, End and one Tab stop.</td><td>Reuse shared theme resources and existing controls. This study does not change them.</td></tr>
       <tr><td><b>Housing, header and port tabs</b></td><td>Local node markup, steel frames and flush amber selection. Shared palette, node-specific geometry.</td><td><code>NodeView</code>, <code>NodePortView</code> and <code>NodeLayout</code> retain their responsibilities.</td></tr>
       <tr><td><b>Connection paths</b></td><td>Local SVG studies use the same wire strokes and item colors as the chain. Route and fan-out examples are illustrative.</td><td><code>ConnectionPathView</code> owns production paths and honors existing connection-style preferences. Routing and bundling algorithms are not changed here.</td></tr>
       <tr><td><b>Item art and product row</b></td><td>Local slot and product helpers. Three icons maximum, then +N. Art is illustrative.</td><td>Reuse <code>RecipeItemIcon</code> and <code>EditorIconRegistry</code>. No wrapper control without a demonstrated second use.</td></tr>
