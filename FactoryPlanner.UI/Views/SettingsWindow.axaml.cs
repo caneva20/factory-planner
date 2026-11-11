@@ -6,6 +6,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 using FactoryPlanner.UI.Controls;
+using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
 using System;
 using System.IO;
@@ -15,6 +16,14 @@ namespace FactoryPlanner.UI.Views;
 public partial class SettingsWindow : DialogWindow {
     public SettingsWindow() {
         InitializeComponent();
+        AddHandler(KeyDownEvent, OnCaptureKeyDown, RoutingStrategies.Tunnel);
+    }
+
+    // Tunnelled so a focused button cannot swallow the key being captured.
+    private void OnCaptureKeyDown(object? sender, KeyEventArgs e) {
+        if (DataContext is SettingsViewModel viewModel && viewModel.Shortcuts.HandleKey(e.Key, e.KeyModifiers)) {
+            e.Handled = true;
+        }
     }
 
     public SettingsWindow(SettingsViewModel viewModel) : this() {
@@ -37,7 +46,9 @@ public partial class SettingsWindow : DialogWindow {
     protected override void OnKeyDown(KeyEventArgs e) {
         base.OnKeyDown(e);
 
-        if (e.Key == Key.Escape || (e.Key == Key.OemComma && e.KeyModifiers == KeyModifiers.Control)) {
+        if (e.Key == Key.Escape
+            || (DataContext is SettingsViewModel viewModel
+                && viewModel.Keybindings.Resolve(e.Key, e.KeyModifiers) == KeyAction.OpenSettings)) {
             Close();
             e.Handled = true;
         }

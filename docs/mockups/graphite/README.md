@@ -21,6 +21,7 @@ The component gallery's solid-fill treatment is authoritative for shared materia
 
 ## Unapproved studies
 
+- [Keybindings settings](keybindings.html): three layouts for the Keybindings page. Layout C (compact table with keycaps, filter, Reset all and hover actions) was chosen for the production page. Shortcuts are simulated and not saved.
 - [Layout and overlay gallery](layouts.html): interactive windows, containers, split panes, inspector tabs, modals, popups, menus, progress, recovery, and empty results. These proposals await review and do not extend the approved standard. Window behavior is a browser simulation, not OS integration or application behavior.
 
 ## Reference boundaries
