@@ -28,6 +28,7 @@ public sealed class PlanSession {
     public PlanViewportState Viewport { get; internal set; }
     public EditorSelectionService SelectionService { get; private set; }
     public NodeGroupService GroupService { get; private set; }
+    public UndoHistory History { get; } = new();
 
     public bool IsDraft => State == PlanSessionState.Draft;
     public bool IsDirty => State == PlanSessionState.Dirty;
@@ -57,6 +58,26 @@ public sealed class PlanSession {
         }
     }
 
+    public bool Undo() => Replay(History.Undo());
+
+    public bool Redo() => Replay(History.Redo());
+
+    /// <summary>A replay returns the plan to the saved state when it lands on the saved position,
+    /// and marks it dirty otherwise. Drafts have no saved state and stay drafts.</summary>
+    private bool Replay(IUndoableCommand? command) {
+        if (command == null) {
+            return false;
+        }
+
+        if (!IsDraft) {
+            State = History.IsAtSavedPoint ? PlanSessionState.Saved : PlanSessionState.Dirty;
+        }
+
+        ContentChanged?.Invoke(command.Change);
+
+        return true;
+    }
+
     internal Plan CreateRenamedSavedPlan(string name) {
         var renamed = Clone(_lastSavedPlan ?? throw new InvalidOperationException("A draft has no saved content."));
         renamed.Rename(name);
@@ -75,6 +96,7 @@ public sealed class PlanSession {
     internal void AcceptSave() {
         _lastSavedPlan = Clone(Plan);
         State = PlanSessionState.Saved;
+        History.MarkSaved();
     }
 
     internal void DiscardChanges() {
@@ -90,6 +112,7 @@ public sealed class PlanSession {
         Plan.Groups.AddRange(savedPlan.Groups);
 
         State = PlanSessionState.Saved;
+        History.Clear();
         UnsubscribeFromContentChanges();
         SelectionService = new EditorSelectionService();
         GroupService = new NodeGroupService(Plan.Groups);

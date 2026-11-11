@@ -3,6 +3,7 @@ using Avalonia;
 using FactoryPlanner.Calculation;
 using FactoryPlanner.Models;
 using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.Views;
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -12,6 +13,7 @@ namespace FactoryPlanner.UI.Controls;
 public partial class PlanEditor {
     private PlanCalculationCoordinator? _calculation;
     private readonly Dictionary<NodeConnection, CalculationIssueBadge> _connectionIssues = [];
+    private readonly List<(PlanGraphFeedback Graph, GraphIssueFrame Frame)> _graphFrames = [];
     public event Action<PlanCalculationFeedback?>? CalculationFeedbackChanged;
     public PlanCalculationFeedback? CalculationFeedback { get; private set; }
 
@@ -45,7 +47,43 @@ public partial class PlanEditor {
             badge.SetDiagnostics(issues);
             PositionConnectionIssue(connection, path);
         }
+        ApplyGraphFrames(feedback);
         CalculationFeedbackChanged?.Invoke(feedback);
+    }
+
+    private void ApplyGraphFrames(PlanCalculationFeedback? feedback) {
+        var problems = feedback?.Graphs.Where(graph => graph.HasProblem).ToArray() ?? [];
+        while (_graphFrames.Count > problems.Length) {
+            NodeCanvas.Children.Remove(_graphFrames[^1].Frame);
+            _graphFrames.RemoveAt(_graphFrames.Count - 1);
+        }
+        for (var i = 0; i < problems.Length; i++) {
+            if (i == _graphFrames.Count) {
+                var frame = new GraphIssueFrame { ZIndex = 15 };
+                NodeCanvas.Children.Add(frame);
+                _graphFrames.Add((problems[i], frame));
+            }
+            _graphFrames[i] = (problems[i], _graphFrames[i].Frame);
+            _graphFrames[i].Frame.SetFeedback(problems[i]);
+        }
+        UpdateGraphFrames();
+    }
+
+    // Each frame wraps its graph's nodes one step outside any user group, so the two outlines nest.
+    private void UpdateGraphFrames() {
+        foreach (var (graph, frame) in _graphFrames) {
+            var members = graph.NodeIds.ToHashSet();
+            var bounds = _nodeViews.Keys.Where(node => members.Contains(node.Id))
+                .Select(node => new Rect(new Point(node.Position.X, node.Position.Y), NodeLayout.GetSize(node)))
+                .Aggregate((Rect?)null, (union, rect) => union?.Union(rect) ?? rect);
+            frame.IsVisible = bounds != null;
+            if (bounds is not { } box) continue;
+            var padding = GroupPadding * 2;
+            Canvas.SetLeft(frame, box.X - padding);
+            Canvas.SetTop(frame, box.Y - padding - GroupHeaderHeight - GraphIssueFrame.HeaderHeight);
+            frame.Width = box.Width + padding * 2;
+            frame.Height = box.Height + padding * 2 + GroupHeaderHeight + GraphIssueFrame.HeaderHeight;
+        }
     }
 
     private void PositionConnectionIssue(NodeConnection connection, Views.ConnectionPathView path) {

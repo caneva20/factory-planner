@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Commands;
 using FactoryPlanner.UI.Routing;
 using FactoryPlanner.UI.Views;
 using System;
@@ -274,7 +275,9 @@ public partial class PlanEditor {
             _suppressCanvasDoubleTap = true;
             var nearest = hit.Hit.Value.Point;
             var snapped = ApplyGridSnapping(new Position(nearest.X, nearest.Y));
+            var waypointsBefore = hit.Key.Waypoints.ToList();
             hit.Key.Waypoints.Insert(hit.Hit.Value.Leg, snapped);
+            RecordWaypoints(hit.Key, waypointsBefore);
             SelectConnection(hit.Key);
             ClearConnectionHover();
             RedrawConnections();
@@ -294,23 +297,26 @@ public partial class PlanEditor {
         for (var index = 0; index < connection.Waypoints.Count; index++) {
             var pointIndex = index;
             var handle = new ConnectionWaypointHandle();
-            var changed = false;
+            List<Position>? waypointsBefore = null;
             PositionHandle(handle, connection.Waypoints[index]);
             handle.Moved += point => {
                 var position = ApplyGridSnapping(new Position(point.X, point.Y));
                 if (connection.Waypoints[pointIndex].Equals(position)) return;
+                waypointsBefore ??= connection.Waypoints.ToList();
                 connection.Waypoints[pointIndex] = position;
                 PositionHandle(handle, position);
-                changed = true;
                 ScheduleConnectionRouting();
             };
             handle.MoveCompleted += () => {
-                if (!changed) return;
-                changed = false;
+                if (waypointsBefore == null) return;
+                RecordWaypoints(connection, waypointsBefore);
+                waypointsBefore = null;
                 MarkDirty(PlanChangeKind.Layout);
             };
             handle.RemoveRequested += () => {
+                var removalBefore = connection.Waypoints.ToList();
                 connection.Waypoints.RemoveAt(pointIndex);
+                RecordWaypoints(connection, removalBefore);
                 SelectConnection(connection);
                 RedrawConnections();
                 MarkDirty(PlanChangeKind.Layout);
@@ -318,6 +324,10 @@ public partial class PlanEditor {
             _waypointHandles.Add(handle);
             NodeCanvas.Children.Add(handle);
         }
+    }
+
+    private void RecordWaypoints(NodeConnection connection, IReadOnlyList<Position> before) {
+        History.Record(new SetWaypointsCommand(_nodeConnectionService, connection, before, connection.Waypoints));
     }
 
     private void PositionHandle(Control handle, Position position) {

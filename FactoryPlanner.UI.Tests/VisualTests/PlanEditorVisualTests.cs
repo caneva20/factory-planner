@@ -133,13 +133,14 @@ public sealed class PlanEditorVisualTests {
             window.UpdateLayout();
             view.GetVisualDescendants().OfType<PlanEditor>().Single().FitToContent();
 
+            var editor = view.GetVisualDescendants().OfType<PlanEditor>().Single();
             if (diagnosticState != null) {
-                var editor = view.GetVisualDescendants().OfType<PlanEditor>().Single();
-                editor.EnableCalculation(new PlanCalculationStubService(
-                    PlanEditorTestGraph.CreateDiagnosticFeedback(workspace.SelectedPlan!.Plan, diagnosticState)));
+                var feedback = PlanEditorTestGraph.CreateDiagnosticFeedback(workspace.SelectedPlan!.Plan, diagnosticState);
+                editor.EnableCalculation(new PlanCalculationStubService(feedback));
+                await CalculationVisualTestSupport.WaitForFeedback(editor, feedback);
+            } else {
+                await CalculationVisualTestSupport.WaitForCalculation(view);
             }
-            await CalculationVisualTestSupport.WaitForStatus(view, diagnosticState == "failure" ? "Calculation failed"
-                : boundaryMode.HasValue ? "Calculated" : "Incomplete plan");
             if (diagnosticState == "readable-zoom") {
                 view.GetVisualDescendants().OfType<GridCanvas>().Single().SetViewport(40, 140, .8);
                 window.UpdateLayout();

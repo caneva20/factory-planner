@@ -20,6 +20,8 @@ public static class KeyActionCatalog {
         new(KeyAction.OpenFactory, "Open factory", KeyActionScope.Application),
         new(KeyAction.Save, "Save plan", KeyActionScope.Application),
         new(KeyAction.SaveAll, "Save all plans", KeyActionScope.Application),
+        new(KeyAction.Undo, "Undo", KeyActionScope.Editor),
+        new(KeyAction.Redo, "Redo", KeyActionScope.Editor),
         new(KeyAction.RotateNodes, "Rotate selected nodes", KeyActionScope.Editor),
         new(KeyAction.DeleteNodes, "Delete selected nodes", KeyActionScope.Editor),
         new(KeyAction.GroupNodes, "Group selected nodes", KeyActionScope.Editor),

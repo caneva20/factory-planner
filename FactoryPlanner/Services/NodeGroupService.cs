@@ -147,6 +147,54 @@ public sealed class NodeGroupService {
 
     public NodeGroup? GetGroup(Node node) => _groupsByNode.GetValueOrDefault(node);
 
+    public IReadOnlyList<NodeGroupState> CaptureState() {
+        return [.. _groups.Select(group => new NodeGroupState(group, group.Name, group.Color, [.. group.Nodes]))];
+    }
+
+    /// <summary>Returns the groups to a captured state in place, keeping group instances. Groups missing
+    /// from the state are removed, groups missing from the service are re-added in the captured order,
+    /// and changed groups are updated; each raises its event after all data is consistent.</summary>
+    public void RestoreState(IReadOnlyList<NodeGroupState> state) {
+        var previous = _groups.ToHashSet();
+        var current = CaptureState().ToDictionary(captured => captured.Group);
+        var kept = state.Select(entry => entry.Group).ToHashSet();
+        var removed = _groups.Where(group => !kept.Contains(group)).ToList();
+        var added = new List<NodeGroup>();
+        var changed = new List<NodeGroup>();
+
+        foreach (var entry in state) {
+            if (!previous.Contains(entry.Group)) {
+                added.Add(entry.Group);
+            } else if (!entry.Equals(current[entry.Group])) {
+                changed.Add(entry.Group);
+            }
+
+            entry.Group.Restore(entry.Name, entry.Color, entry.Nodes);
+        }
+
+        _groups.Clear();
+        _groups.AddRange(state.Select(entry => entry.Group));
+        _groupsByNode.Clear();
+
+        foreach (var group in _groups) {
+            foreach (var node in group.Nodes) {
+                _groupsByNode[node] = group;
+            }
+        }
+
+        foreach (var group in removed) {
+            GroupRemoved?.Invoke(group);
+        }
+
+        foreach (var group in added) {
+            GroupAdded?.Invoke(group);
+        }
+
+        foreach (var group in changed) {
+            GroupChanged?.Invoke(group);
+        }
+    }
+
     private NodeGroupColor NextGroupColor() {
         var colorIndex = Random.Shared.Next(
             GroupColors.Length - (_lastAssignedColor == null ? 0 : 1)

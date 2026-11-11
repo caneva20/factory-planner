@@ -72,7 +72,7 @@ public sealed class WorkspaceSidebarVisualTests {
             };
 
             window.Show();
-            await CalculationVisualTestSupport.WaitForStatus(view, "Calculated");
+            await CalculationVisualTestSupport.WaitForCalculation(view);
 
             await Verify(window)
                 .UseDirectory("Snapshots")
