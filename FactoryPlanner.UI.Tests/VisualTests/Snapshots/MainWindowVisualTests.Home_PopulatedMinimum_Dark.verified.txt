@@ -2247,11 +2247,6 @@
                         Spacing: 4.0,
                         Children: [
                           {
-                            Type: TextBlock,
-                            FontSize: 11.0,
-                            Name: CalculationStatus
-                          },
-                          {
                             Type: Button,
                             Content: Review plan settings,
                             HorizontalAlignment: Left,
