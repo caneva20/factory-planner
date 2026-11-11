@@ -22,7 +22,7 @@ public partial class NodeView : UserControl {
 
     private bool _isDragging;
     private bool _hasDragged;
-    private bool _pressedOnTile;
+    private bool _pressedOnMachine;
     private Point _dragStartPoint;
     private Point _dragStartPosition;
     private bool _portPositionUpdatePending;
@@ -36,6 +36,9 @@ public partial class NodeView : UserControl {
     private PlanningMode? _calculationMode;
     private decimal? _computedCount;
     private IReadOnlyList<PlanDiagnostic> _calculationDiagnostics = [];
+    private Node? _presentedNode;
+    private bool _countDraftChanged;
+    private bool _updatingCountText;
 
     public static readonly StyledProperty<Node> NodeProperty = AvaloniaProperty.Register<NodeView, Node>(nameof(Node));
 
@@ -77,6 +80,7 @@ public partial class NodeView : UserControl {
         {
             SetValue(IsSelectedProperty, value);
             NodeRoot.Classes.Set("selected", value);
+            foreach (var port in _portViews.Values) port.Classes.Set("selected", value);
         }
     }
 
@@ -144,9 +148,21 @@ public partial class NodeView : UserControl {
         NodeIssues.SizeChanged += (_, _) => PositionCalculationIssues();
 
         CountBox.LostFocus += (_, _) => CommitMachineCount();
+        CountBox.PropertyChanged += (_, change) => {
+            if (change.Property == TextBox.TextProperty && !_updatingCountText) _countDraftChanged = true;
+        };
         CountBox.KeyDown += (_, e) => {
             if (e.Key == Key.Enter) {
                 CommitMachineCount();
+                e.Handled = true;
+            } else if (e.Key == Key.Escape) {
+                RestoreMachineCount();
+                e.Handled = true;
+            }
+        };
+        MachineSlot.KeyDown += (_, e) => {
+            if (e.Key is Key.Enter or Key.Space) {
+                OnRecipeRequested?.Invoke();
                 e.Handled = true;
             }
         };
@@ -177,6 +193,18 @@ public partial class NodeView : UserControl {
 
     public void Rebuild() {
         var node = Node;
+        if (!ReferenceEquals(_presentedNode, node)) {
+            _presentedNode = node;
+            _calculationMode = null;
+            _computedCount = null;
+            _calculationDiagnostics = [];
+            _connectedPorts.Clear();
+            foreach (var port in _portIssueBadges.Keys.ToArray()) RemovePortIssue(port);
+            NodeIssues.SetDiagnostics([]);
+            CalculationOutline.BorderBrush = null;
+            ComputedCountText.Text = "…";
+            RestoreMachineCount();
+        }
         var size = NodeLayout.GetSize(node);
 
         NodeRoot.Width = size.Width;
@@ -188,14 +216,12 @@ public partial class NodeView : UserControl {
         PlaceBody(NodeCard, body);
         PlaceBody(CardOutline, body);
         PlaceBody(CalculationOutline, body);
+        Canvas.SetLeft(CountError, body.Left);
+        Canvas.SetTop(CountError, body.Bottom + 6);
         ApplyMachine(node);
         ToolTip.SetTip(NodeCard, node.Error ?? node.Label);
-        if (node is RecipeNode) {
-            CountBox.ClearValue(IsVisibleProperty);
-        } else {
-            CountBox.IsVisible = false;
-        }
-        CountBox.Text = node is RecipeNode recipe ? FormatMachineCount(recipe.MachineCount) : "";
+        UpdateCountPresentation();
+        if (!_countDraftChanged) RestoreMachineCount();
         MachineCountPanel.IsVisible = node is RecipeNode;
         BoundaryRateText.IsVisible = node is SupplyNode or TargetNode;
         var (multiplier, suffix) = RateUnit switch {
@@ -238,13 +264,12 @@ public partial class NodeView : UserControl {
         _calculationMode = mode;
         _calculationDiagnostics = diagnostics;
         if (Node is RecipeNode) {
-            CountBox.IsVisible = mode == PlanningMode.CapacityDriven;
-            ComputedCountText.IsVisible = mode == PlanningMode.TargetDriven;
+            UpdateCountPresentation();
             // A null count arrives between results; keep the last computed value visible instead of
             // flickering to the pending marker. Only a never-computed node shows the marker.
             if (count is { } value) {
                 _computedCount = value;
-                ComputedCountText.Text = value.ToString("0.########", CultureInfo.InvariantCulture);
+                ComputedCountText.Text = value.ToString("0.###", CultureInfo.InvariantCulture);
             } else if (_computedCount is null) {
                 ComputedCountText.Text = "…";
             }
@@ -345,7 +370,12 @@ public partial class NodeView : UserControl {
         if (change.Property == Canvas.LeftProperty || change.Property == Canvas.TopProperty) {
             RequestPortPositionUpdate();
         }
+        if (change.Property == RateUnitProperty) {
+            foreach (var (port, view) in _portViews) view.ValueLabel = GetPortRateLabel(port);
+        }
     }
+
+    internal bool ContainsBody(Point point) => NodeLayout.GetBodyBounds(Node).Contains(point);
 
     protected override void OnPointerPressed(PointerPressedEventArgs e) {
         if (CalculationIssueBadge.ContainsSource(e.Source)) return;
@@ -364,6 +394,8 @@ public partial class NodeView : UserControl {
             return;
         }
 
+        if (!ContainsBody(pointerPoint.Position)) return;
+
         OnActivated?.Invoke(e.KeyModifiers);
         e.Pointer.Capture(this);
 
@@ -371,7 +403,8 @@ public partial class NodeView : UserControl {
 
         _isDragging = true;
         _hasDragged = false;
-        _pressedOnTile = e.Source is Visual pressed && (pressed == TileHost || TileHost.IsVisualAncestorOf(pressed));
+        _pressedOnMachine = e.Source is Visual pressed && (pressed == MachineSlot || MachineSlot.IsVisualAncestorOf(pressed));
+        if (_pressedOnMachine) MachineSlot.Focus();
         _dragStartPoint = position;
         _dragStartPosition = new Point(Canvas.GetLeft(this), Canvas.GetTop(this));
     }
@@ -384,7 +417,7 @@ public partial class NodeView : UserControl {
         e.Pointer.Capture(null);
         _isDragging = false;
 
-        if (_pressedOnTile && !_hasDragged) {
+        if (_pressedOnMachine && !_hasDragged && MachineSlot.Bounds.Contains(e.GetPosition(TileHost))) {
             OnRecipeRequested?.Invoke();
         }
 
@@ -443,13 +476,15 @@ public partial class NodeView : UserControl {
                 ProductName = port.Name,
                 ItemBrush = CreatePortBrush(port),
                 IconId = port.IconId,
-                ValueLabel = port.ValueLabel,
+                ValueLabel = GetPortRateLabel(port),
+                IsSampleRate = string.IsNullOrWhiteSpace(port.ValueLabel),
                 IsInput = isInput,
                 IsConnected = _connectedPorts.Contains(port),
                 Side = side,
                 OnPressed = () => OnPortPressed(port),
                 OnHoverChanged = isHovered => OnPortHoverChanged(port, isHovered)
             };
+            portView.Classes.Set("selected", IsSelected);
 
             var bounds = NodeLayout.GetPortBounds(Node, port);
             Canvas.SetLeft(portView, bounds.X);
@@ -464,6 +499,15 @@ public partial class NodeView : UserControl {
         return new Avalonia.Media.SolidColorBrush(ConnectionColors.For(port, _colorMode));
     }
 
+    private string GetPortRateLabel(IPort port) {
+        if (!string.IsNullOrWhiteSpace(port.ValueLabel)) return port.ValueLabel;
+        return RateUnit switch {
+            FactoryPlanner.Definitions.RateUnit.Minute => "60/min",
+            FactoryPlanner.Definitions.RateUnit.Hour => "3600/h",
+            _ => "1/s"
+        };
+    }
+
     private static void PlaceBody(Control control, Rect bounds) {
         Canvas.SetLeft(control, bounds.X);
         Canvas.SetTop(control, bounds.Y);
@@ -473,7 +517,7 @@ public partial class NodeView : UserControl {
 
     private void ApplyMachine(Node node) {
         var machine = (node as RecipeNode)?.Machine;
-        var isVacant = node is RecipeNode && machine == null;
+        var isVacant = node is RecipeNode && machine == null && node.Error == null;
 
         NodeRoot.Classes.Set("empty", isVacant);
         NodeRoot.Classes.Set("errored", node.Error != null);
@@ -481,31 +525,99 @@ public partial class NodeView : UserControl {
 
         EditorIcon.Apply(RecipeIcon, isVacant ? EditorIconRegistry.PlusKey : node.IconId);
         EditorIcon.Apply(MachineIcon, machine?.IconId ?? "machine");
+        EditorIcon.Apply(HeaderIcon, machine?.IconId ?? node.IconId);
+        MachineIcon.IsVisible = machine != null;
+        RecipeIcon.IsVisible = machine == null;
         MachineName.Text = node switch {
             SupplyNode => "External supply",
             TargetNode => "Production goal",
-            _ => machine?.Name ?? "Choose recipe"
+            _ => machine?.Name ?? (isVacant ? "Choose recipe" : "Unresolved machine")
         };
         RecipeName.Text = node.Label;
-        var action = node is RecipeNode ? "Choose recipe" : "Edit product and rate";
-        ToolTip.SetTip(TileHost, action);
-        Avalonia.Automation.AutomationProperties.SetName(TileHost, $"{action}: {node.Label}");
+        ToolTip.SetTip(MachineName, MachineName.Text);
+        ToolTip.SetTip(RecipeName, node.Label);
+        MachineSubtitle.Text = node switch {
+            SupplyNode => "Available input",
+            TargetNode => "Required output",
+            _ => isVacant ? "Add a machine and recipe" : ""
+        };
+        var action = node is RecipeNode ? isVacant ? "Choose recipe" : "Change recipe" : "Edit product and rate";
+        ToolTip.SetTip(MachineSlot, action);
+        Avalonia.Automation.AutomationProperties.SetName(MachineSlot, $"{action}: {node.Label}");
+        ApplyProductPreview(node);
+    }
+
+    private void ApplyProductPreview(Node node) {
+        ProductPreview.Children.Clear();
+        if (node is not RecipeNode) return;
+        var outputs = node.OutputPorts;
+        var visible = Math.Min(3, outputs.Count);
+        foreach (var port in outputs.Take(visible)) {
+            var icon = new RecipeItemIcon { IconId = port.IconId, Width = 24, Height = 24 };
+            ToolTip.SetTip(icon, port.Name);
+            Avalonia.Automation.AutomationProperties.SetName(icon, port.Name);
+            ProductPreview.Children.Add(icon);
+        }
+        if (visible < outputs.Count) {
+            var more = new TextBlock {
+                Text = $"+{outputs.Count - visible}", FontSize = 11,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            more.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("NodeMutedBrush"));
+            ToolTip.SetTip(more, string.Join(Environment.NewLine, outputs.Skip(visible).Select(port => port.Name)));
+            ProductPreview.Children.Add(more);
+        }
     }
 
     private void CommitMachineCount() {
-        if (Node is not RecipeNode node) return;
-        if (
-            decimal.TryParse(CountBox.Text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var count)
-            && count is > 0 and <= MaximumMachineCount
-            && count != node.MachineCount
-        ) {
+        if (Node is not RecipeNode node || _calculationMode == PlanningMode.TargetDriven || !_countDraftChanged) return;
+        if (!decimal.TryParse(CountBox.Text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var count)
+            || count is <= 0 or > MaximumMachineCount) {
+            CountBox.Classes.Set("invalid", true);
+            CountError.IsVisible = true;
+            UpdateCountHelpText();
+            return;
+        }
+        _countDraftChanged = false;
+        CountBox.Classes.Set("invalid", false);
+        CountError.IsVisible = false;
+        if (count != node.MachineCount) {
             var previous = node.MachineCount;
             node.MachineCount = count;
             OnMachineCountChanged?.Invoke(previous);
         }
-
-        CountBox.Text = FormatMachineCount(node.MachineCount);
+        RestoreMachineCount();
     }
 
-    private static string FormatMachineCount(decimal count) => count.ToString("0.####", CultureInfo.InvariantCulture);
+    private void RestoreMachineCount() {
+        _updatingCountText = true;
+        try {
+            CountBox.Text = Node is RecipeNode recipe ? FormatMachineCount(recipe.MachineCount) : "";
+        } finally {
+            _updatingCountText = false;
+        }
+        _countDraftChanged = false;
+        CountBox.Classes.Set("invalid", false);
+        CountError.IsVisible = false;
+        UpdateCountHelpText();
+    }
+
+    private void UpdateCountPresentation() {
+        var authored = Node is RecipeNode && _calculationMode != PlanningMode.TargetDriven;
+        CountBox.IsVisible = authored;
+        AuthoredCountField.IsVisible = authored;
+        ManualCountIndicator.IsVisible = authored;
+        CountError.IsVisible = authored && CountBox.Classes.Contains("invalid");
+        ComputedCountText.IsVisible = Node is RecipeNode && _calculationMode == PlanningMode.TargetDriven;
+        UpdateCountHelpText();
+    }
+
+    private void UpdateCountHelpText() {
+        var help = CountBox.Classes.Contains("invalid")
+            ? "Manually set. Enter a count above 0, up to 1,000,000."
+            : "Manually set. Enter or blur to commit. Escape to revert.";
+        Avalonia.Automation.AutomationProperties.SetHelpText(CountBox, help);
+    }
+
+    private static string FormatMachineCount(decimal count) => count.ToString("0.############################", CultureInfo.InvariantCulture);
 }

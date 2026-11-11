@@ -1,5 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -40,6 +41,14 @@ public partial class NodePortView : UserControl {
     public static readonly StyledProperty<string?> ValueLabelProperty =
         AvaloniaProperty.Register<NodePortView, string?>(nameof(ValueLabel));
 
+    public static readonly StyledProperty<bool> IsSampleRateProperty =
+        AvaloniaProperty.Register<NodePortView, bool>(nameof(IsSampleRate));
+
+    public bool IsSampleRate {
+        get => GetValue(IsSampleRateProperty);
+        set => SetValue(IsSampleRateProperty, value);
+    }
+
     public string? ValueLabel
     {
         get => GetValue(ValueLabelProperty);
@@ -47,6 +56,11 @@ public partial class NodePortView : UserControl {
         {
             SetValue(ValueLabelProperty, value);
             ValueText.Text = value;
+            if (value?.IndexOf('/') is >= 0 and var suffixStart) {
+                ValueText.Inlines = new InlineCollection {
+                    new Run(value[..suffixStart]), new Run(value[suffixStart..]) { FontSize = 9 }
+                };
+            }
             ValueText.IsVisible = !string.IsNullOrWhiteSpace(value);
         }
     }
@@ -176,19 +190,19 @@ public partial class NodePortView : UserControl {
         var vertical = side is PortSide.Top or PortSide.Bottom;
         Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
         Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
-        Outline.Data = new RectangleGeometry(new Rect(1, 1, Width - 2, Height - 2), 4, 4);
-        Tint.Data = new RectangleGeometry(new Rect(2, 2, Width - 4, Height - 4), 3, 3);
+        Outline.Data = CreateOutline(side);
         PortContent.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
-        PortContent.Spacing = 4;
-        PortCopy.Width = vertical ? Width - 12 : 63;
+        PortContent.Spacing = vertical ? 2 : 5;
+        PortCopy.Width = vertical ? Width - 8 : 61;
+        ProductText.TextAlignment = ValueText.TextAlignment = vertical ? TextAlignment.Center : TextAlignment.Left;
         PortContent.Margin = side switch {
-            PortSide.Left => new Thickness(6, 0, 25, 0),
-            PortSide.Right => new Thickness(25, 0, 6, 0),
-            PortSide.Top => new Thickness(0, 6, 0, 25),
-            _ => new Thickness(0, 25, 0, 6)
+            PortSide.Left => new Thickness(5, 0, 25, 0),
+            PortSide.Right => new Thickness(25, 0, 5, 0),
+            PortSide.Top => new Thickness(0, 0, 0, 25),
+            _ => new Thickness(0, 25, 0, 0)
         };
-        Socket.Width = vertical ? 16 : 10;
-        Socket.Height = vertical ? 10 : 16;
+        Socket.Width = vertical ? 20 : 10;
+        Socket.Height = vertical ? 10 : 20;
         Socket.HorizontalAlignment = side switch {
             PortSide.Left => HorizontalAlignment.Left,
             PortSide.Right => HorizontalAlignment.Right,
@@ -201,5 +215,24 @@ public partial class NodePortView : UserControl {
         };
         var outward = side.Outward();
         Socket.RenderTransform = new TranslateTransform(outward.X * 5, outward.Y * 5);
+    }
+
+    private StreamGeometry CreateOutline(PortSide side) {
+        var topLeft = new Point(.5, .5);
+        var topRight = new Point(Width - .5, .5);
+        var bottomLeft = new Point(.5, Height - .5);
+        var bottomRight = new Point(Width - .5, Height - .5);
+        var corners = side switch {
+            PortSide.Left => new[] { topRight, topLeft, bottomLeft, bottomRight },
+            PortSide.Right => new[] { topLeft, topRight, bottomRight, bottomLeft },
+            PortSide.Top => new[] { bottomLeft, topLeft, topRight, bottomRight },
+            _ => new[] { topLeft, bottomLeft, bottomRight, topRight }
+        };
+        var geometry = new StreamGeometry();
+        using var context = geometry.Open();
+        context.BeginFigure(corners[0], true);
+        foreach (var corner in corners[1..]) context.LineTo(corner);
+        context.EndFigure(false);
+        return geometry;
     }
 }

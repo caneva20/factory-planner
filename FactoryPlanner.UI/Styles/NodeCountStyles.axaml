@@ -1,0 +1,38 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="TextBox.node-count">
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="60" />
+        <Setter Property="MaxWidth" Value="130" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource NodeTextBrush}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border Margin="-4" BorderThickness="2" CornerRadius="2"
+                        BorderBrush="{DynamicResource NodeFocusBrush}" IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="TextBox.node-count /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="TextBox.node-count:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeSeparatorBrush}" />
+    </Style>
+    <Style Selector="TextBox.node-count:focus /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeBorderBrush}" />
+    </Style>
+    <Style Selector="TextBox.node-count.invalid /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeCountErrorBrush}" />
+    </Style>
+</Styles>

@@ -1,8 +1,10 @@
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using FactoryPlanner.Calculation;
 using FactoryPlanner.Models;
 using FactoryPlanner.UI.Views;
 using System.Linq;
@@ -11,6 +13,48 @@ namespace FactoryPlanner.UI.Tests.VisualTests;
 
 /// <summary>Undo and redo through the mounted editor's keyboard shortcuts.</summary>
 public sealed class EditorUndoStateTests {
+    [AvaloniaFact]
+    public async Task MachineCountValidationPreservesUndoAndRedo() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        await CalculationVisualTestSupport.WaitForCalculation(fixture.View);
+        var view = fixture.Editor.GetVisualDescendants().OfType<NodeView>()
+            .Single(candidate => candidate.Node.Label == "Smelt iron");
+        var node = (RecipeNode)view.Node;
+        var original = node.MachineCount;
+        view.SetCalculation(PlanningMode.CapacityDriven, null, []);
+        fixture.Flush();
+        var count = view.FindControl<TextBox>("CountBox")!;
+
+        count.Focus();
+        count.Text = "invalid";
+        view.MachineSlot.Focus();
+        fixture.Flush();
+        Assert.Equal(original, node.MachineCount);
+        Assert.False(fixture.Editor.CanUndo);
+
+        count.Focus();
+        count.Text = original.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        view.MachineSlot.Focus();
+        fixture.Flush();
+        Assert.False(fixture.Editor.CanUndo);
+
+        count.Focus();
+        count.Text = "2.1234567890123456789";
+        view.MachineSlot.Focus();
+        fixture.Flush();
+        Assert.Equal(2.1234567890123456789m, node.MachineCount);
+        Assert.True(fixture.Editor.CanUndo);
+
+        Press(fixture, Key.Z, RawInputModifiers.Control, PhysicalKey.Z);
+        Assert.Equal(original, node.MachineCount);
+        Assert.Equal(original.ToString(System.Globalization.CultureInfo.InvariantCulture), count.Text);
+        Assert.False(fixture.Editor.CanUndo);
+
+        Press(fixture, Key.Y, RawInputModifiers.Control, PhysicalKey.Y);
+        Assert.Equal(2.1234567890123456789m, node.MachineCount);
+        Assert.Equal("2.1234567890123456789", count.Text);
+    }
+
     [AvaloniaFact]
     public void RotateUndoesAndRedoes() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
