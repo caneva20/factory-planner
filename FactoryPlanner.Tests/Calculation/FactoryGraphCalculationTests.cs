@@ -170,6 +170,7 @@ public sealed class FactoryGraphCalculationTests {
         Assert.Null(implicitSupply.Capacity);
         var warning = Assert.Single(line.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.MissingSupply);
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.Equal("No supply connected. Using unlimited supply.", warning.Message);
         var element = snapshot.Elements[Assert.Single(warning.Elements)];
         Assert.Equal(recipe.Id, element.NodeId);
         Assert.Equal(((InputPort)recipe.InputPorts[0]).Id, element.PortId);
@@ -188,6 +189,7 @@ public sealed class FactoryGraphCalculationTests {
         Assert.Equal(SolveStatus.InvalidRequest, result.Solve.Status);
         var error = Assert.Single(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.DisconnectedBoundary);
         Assert.Equal(DiagnosticSeverity.Error, error.Severity);
+        Assert.Equal("Connect target to a recipe.", error.Message);
         Assert.Equal(recipe.Id, Assert.Single(result.Solve.Graph!.MachineGroups).Id);
     }
 
@@ -201,6 +203,7 @@ public sealed class FactoryGraphCalculationTests {
         Assert.Equal(SolveStatus.Optimal, result.Solve.Status);
         var warning = Assert.Single(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.DisconnectedBoundary);
         Assert.Equal(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.Equal("Connect supply to a recipe.", warning.Message);
     }
 
     [Fact]
@@ -279,7 +282,8 @@ public sealed class FactoryGraphCalculationTests {
 
         Assert.Equal(0, calls);
         Assert.Equal(SolveStatus.InvalidRequest, result.Solve.Status);
-        Assert.Contains(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings);
+        var error = Assert.Single(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings);
+        Assert.Equal("Planning mode and objective conflict.", error.Message);
     }
 
     [Fact]
@@ -391,6 +395,7 @@ public sealed class FactoryGraphCalculationTests {
         Assert.Equal("slag", overflow.ItemId);
         Assert.Equal(1.5, overflow.FlowRate, 6);
         var warning = Assert.Single(result.Solve.Diagnostics, diagnostic => diagnostic.Code == PlanDiagnosticCodes.Overflow);
+        Assert.Equal("Output exceeds demand.", warning.Message);
         Assert.Equal(((OutputPort)recipe.OutputPorts[1]).Id,
             result.Elements[Assert.Single(warning.Elements)].PortId);
         Assert.Equal(5, result.Solve.Graph!.MachineGroups.Single(group => group.Id == recipe.Id).EffectiveMachineCount, 6);

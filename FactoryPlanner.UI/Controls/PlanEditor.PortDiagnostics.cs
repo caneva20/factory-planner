@@ -121,7 +121,6 @@ public partial class PlanEditor {
     private void OpenPortDiagnostics() {
         if (_diagnosticPort is not { } port) return;
         var messages = new StackPanel { Spacing = 8, MaxWidth = 280, IsHitTestVisible = false };
-        messages.Children.Add(new TextBlock { Text = "Port diagnostics", FontWeight = Avalonia.Media.FontWeight.SemiBold });
         foreach (var diagnostic in port.Diagnostics) messages.Children.Add(CalculationIssueBadge.CreateMessage(diagnostic));
         var surface = new Border {
             Child = messages, Padding = new Thickness(8), BorderThickness = new Thickness(1), IsHitTestVisible = false

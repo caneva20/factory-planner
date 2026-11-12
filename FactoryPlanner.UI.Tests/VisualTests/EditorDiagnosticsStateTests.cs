@@ -53,6 +53,8 @@ public sealed class EditorDiagnosticsStateTests {
         Assert.True(badge.IsExpanded);
         var close = fixture.Window.GetVisualDescendants().OfType<IconButton>()
             .Single(button => button.Label == "Close diagnostics");
+        Assert.DoesNotContain(fixture.Window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Node diagnostics");
+        Assert.Equal("Error: 1 calculation issue. Open details", Avalonia.Automation.AutomationProperties.GetName(trigger));
         close.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         fixture.Flush();
         Assert.False(badge.IsExpanded);
@@ -83,7 +85,7 @@ public sealed class EditorDiagnosticsStateTests {
         var node = fixture.Session.SelectedPlan!.Plan.Nodes.First(node => node.InputPorts.Count > 0);
         var port = (FactoryPlanner.Models.Ports.NodePort)node.InputPorts[0];
         var issue = new PlanDiagnostic(PlanDiagnosticCodes.MissingSupply, PlanDiagnosticSeverity.Warning,
-            "Input has no supply.", [new(node.Id, port.Id)]);
+            "No supply connected. Using unlimited supply.", [new(node.Id, port.Id)]);
         var feedback = new PlanCalculationFeedback(PlanCalculationStatus.InvalidPlan,
             new Dictionary<Guid, decimal>(), [issue]);
         fixture.EnableCalculation(feedback);
@@ -136,8 +138,10 @@ public sealed class EditorDiagnosticsStateTests {
         Assert.Equal(pan, fixture.Viewport.PanOffset);
         Assert.Equal(position, node.Position);
         var popup = details.Child.GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text).ToArray();
-        Assert.Contains("Port diagnostics", popup);
-        Assert.Contains(issue.Message, popup);
+        Assert.Equal(issue.Message, Assert.Single(popup));
+        var icon = Assert.Single(details.Child.GetLogicalDescendants().OfType<AppIcon>());
+        Assert.Equal(AppIconName.Alert, icon.Icon);
+        Assert.Equal("Warning", Avalonia.Automation.AutomationProperties.GetName(icon));
         Assert.DoesNotContain(issue.Code, popup);
         fixture.Window.MouseMove(center + new Vector(11, 0));
         fixture.Flush();
@@ -318,7 +322,7 @@ public sealed class EditorDiagnosticsStateTests {
         Assert.False(previous.IsEnabled);
         Assert.True(next.IsEnabled);
         Assert.True(recovery.IsEffectivelyVisible);
-        Assert.Equal(["Error", settings.Message], detail.GetLogicalDescendants()
+        Assert.Equal([settings.Message], detail.GetLogicalDescendants()
             .OfType<TextBlock>().Select(text => text.Text));
 
         next.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -326,7 +330,7 @@ public sealed class EditorDiagnosticsStateTests {
         Assert.True(previous.IsEnabled);
         Assert.False(next.IsEnabled);
         Assert.False(recovery.IsVisible);
-        Assert.Equal(["Warning", planIssue.Message], detail.GetLogicalDescendants()
+        Assert.Equal([planIssue.Message], detail.GetLogicalDescendants()
             .OfType<TextBlock>().Select(text => text.Text));
         next.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         Assert.Equal("2 of 2", position.Text);
@@ -421,7 +425,7 @@ public sealed class EditorDiagnosticsStateTests {
         Assert.Equal("1 plan issue", notices.Content);
         notices.Flyout!.ShowAt(notices);
         fixture.Flush();
-        Assert.Equal(["Warning", "Review plan configuration."],
+        Assert.Equal(["Review plan configuration."],
             fixture.View.FindControl<ContentControl>("PlanDiagnosticDetail")!.GetLogicalDescendants()
                 .OfType<TextBlock>().Select(text => text.Text));
         model.IsActivityPanelVisible = false;

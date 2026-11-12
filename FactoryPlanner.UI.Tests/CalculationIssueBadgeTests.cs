@@ -4,6 +4,8 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using FactoryPlanner.Calculation;
 using FactoryPlanner.Models;
@@ -15,6 +17,36 @@ using FactoryPlanner.UI.Views;
 namespace FactoryPlanner.UI.Tests;
 
 public sealed class CalculationIssueBadgeTests {
+    [AvaloniaTheory]
+    [InlineData("Dark", PlanDiagnosticSeverity.Information, AppIconName.Information)]
+    [InlineData("Light", PlanDiagnosticSeverity.Information, AppIconName.Information)]
+    [InlineData("Dark", PlanDiagnosticSeverity.Warning, AppIconName.Alert)]
+    [InlineData("Light", PlanDiagnosticSeverity.Warning, AppIconName.Alert)]
+    [InlineData("Dark", PlanDiagnosticSeverity.Error, AppIconName.Error)]
+    [InlineData("Light", PlanDiagnosticSeverity.Error, AppIconName.Error)]
+    public void DetailsUseDistinctAccessibleIconsWithoutSeverityHeadings(string theme, PlanDiagnosticSeverity severity, AppIconName expectedIcon) {
+        var diagnostic = new PlanDiagnostic("diagnostic", severity, "Review this recipe.", []);
+        var message = CalculationIssueBadge.CreateMessage(diagnostic);
+        var window = new Window {
+            Content = message, Width = 300, Height = 100,
+            RequestedThemeVariant = theme == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light
+        };
+        window.Show();
+        try {
+            window.UpdateLayout();
+            var text = Assert.Single(message.GetLogicalDescendants().OfType<TextBlock>());
+            Assert.Equal(diagnostic.Message, text.Text);
+            var icon = Assert.Single(message.GetLogicalDescendants().OfType<AppIcon>());
+            Assert.Equal(expectedIcon, icon.Icon);
+            Assert.NotNull(icon.Data);
+            Assert.Equal(new Size(14, 14), icon.Bounds.Size);
+            Assert.IsAssignableFrom<ISolidColorBrush>(icon.Foreground);
+            Assert.Equal(severity.ToString(), AutomationProperties.GetName(icon));
+            Assert.Equal($"{severity}: {diagnostic.Message}", AutomationProperties.GetHelpText(message));
+            Assert.True(text.Bounds.Left >= icon.Bounds.Right + 8);
+        } finally { window.Close(); }
+    }
+
     [AvaloniaFact]
     public void BadgeStaysCompactAndKeepsMessagesInHoverTooltip() {
         var badge = new CalculationIssueBadge();
@@ -32,7 +64,8 @@ public sealed class CalculationIssueBadgeTests {
             Assert.Equal("E 2", button.Content);
             Assert.Equal(24, button.Height);
             var messages = Assert.IsType<StackPanel>(Assert.IsType<ToolTip>(ToolTip.GetTip(button)).Content);
-            Assert.Equal(["Warning", "Missing input.", "Error", "Choose a recipe."], messages.GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text));
+            Assert.Equal(["Missing input.", "Choose a recipe."], messages.GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text));
+            Assert.Equal("Error: 2 calculation issues. Hover for details", AutomationProperties.GetName(button));
             badge.SetDiagnostics(diagnostics.ToArray());
             Assert.Equal("E 2", Assert.IsType<Button>(badge.Content).Content);
             Assert.Equal(diagnostics, badge.Diagnostics);
@@ -50,7 +83,7 @@ public sealed class CalculationIssueBadgeTests {
             badge.SetDiagnostics([new("error", PlanDiagnosticSeverity.Error, "Choose a recipe.", [])]);
             var button = Assert.IsType<Button>(badge.Content);
             Assert.True(badge.IsSeverityBound);
-            Assert.Equal("Error: 1 calculation issues. Hover for details", Avalonia.Automation.AutomationProperties.GetName(button));
+            Assert.Equal("Error: 1 calculation issue. Hover for details", Avalonia.Automation.AutomationProperties.GetName(button));
 
             badge.SetDiagnostics([]);
             Assert.False(badge.IsSeverityBound);
@@ -131,7 +164,7 @@ public sealed class CalculationIssueBadgeTests {
             window.UpdateLayout();
             var button = Assert.IsType<Button>(badge.Content);
             Assert.Equal("W 1", button.Content);
-            Assert.Contains("Warning: 1 calculation issues", AutomationProperties.GetName(button));
+            Assert.Equal("Warning: 1 calculation issue. Hover for details", AutomationProperties.GetName(button));
 
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.False(badge.IsExpanded);

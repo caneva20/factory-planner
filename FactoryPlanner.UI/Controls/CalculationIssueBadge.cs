@@ -19,7 +19,6 @@ public sealed class CalculationIssueBadge : UserControl {
     private readonly StackPanel _messages = new() { Spacing = 8, MaxWidth = 280 };
     private readonly StackPanel _hoverMessages = new() { Spacing = 8, MaxWidth = 280 };
     private readonly Flyout _flyout;
-    private readonly TextBlock _heading;
     private readonly ToolTip _tooltip;
     private IDisposable? _severityForegroundBinding;
     private IDisposable? _severityBorderBinding;
@@ -27,7 +26,6 @@ public sealed class CalculationIssueBadge : UserControl {
 
     public IReadOnlyList<PlanDiagnostic> Diagnostics { get; private set; } = [];
     public bool IsExpanded => ClickToOpen ? _flyout.IsOpen : ToolTip.GetIsOpen(_button);
-    public string Heading { get => _heading.Text ?? string.Empty; set => _heading.Text = value; }
     public static readonly StyledProperty<bool> ClickToOpenProperty =
         AvaloniaProperty.Register<CalculationIssueBadge, bool>(nameof(ClickToOpen));
 
@@ -59,16 +57,13 @@ public sealed class CalculationIssueBadge : UserControl {
             VerticalContentAlignment = VerticalAlignment.Center
         };
         var close = new IconButton { Label = "Close diagnostics", Content = new AppIcon { Icon = AppIconName.Close, Width = 10, Height = 10 } };
-        var heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Margin = new Thickness(0, 0, 0, 8) };
-        _heading = new TextBlock { Text = "Node diagnostics", FontSize = 14, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-        heading.Children.Add(_heading);
-        Grid.SetColumn(close, 1);
-        heading.Children.Add(close);
-        var popup = new Grid { RowDefinitions = new RowDefinitions("Auto,*"), Width = 300 };
-        popup.Children.Add(heading);
+        close.VerticalAlignment = VerticalAlignment.Top;
+        close.Margin = new Thickness(8, 0, 0, 0);
+        var popup = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), Width = 300 };
         var scroll = new ScrollViewer { Content = _messages, MaxHeight = 320, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        Grid.SetRow(scroll, 1);
         popup.Children.Add(scroll);
+        Grid.SetColumn(close, 1);
+        popup.Children.Add(close);
         _flyout = new Flyout { Content = popup, Placement = PlacementMode.RightEdgeAlignedTop };
         close.Click += (_, _) => { _flyout.Hide(); _button.Focus(); };
         _button.Click += (_, e) => {
@@ -118,7 +113,8 @@ public sealed class CalculationIssueBadge : UserControl {
         _button.Content = ClickToOpen
             ? new AppIcon { Icon = AppIconName.Alert, Width = 14, Height = 14 }
             : $"{label[0]} {Diagnostics.Count}";
-        AutomationProperties.SetName(_button, $"{label}: {Diagnostics.Count} calculation issues. {(ClickToOpen ? "Open" : "Hover for")} details");
+        var issue = Diagnostics.Count == 1 ? "issue" : "issues";
+        AutomationProperties.SetName(_button, $"{label}: {Diagnostics.Count} calculation {issue}. {(ClickToOpen ? "Open" : "Hover for")} details");
     }
 
     public void SetDiagnostics(IReadOnlyList<PlanDiagnostic> diagnostics) {
@@ -164,11 +160,23 @@ public sealed class CalculationIssueBadge : UserControl {
     }
 
     internal static Control CreateMessage(PlanDiagnostic diagnostic) {
-        var panel = new StackPanel { Spacing = 4 };
-        var severity = new TextBlock { Text = diagnostic.Severity.ToString(), FontSize = 12, FontWeight = FontWeight.SemiBold };
-        severity.Bind(TextBlock.ForegroundProperty, new DynamicResourceExtension(SeverityBrush(diagnostic.Severity)));
+        var panel = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
+        var severity = new AppIcon {
+            Icon = diagnostic.Severity switch {
+                PlanDiagnosticSeverity.Error => AppIconName.Error,
+                PlanDiagnosticSeverity.Warning => AppIconName.Alert,
+                _ => AppIconName.Information
+            },
+            Width = 14, Height = 14, VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 2, 8, 0)
+        };
+        severity.Bind(ForegroundProperty, new DynamicResourceExtension(SeverityBrush(diagnostic.Severity)));
+        AutomationProperties.SetName(severity, diagnostic.Severity.ToString());
+        AutomationProperties.SetHelpText(panel, $"{diagnostic.Severity}: {diagnostic.Message}");
         panel.Children.Add(severity);
-        panel.Children.Add(new TextBlock { Text = diagnostic.Message, FontSize = 13, TextWrapping = TextWrapping.Wrap });
+        var message = new TextBlock { Text = diagnostic.Message, FontSize = 13, TextWrapping = TextWrapping.Wrap };
+        Grid.SetColumn(message, 1);
+        panel.Children.Add(message);
         return panel;
     }
 
