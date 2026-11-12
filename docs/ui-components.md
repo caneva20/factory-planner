@@ -260,8 +260,10 @@ Use graphite housings and flush, consistent amber selection on both body and por
 Keep port tabs attached to the flow sides, align bounds and anchors to the grid,
 and do not add visible IN/OUT labels or detached selection glows. Check horizontal
 and vertical layouts without changing persisted position or rotation semantics.
-Tint port housings with the item color over the graphite fill. Keep diagnostic
-and amber interaction outlines distinct from the tint. Wire sockets are 10 px
+Tint port housings with the item color over the graphite fill. Warning and error
+housings use the highest-severity fill instead of item tint, including on hover.
+Preserve product icons, item-colored sockets, and amber interaction outlines.
+Wire sockets are 10 px
 deep and 20 px wide, centered on the existing anchors in every orientation.
 Select nodes by their body bounds, not the complete rectangle around the ports.
 The machine-icon bay alone opens recipe or boundary editing by click, Enter, or

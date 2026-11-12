@@ -2,7 +2,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:FactoryPlanner.UI.Views"
              Cursor="Hand" Focusable="True"
-             ToolTip.Tip="{Binding ProductName, RelativeSource={RelativeSource AncestorType=v:NodePortView}}"
              x:Class="FactoryPlanner.UI.Views.NodePortView">
     <UserControl.Styles>
         <Style Selector="Path.port-background">
@@ -18,6 +17,15 @@
         <Style Selector="v|NodePortView:pointerover Path.port-background">
             <Setter Property="Fill" Value="{DynamicResource NodeHoverBrush}" />
         </Style>
+        <Style Selector="v|NodePortView.calculation-warning Path.port-background">
+            <Setter Property="Fill" Value="{DynamicResource NodeWarningHeaderBrush}" />
+        </Style>
+        <Style Selector="v|NodePortView.calculation-error Path.port-background">
+            <Setter Property="Fill" Value="{DynamicResource NodeErrorHeaderBrush}" />
+        </Style>
+        <Style Selector="v|NodePortView.calculation-warning Path.item-tint, v|NodePortView.calculation-error Path.item-tint">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
         <Style Selector="v|NodePortView:focus Path.port-outline">
             <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
         </Style>
@@ -32,14 +40,6 @@
         <Style Selector="v|NodePortView.pending Path.port-outline">
             <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
             <Setter Property="StrokeThickness" Value="2" />
-        </Style>
-        <Style Selector="v|NodePortView.calculation-warning Path.port-outline">
-            <Setter Property="Stroke" Value="#F2C66D" />
-            <Setter Property="StrokeThickness" Value="3" />
-        </Style>
-        <Style Selector="v|NodePortView.calculation-error Path.port-outline">
-            <Setter Property="Stroke" Value="#FF9C94" />
-            <Setter Property="StrokeThickness" Value="3" />
         </Style>
         <Style Selector="Border.socket">
             <Setter Property="Background" Value="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}" />
@@ -58,14 +58,16 @@
     </UserControl.Styles>
     <Grid Background="Transparent">
         <Path Classes="port-background" Data="{Binding Data, ElementName=Outline}" />
-        <Path x:Name="ItemTint" Data="{Binding Data, ElementName=Outline}" Opacity="0.22"
+        <Path x:Name="ItemTint" Classes="item-tint" Data="{Binding Data, ElementName=Outline}" Opacity="0.22"
               Fill="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}"
               IsHitTestVisible="False" />
         <Path x:Name="Outline" Classes="port-outline" />
         <StackPanel x:Name="PortContent" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="7">
-            <PathIcon x:Name="ProductIcon" Width="24" Height="24"
-                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                       Foreground="{DynamicResource NodePortIconForegroundBrush}" />
+            <Grid Width="24" Height="24" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <PathIcon x:Name="ProductIcon" Width="24" Height="24"
+                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Foreground="{DynamicResource NodePortIconForegroundBrush}" />
+            </Grid>
             <StackPanel x:Name="PortCopy" Spacing="1" VerticalAlignment="Center">
                 <TextBlock x:Name="ProductText" FontSize="11" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource NodeMutedBrush}" />
@@ -78,6 +80,10 @@
         </StackPanel>
         <Border x:Name="Socket" Classes="socket" Width="10" Height="20"
                    BorderThickness="3" UseLayoutRounding="False" IsHitTestVisible="False" />
+        <Border x:Name="DiagnosticMarker" Width="6" Height="6" Margin="0,3,5,0"
+                HorizontalAlignment="Right" VerticalAlignment="Top" CornerRadius="3"
+                Background="{DynamicResource NodeWarningForegroundBrush}" IsVisible="False"
+                IsHitTestVisible="False" />
         <Border Classes="port-focus" Margin="-3" CornerRadius="3" BorderThickness="2"
                  BorderBrush="{DynamicResource NodeFocusBrush}" IsHitTestVisible="False" />
     </Grid>

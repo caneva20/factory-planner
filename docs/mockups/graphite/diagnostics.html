@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factory Planner · Diagnostic studies</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="diagnostics.css">
+  <script src="diagnostics.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><strong>Factory Planner</strong><span class="top-divider"></span><span>Diagnostic studies</span></div>
+    <a href="components.html">Component gallery ↗</a>
+  </header>
+  <main class="diagnostic-study">
+    <div class="page-heading">
+      <div><h1>Problems, without covering the plan</h1><p>Small severity dots with room to hover, without taking over port clicks.</p></div>
+      <span class="study-tag">Unapproved HTML study</span>
+    </div>
+    <div class="study-controls">
+      <label class="scenario-label">Scenario<select id="scenario">
+        <option value="warnings">Usable result · supply and surplus</option>
+        <option value="invalid">Invalid plan · recipe and target</option>
+        <option value="validation">Validation · settings and connections</option>
+        <option value="infeasible">No feasible solution</option>
+        <option value="unbounded">Unbounded objective</option>
+        <option value="failed">Calculation failed</option>
+        <option value="limited">Usable result · solver limits</option>
+        <option value="pending">Recalculating · previous result</option>
+        <option value="definition">Missing definition</option>
+        <option value="draft">Invalid machine-count draft</option>
+        <option value="clean">Optimal · no problems</option>
+      </select></label>
+    </div>
+    <p class="composition-note" id="composition-note">Pause near a severity dot for details. Its invisible hover area is 20×20 px. Keyboard focus also shows details; clicks and dragging pass through.</p>
+    <div class="workspace" data-layout="contextual">
+      <header class="workspace-heading"><div><span class="plan-mark" aria-hidden="true">▦</span><strong>Iron production</strong><span class="workspace-path">Factory / Starter iron</span></div><span class="autosave">Saved</span></header>
+      <div class="workspace-toolbar"><span>Selection</span><span class="toolbar-rule"></span><span>25 px grid</span><span class="toolbar-spacer"></span><span>100%</span><button class="button compact secondary" type="button" id="fit">Reset view</button></div>
+      <div class="editor-area">
+        <div class="canvas-viewport" tabindex="0" aria-label="Plan canvas. Scroll to view the plan.">
+          <div class="diagnostic-world">
+            <div class="graph-caption">IRON LINE <span>Rates per minute</span></div>
+            <svg class="connections" viewBox="0 0 1225 400" aria-hidden="true"><path id="supply-wire" d="M 375 200 H 400"/><path id="target-wire" d="M 825 200 H 850"/></svg>
+            <article class="graph-node" id="node-supply" style="left:50px;top:100px" aria-label="Iron ore supply">
+              <header><span>Supply</span><span class="node-number">01</span><button type="button" class="node-diagnosis" data-node="supply" aria-controls="context-detail" aria-expanded="false" hidden></button></header>
+              <div class="graph-recipe"><span class="material ore" aria-hidden="true">Fe</span><div><strong>Iron ore</strong><small>Unlimited supply</small></div></div>
+              <footer><span>Boundary</span><span class="rate">120 / min</span></footer>
+              <button type="button" class="port-tab output ore-port" data-port="supply-output" aria-label="Iron ore output"><span class="port-socket" aria-hidden="true"></span><span class="port-icon" aria-hidden="true">◆</span><span class="port-copy"><span class="port-name">Iron ore</span><span class="port-rate"><strong>120</strong><small> / min</small></span></span></button>
+            </article>
+            <article class="graph-node" id="node-smelter" style="left:500px;top:100px" aria-label="Iron plate smelter">
+              <header><span>Smelter</span><span class="node-number">02</span><button type="button" class="node-diagnosis" data-node="smelter" aria-controls="context-detail" aria-expanded="false" hidden></button></header>
+              <div class="graph-recipe"><span class="material plate" aria-hidden="true">▱</span><div><strong>Iron plate</strong><small>Stone furnace</small></div></div>
+              <footer><label for="machine-count">Machines</label><input id="machine-count" value="4" inputmode="decimal" aria-describedby="draft-error"><span class="rate">120 / min</span></footer>
+              <button type="button" class="port-tab input ore-port" data-port="smelter-input" aria-label="Iron ore input"><span class="port-socket" aria-hidden="true"></span><span class="port-icon" aria-hidden="true">◆</span><span class="port-copy"><span class="port-name">Iron ore</span><span class="port-rate"><strong>120</strong><small> / min</small></span></span></button>
+              <button type="button" class="port-tab output plate-port" data-port="smelter-output" aria-label="Iron plate output"><span class="port-socket" aria-hidden="true"></span><span class="port-icon" aria-hidden="true">▱</span><span class="port-copy"><span class="port-name">Iron plate</span><span class="port-rate"><strong>120</strong><small> / min</small></span></span></button>
+              <div class="field-message" id="draft-error" hidden>Enter a non-negative number. Draft not applied.</div>
+            </article>
+            <article class="graph-node" id="node-target" style="left:950px;top:100px" aria-label="Iron plate target">
+              <header><span>Target</span><span class="node-number">03</span><button type="button" class="node-diagnosis" data-node="target" aria-controls="context-detail" aria-expanded="false" hidden></button></header>
+              <div class="graph-recipe"><span class="material plate" aria-hidden="true">▱</span><div><strong>Iron plate</strong><small>Requested output</small></div></div>
+              <footer><span>Demand</span><span class="rate">90 / min</span></footer>
+              <button type="button" class="port-tab input plate-port" data-port="target-input" aria-label="Iron plate input"><span class="port-socket" aria-hidden="true"></span><span class="port-icon" aria-hidden="true">▱</span><span class="port-copy"><span class="port-name">Iron plate</span><span class="port-rate"><strong>90</strong><small> / min</small></span></span></button>
+            </article>
+            <div class="canvas-note" id="canvas-note"></div>
+          </div>
+        </div>
+      </div>
+      <footer class="workspace-footer"><button class="button compact text" id="toggle-problems" type="button" aria-expanded="false" aria-controls="context-detail"></button><span id="footer-result" role="status" aria-live="polite"></span><span class="toolbar-spacer"></span><span>Local plan</span></footer>
+    </div>
+    <div class="study-notes"><div><h2>Contextual details</h2><p>A 6 px amber dot marks warnings; errors use a red square. An invisible 20×20 px area centered on the marker makes hovering easier without enlarging it.</p></div><div><h2>Try it</h2><p>Pause near a severity dot for 450 ms, or focus its port with the keyboard. The rest of the port does not trigger details. Try Validation for an error. Indicators have no click target; pressing or dragging dismisses details. Product icons and socket colors stay unchanged. Headers open node-wide problems; Solver limits has plan-wide footer details with Previous and Next.</p></div></div>
+    <details class="coverage"><summary>Diagnostic coverage and application boundaries</summary><div class="coverage-body">
+      <p>Message text for missing supply and surplus matches the calculator. Other messages are representative study copy. Status headings do not add to issue counts. The footer counts only problems without a node location. Identifying underlying causes for plan-wide failures remains future work.</p>
+      <table><thead><tr><th>Source</th><th>Covered conditions</th><th>Presentation</th></tr></thead><tbody>
+        <tr><td>Planner validation</td><td>Invalid settings, identity, recipe, boundary or connection; disconnected boundaries.</td><td>Blocking error with a location when available. Disconnected supplies remain warnings.</td></tr>
+        <tr><td>Planner calculation</td><td>Missing supply, overflow, calculation failure.</td><td>Supply assumptions and excess flow are warnings. Failed calculations have no current rates.</td></tr>
+        <tr><td>FactoryGraph validation</td><td>Missing or duplicate identities, invalid references and items, modes, objectives, supplies, targets, and numeric values.</td><td>One list row per diagnostic. Settings and plan-level errors do not get invented node locations.</td></tr>
+        <tr><td>FactoryGraph solver</td><td>Infeasible, unbounded, failed or unsupported solve; limits reached and incomplete secondary optimization.</td><td>Blocking status or usable-result warning. Do not repeat a status heading as a second problem.</td></tr>
+        <tr><td>Definitions and field drafts</td><td>Unresolved machine, recipe or item; invalid machine-count text.</td><td>Definition recovery guidance; validation beside the field. Unapplied drafts are not solver diagnostics.</td></tr>
+        <tr><td>Async results</td><td>Recalculation pending, previous feedback, failure after a usable result.</td><td>Explicit previous-result label while pending. Hide rates when the current solve fails.</td></tr>
+        <tr><td>Other application failures</td><td>Open/save, imports, repository refresh, settings and startup failures.</td><td>Keep recovery at the failed action or in its dialog. Match severity and accessible details; do not add these to canvas problem counts.</td></tr>
+      </tbody></table>
+      <p>This static study simulates interactions. It does not change the application or demonstrate a canvas performance fix. Ordinary unconnected outputs do not automatically produce overflow warnings.</p>
+    </div></details>
+  </main>
+  <div id="context-detail" popover="auto" role="dialog" aria-label="Problem details"></div>
+  <div id="port-hover" role="tooltip" hidden></div>
+</body>
+</html>

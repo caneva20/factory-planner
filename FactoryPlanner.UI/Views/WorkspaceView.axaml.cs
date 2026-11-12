@@ -31,6 +31,9 @@ public partial class WorkspaceView : UserControl {
     private PlanEditor? _planEditor;
     private PlanSession? _boundPlanSession;
     private IPlanCalculationService? _boundCalculations;
+    private PlanDiagnostic[] _planNotices = [];
+    private int _planNoticeIndex;
+    private Flyout PlanNoticesFlyout => (Flyout)PlanNotices.Flyout!;
 
     public event Action<bool, bool>? SaveStateChanged;
     public event Action<WorkspaceHeaderState>? HeaderStateChanged;
@@ -308,15 +311,70 @@ public partial class WorkspaceView : UserControl {
 
     // Per-graph outcomes are drawn on the canvas; the bar only carries what belongs to no graph.
     private void ShowPlanNotices(PlanCalculationFeedback? feedback) {
-        var failures = feedback?.Diagnostics.Where(diagnostic => diagnostic.Elements.Count == 0
-            && diagnostic.Code != PlanDiagnosticCodes.InvalidSettings).ToArray() ?? [];
-        CalculationFailure.Text = string.Join(Environment.NewLine, failures.Select(diagnostic => diagnostic.Message));
-        CalculationFailure.IsVisible = failures.Length > 0;
-        CalculationSettingsIssue.IsVisible = feedback?.Diagnostics.Any(diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings) == true;
-        CalculationStatusBar.IsVisible = CalculationFailure.IsVisible || CalculationSettingsIssue.IsVisible;
+        CalculationStatusBar.IsVisible = feedback != null;
+        if (feedback == null) {
+            PlanNoticesFlyout.Hide();
+            _planNotices = [];
+            _planNoticeIndex = 0;
+            PlanNotices.IsVisible = false;
+            CalculationSummary.Text = string.Empty;
+            ShowCurrentPlanNotice();
+            return;
+        }
+
+        var graphKeys = feedback.Graphs.SelectMany(graph => graph.Diagnostics).Select(CalculationDiagnosticIdentity.Key).ToHashSet();
+        var notices = feedback.Diagnostics.Where(diagnostic => diagnostic.Elements.Count == 0
+            && !graphKeys.Contains(CalculationDiagnosticIdentity.Key(diagnostic))).DistinctBy(CalculationDiagnosticIdentity.Key).ToArray();
+        if (!_planNotices.Select(CalculationDiagnosticIdentity.Key).SequenceEqual(notices.Select(CalculationDiagnosticIdentity.Key))) {
+            PlanNoticesFlyout.Hide();
+            _planNotices = notices;
+            _planNoticeIndex = 0;
+        }
+        var count = feedback.Diagnostics.Concat(feedback.Graphs.SelectMany(graph => graph.Diagnostics))
+            .DistinctBy(CalculationDiagnosticIdentity.Key).Count();
+        var outcome = feedback.Status switch {
+            PlanCalculationStatus.Optimal => "Optimal solution",
+            PlanCalculationStatus.Feasible => "Feasible solution",
+            PlanCalculationStatus.InvalidPlan => "Incomplete plan",
+            PlanCalculationStatus.Infeasible => "No feasible solution",
+            PlanCalculationStatus.Unbounded => "Unbounded result",
+            _ => "Calculation failed"
+        };
+        CalculationSummary.Text = $"Last calculation: {outcome} · {count} {(count == 1 ? "issue" : "issues")}";
+        ToolTip.SetTip(CalculationSummary, CalculationSummary.Text);
+        PlanNotices.Content = $"{notices.Length} plan {(notices.Length == 1 ? "issue" : "issues")}";
+        PlanNotices.IsVisible = notices.Length > 0;
+        ShowCurrentPlanNotice();
     }
 
-    private void OnReviewPlanSettings(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Sidebar.ShowPlanSettings();
+    private void ShowCurrentPlanNotice() {
+        var diagnostic = _planNotices.Length > 0 ? _planNotices[_planNoticeIndex] : null;
+        PlanDiagnosticDetail.Content = diagnostic == null ? null : CalculationIssueBadge.CreateMessage(diagnostic);
+        CalculationSettingsIssue.IsVisible = diagnostic?.Code == PlanDiagnosticCodes.InvalidSettings;
+        PlanNoticePosition.Text = diagnostic == null ? string.Empty : $"{_planNoticeIndex + 1} of {_planNotices.Length}";
+        PreviousPlanNotice.IsEnabled = _planNoticeIndex > 0;
+        NextPlanNotice.IsEnabled = _planNoticeIndex + 1 < _planNotices.Length;
+    }
+
+    private void OnPreviousPlanNotice(object? sender, Avalonia.Interactivity.RoutedEventArgs e) {
+        if (_planNoticeIndex > 0) _planNoticeIndex--;
+        ShowCurrentPlanNotice();
+    }
+
+    private void OnNextPlanNotice(object? sender, Avalonia.Interactivity.RoutedEventArgs e) {
+        if (_planNoticeIndex + 1 < _planNotices.Length) _planNoticeIndex++;
+        ShowCurrentPlanNotice();
+    }
+
+    private void OnClosePlanNotices(object? sender, Avalonia.Interactivity.RoutedEventArgs e) {
+        PlanNoticesFlyout.Hide();
+        PlanNotices.Focus();
+    }
+
+    private void OnReviewPlanSettings(object? sender, Avalonia.Interactivity.RoutedEventArgs e) {
+        PlanNoticesFlyout.Hide();
+        Sidebar.ShowPlanSettings();
+    }
 
     private SettingsService SettingsService => _settingsService
         ?? throw new InvalidOperationException("Workspace has not been configured.");

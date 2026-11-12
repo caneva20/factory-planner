@@ -22,6 +22,7 @@ The component gallery's solid-fill treatment is authoritative for shared materia
 ## Unapproved studies
 
 - [Keybindings settings](keybindings.html): three layouts for the Keybindings page. Layout C (compact table with keycaps, filter, Reset all and hover actions) was chosen for the production page. Shortcuts are simulated and not saved.
+- [Planner diagnostics](diagnostics.html): contextual details with 6 px severity dots and an invisible 20×20 px hover area centered on each marker. Errors use a red square. Product icons and item-colored sockets stay unchanged. Details appear after a 450 ms hover near the marker, or on keyboard focus of its port. The rest of the port does not trigger details. Details and markers ignore pointer input; pressing or dragging dismisses details. Ports do not open diagnostic dialogs. Headers show node-wide problems. Plan-wide problems and calculation state stay in the footer; footer details retain Previous/Next. Includes warning, error, pending-result, definition, and field-validation scenarios. Static study only; cause identification and canvas performance remain separate work.
 - [Layout and overlay gallery](layouts.html): interactive windows, containers, split panes, inspector tabs, modals, popups, menus, progress, recovery, and empty results. These proposals await review and do not extend the approved standard. Window behavior is a browser simulation, not OS integration or application behavior.
 
 ## Reference boundaries

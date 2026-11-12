@@ -82,6 +82,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         var editorContextMenuService = new EditorContextMenuService();
 
         InitializeComponent();
+        InitializePortDiagnostics();
 
         ZoomStrip.ZoomOutRequested += NodeViewport.ZoomOut;
         ZoomStrip.ResetZoomRequested += NodeViewport.ResetZoom;
@@ -232,6 +233,7 @@ public partial class PlanEditor : UserControl, IDisposable {
 
     public void Dispose() {
         _disposed = true;
+        DetachPortDiagnostics();
         _calculation?.Dispose();
         CalculationFeedbackChanged = null;
         ApplyCalculation(null);

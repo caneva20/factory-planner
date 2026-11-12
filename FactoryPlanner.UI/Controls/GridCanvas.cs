@@ -23,6 +23,7 @@ internal sealed class GridCanvas : Decorator {
         AvaloniaProperty.Register<GridCanvas, bool>(nameof(ShowMajorGridLines), true);
 
     private bool _isPanning;
+    internal bool IsPanning => _isPanning;
     private Point _lastPanPosition;
     private Point _panOffset;
 

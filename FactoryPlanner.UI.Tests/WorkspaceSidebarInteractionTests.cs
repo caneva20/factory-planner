@@ -335,6 +335,10 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             await VisualTests.CalculationVisualTestSupport.WaitForFeedback(editor, invalid);
 
             var review = view.FindControl<Button>("CalculationSettingsIssue")!;
+            var notices = view.FindControl<Button>("PlanNotices")!;
+            Assert.True(notices.IsEffectivelyVisible);
+            notices.Flyout!.ShowAt(notices);
+            window.UpdateLayout();
             Assert.True(review.IsEffectivelyVisible);
             review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Assert.True(model.IsPlanSettingsActive);
@@ -366,9 +370,12 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             var broken = PlanCalculationFeedback.Failure();
             editor.EnableCalculation(new DiagnosticService(broken));
             await VisualTests.CalculationVisualTestSupport.WaitForFeedback(editor, broken);
-            var failure = view.FindControl<TextBlock>("CalculationFailure")!;
+            var failure = view.FindControl<TextBlock>("CalculationSummary")!;
             Assert.True(failure.IsEffectivelyVisible);
-            Assert.Equal("Calculation failed.", failure.Text);
+            Assert.Equal("Last calculation: Calculation failed · 1 issue", failure.Text);
+            var notices = view.FindControl<Button>("PlanNotices")!;
+            notices.Flyout!.ShowAt(notices);
+            Assert.True(notices.Flyout.IsOpen);
             Assert.Null(failure.FindAncestorOfType<PlanEditor>());
             Assert.Null(editor.FindControl<Control>("CalculationPanel"));
 
@@ -377,7 +384,8 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             Dispatcher.UIThread.RunJobs();
 
             Assert.Null(editor.CalculationFeedback);
-            Assert.False(failure.IsVisible);
+            Assert.False(notices.Flyout.IsOpen);
+            Assert.False(notices.IsVisible);
             Assert.All(editor.GetVisualDescendants().OfType<CalculationIssueBadge>(), badge => Assert.Empty(badge.Diagnostics));
             Assert.Throws<ObjectDisposedException>(() => editor.EnableCalculation(new DiagnosticService(PlanCalculationFeedback.Failure())));
         } finally {

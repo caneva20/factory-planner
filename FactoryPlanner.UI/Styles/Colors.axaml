@@ -12,6 +12,11 @@
             <SolidColorBrush x:Key="NodeSelectedBorderBrush" Color="#E2BC77" />
             <BoxShadows x:Key="NodeSelectedBoxShadow">0 0 0 2 #40246BCE, 0 3 8 0 #30000000</BoxShadows>
             <SolidColorBrush x:Key="NodeHeaderBrush" Color="#39434B" />
+            <SolidColorBrush x:Key="NodeWarningBackgroundBrush" Color="#3B3832" />
+            <SolidColorBrush x:Key="NodeErrorBackgroundBrush" Color="#413434" />
+            <SolidColorBrush x:Key="NodeWarningHeaderBrush" Color="#494034" />
+            <SolidColorBrush x:Key="NodeErrorHeaderBrush" Color="#503A36" />
+            <SolidColorBrush x:Key="NodeWarningForegroundBrush" Color="#F0C58C" />
             <SolidColorBrush x:Key="NodeBayBrush" Color="#20282E" />
             <SolidColorBrush x:Key="NodeBayBorderBrush" Color="#131B20" />
             <SolidColorBrush x:Key="NodeSeparatorBrush" Color="#47545E" />
@@ -94,6 +99,11 @@
             <SolidColorBrush x:Key="NodeSelectedBorderBrush" Color="#E2BC77" />
             <BoxShadows x:Key="NodeSelectedBoxShadow">0 0 0 2 #5070AFFF, 0 3 8 0 #50000000</BoxShadows>
             <SolidColorBrush x:Key="NodeHeaderBrush" Color="#39434B" />
+            <SolidColorBrush x:Key="NodeWarningBackgroundBrush" Color="#3B3832" />
+            <SolidColorBrush x:Key="NodeErrorBackgroundBrush" Color="#413434" />
+            <SolidColorBrush x:Key="NodeWarningHeaderBrush" Color="#494034" />
+            <SolidColorBrush x:Key="NodeErrorHeaderBrush" Color="#503A36" />
+            <SolidColorBrush x:Key="NodeWarningForegroundBrush" Color="#F0C58C" />
             <SolidColorBrush x:Key="NodeBayBrush" Color="#20282E" />
             <SolidColorBrush x:Key="NodeBayBorderBrush" Color="#131B20" />
             <SolidColorBrush x:Key="NodeSeparatorBrush" Color="#47545E" />
