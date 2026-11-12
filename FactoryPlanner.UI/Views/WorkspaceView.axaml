@@ -30,12 +30,37 @@
             <Border x:Name="CalculationStatusBar" Grid.Row="2" IsVisible="False" Padding="12,6"
                     Background="{DynamicResource WorkspaceSidebarBrush}"
                     BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
-                <StackPanel Spacing="4">
-                    <Button x:Name="CalculationSettingsIssue" IsVisible="False" HorizontalAlignment="Left"
-                            Content="Review plan settings" Click="OnReviewPlanSettings" />
-                    <TextBlock x:Name="CalculationFailure" IsVisible="False" TextWrapping="Wrap"
-                               Foreground="{DynamicResource AppDangerBrush}" />
-                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock x:Name="CalculationSummary" FontSize="12" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                    <Button x:Name="PlanNotices" Grid.Column="1" IsVisible="False" MinHeight="28" Padding="8,4"
+                            AutomationProperties.Name="Open plan diagnostics">
+                        <Button.Flyout>
+                            <Flyout Placement="TopEdgeAlignedRight">
+                                <Grid Width="340" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="Plan diagnostics" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <controls:IconButton Grid.Column="1" Label="Close plan diagnostics" Click="OnClosePlanNotices">
+                                            <controls:AppIcon Icon="Close" Width="10" Height="10" />
+                                        </controls:IconButton>
+                                    </Grid>
+                                    <ScrollViewer Grid.Row="1" MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+                                        <StackPanel Spacing="12">
+                                            <ContentControl x:Name="PlanDiagnosticDetail" />
+                                            <Button x:Name="CalculationSettingsIssue" IsVisible="False" HorizontalAlignment="Left"
+                                                    Content="Review plan settings" Click="OnReviewPlanSettings" />
+                                        </StackPanel>
+                                    </ScrollViewer>
+                                    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Button x:Name="PreviousPlanNotice" Content="Previous" Click="OnPreviousPlanNotice" />
+                                        <TextBlock x:Name="PlanNoticePosition" Grid.Column="1" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                        <Button x:Name="NextPlanNotice" Grid.Column="2" Content="Next" Click="OnNextPlanNotice" />
+                                    </Grid>
+                                </Grid>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
             </Border>
         </Grid>
     </Grid>

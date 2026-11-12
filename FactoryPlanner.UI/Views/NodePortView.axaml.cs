@@ -5,12 +5,21 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using FactoryPlanner.UI.Controls;
+using FactoryPlanner.Calculation;
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia.Markup.Xaml.MarkupExtensions;
+using FactoryPlanner.UI.Services;
 
 namespace FactoryPlanner.UI.Views;
 
 public partial class NodePortView : UserControl {
     private PortSide _side;
+    private IDisposable? _diagnosticBrushBinding;
+    internal IReadOnlyList<PlanDiagnostic> Diagnostics { get; private set; } = [];
+    internal event Action? DiagnosticsChanged;
+    internal Control DiagnosticAnchor => DiagnosticMarker;
 
     public static readonly StyledProperty<string> ProductNameProperty =
         AvaloniaProperty.Register<NodePortView, string>(nameof(ProductName));
@@ -21,6 +30,7 @@ public partial class NodePortView : UserControl {
         set {
             SetValue(ProductNameProperty, value);
             ProductText.Text = value;
+            ToolTip.SetTip(this, value);
             Avalonia.Automation.AutomationProperties.SetName(this, value);
         }
     }
@@ -149,6 +159,30 @@ public partial class NodePortView : UserControl {
         IsConnected = false;
     }
 
+    internal void SetDiagnostics(IReadOnlyList<PlanDiagnostic> diagnostics) {
+        if (Diagnostics.Select(CalculationDiagnosticIdentity.Key).SequenceEqual(diagnostics.Select(CalculationDiagnosticIdentity.Key))) return;
+        Diagnostics = diagnostics;
+        var highestSeverity = diagnostics.Count > 0 ? diagnostics.Max(diagnostic => diagnostic.Severity) : (PlanDiagnosticSeverity?)null;
+        Classes.Set("calculation-warning", highestSeverity == PlanDiagnosticSeverity.Warning);
+        Classes.Set("calculation-error", highestSeverity == PlanDiagnosticSeverity.Error);
+        DiagnosticMarker.IsVisible = diagnostics.Count > 0;
+        _diagnosticBrushBinding?.Dispose();
+        _diagnosticBrushBinding = null;
+        if (diagnostics.Count > 0) {
+            var severity = diagnostics.Max(diagnostic => diagnostic.Severity);
+            DiagnosticMarker.CornerRadius = new CornerRadius(severity == PlanDiagnosticSeverity.Error ? 0 : 3);
+            var brush = severity switch {
+                PlanDiagnosticSeverity.Error => "NodeCountErrorBrush",
+                PlanDiagnosticSeverity.Warning => "NodeWarningForegroundBrush",
+                _ => "NodeTextBrush"
+            };
+            _diagnosticBrushBinding = DiagnosticMarker.Bind(BackgroundProperty, new DynamicResourceExtension(brush));
+        }
+        Avalonia.Automation.AutomationProperties.SetHelpText(this,
+            string.Join(". ", diagnostics.Select(diagnostic => $"{diagnostic.Severity}: {diagnostic.Message}")));
+        DiagnosticsChanged?.Invoke();
+    }
+
     internal Point AnchorOffset => _side switch {
         PortSide.Left => new Point(0, Height / 2),
         PortSide.Right => new Point(Width, Height / 2),
@@ -215,6 +249,12 @@ public partial class NodePortView : UserControl {
         };
         var outward = side.Outward();
         Socket.RenderTransform = new TranslateTransform(outward.X * 5, outward.Y * 5);
+        // Keep the marker clear of the 25px section covered by the node body.
+        DiagnosticMarker.Margin = side switch {
+            PortSide.Left => new Thickness(0, 3, 30, 0),
+            PortSide.Bottom => new Thickness(0, 28, 5, 0),
+            _ => new Thickness(0, 3, 5, 0)
+        };
     }
 
     private StreamGeometry CreateOutline(PortSide side) {

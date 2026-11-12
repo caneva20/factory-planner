@@ -83,8 +83,8 @@ public sealed class NodeEditorStateTests {
             var selectionBrush = outline.Stroke;
             port.Classes.Add("calculation-error");
             fixture.Flush();
-            Assert.Equal(3, outline.StrokeThickness);
-            Assert.NotEqual(selectionBrush, outline.Stroke);
+            Assert.Equal(2, outline.StrokeThickness);
+            Assert.Equal(selectionBrush, outline.Stroke);
             Assert.Equal(port.ItemBrush, tint.Fill);
         }
     }

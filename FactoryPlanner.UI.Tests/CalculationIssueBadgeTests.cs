@@ -1,7 +1,9 @@
+using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
 using FactoryPlanner.Calculation;
 using FactoryPlanner.Models;
@@ -30,7 +32,7 @@ public sealed class CalculationIssueBadgeTests {
             Assert.Equal("E 2", button.Content);
             Assert.Equal(24, button.Height);
             var messages = Assert.IsType<StackPanel>(Assert.IsType<ToolTip>(ToolTip.GetTip(button)).Content);
-            Assert.Equal(["Warning: Missing input.", "Error: Choose a recipe."], messages.Children.OfType<TextBlock>().Select(text => text.Text));
+            Assert.Equal(["Warning", "Missing input.", "Error", "Choose a recipe."], messages.GetLogicalDescendants().OfType<TextBlock>().Select(text => text.Text));
             badge.SetDiagnostics(diagnostics.ToArray());
             Assert.Equal("E 2", Assert.IsType<Button>(badge.Content).Content);
             Assert.Equal(diagnostics, badge.Diagnostics);
@@ -57,7 +59,7 @@ public sealed class CalculationIssueBadgeTests {
     }
 
     [AvaloniaFact]
-    public void CompactPortIndicatorsStaySeparateAndSeverityDoesNotChangeItemColors() {
+    public void PortIssuesStayOnPortsAndDoNotChangeNodeOrItemColors() {
         foreach (var orientation in Enum.GetValues<NodeOrientation>()) {
             var inputs = Enumerable.Range(0, 3).Select(index => new InputPort($"Input {index}")).ToList();
             var outputs = Enumerable.Range(0, 3).Select(index => new OutputPort($"Output {index}")).ToList();
@@ -78,28 +80,38 @@ public sealed class CalculationIssueBadgeTests {
                 }).ToArray();
                 view.SetCalculation(PlanningMode.TargetDriven, null, issues);
                 window.UpdateLayout();
-                var badges = view.FindControl<Canvas>("PortIssues")!.Children.OfType<CalculationIssueBadge>().ToArray();
-                Assert.All(badges, badge => Assert.IsType<string>(Assert.IsType<Button>(badge.Content).Content));
-                var bounds = badges.Select(badge => new Avalonia.Rect(Canvas.GetLeft(badge), Canvas.GetTop(badge),
-                    badge.Bounds.Width, badge.Bounds.Height)).ToArray();
-                for (var index = 0; index < bounds.Length; index++)
-                    for (var other = index + 1; other < bounds.Length; other++) Assert.False(bounds[index].Intersects(bounds[other]));
-                if (PortSideExtensions.InputSide(orientation) == PortSide.Right) {
-                    foreach (var input in inputs) {
-                        var badge = Assert.Single(badges.Where(badge => badge.Diagnostics[0].Elements.Any(element => element.PortId == input.Id)));
-                        Assert.Equal(NodeLayout.GetPortBounds(node, input).Right - 4, Canvas.GetLeft(badge) + badge.Bounds.Width, 3);
-                    }
-                }
-                Assert.All(ports, port => Assert.Contains("calculation-error", port.Classes));
+                Assert.False(view.FindControl<CalculationIssueBadge>("NodeIssues")!.IsVisible);
+                Assert.All(ports, port => {
+                    Assert.Equal(2, port.Diagnostics.Count);
+                    var marker = Assert.IsType<Border>(port.DiagnosticAnchor);
+                    Assert.Equal(new Avalonia.CornerRadius(0), marker.CornerRadius);
+                    Assert.Equal(new Avalonia.Thickness(0), marker.BorderThickness);
+                    var center = marker.TranslatePoint(new Avalonia.Point(3, 3), view)!.Value;
+                    Assert.False(NodeLayout.GetBodyBounds(node).Contains(center));
+                });
+                Assert.DoesNotContain("calculation-error", view.NodeRoot.Classes);
+                Assert.All(ports, port => {
+                    Assert.Contains("calculation-error", port.Classes);
+                    Assert.DoesNotContain("calculation-warning", port.Classes);
+                    Assert.False(port.FindControl<Avalonia.Controls.Shapes.Path>("ItemTint")!.IsVisible);
+                });
                 Assert.Equal(colors, ports.Select(port => port.ItemBrush));
                 view.SetCalculation(PlanningMode.TargetDriven, null, issues.Where(issue => issue.Severity == PlanDiagnosticSeverity.Warning).ToArray());
-                Assert.All(ports, port => { Assert.DoesNotContain("calculation-error", port.Classes); Assert.Contains("calculation-warning", port.Classes); });
-                window.UpdateLayout();
-                Assert.All(badges, badge => {
-                    Assert.InRange(Canvas.GetLeft(badge), 0, NodeLayout.GetSize(node).Width - badge.Bounds.Width);
+                Assert.All(ports, port => {
+                    Assert.Equal(new Avalonia.CornerRadius(3), Assert.IsType<Border>(port.DiagnosticAnchor).CornerRadius);
+                    Assert.Contains("calculation-warning", port.Classes);
+                    Assert.DoesNotContain("calculation-error", port.Classes);
                 });
+                Assert.DoesNotContain("calculation-error", view.NodeRoot.Classes);
+                Assert.DoesNotContain("calculation-warning", view.NodeRoot.Classes);
+                window.UpdateLayout();
                 view.SetCalculation(PlanningMode.TargetDriven, null, []);
-                Assert.All(ports, port => { Assert.DoesNotContain("calculation-warning", port.Classes); Assert.DoesNotContain("calculation-error", port.Classes); });
+                Assert.DoesNotContain("calculation-warning", view.NodeRoot.Classes);
+                Assert.All(ports, port => {
+                    Assert.DoesNotContain("calculation-warning", port.Classes);
+                    Assert.DoesNotContain("calculation-error", port.Classes);
+                    Assert.True(port.FindControl<Avalonia.Controls.Shapes.Path>("ItemTint")!.IsVisible);
+                });
                 Assert.Equal(colors, ports.Select(port => port.ItemBrush));
             } finally { window.Close(); }
         }
@@ -173,7 +185,7 @@ public sealed class CalculationIssueBadgeTests {
     }
 
     [AvaloniaFact]
-    public void NodeAndPortBadgesKeepSeparateSourcesInEveryOrientation() {
+    public void NodeAndPortDetailsKeepSeparateUniqueSourcesInEveryOrientation() {
         foreach (var orientation in Enum.GetValues<NodeOrientation>()) {
             var input = new InputPort("Ore");
             var output = new OutputPort("Plate");
@@ -189,35 +201,41 @@ public sealed class CalculationIssueBadgeTests {
                 var nodeIssue = Issue("node", new(node.Id));
                 var inputIssue = Issue("input", new(node.Id, input.Id));
                 var outputIssue = Issue("output", new(node.Id, output.Id, Guid.NewGuid()));
-                view.SetCalculation(PlanningMode.TargetDriven, null, [nodeIssue, inputIssue, outputIssue]);
+                view.SetCalculation(PlanningMode.TargetDriven, null, [nodeIssue, inputIssue, outputIssue, inputIssue]);
                 window.UpdateLayout();
 
                 var nodeBadge = view.FindControl<CalculationIssueBadge>("NodeIssues")!;
                 Assert.Equal([nodeIssue], nodeBadge.Diagnostics);
-                var portHost = view.FindControl<Canvas>("PortIssues")!;
-                var badges = portHost.Children.OfType<CalculationIssueBadge>().ToArray();
-                Assert.Equal(2, badges.Length);
-                Assert.Equal([inputIssue], badges[0].Diagnostics);
-                Assert.Equal([outputIssue], badges[1].Diagnostics);
-                Assert.All(badges, badge => {
-                    Assert.True(badge.IsVisible);
-                    Assert.True(double.IsFinite(Canvas.GetLeft(badge)));
-                    Assert.True(double.IsFinite(Canvas.GetTop(badge)));
-                    Assert.InRange(Canvas.GetLeft(badge), 0, NodeLayout.GetSize(node).Width - badge.Bounds.Width);
+                var portBadges = view.GetVisualDescendants().OfType<NodePortView>().ToArray();
+                Assert.Equal(2, portBadges.Length);
+                Assert.All(portBadges, badge => Assert.Single(badge.Diagnostics));
+                Assert.Contains(portBadges, badge => badge.Diagnostics.Contains(inputIssue));
+                Assert.Contains(portBadges, badge => badge.Diagnostics.Contains(outputIssue));
+                Assert.All(portBadges, port => {
+                    Assert.Empty(port.GetVisualDescendants().OfType<CalculationIssueBadge>());
+                    Assert.Empty(port.GetVisualDescendants().OfType<Button>());
+                    Assert.False(port.DiagnosticAnchor.IsHitTestVisible);
+                    Assert.False(port.DiagnosticAnchor.Focusable);
+                    Assert.Equal(new Avalonia.Size(6, 6), port.DiagnosticAnchor.Bounds.Size);
+                    Assert.True(port.FindControl<PathIcon>("ProductIcon")!.IsVisible);
                 });
+                Assert.True(nodeBadge.ClickToOpen);
+                Assert.Null(ToolTip.GetTip(Assert.IsType<Button>(nodeBadge.Content)));
                 Assert.True(CalculationIssueBadge.ContainsSource(nodeBadge.GetVisualDescendants().OfType<Button>().Single()));
                 Assert.False(CalculationIssueBadge.ContainsSource(view));
 
-                ToolTip.SetIsOpen(Assert.IsType<Button>(badges[0].Content), true);
-                view.SetCalculation(PlanningMode.TargetDriven, null, [nodeIssue, inputIssue, outputIssue]);
-                Assert.Same(badges[0], portHost.Children[0]);
-                Assert.True(badges[0].IsExpanded);
+                Assert.IsType<Button>(nodeBadge.Content).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Assert.True(nodeBadge.IsExpanded);
+                view.SetCalculation(PlanningMode.TargetDriven, null, new[] { nodeIssue, inputIssue, outputIssue }
+                    .Select(diagnostic => new PlanDiagnostic(diagnostic.Code, diagnostic.Severity,
+                        diagnostic.Message, diagnostic.Elements.ToArray())).ToArray());
+                Assert.True(nodeBadge.IsExpanded);
                 view.Rebuild();
-                Assert.Same(badges[0], portHost.Children[0]);
-                Assert.True(badges[0].IsExpanded);
+                Assert.Same(nodeBadge, view.FindControl<CalculationIssueBadge>("NodeIssues"));
+                Assert.True(nodeBadge.IsExpanded);
 
                 view.SetCalculation(PlanningMode.TargetDriven, null, []);
-                Assert.False(badges[0].IsExpanded);
+                Assert.False(nodeBadge.IsExpanded);
                 Assert.False(nodeBadge.IsVisible);
                 Assert.All(view.GetVisualDescendants().OfType<CalculationIssueBadge>(), badge => Assert.False(badge.IsVisible));
             } finally {
@@ -227,7 +245,7 @@ public sealed class CalculationIssueBadgeTests {
     }
 
     [AvaloniaFact]
-    public void AdjacentPortBadgesFitMultipleDigitCountsAndDropReplacedPorts() {
+    public void PortDetailsHandleManyIssuesAndDropReplacedPorts() {
         foreach (var orientation in Enum.GetValues<NodeOrientation>()) {
             var inputs = Enumerable.Range(0, 3).Select(index => new InputPort($"Input {index}")).ToList();
             var outputs = Enumerable.Range(0, 3).Select(index => new OutputPort($"Output {index}")).ToList();
@@ -244,24 +262,21 @@ public sealed class CalculationIssueBadgeTests {
                     .Select(index => Issue($"issue-{index}", new(node.Id, port.Id)))).ToArray();
                 view.SetCalculation(PlanningMode.TargetDriven, null, diagnostics);
                 window.UpdateLayout();
-                var host = view.FindControl<Canvas>("PortIssues")!;
-                var badges = host.Children.OfType<CalculationIssueBadge>().ToArray();
-                Assert.Equal(6, badges.Length);
-                var bounds = badges.Select(badge => new Avalonia.Rect(Canvas.GetLeft(badge), Canvas.GetTop(badge),
-                    badge.Bounds.Width, badge.Bounds.Height)).ToArray();
-                for (var index = 0; index < badges.Length; index++) {
-                    Assert.Equal("W 12", Assert.IsType<Button>(badges[index].Content).Content);
-                    Assert.InRange(bounds[index].Left, 0, NodeLayout.GetSize(node).Width - bounds[index].Width);
-                    for (var other = index + 1; other < badges.Length; other++) Assert.False(bounds[index].Intersects(bounds[other]));
-                }
-                var removed = badges[0];
-                ToolTip.SetIsOpen(Assert.IsType<Button>(removed.Content), true);
+                var badge = view.GetVisualDescendants().OfType<NodePortView>()
+                    .Single(badge => badge.Diagnostics.Any(diagnostic => diagnostic.Elements.Any(element => element.PortId == inputs[0].Id)));
+                Assert.Equal(12, badge.Diagnostics.Count);
+                Assert.True(badge.DiagnosticAnchor.IsVisible);
                 node.InputPorts[0] = new InputPort("Replacement");
                 view.Rebuild();
-                Assert.DoesNotContain(removed, host.Children);
-                Assert.Empty(removed.Diagnostics);
-                Assert.False(removed.IsExpanded);
-                Assert.Equal(5, host.Children.Count);
+                window.UpdateLayout();
+                Assert.Null(badge.GetVisualParent());
+                var currentBadges = view.GetVisualDescendants().OfType<NodePortView>().ToArray();
+                Assert.Equal(60, currentBadges.Sum(current => current.Diagnostics.Count));
+                Assert.DoesNotContain(currentBadges.SelectMany(current => current.Diagnostics), diagnostic => diagnostic.Elements.Any(element => element.PortId == inputs[0].Id));
+                var obsoletePortAndConnection = new PlanDiagnostic("mixed", PlanDiagnosticSeverity.Warning, "Mixed ownership.",
+                    [new(node.Id, inputs[0].Id), new(node.Id, ConnectionId: Guid.NewGuid())]);
+                view.SetCalculation(PlanningMode.TargetDriven, null, [obsoletePortAndConnection]);
+                Assert.All(currentBadges, current => { Assert.Empty(current.Diagnostics); Assert.False(current.DiagnosticAnchor.IsVisible); });
             } finally {
                 window.Close();
             }

@@ -1131,7 +1131,36 @@
                                                   },
                                                   Width: 13.0,
                                                   Height: 11.0,
-                                                  HorizontalAlignment: Left
+                                                  HorizontalAlignment: Left,
+                                                  IsVisible: true,
+                                                  Name: HeaderRibs
+                                                },
+                                                {
+                                                  Type: CalculationIssueBadge,
+                                                  Content: {
+                                                    Type: Button,
+                                                    HorizontalContentAlignment: Center,
+                                                    VerticalContentAlignment: Center,
+                                                    Background: {
+                                                      Type: SolidColorBrush,
+                                                      Color: {
+                                                        A: 255,
+                                                        R: 57,
+                                                        G: 67,
+                                                        B: 75
+                                                      }
+                                                    },
+                                                    BorderThickness: 0,
+                                                    CornerRadius: 0,0,0,0,
+                                                    FontSize: 11.0,
+                                                    FontWeight: DemiBold,
+                                                    Padding: 4,
+                                                    Height: 24.0,
+                                                    MinWidth: 24.0,
+                                                    MinHeight: 0.0
+                                                  },
+                                                  IsVisible: false,
+                                                  Name: NodeIssues
                                                 }
                                               ]
                                             },
@@ -1441,15 +1470,6 @@
                                     },
                                     {
                                       Type: Border,
-                                      BorderThickness: 2,
-                                      IsHitTestVisible: false,
-                                      Width: 225.0,
-                                      Height: 200.0,
-                                      ZIndex: 3,
-                                      Name: CalculationOutline
-                                    },
-                                    {
-                                      Type: Border,
                                       Background: {
                                         Type: SolidColorBrush,
                                         Color: {
@@ -1488,32 +1508,6 @@
                                       IsVisible: false,
                                       ZIndex: 21,
                                       Name: CountError
-                                    },
-                                    {
-                                      Type: CalculationIssueBadge,
-                                      Content: {
-                                        Type: Button,
-                                        HorizontalContentAlignment: Center,
-                                        VerticalContentAlignment: Center,
-                                        Background: {
-                                          Type: SolidColorBrush,
-                                          Color: {
-                                            A: 255,
-                                            R: 255,
-                                            G: 255,
-                                            B: 255
-                                          }
-                                        },
-                                        FontSize: 11.0,
-                                        FontWeight: DemiBold,
-                                        Padding: 6,2,6,2,
-                                        Height: 24.0,
-                                        MinWidth: 28.0,
-                                        MinHeight: 0.0
-                                      },
-                                      IsVisible: false,
-                                      ZIndex: 20,
-                                      Name: NodeIssues
                                     },
                                     {
                                       Type: Canvas,
@@ -1577,24 +1571,33 @@
                                                 Name: PortContent,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
+                                                    Type: Grid,
                                                     Width: 24.0,
                                                     Height: 24.0,
                                                     HorizontalAlignment: Center,
                                                     VerticalAlignment: Center,
-                                                    Name: ProductIcon
+                                                    Children: [
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 224,
+                                                            G: 232,
+                                                            B: 238
+                                                          }
+                                                        },
+                                                        Width: 24.0,
+                                                        Height: 24.0,
+                                                        HorizontalAlignment: Center,
+                                                        VerticalAlignment: Center,
+                                                        Name: ProductIcon
+                                                      }
+                                                    ]
                                                   },
                                                   {
                                                     Type: StackPanel,
@@ -1687,6 +1690,27 @@
                                               },
                                               {
                                                 Type: Border,
+                                                Background: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 240,
+                                                    G: 197,
+                                                    B: 140
+                                                  }
+                                                },
+                                                CornerRadius: 3,3,3,3,
+                                                IsHitTestVisible: false,
+                                                Width: 6.0,
+                                                Height: 6.0,
+                                                Margin: 0,3,5,0,
+                                                HorizontalAlignment: Right,
+                                                VerticalAlignment: Top,
+                                                IsVisible: false,
+                                                Name: DiagnosticMarker
+                                              },
+                                              {
+                                                Type: Border,
                                                 BorderBrush: {
                                                   Type: SolidColorBrush,
                                                   Color: {
@@ -1709,12 +1733,6 @@
                                           Height: 50.0
                                         }
                                       ]
-                                    },
-                                    {
-                                      Type: Canvas,
-                                      ClipToBounds: false,
-                                      ZIndex: 20,
-                                      Name: PortIssues
                                     }
                                   ]
                                 },
@@ -1804,7 +1822,36 @@
                                                   },
                                                   Width: 13.0,
                                                   Height: 11.0,
-                                                  HorizontalAlignment: Left
+                                                  HorizontalAlignment: Left,
+                                                  IsVisible: true,
+                                                  Name: HeaderRibs
+                                                },
+                                                {
+                                                  Type: CalculationIssueBadge,
+                                                  Content: {
+                                                    Type: Button,
+                                                    HorizontalContentAlignment: Center,
+                                                    VerticalContentAlignment: Center,
+                                                    Background: {
+                                                      Type: SolidColorBrush,
+                                                      Color: {
+                                                        A: 255,
+                                                        R: 57,
+                                                        G: 67,
+                                                        B: 75
+                                                      }
+                                                    },
+                                                    BorderThickness: 0,
+                                                    CornerRadius: 0,0,0,0,
+                                                    FontSize: 11.0,
+                                                    FontWeight: DemiBold,
+                                                    Padding: 4,
+                                                    Height: 24.0,
+                                                    MinWidth: 24.0,
+                                                    MinHeight: 0.0
+                                                  },
+                                                  IsVisible: false,
+                                                  Name: NodeIssues
                                                 }
                                               ]
                                             },
@@ -2133,15 +2180,6 @@
                                     },
                                     {
                                       Type: Border,
-                                      BorderThickness: 2,
-                                      IsHitTestVisible: false,
-                                      Width: 225.0,
-                                      Height: 200.0,
-                                      ZIndex: 3,
-                                      Name: CalculationOutline
-                                    },
-                                    {
-                                      Type: Border,
                                       Background: {
                                         Type: SolidColorBrush,
                                         Color: {
@@ -2180,32 +2218,6 @@
                                       IsVisible: false,
                                       ZIndex: 21,
                                       Name: CountError
-                                    },
-                                    {
-                                      Type: CalculationIssueBadge,
-                                      Content: {
-                                        Type: Button,
-                                        HorizontalContentAlignment: Center,
-                                        VerticalContentAlignment: Center,
-                                        Background: {
-                                          Type: SolidColorBrush,
-                                          Color: {
-                                            A: 255,
-                                            R: 255,
-                                            G: 255,
-                                            B: 255
-                                          }
-                                        },
-                                        FontSize: 11.0,
-                                        FontWeight: DemiBold,
-                                        Padding: 6,2,6,2,
-                                        Height: 24.0,
-                                        MinWidth: 28.0,
-                                        MinHeight: 0.0
-                                      },
-                                      IsVisible: false,
-                                      ZIndex: 20,
-                                      Name: NodeIssues
                                     },
                                     {
                                       Type: Canvas,
@@ -2262,24 +2274,33 @@
                                                 Name: PortContent,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
+                                                    Type: Grid,
                                                     Width: 24.0,
                                                     Height: 24.0,
                                                     HorizontalAlignment: Center,
                                                     VerticalAlignment: Center,
-                                                    Name: ProductIcon
+                                                    Children: [
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 224,
+                                                            G: 232,
+                                                            B: 238
+                                                          }
+                                                        },
+                                                        Width: 24.0,
+                                                        Height: 24.0,
+                                                        HorizontalAlignment: Center,
+                                                        VerticalAlignment: Center,
+                                                        Name: ProductIcon
+                                                      }
+                                                    ]
                                                   },
                                                   {
                                                     Type: StackPanel,
@@ -2372,6 +2393,27 @@
                                               },
                                               {
                                                 Type: Border,
+                                                Background: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 240,
+                                                    G: 197,
+                                                    B: 140
+                                                  }
+                                                },
+                                                CornerRadius: 3,3,3,3,
+                                                IsHitTestVisible: false,
+                                                Width: 6.0,
+                                                Height: 6.0,
+                                                Margin: 0,3,30,0,
+                                                HorizontalAlignment: Right,
+                                                VerticalAlignment: Top,
+                                                IsVisible: false,
+                                                Name: DiagnosticMarker
+                                              },
+                                              {
+                                                Type: Border,
                                                 BorderBrush: {
                                                   Type: SolidColorBrush,
                                                   Color: {
@@ -2450,24 +2492,33 @@
                                                 Name: PortContent,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
+                                                    Type: Grid,
                                                     Width: 24.0,
                                                     Height: 24.0,
                                                     HorizontalAlignment: Center,
                                                     VerticalAlignment: Center,
-                                                    Name: ProductIcon
+                                                    Children: [
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 224,
+                                                            G: 232,
+                                                            B: 238
+                                                          }
+                                                        },
+                                                        Width: 24.0,
+                                                        Height: 24.0,
+                                                        HorizontalAlignment: Center,
+                                                        VerticalAlignment: Center,
+                                                        Name: ProductIcon
+                                                      }
+                                                    ]
                                                   },
                                                   {
                                                     Type: StackPanel,
@@ -2560,6 +2611,27 @@
                                               },
                                               {
                                                 Type: Border,
+                                                Background: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 240,
+                                                    G: 197,
+                                                    B: 140
+                                                  }
+                                                },
+                                                CornerRadius: 3,3,3,3,
+                                                IsHitTestVisible: false,
+                                                Width: 6.0,
+                                                Height: 6.0,
+                                                Margin: 0,3,5,0,
+                                                HorizontalAlignment: Right,
+                                                VerticalAlignment: Top,
+                                                IsVisible: false,
+                                                Name: DiagnosticMarker
+                                              },
+                                              {
+                                                Type: Border,
                                                 BorderBrush: {
                                                   Type: SolidColorBrush,
                                                   Color: {
@@ -2582,12 +2654,6 @@
                                           Height: 50.0
                                         }
                                       ]
-                                    },
-                                    {
-                                      Type: Canvas,
-                                      ClipToBounds: false,
-                                      ZIndex: 20,
-                                      Name: PortIssues
                                     }
                                   ]
                                 },
@@ -2677,7 +2743,36 @@
                                                   },
                                                   Width: 13.0,
                                                   Height: 11.0,
-                                                  HorizontalAlignment: Left
+                                                  HorizontalAlignment: Left,
+                                                  IsVisible: true,
+                                                  Name: HeaderRibs
+                                                },
+                                                {
+                                                  Type: CalculationIssueBadge,
+                                                  Content: {
+                                                    Type: Button,
+                                                    HorizontalContentAlignment: Center,
+                                                    VerticalContentAlignment: Center,
+                                                    Background: {
+                                                      Type: SolidColorBrush,
+                                                      Color: {
+                                                        A: 255,
+                                                        R: 57,
+                                                        G: 67,
+                                                        B: 75
+                                                      }
+                                                    },
+                                                    BorderThickness: 0,
+                                                    CornerRadius: 0,0,0,0,
+                                                    FontSize: 11.0,
+                                                    FontWeight: DemiBold,
+                                                    Padding: 4,
+                                                    Height: 24.0,
+                                                    MinWidth: 24.0,
+                                                    MinHeight: 0.0
+                                                  },
+                                                  IsVisible: false,
+                                                  Name: NodeIssues
                                                 }
                                               ]
                                             },
@@ -2987,15 +3082,6 @@
                                     },
                                     {
                                       Type: Border,
-                                      BorderThickness: 2,
-                                      IsHitTestVisible: false,
-                                      Width: 225.0,
-                                      Height: 200.0,
-                                      ZIndex: 3,
-                                      Name: CalculationOutline
-                                    },
-                                    {
-                                      Type: Border,
                                       Background: {
                                         Type: SolidColorBrush,
                                         Color: {
@@ -3034,32 +3120,6 @@
                                       IsVisible: false,
                                       ZIndex: 21,
                                       Name: CountError
-                                    },
-                                    {
-                                      Type: CalculationIssueBadge,
-                                      Content: {
-                                        Type: Button,
-                                        HorizontalContentAlignment: Center,
-                                        VerticalContentAlignment: Center,
-                                        Background: {
-                                          Type: SolidColorBrush,
-                                          Color: {
-                                            A: 255,
-                                            R: 255,
-                                            G: 255,
-                                            B: 255
-                                          }
-                                        },
-                                        FontSize: 11.0,
-                                        FontWeight: DemiBold,
-                                        Padding: 6,2,6,2,
-                                        Height: 24.0,
-                                        MinWidth: 28.0,
-                                        MinHeight: 0.0
-                                      },
-                                      IsVisible: false,
-                                      ZIndex: 20,
-                                      Name: NodeIssues
                                     },
                                     {
                                       Type: Canvas,
@@ -3116,24 +3176,33 @@
                                                 Name: PortContent,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
+                                                    Type: Grid,
                                                     Width: 24.0,
                                                     Height: 24.0,
                                                     HorizontalAlignment: Center,
                                                     VerticalAlignment: Center,
-                                                    Name: ProductIcon
+                                                    Children: [
+                                                      {
+                                                        Type: PathIcon,
+                                                        Data: {
+                                                          Type: StreamGeometry
+                                                        },
+                                                        Foreground: {
+                                                          Type: SolidColorBrush,
+                                                          Color: {
+                                                            A: 255,
+                                                            R: 224,
+                                                            G: 232,
+                                                            B: 238
+                                                          }
+                                                        },
+                                                        Width: 24.0,
+                                                        Height: 24.0,
+                                                        HorizontalAlignment: Center,
+                                                        VerticalAlignment: Center,
+                                                        Name: ProductIcon
+                                                      }
+                                                    ]
                                                   },
                                                   {
                                                     Type: StackPanel,
@@ -3226,6 +3295,27 @@
                                               },
                                               {
                                                 Type: Border,
+                                                Background: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 240,
+                                                    G: 197,
+                                                    B: 140
+                                                  }
+                                                },
+                                                CornerRadius: 3,3,3,3,
+                                                IsHitTestVisible: false,
+                                                Width: 6.0,
+                                                Height: 6.0,
+                                                Margin: 0,3,30,0,
+                                                HorizontalAlignment: Right,
+                                                VerticalAlignment: Top,
+                                                IsVisible: false,
+                                                Name: DiagnosticMarker
+                                              },
+                                              {
+                                                Type: Border,
                                                 BorderBrush: {
                                                   Type: SolidColorBrush,
                                                   Color: {
@@ -3255,12 +3345,6 @@
                                       Height: 200.0,
                                       ClipToBounds: false,
                                       Name: OutputPanel
-                                    },
-                                    {
-                                      Type: Canvas,
-                                      ClipToBounds: false,
-                                      ZIndex: 20,
-                                      Name: PortIssues
                                     }
                                   ]
                                 },
@@ -3535,36 +3619,121 @@
               },
               BorderThickness: 0,1,0,0,
               Child: {
-                Type: StackPanel,
-                Spacing: 4.0,
+                Type: Grid,
+                ColumnSpacing: 12.0,
                 Children: [
                   {
-                    Type: Button,
-                    Content: Review plan settings,
-                    HorizontalAlignment: Left,
-                    IsVisible: false,
-                    Name: CalculationSettingsIssue
-                  },
-                  {
                     Type: TextBlock,
+                    FontSize: 12.0,
                     Foreground: {
                       Type: SolidColorBrush,
                       Color: {
                         A: 255,
-                        R: 180,
-                        G: 35,
-                        B: 24
+                        R: 104,
+                        G: 113,
+                        B: 128
                       }
                     },
-                    Text: ,
-                    TextWrapping: Wrap,
+                    Text: Last calculation: Optimal solution · 0 issues,
+                    TextTrimming: {},
+                    VerticalAlignment: Center,
+                    Name: CalculationSummary
+                  },
+                  {
+                    Type: Button,
+                    Flyout: {
+                      Type: Flyout,
+                      Content: {
+                        Type: Grid,
+                        RowSpacing: 12.0,
+                        Width: 340.0,
+                        Children: [
+                          {
+                            Type: Grid,
+                            Children: [
+                              {
+                                Type: TextBlock,
+                                FontSize: 14.0,
+                                FontWeight: DemiBold,
+                                Text: Plan diagnostics,
+                                VerticalAlignment: Center
+                              },
+                              {
+                                Type: IconButton,
+                                Content: {
+                                  Type: AppIcon,
+                                  Data: {
+                                    Type: StreamGeometry
+                                  },
+                                  Width: 10.0,
+                                  Height: 10.0
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            Type: ScrollViewer,
+                            HorizontalScrollBarVisibility: Disabled,
+                            Content: {
+                              Type: StackPanel,
+                              Spacing: 12.0,
+                              Children: [
+                                {
+                                  Type: ContentControl,
+                                  Name: PlanDiagnosticDetail
+                                },
+                                {
+                                  Type: Button,
+                                  Content: Review plan settings,
+                                  HorizontalAlignment: Left,
+                                  IsVisible: false,
+                                  Name: CalculationSettingsIssue
+                                }
+                              ]
+                            },
+                            MaxHeight: 280.0
+                          },
+                          {
+                            Type: Grid,
+                            ColumnSpacing: 12.0,
+                            Row: 2,
+                            Children: [
+                              {
+                                Type: Button,
+                                Content: Previous,
+                                IsEnabled: false,
+                                Name: PreviousPlanNotice
+                              },
+                              {
+                                Type: TextBlock,
+                                FontSize: 12.0,
+                                Text: ,
+                                HorizontalAlignment: Center,
+                                VerticalAlignment: Center,
+                                Name: PlanNoticePosition
+                              },
+                              {
+                                Type: Button,
+                                Content: Next,
+                                IsEnabled: false,
+                                Name: NextPlanNotice
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      Placement: TopEdgeAlignedRight
+                    },
+                    Content: 0 plan issues,
+                    Padding: 8,4,8,4,
+                    MinHeight: 28.0,
                     IsVisible: false,
-                    Name: CalculationFailure
+                    Name: PlanNotices
                   }
                 ]
               },
               Padding: 12,6,12,6,
-              IsVisible: false,
+              IsVisible: true,
               Name: CalculationStatusBar
             }
           ]

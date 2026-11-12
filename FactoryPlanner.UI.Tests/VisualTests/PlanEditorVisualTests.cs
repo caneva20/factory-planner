@@ -150,12 +150,11 @@ public sealed class PlanEditorVisualTests {
                 var badge = view.GetVisualDescendants().OfType<NodeView>().Single(node => node.Node.InputPorts.Count == 0
                     && node.Node.OutputPorts.Count == 0).FindControl<CalculationIssueBadge>("NodeIssues")!;
                 var button = Assert.IsType<Button>(badge.Content);
-                ToolTip.SetShowDelay(button, 0);
-                window.MouseMove(button.TranslatePoint(button.Bounds.Center, window)!.Value);
+                button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 Dispatcher.UIThread.RunJobs();
                 Assert.True(badge.IsExpanded);
                 window.UpdateLayout();
-                // Capture the settled tooltip rather than its opening animation.
+                // Capture the settled flyout rather than its opening animation.
                 await Task.Delay(300);
                 Dispatcher.UIThread.RunJobs();
             } else if (diagnosticState == "settings") {

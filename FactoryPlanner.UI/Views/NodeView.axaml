@@ -8,6 +8,12 @@
         <Style Selector="Canvas.node-root Border.node-card">
             <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
         </Style>
+        <Style Selector="Grid.recipe-hero">
+            <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.node-header">
+            <Setter Property="Background" Value="{DynamicResource NodeHeaderBrush}" />
+        </Style>
         <Style Selector="Canvas.node-root Border.node-edge">
             <Setter Property="BorderBrush" Value="{DynamicResource NodeBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
@@ -35,6 +41,24 @@
         <Style Selector="Canvas.node-root.errored Border.node-edge">
             <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
         </Style>
+        <Style Selector="Canvas.node-root.calculation-warning Border.node-card">
+            <Setter Property="Background" Value="{DynamicResource NodeWarningBackgroundBrush}" />
+        </Style>
+        <Style Selector="Canvas.node-root.calculation-error Border.node-card">
+            <Setter Property="Background" Value="{DynamicResource NodeErrorBackgroundBrush}" />
+        </Style>
+        <Style Selector="Canvas.node-root.calculation-warning Grid.recipe-hero">
+            <Setter Property="Background" Value="{DynamicResource NodeWarningBackgroundBrush}" />
+        </Style>
+        <Style Selector="Canvas.node-root.calculation-error Grid.recipe-hero">
+            <Setter Property="Background" Value="{DynamicResource NodeErrorBackgroundBrush}" />
+        </Style>
+        <Style Selector="Canvas.node-root.calculation-warning Border.node-header">
+            <Setter Property="Background" Value="{DynamicResource NodeWarningHeaderBrush}" />
+        </Style>
+        <Style Selector="Canvas.node-root.calculation-error Border.node-header">
+            <Setter Property="Background" Value="{DynamicResource NodeErrorHeaderBrush}" />
+        </Style>
         <Style Selector="Canvas.node-root.selected Border.node-edge">
             <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
             <Setter Property="BorderThickness" Value="2" />
@@ -57,12 +81,6 @@
         <Style Selector="Canvas.node-root.targeted Rectangle.card-outline">
             <Setter Property="Stroke" Value="{DynamicResource EditorTargetBorderBrush}" />
         </Style>
-        <Style Selector="Grid.recipe-hero">
-            <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
-        </Style>
-        <Style Selector="Border.node-header">
-            <Setter Property="Background" Value="{DynamicResource NodeHeaderBrush}" />
-        </Style>
         <Style Selector="Border.machine-slot:pointerover">
             <Setter Property="BorderBrush" Value="{DynamicResource NodeHoverBorderBrush}" />
         </Style>
@@ -84,9 +102,10 @@
                         <TextBlock x:Name="MachineName" Grid.Column="1" MaxWidth="165" FontSize="12" FontWeight="SemiBold"
                                 Foreground="{DynamicResource NodeTextBrush}"
                                 TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <Path Grid.Column="2" Height="11" Width="13" HorizontalAlignment="Left"
+                        <Path x:Name="HeaderRibs" Grid.Column="2" Height="11" Width="13" HorizontalAlignment="Left"
                               Stroke="{DynamicResource NodeBorderBrush}"
                               Data="M0,0 V11 M3,0 V11 M6,0 V11 M9,0 V11 M12,0 V11" />
+                        <controls:CalculationIssueBadge x:Name="NodeIssues" Grid.Column="2" ClickToOpen="True" />
                     </Grid>
                 </Border>
                 <Border Grid.Row="1">
@@ -145,15 +164,12 @@
             </Grid>
         </Border>
         <Rectangle x:Name="CardOutline" Classes="card-outline" RadiusX="3" RadiusY="3" ZIndex="2" />
-        <Border x:Name="CalculationOutline" BorderThickness="2" IsHitTestVisible="False" ZIndex="3" />
         <Border x:Name="CountError" IsVisible="False" ZIndex="21" Padding="8,5" CornerRadius="2"
                 Background="{DynamicResource NodeFieldBrush}" BorderBrush="{DynamicResource NodeCountErrorBrush}" BorderThickness="1">
             <TextBlock Text="Enter a count above 0, up to 1,000,000." FontSize="11"
                        Foreground="{DynamicResource NodeTextBrush}" />
         </Border>
-        <controls:CalculationIssueBadge x:Name="NodeIssues" ZIndex="20" />
         <Canvas x:Name="InputPanel" ClipToBounds="False" />
         <Canvas x:Name="OutputPanel" ClipToBounds="False" />
-        <Canvas x:Name="PortIssues" ClipToBounds="False" ZIndex="20" />
     </Canvas>
 </UserControl>

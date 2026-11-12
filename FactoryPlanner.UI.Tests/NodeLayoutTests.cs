@@ -1,4 +1,5 @@
 using Avalonia;
+using FactoryPlanner.UI.Controls;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -82,14 +83,25 @@ public sealed class NodeLayoutTests {
             view.SetCalculation(PlanningMode.TargetDriven, null, [new PlanDiagnostic(
                 PlanDiagnosticCodes.MissingSupply, PlanDiagnosticSeverity.Warning, "Input has no supply.",
                 [new PlanElementReference(node.Id, input.Id)])]);
-            Assert.Contains("calculation-warning", portView.Classes);
-            Assert.Equal("Input has no supply.", ToolTip.GetTip(portView));
+        Assert.DoesNotContain("calculation-warning", view.NodeRoot.Classes);
+        Assert.Contains("calculation-warning", portView.Classes);
+            Assert.Equal("Input has no supply.", Assert.Single(portView.Diagnostics).Message);
+            Assert.True(portView.FindControl<PathIcon>("ProductIcon")!.IsVisible);
+            Assert.True(portView.DiagnosticAnchor.IsVisible);
             Assert.Equal("Authored error", node.Error);
 
             view.SetCalculation(PlanningMode.TargetDriven, null, []);
+            Assert.False(portView.DiagnosticAnchor.IsVisible);
             Assert.DoesNotContain("calculation-warning", portView.Classes);
+            Assert.DoesNotContain("calculation-warning", view.NodeRoot.Classes);
             Assert.Equal("Ore", ToolTip.GetTip(portView));
             Assert.Equal("Authored error", node.Error);
+            Assert.True(view.TryFindResource("AppDangerBrush", view.ActualThemeVariant, out var resource));
+            var danger = Assert.IsAssignableFrom<IBrush>(resource);
+            Assert.All(view.GetVisualDescendants().OfType<Border>().Where(border => border.Classes.Contains("node-edge")),
+                border => Assert.Equal(danger, border.BorderBrush));
+            portView.ProductName = "Iron ore";
+            Assert.Equal("Iron ore", ToolTip.GetTip(portView));
         } finally {
             window.Close();
         }

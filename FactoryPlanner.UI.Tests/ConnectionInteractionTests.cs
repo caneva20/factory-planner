@@ -17,6 +17,41 @@ using FactoryPlanner.UI.Views;
 namespace FactoryPlanner.UI.Tests;
 
 public sealed class ConnectionInteractionTests {
+    [AvaloniaFact]
+    public async Task DiagnosticMarkerDoesNotInterceptSuccessfulPortDragging() {
+        using var fixture = new EditorFixture(ConnectionStyle.Orthogonal, connect: false);
+        var source = fixture.Connection.OutputNode;
+        var issue = new PlanDiagnostic("port-warning", PlanDiagnosticSeverity.Warning,
+            "Output needs a consumer.", [new(source.Id, ((FactoryPlanner.Models.Ports.NodePort)fixture.Connection.OutputPort).Id)]);
+        var feedback = new PlanCalculationFeedback(PlanCalculationStatus.InvalidPlan, new Dictionary<Guid, decimal>(), [issue]);
+        fixture.Editor.EnableCalculation(new DiagnosticService(feedback));
+        await WaitForFeedback(fixture, feedback);
+        var views = fixture.Editor.GetVisualDescendants().OfType<NodePortView>().ToArray();
+        var output = Assert.Single(views, port => port.Diagnostics.Count > 0);
+        var input = Assert.Single(views, port => port.IsInput && port.ProductName == output.ProductName);
+        var marker = output.DiagnosticAnchor;
+        var from = marker.TranslatePoint(new Rect(marker.Bounds.Size).Center, fixture.Window)!.Value;
+        // The exposed edge is clear of the node body's overlap.
+        var to = input.TranslatePoint(new Point(10, input.Bounds.Height / 2), fixture.Window)!.Value;
+        output.Focus(NavigationMethod.Tab);
+        Assert.True(fixture.Editor.PortDiagnosticPopup.IsOpen);
+        fixture.Window.MouseMove(from);
+        fixture.Window.MouseDown(from, MouseButton.Left);
+        Assert.False(fixture.Editor.PortDiagnosticPopup.IsOpen);
+        Assert.True(output.IsPending);
+        fixture.Window.MouseMove(from + new Vector(10, 0));
+        fixture.Window.MouseMove(to);
+        fixture.Flush();
+        fixture.Window.MouseUp(to, MouseButton.Left);
+        fixture.Flush();
+        var connection = Assert.Single(fixture.Session.SelectedPlan!.Plan.Connections);
+        Assert.Same(fixture.Connection.OutputPort, connection.OutputPort);
+        Assert.Same(fixture.Connection.InputPort, connection.InputPort);
+        Assert.True(output.IsConnected);
+        Assert.True(input.IsConnected);
+        Assert.False(fixture.Editor.PortDiagnosticPopup.IsOpen);
+    }
+
     [AvaloniaTheory]
     [InlineData(.5)]
     [InlineData(1)]
@@ -35,7 +70,10 @@ public sealed class ConnectionInteractionTests {
         fixture.Editor.EnableCalculation(new DiagnosticService(feedback));
         await WaitForFeedback(fixture, feedback);
         var badges = fixture.Editor.GetVisualDescendants().OfType<CalculationIssueBadge>().Where(badge => badge.IsVisible).ToArray();
-        Assert.Equal(3, badges.Length);
+        Assert.Equal(2, badges.Length);
+        var diagnosticPort = Assert.Single(fixture.Editor.GetVisualDescendants().OfType<NodePortView>(), port => port.Diagnostics.Count > 0);
+        Assert.True(diagnosticPort.DiagnosticAnchor.IsVisible);
+        Assert.Empty(diagnosticPort.GetVisualDescendants().OfType<CalculationIssueBadge>());
         var viewport = fixture.Editor.GetVisualDescendants().OfType<GridCanvas>().Single();
         var pan = viewport.PanOffset;
         var zoom = viewport.Zoom;
@@ -46,7 +84,7 @@ public sealed class ConnectionInteractionTests {
             var point = button.TranslatePoint(button.Bounds.Center, fixture.Window)!.Value;
             fixture.Window.MouseMove(point);
             fixture.Flush();
-            Assert.True(badge.IsExpanded);
+            Assert.Equal(!badge.ClickToOpen, badge.IsExpanded);
             fixture.Window.MouseMove(new Point(1, 1));
             fixture.Flush();
             Assert.False(badge.IsExpanded);
@@ -56,12 +94,14 @@ public sealed class ConnectionInteractionTests {
             fixture.Window.MouseUp(point + new Vector(10, 10), MouseButton.Middle);
             fixture.Click(point);
             fixture.Flush();
+            if (badge.ClickToOpen) Assert.True(badge.IsExpanded);
             Assert.Equal(pan, viewport.PanOffset);
             Assert.Equal(zoom, viewport.Zoom);
             Assert.Equal(position, source.Position);
             Assert.Same(source, Assert.Single(plan.SelectionService.SelectedNodes));
             Assert.Empty(fixture.Connection.Waypoints);
             ToolTip.SetIsOpen(button, false);
+            if (badge.ClickToOpen) button.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         }
     }
 
@@ -334,7 +374,7 @@ public sealed class ConnectionInteractionTests {
         public NodeConnection Connection { get; }
         public Point ConnectionMiddle { get; }
 
-        public EditorFixture(ConnectionStyle style, Position offset = default) {
+        public EditorFixture(ConnectionStyle style, Position offset = default, bool connect = true) {
             var game = TestDefinitions.Standard;
             var repository = new WorkspaceRepository(_directory);
             repository.SaveTestManifest(new FactoryWorkspace(Guid.NewGuid(), "Routing", game), null, []);
@@ -344,7 +384,7 @@ public sealed class ConnectionInteractionTests {
             var target = Session.Recipes.CreateNode(Session.Recipes.Choices.Single(choice => choice.RecipeId == "press"), new Position(700 + offset.X, offset.Y));
             planSession.Plan.Nodes.AddRange([source, target]);
             Connection = new NodeConnection(source, source.OutputPorts[0], target, target.InputPorts[0]);
-            planSession.Plan.Connections.Add(Connection);
+            if (connect) planSession.Plan.Connections.Add(Connection);
             Session.SaveSelectedPlan();
             var settings = new SettingsService(Path.Combine(_directory, "settings")) { ConnectionStyle = style };
             Editor = new PlanEditor(planSession, Session.Recipes, settings);
