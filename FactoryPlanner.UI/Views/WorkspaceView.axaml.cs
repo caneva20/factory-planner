@@ -31,6 +31,7 @@ public partial class WorkspaceView : UserControl {
     private PlanEditor? _planEditor;
     private PlanSession? _boundPlanSession;
     private IPlanCalculationService? _boundCalculations;
+    private PlanCalculationFeedback? _calculationFeedback;
     private PlanDiagnostic[] _planNotices = [];
     private int _planNoticeIndex;
     private Flyout PlanNoticesFlyout => (Flyout)PlanNotices.Flyout!;
@@ -43,6 +44,7 @@ public partial class WorkspaceView : UserControl {
         DataContext = _viewModel;
         _autosaveTimer.Tick += OnAutosaveTick;
         Sidebar.WorkspaceChanged += OnSidebarWorkspaceChanged;
+        Sidebar.SettingsPresentationChanged += OnSettingsPresentationChanged;
     }
 
     public void Configure(SettingsService settingsService) {
@@ -269,7 +271,7 @@ public partial class WorkspaceView : UserControl {
         editor.CalculationFeedbackChanged += OnCalculationFeedbackChanged;
         // The bound editor has no previous feedback to keep, so clear the notices until its
         // first calculation lands instead of inheriting the previous bind's.
-        ShowPlanNotices(null);
+        OnCalculationFeedbackChanged(null);
         editor.EnableCalculation(_workspace.Calculations);
         _planEditor = editor;
         editor.ContentChanged += OnContentChanged;
@@ -290,8 +292,7 @@ public partial class WorkspaceView : UserControl {
 
         editor.ContentChanged -= OnContentChanged;
         editor.CalculationFeedbackChanged -= OnCalculationFeedbackChanged;
-        ShowPlanNotices(null);
-        Sidebar.SetCalculationFeedback(null);
+        OnCalculationFeedbackChanged(null);
         editor.ViewportChanged -= OnViewportChanged;
         EditorHost.Content = null;
         editor.Dispose();
@@ -305,45 +306,38 @@ public partial class WorkspaceView : UserControl {
     }
 
     private void OnCalculationFeedbackChanged(PlanCalculationFeedback? feedback) {
-        ShowPlanNotices(feedback);
+        _calculationFeedback = feedback;
         Sidebar.SetCalculationFeedback(feedback);
+        ShowPlanNotices(feedback);
     }
 
-    // Per-graph outcomes are drawn on the canvas; the bar only carries what belongs to no graph.
+    private void OnSettingsPresentationChanged() => ShowPlanNotices(_calculationFeedback);
+
+    // Canvas and visible settings diagnostics already have a place to request attention.
     private void ShowPlanNotices(PlanCalculationFeedback? feedback) {
-        CalculationStatusBar.IsVisible = feedback != null;
         if (feedback == null) {
+            CalculationStatusBar.IsVisible = false;
             PlanNoticesFlyout.Hide();
             _planNotices = [];
             _planNoticeIndex = 0;
             PlanNotices.IsVisible = false;
-            CalculationSummary.Text = string.Empty;
             ShowCurrentPlanNotice();
             return;
         }
 
         var graphKeys = feedback.Graphs.SelectMany(graph => graph.Diagnostics).Select(CalculationDiagnosticIdentity.Key).ToHashSet();
         var notices = feedback.Diagnostics.Where(diagnostic => diagnostic.Elements.Count == 0
+            && diagnostic.Severity is PlanDiagnosticSeverity.Warning or PlanDiagnosticSeverity.Error
+            && !(diagnostic.Code == PlanDiagnosticCodes.InvalidSettings && Sidebar.IsSettingsCalculationErrorVisible)
             && !graphKeys.Contains(CalculationDiagnosticIdentity.Key(diagnostic))).DistinctBy(CalculationDiagnosticIdentity.Key).ToArray();
         if (!_planNotices.Select(CalculationDiagnosticIdentity.Key).SequenceEqual(notices.Select(CalculationDiagnosticIdentity.Key))) {
             PlanNoticesFlyout.Hide();
             _planNotices = notices;
             _planNoticeIndex = 0;
         }
-        var count = feedback.Diagnostics.Concat(feedback.Graphs.SelectMany(graph => graph.Diagnostics))
-            .DistinctBy(CalculationDiagnosticIdentity.Key).Count();
-        var outcome = feedback.Status switch {
-            PlanCalculationStatus.Optimal => "Optimal solution",
-            PlanCalculationStatus.Feasible => "Feasible solution",
-            PlanCalculationStatus.InvalidPlan => "Incomplete plan",
-            PlanCalculationStatus.Infeasible => "No feasible solution",
-            PlanCalculationStatus.Unbounded => "Unbounded result",
-            _ => "Calculation failed"
-        };
-        CalculationSummary.Text = $"Last calculation: {outcome} · {count} {(count == 1 ? "issue" : "issues")}";
-        ToolTip.SetTip(CalculationSummary, CalculationSummary.Text);
         PlanNotices.Content = $"{notices.Length} plan {(notices.Length == 1 ? "issue" : "issues")}";
         PlanNotices.IsVisible = notices.Length > 0;
+        CalculationStatusBar.IsVisible = notices.Length > 0;
         ShowCurrentPlanNotice();
     }
 

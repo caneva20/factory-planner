@@ -20,6 +20,10 @@ public partial class WorkspaceSidebar : UserControl {
     private readonly WorkspaceSidebarViewModel _viewModel;
 
     public event Action? WorkspaceChanged;
+    internal event Action? SettingsPresentationChanged;
+
+    internal bool IsSettingsCalculationErrorVisible => _viewModel.IsActivityPanelVisible
+        && _viewModel.IsPlanSettingsActive && SettingsCalculationError.IsVisible;
 
     internal void SetCalculationFeedback(PlanCalculationFeedback? feedback) {
         var diagnostics = feedback?.Diagnostics.Where(diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings).ToArray() ?? [];
@@ -39,6 +43,12 @@ public partial class WorkspaceSidebar : UserControl {
         _viewModel = new WorkspaceSidebarViewModel(RenameFactory, RenameSelectedPlan);
         InitializeComponent();
         DataContext = _viewModel;
+        _viewModel.PropertyChanged += (_, args) => {
+            if (args.PropertyName is nameof(WorkspaceSidebarViewModel.ActiveActivity)
+                or nameof(WorkspaceSidebarViewModel.IsActivityPanelVisible)) {
+                SettingsPresentationChanged?.Invoke();
+            }
+        };
     }
 
     public void LoadWorkspace(WorkspaceSession workspace) {
