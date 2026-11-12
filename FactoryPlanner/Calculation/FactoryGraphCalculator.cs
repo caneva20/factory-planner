@@ -50,7 +50,7 @@ public sealed class FactoryGraphCalculator {
 
         var diagnostics = line.Diagnostics.Concat(result.Diagnostics).ToList();
         diagnostics.AddRange(overflow.Select(outlet => new SolveDiagnostic(
-            PlanDiagnosticCodes.Overflow, DiagnosticSeverity.Warning, "Output exceeds connected demand.",
+            PlanDiagnosticCodes.Overflow, DiagnosticSeverity.Warning, "Output exceeds demand.",
             [new GraphElementReference(GraphElementKind.SurplusOutlet, outlet.Id)])));
         return (result with { Diagnostics = diagnostics.AsReadOnly() }, overflow);
     }

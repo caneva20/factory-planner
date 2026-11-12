@@ -42,7 +42,7 @@ public sealed class PlanCalculationSnapshotFactory {
 
         void Register(Guid id, GraphElementReference element) {
             if (id == Guid.Empty || !ids.Add(id)) {
-                Error(PlanDiagnosticCodes.InvalidIdentity, "Element identities must be nonempty and unique.", element);
+                Error(PlanDiagnosticCodes.InvalidIdentity, "Element IDs must be nonempty and unique.", element);
             }
         }
 
@@ -51,12 +51,12 @@ public sealed class PlanCalculationSnapshotFactory {
             var index = 0;
             foreach (var port in nodePorts) {
                 if (port is not NodePort modelPort || index >= items.Count) {
-                    Error(PlanDiagnosticCodes.InvalidConnection, "A port does not match its node definition.", reference);
+                    Error(PlanDiagnosticCodes.InvalidConnection, "Port does not match its node.", reference);
                     continue;
                 }
                 Register(modelPort.Id, reference);
                 if (!ports.TryAdd(port, new Endpoint(node.Id, modelPort.Id, items[index], output))) {
-                    Error(PlanDiagnosticCodes.InvalidIdentity, "A port belongs to more than one node.", reference);
+                    Error(PlanDiagnosticCodes.InvalidIdentity, "Port belongs to multiple nodes.", reference);
                 }
                 index++;
             }
@@ -65,7 +65,7 @@ public sealed class PlanCalculationSnapshotFactory {
         try {
             plan.Settings.Validate();
         } catch (InvalidDataException) {
-            Error(PlanDiagnosticCodes.InvalidSettings, "The planning mode and objective do not match.");
+            Error(PlanDiagnosticCodes.InvalidSettings, "Planning mode and objective conflict.");
         }
 
         foreach (var node in plan.Nodes) {
@@ -126,7 +126,7 @@ public sealed class PlanCalculationSnapshotFactory {
                 || output.NodeId != connection.OutputNode.Id || input.NodeId != connection.InputNode.Id
                 || !output.IsOutput || input.IsOutput || output.ItemId != input.ItemId
                 || !BoundaryConnections.CanAdd(connection.OutputNode, connection.InputNode)) {
-                Error(PlanDiagnosticCodes.InvalidConnection, "Connect matching items between supported nodes.", reference);
+                Error(PlanDiagnosticCodes.InvalidConnection, "Connection requires matching items and supported nodes.", reference);
                 continue;
             }
             accepted.Add(connection);
@@ -175,9 +175,9 @@ public sealed class PlanCalculationSnapshotFactory {
                     var reference = new GraphElementReference(kind, node.Id);
                     if (node is SupplyNode) {
                         diagnostics.Add(new SolveDiagnostic(PlanDiagnosticCodes.DisconnectedBoundary,
-                            DiagnosticSeverity.Warning, "Connect this supply to a recipe.", [reference]));
+                            DiagnosticSeverity.Warning, "Connect supply to a recipe.", [reference]));
                     } else {
-                        Error(PlanDiagnosticCodes.DisconnectedBoundary, "Connect this target to a recipe.", reference);
+                        Error(PlanDiagnosticCodes.DisconnectedBoundary, "Connect target to a recipe.", reference);
                     }
                 }
                 continue;
@@ -196,7 +196,7 @@ public sealed class PlanCalculationSnapshotFactory {
                     elements[reference] = element;
                     supplies.Add(new Supply(endpoint.PortId, [endpoint.NodeId], endpoint.ItemId, IsFallback: true));
                     diagnostics.Add(new SolveDiagnostic(PlanDiagnosticCodes.MissingSupply, DiagnosticSeverity.Warning,
-                        "Input has no supply connection. Assuming an unlimited supply.", [reference]));
+                        "No supply connected. Using unlimited supply.", [reference]));
                 }
             }
         }

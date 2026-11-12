@@ -25,7 +25,9 @@ public enum AppIconName {
     Alert,
     Search,
     Play,
-    Brand
+    Brand,
+    Information,
+    Error
 }
 
 public class AppIcon : PathIcon {
@@ -93,6 +95,14 @@ public class AppIcon : PathIcon {
         "F0 M12,3 L22,20 L2,20 Z M11,9 L13,9 L13,14 L11,14 Z M11,16 L13,16 L13,18 L11,18 Z"
     );
 
+    private static readonly Geometry InformationGeometry = StreamGeometry.Parse(
+        "F0 M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z M12,4 A8,8 0 1 1 12,20 A8,8 0 1 1 12,4 Z M11,6 L13,6 L13,8 L11,8 Z M11,10 L13,10 L13,18 L11,18 Z"
+    );
+
+    private static readonly Geometry ErrorGeometry = StreamGeometry.Parse(
+        "F0 M8,2 L16,2 L22,8 L22,16 L16,22 L8,22 L2,16 L2,8 Z M11,6 L13,6 L13,14 L11,14 Z M11,16 L13,16 L13,18 L11,18 Z"
+    );
+
     private static readonly Geometry BrandGeometry = StreamGeometry.Parse(
         "F0 M2,3 L10,3 L10,10 L2,10 Z M4,5 L8,5 L8,8 L4,8 Z M14,14 L22,14 L22,21 L14,21 Z M16,16 L20,16 L20,19 L16,19 Z M9,9.2 L11,9.2 L11,15 L14,15 L14,17 L9,17 Z"
     );
@@ -136,6 +146,8 @@ public class AppIcon : PathIcon {
                 AppIconName.Plan => PlanGeometry,
                 AppIconName.External => ExternalGeometry,
                 AppIconName.Alert => AlertGeometry,
+                AppIconName.Information => InformationGeometry,
+                AppIconName.Error => ErrorGeometry,
                 AppIconName.Search => SearchGeometry,
                 AppIconName.Play => PlayGeometry,
                 AppIconName.Brand => BrandGeometry,
