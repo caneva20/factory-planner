@@ -1700,121 +1700,99 @@
               },
               BorderThickness: 0,1,0,0,
               Child: {
-                Type: Grid,
-                ColumnSpacing: 12.0,
-                Children: [
-                  {
-                    Type: TextBlock,
-                    FontSize: 12.0,
-                    Foreground: {
-                      Type: SolidColorBrush,
-                      Color: {
-                        A: 255,
-                        R: 104,
-                        G: 113,
-                        B: 128
-                      }
-                    },
-                    Text: Last calculation: Optimal solution · 0 issues,
-                    TextTrimming: {},
-                    VerticalAlignment: Center,
-                    Name: CalculationSummary
-                  },
-                  {
-                    Type: Button,
-                    Flyout: {
-                      Type: Flyout,
-                      Content: {
+                Type: Button,
+                Flyout: {
+                  Type: Flyout,
+                  Content: {
+                    Type: Grid,
+                    RowSpacing: 12.0,
+                    Width: 340.0,
+                    Children: [
+                      {
                         Type: Grid,
-                        RowSpacing: 12.0,
-                        Width: 340.0,
                         Children: [
                           {
-                            Type: Grid,
-                            Children: [
-                              {
-                                Type: TextBlock,
-                                FontSize: 14.0,
-                                FontWeight: DemiBold,
-                                Text: Plan diagnostics,
-                                VerticalAlignment: Center
-                              },
-                              {
-                                Type: IconButton,
-                                Content: {
-                                  Type: AppIcon,
-                                  Data: {
-                                    Type: StreamGeometry
-                                  },
-                                  Width: 10.0,
-                                  Height: 10.0
-                                }
-                              }
-                            ]
+                            Type: TextBlock,
+                            FontSize: 14.0,
+                            FontWeight: DemiBold,
+                            Text: Plan diagnostics,
+                            VerticalAlignment: Center
                           },
                           {
-                            Type: ScrollViewer,
-                            HorizontalScrollBarVisibility: Disabled,
+                            Type: IconButton,
                             Content: {
-                              Type: StackPanel,
-                              Spacing: 12.0,
-                              Children: [
-                                {
-                                  Type: ContentControl,
-                                  Name: PlanDiagnosticDetail
-                                },
-                                {
-                                  Type: Button,
-                                  Content: Review plan settings,
-                                  HorizontalAlignment: Left,
-                                  IsVisible: false,
-                                  Name: CalculationSettingsIssue
-                                }
-                              ]
-                            },
-                            MaxHeight: 280.0
-                          },
-                          {
-                            Type: Grid,
-                            ColumnSpacing: 12.0,
-                            Row: 2,
-                            Children: [
-                              {
-                                Type: Button,
-                                Content: Previous,
-                                IsEnabled: false,
-                                Name: PreviousPlanNotice
+                              Type: AppIcon,
+                              Data: {
+                                Type: StreamGeometry
                               },
-                              {
-                                Type: TextBlock,
-                                FontSize: 12.0,
-                                Text: ,
-                                HorizontalAlignment: Center,
-                                VerticalAlignment: Center,
-                                Name: PlanNoticePosition
-                              },
-                              {
-                                Type: Button,
-                                Content: Next,
-                                IsEnabled: false,
-                                Name: NextPlanNotice
-                              }
-                            ]
+                              Width: 10.0,
+                              Height: 10.0
+                            }
                           }
                         ]
                       },
-                      Placement: TopEdgeAlignedRight
-                    },
-                    Content: 0 plan issues,
-                    Padding: 8,4,8,4,
-                    MinHeight: 28.0,
-                    IsVisible: false,
-                    Name: PlanNotices
-                  }
-                ]
+                      {
+                        Type: ScrollViewer,
+                        HorizontalScrollBarVisibility: Disabled,
+                        Content: {
+                          Type: StackPanel,
+                          Spacing: 12.0,
+                          Children: [
+                            {
+                              Type: ContentControl,
+                              Name: PlanDiagnosticDetail
+                            },
+                            {
+                              Type: Button,
+                              Content: Review plan settings,
+                              HorizontalAlignment: Left,
+                              IsVisible: false,
+                              Name: CalculationSettingsIssue
+                            }
+                          ]
+                        },
+                        MaxHeight: 280.0
+                      },
+                      {
+                        Type: Grid,
+                        ColumnSpacing: 12.0,
+                        Row: 2,
+                        Children: [
+                          {
+                            Type: Button,
+                            Content: Previous,
+                            IsEnabled: false,
+                            Name: PreviousPlanNotice
+                          },
+                          {
+                            Type: TextBlock,
+                            FontSize: 12.0,
+                            Text: ,
+                            HorizontalAlignment: Center,
+                            VerticalAlignment: Center,
+                            Name: PlanNoticePosition
+                          },
+                          {
+                            Type: Button,
+                            Content: Next,
+                            IsEnabled: false,
+                            Name: NextPlanNotice
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  Placement: TopEdgeAlignedRight
+                },
+                Content: 0 plan issues,
+                Padding: 8,4,8,4,
+                MinHeight: 28.0,
+                HorizontalAlignment: Right,
+                IsVisible: false,
+                Name: PlanNotices
               },
               Padding: 12,6,12,6,
-              IsVisible: true,
+              IsVisible: false,
               Name: CalculationStatusBar
             }
           ]

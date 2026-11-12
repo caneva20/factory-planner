@@ -303,8 +303,7 @@ public sealed class EditorDiagnosticsStateTests {
         var position = fixture.View.FindControl<TextBlock>("PlanNoticePosition")!;
         var recovery = fixture.View.FindControl<Button>("CalculationSettingsIssue")!;
         var detail = fixture.View.FindControl<ContentControl>("PlanDiagnosticDetail")!;
-        Assert.Equal("Last calculation: Incomplete plan · 4 issues",
-            fixture.View.FindControl<TextBlock>("CalculationSummary")!.Text);
+        Assert.True(fixture.View.FindControl<Border>("CalculationStatusBar")!.IsEffectivelyVisible);
         Assert.Equal("2 plan issues", notices.Content);
         var graphFrame = Assert.Single(fixture.View.GetVisualDescendants().OfType<GraphIssueFrame>());
         Assert.True(graphFrame.Badge.IsEffectivelyVisible);
@@ -348,8 +347,7 @@ public sealed class EditorDiagnosticsStateTests {
         await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, healthy);
         Assert.False(notices.Flyout.IsOpen);
         Assert.False(notices.IsVisible);
-        Assert.Equal("Last calculation: Optimal solution · 0 issues",
-            fixture.View.FindControl<TextBlock>("CalculationSummary")!.Text);
+        Assert.False(fixture.View.FindControl<Border>("CalculationStatusBar")!.IsVisible);
     }
 
     [AvaloniaFact]
@@ -367,9 +365,9 @@ public sealed class EditorDiagnosticsStateTests {
         Assert.False(fixture.View.FindControl<Button>("CalculationSettingsIssue")!.IsVisible);
         // A global failure is reported on the status bar instead of on any element, and the last
         // computed counts stay on the nodes until a result carries new values.
-        var failure = fixture.View.FindControl<TextBlock>("CalculationSummary")!;
-        Assert.True(failure.IsVisible);
-        Assert.Equal("Last calculation: Calculation failed · 1 issue", failure.Text);
+        var failure = fixture.View.FindControl<Button>("PlanNotices")!;
+        Assert.True(failure.IsEffectivelyVisible);
+        Assert.Equal("1 plan issue", failure.Content);
         Assert.All(fixture.View.GetVisualDescendants().OfType<CalculationIssueBadge>(),
             badge => Assert.False(badge.IsVisible));
         Assert.All(fixture.View.GetVisualDescendants().OfType<NodeView>(), nodeView => {
@@ -383,6 +381,57 @@ public sealed class EditorDiagnosticsStateTests {
         });
         Assert.All(fixture.View.GetVisualDescendants().OfType<ConnectionPathView>(),
             path => Assert.Null(path.IssueSeverity));
+    }
+
+    [AvaloniaTheory]
+    [InlineData("Dark", 1100)]
+    [InlineData("Light", 1100)]
+    [InlineData("Dark", 720)]
+    [InlineData("Light", 720)]
+    public async Task FooterOnlyShowsAttentionNotAlreadyVisibleElsewhere(string theme, int width) {
+        using var fixture = PlanEditorStateFixture.Open(width, 720,
+            theme == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light);
+        var sidebar = fixture.View.FindControl<WorkspaceSidebar>("Sidebar")!;
+        var model = Assert.IsType<WorkspaceSidebarViewModel>(sidebar.DataContext);
+        var bar = fixture.View.FindControl<Border>("CalculationStatusBar")!;
+        var notices = fixture.View.FindControl<Button>("PlanNotices")!;
+        var node = fixture.Session.SelectedPlan!.Plan.Nodes[0];
+        var graphIssue = new PlanDiagnostic("graph-warning", PlanDiagnosticSeverity.Warning, "Review graph.", []);
+        var information = new PlanDiagnostic("information", PlanDiagnosticSeverity.Information, "Calculation completed.", []);
+        var canvasOnly = new PlanCalculationFeedback(PlanCalculationStatus.InvalidPlan, new Dictionary<Guid, decimal>(),
+            [information, graphIssue, new("node-warning", PlanDiagnosticSeverity.Warning, "Review node.", [new(node.Id)])]) {
+            Graphs = [new(PlanCalculationStatus.InvalidPlan, [node.Id], [graphIssue])]
+        };
+        fixture.EnableCalculation(canvasOnly);
+        await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, canvasOnly);
+        Assert.False(bar.IsVisible);
+
+        var feedback = new PlanCalculationFeedback(PlanCalculationStatus.InvalidPlan, new Dictionary<Guid, decimal>(), [
+            information,
+            new(PlanDiagnosticCodes.InvalidSettings, PlanDiagnosticSeverity.Error, "Choose a compatible objective.", []),
+            new("global-warning", PlanDiagnosticSeverity.Warning, "Review plan configuration.", [])
+        ]);
+        fixture.EnableCalculation(feedback);
+        await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, feedback);
+        Assert.Equal("2 plan issues", notices.Content);
+        model.ActiveActivity = WorkspaceSidebarActivity.PlanSettings;
+        fixture.Flush();
+        Assert.True(sidebar.FindControl<TextBlock>("SettingsCalculationError")!.IsEffectivelyVisible);
+        Assert.True(bar.IsEffectivelyVisible);
+        Assert.Equal("1 plan issue", notices.Content);
+        notices.Flyout!.ShowAt(notices);
+        fixture.Flush();
+        Assert.Equal(["Warning", "Review plan configuration."],
+            fixture.View.FindControl<ContentControl>("PlanDiagnosticDetail")!.GetLogicalDescendants()
+                .OfType<TextBlock>().Select(text => text.Text));
+        model.IsActivityPanelVisible = false;
+        Assert.Equal("2 plan issues", notices.Content);
+        Assert.False(notices.Flyout.IsOpen);
+
+        var infoOnly = new PlanCalculationFeedback(PlanCalculationStatus.Optimal, new Dictionary<Guid, decimal>(), [information]);
+        fixture.EnableCalculation(infoOnly);
+        await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, infoOnly);
+        Assert.False(bar.IsVisible);
     }
 
     [AvaloniaFact]
@@ -403,6 +452,7 @@ public sealed class EditorDiagnosticsStateTests {
         var frame = Assert.Single(fixture.View.GetVisualDescendants().OfType<GraphIssueFrame>());
         Assert.Equal("No feasible solution", frame.StatusText);
         Assert.True(frame.Badge.IsVisible);
+        Assert.False(fixture.View.FindControl<Border>("CalculationStatusBar")!.IsVisible);
         Assert.True(Canvas.GetLeft(frame) < broken.Min(node => node.Position.X));
         Assert.True(Canvas.GetTop(frame) < broken.Min(node => node.Position.Y));
 
@@ -427,7 +477,7 @@ public sealed class EditorDiagnosticsStateTests {
         await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, feedback);
 
         Assert.True(fixture.View.FindControl<Button>("CalculationSettingsIssue")!.IsVisible);
-        Assert.Equal("Last calculation: Incomplete plan · 1 issue", fixture.View.FindControl<TextBlock>("CalculationSummary")!.Text);
+        Assert.Equal("1 plan issue", fixture.View.FindControl<Button>("PlanNotices")!.Content);
         Assert.All(fixture.View.GetVisualDescendants().OfType<CalculationIssueBadge>(),
             badge => Assert.False(badge.IsVisible));
         Assert.All(fixture.View.GetVisualDescendants().OfType<ConnectionPathView>(),

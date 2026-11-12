@@ -344,8 +344,16 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             Assert.True(model.IsPlanSettingsActive);
             Assert.True(model.IsActivityPanelVisible);
             Assert.Equal("Choose a compatible objective.", sidebar.FindControl<TextBlock>("SettingsCalculationError")!.Text);
-            review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.True(model.IsActivityPanelVisible);
+            window.UpdateLayout();
+            Assert.True(sidebar.FindControl<TextBlock>("SettingsCalculationError")!.IsEffectivelyVisible);
+            Assert.False(notices.Flyout.IsOpen);
+            Assert.False(view.FindControl<Border>("CalculationStatusBar")!.IsVisible);
+            model.IsActivityPanelVisible = false;
+            Assert.True(notices.IsEffectivelyVisible);
+            model.IsActivityPanelVisible = true;
+            Assert.False(notices.IsVisible);
+            model.ActiveActivity = WorkspaceSidebarActivity.Plans;
+            Assert.True(notices.IsEffectivelyVisible);
 
             var optimal = new PlanCalculationFeedback(PlanCalculationStatus.Optimal, new Dictionary<Guid, decimal>(), []);
             editor.EnableCalculation(new DiagnosticService(optimal));
@@ -370,9 +378,9 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             var broken = PlanCalculationFeedback.Failure();
             editor.EnableCalculation(new DiagnosticService(broken));
             await VisualTests.CalculationVisualTestSupport.WaitForFeedback(editor, broken);
-            var failure = view.FindControl<TextBlock>("CalculationSummary")!;
+            var failure = view.FindControl<Button>("PlanNotices")!;
             Assert.True(failure.IsEffectivelyVisible);
-            Assert.Equal("Last calculation: Calculation failed · 1 issue", failure.Text);
+            Assert.Equal("1 plan issue", failure.Content);
             var notices = view.FindControl<Button>("PlanNotices")!;
             notices.Flyout!.ShowAt(notices);
             Assert.True(notices.Flyout.IsOpen);
