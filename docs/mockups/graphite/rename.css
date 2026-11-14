@@ -1,0 +1,64 @@
+.study-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+body { background: var(--canvas); }
+.rename-study { max-width: 760px; margin: 0 auto; padding: 40px 24px; }
+.study-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 28px 0 16px; }
+.study-controls .form-field { flex: 1 1 160px; }
+.study-controls .form-field:has(#theme) { flex: 0 1 120px; }
+.study-note, #preview-status { font-size: 12px; margin-top: 12px; }
+
+#rename-dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+#rename-dialog .dialog-body { padding: 24px; background: var(--panel); }
+#rename-dialog .form-field { gap: 8px; }
+#name-feedback { min-height: 18px; font-size: 12px; }
+#name-feedback.validation { color: var(--error); }
+#rename-dialog .dialog-actions { padding: 12px 20px 16px; }
+#rename-dialog .dialog-actions .button { min-width: 80px; }
+#rename-dialog .button.primary:disabled {
+  background: var(--well);
+  border-color: var(--edge);
+  color: var(--muted);
+  box-shadow: none;
+}
+#rename-dialog .button.primary:hover:disabled { background: var(--well); border-color: var(--edge); }
+
+/* Preserve the existing production light-theme palette. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f6f7f9;
+  --panel: #ffffff;
+  --head: #edf0f4;
+  --well: #f6f7f9;
+  --field: #fafbfc;
+  --edge: #d7dce4;
+  --rule: #d7dce4;
+  --text: #181b21;
+  --muted: #687180;
+  --accent: #9a6b23;
+  --accent-hover: #9a6b23;
+  --hover: #e9edf3;
+  --error: #b42318;
+}
+:root[data-theme="light"] .dialog-heading { background: var(--head); border-bottom-color: var(--rule); }
+:root[data-theme="light"] dialog { border-color: var(--edge); }
+:root[data-theme="light"] .button { background: var(--head); border-color: var(--edge); }
+:root[data-theme="light"] .button:hover:not(:disabled) { background: var(--hover); border-color: var(--muted); }
+:root[data-theme="light"] .button.primary { background: var(--accent); color: #ffffff; }
+:root[data-theme="light"] .button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+:root[data-theme="light"] input, :root[data-theme="light"] select { border-color: var(--edge); box-shadow: none; }
+:root[data-theme="light"] input[aria-invalid="true"] { border-color: var(--error); }
+:root[data-theme="light"] select option:checked { background: #f2e6cf; color: var(--text); }
+
+@media (max-width: 480px) {
+  .rename-study { padding: 24px 16px; }
+  #rename-dialog .dialog-body { padding: 20px 16px; }
+}

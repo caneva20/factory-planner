@@ -51,6 +51,38 @@ Turn the single global editor into a folder-based application that manages one a
 - Icon changes persist immediately for saved plans without saving dirty graph content. Draft icon changes stay in memory until the draft's first save.
 - Preserve icon references through save, discard, import, export, copying, and metadata retargeting.
 
+### Popup review follow-up
+
+Review one surface at a time. Start with a simple interactive HTML mockup, get approval, then implement with shared production components. Do not treat an existing implementation or snapshot as design approval.
+
+Plan settings is approved and implemented in `be128a4`. Application settings is already approved. Keep this inventory current so later work does not need to rediscover the remaining surfaces.
+
+| Review ID | Surface | Source under `FactoryPlanner.UI/` | Decision |
+| --- | --- | --- | --- |
+| 1 | External supply / production goal | `Views/BoundaryEditorDialog.axaml` | Pending |
+| 2 | Add node / Change recipe | `Controls/RecipePicker.axaml` | Pending |
+| 3 | Change plan icon | `Views/PlanIconPickerDialog.axaml` | Pending |
+| 4 | Import plans | `Views/ImportPlansDialog.axaml` | Leave as is. No substantive UI review requested. |
+| 5 | Retarget factory | `Views/RetargetFactoryDialog.axaml` | Leave as is. No substantive UI review requested. |
+| 6 | Rename plan / factory | `Views/TextInputDialog.axaml` | Approved shared dialog implemented. Compiles; runtime and both-theme verification pending. |
+| 7 | Unsaved changes | `Views/UnsavedChangesDialog.axaml` | Pending |
+| 8 | Confirmations | `Views/ConfirmationDialog.axaml` | Pending |
+| 9 | Information, errors, Help, and About | `Views/InformationDialog.axaml` | Pending |
+| 10 | Canvas options | `Controls/CanvasZoomStrip.axaml` | Accepted as is. No changes requested. |
+
+Diagnostic popups remain a separate review: plan diagnostics in `Views/WorkspaceView.axaml`, node calculation details in `Controls/CalculationIssueBadge.cs`, and port hover details in `Controls/PlanEditor.PortDiagnostics.cs`. Context menus and ordinary tooltips are not part of the numbered dialog inventory.
+
+#### Rename direction
+
+- Plan and factory rename are confirmed consumers of one reusable dialog, not separate styled implementations.
+- Keep the initial study limited to the name, contextual title, and Rename/Cancel actions. Reuse the graphite dialog, field, validation, and button treatments.
+- Approved reference: `docs/mockups/graphite/rename.html`. Select the current name on open; trim outer spaces; disable Rename for an unchanged trimmed name; show empty-name validation on blur or submit and clear it when corrected. Keep case-only edits, punctuation, internal spaces, and duplicate names valid. Enter confirms and Escape cancels.
+- Reuse and refine the existing `TextInputDialog` for both consumers rather than introducing a second dialog framework. Caller-owned persistence stays outside the input component. No independent work split is needed for this two-consumer presentation change.
+- Preserve structural rename semantics: renaming a dirty saved plan must not save its working content; draft rename stays in memory until first save.
+- Production implementation is approved for this dialog only. Run tests only when requested; runtime interactions and both-theme appearance remain unverified until focused verification is authorized.
+- `TextInputDialog` now reuses `FormField` and graphite components for both consumers. Focused mounted-control assertion source in `FactoryPlanner.UI.Tests/TextInputDialogTests.cs` covers selection, unchanged trimmed names, blur/submit validation, live correction, case-only edits, punctuation, internal spaces, trimmed results, and cancellation. The plan/factory presentation assertions include both themes. No snapshot baseline was added.
+- Compilation check: `dotnet build FactoryPlanner.UI.Tests/FactoryPlanner.UI.Tests.csproj --no-restore` succeeded with 0 errors and 14 warnings outside the changed files. Tests were compiled, not run. `git diff --check` passed. Keyboard interactions and rendered appearance remain unverified.
+
 ### Save behavior
 
 - Plan content has saved, dirty, or draft state.

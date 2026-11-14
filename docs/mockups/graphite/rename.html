@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rename · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="rename.css">
+  <script src="rename.js" defer></script>
+</head>
+<body>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>Rename · Proposal</span>
+  </header>
+  <main class="rename-study">
+    <h1>One rename dialog</h1>
+    <p>The same field and behavior for plans and factories. Preview only. No files are changed.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="subject">Rename</label>
+        <select id="subject">
+          <option value="plan">Plan</option>
+          <option value="factory">Factory</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <button class="button" id="open-dialog" type="button">Open dialog</button>
+    </div>
+    <p class="study-note">The current name is selected. Type to replace it, Enter to rename, or Escape to cancel. Outer spaces are trimmed. Unchanged names do not trigger a rename.</p>
+    <p class="study-note">Try deleting the name, adding only spaces, or changing just its capitalization. Duplicate names are not blocked.</p>
+    <p id="preview-status" role="status">No preview changes yet.</p>
+  </main>
+  <dialog id="rename-dialog" aria-labelledby="rename-title">
+    <div class="dialog-heading">
+      <h2 id="rename-title">Rename plan</h2>
+      <button class="button icon-button compact" id="close-dialog" type="button" aria-label="Cancel rename">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <form id="rename-form" novalidate>
+      <div class="dialog-body">
+        <div class="form-field">
+          <label for="rename-name" id="name-label">Plan name</label>
+          <input id="rename-name" name="name" autocomplete="off" spellcheck="false" aria-describedby="name-feedback" autofocus>
+          <p id="name-feedback" aria-live="polite">Choose a different name.</p>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="button secondary" id="cancel-dialog" type="button">Cancel</button>
+        <button class="button primary" id="confirm-dialog" type="submit" disabled>Rename</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
