@@ -9,8 +9,7 @@ namespace FactoryPlanner.UI.ViewModels;
 public enum WorkspaceSidebarActivity {
     Plans,
     Trash,
-    FactorySettings,
-    PlanSettings
+    WorkspaceSettings
 }
 
 public sealed partial class WorkspaceSidebarViewModel : ViewModelBase {
@@ -41,8 +40,8 @@ public sealed partial class WorkspaceSidebarViewModel : ViewModelBase {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPlansActive))]
     [NotifyPropertyChangedFor(nameof(IsTrashActive))]
-    [NotifyPropertyChangedFor(nameof(IsFactorySettingsActive))]
-    [NotifyPropertyChangedFor(nameof(IsPlanSettingsActive))]
+    [NotifyPropertyChangedFor(nameof(IsWorkspaceSettingsActive))]
+    [NotifyPropertyChangedFor(nameof(PanelTitle))]
     public partial WorkspaceSidebarActivity ActiveActivity { get; set; } = WorkspaceSidebarActivity.Plans;
 
     [ObservableProperty]
@@ -50,8 +49,12 @@ public sealed partial class WorkspaceSidebarViewModel : ViewModelBase {
 
     public bool IsPlansActive => ActiveActivity == WorkspaceSidebarActivity.Plans;
     public bool IsTrashActive => ActiveActivity == WorkspaceSidebarActivity.Trash;
-    public bool IsFactorySettingsActive => ActiveActivity == WorkspaceSidebarActivity.FactorySettings;
-    public bool IsPlanSettingsActive => ActiveActivity == WorkspaceSidebarActivity.PlanSettings;
+    public bool IsWorkspaceSettingsActive => ActiveActivity == WorkspaceSidebarActivity.WorkspaceSettings;
+    public string PanelTitle => ActiveActivity switch {
+        WorkspaceSidebarActivity.Plans => "Plans",
+        WorkspaceSidebarActivity.Trash => "Trash",
+        _ => "Workspace settings"
+    };
 
     public void Reset() {
         ActiveActivity = WorkspaceSidebarActivity.Plans;
@@ -65,10 +68,10 @@ public sealed partial class WorkspaceSidebarViewModel : ViewModelBase {
     private void ShowTrash() => ShowActivity(WorkspaceSidebarActivity.Trash);
 
     [RelayCommand]
-    private void ShowFactorySettings() => ShowActivity(WorkspaceSidebarActivity.FactorySettings);
+    private void ShowWorkspaceSettings() => ShowActivity(WorkspaceSidebarActivity.WorkspaceSettings);
 
     [RelayCommand]
-    private void ShowPlanSettings() => ShowActivity(WorkspaceSidebarActivity.PlanSettings);
+    private void TogglePanel() => IsActivityPanelVisible = !IsActivityPanelVisible;
 
     private void ShowActivity(WorkspaceSidebarActivity activity) {
         if (ActiveActivity == activity) {

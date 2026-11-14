@@ -1,8 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="FactoryPlanner.UI.Controls.ApplicationMenu">
-    <Menu Height="31" Background="Transparent">
-        <MenuItem Header="_File" Padding="12,0" CornerRadius="0">
+    <Menu Height="30" FontSize="12" Background="Transparent">
+        <MenuItem Header="_File" Padding="10,0" CornerRadius="0">
             <MenuItem x:Name="OpenFactoryMenuItem"
                       Header="_Open Factory..."
                       Click="OnOpenFactoryClick" />
@@ -42,12 +42,12 @@
                       Click="OnImportFromFactoryClick" />
             <Separator />
             <MenuItem x:Name="SettingsMenuItem"
-                      Header="_Settings"
+                      Header="_Application settings..."
                       Click="OnSettingsClick" />
             <Separator />
             <MenuItem Header="E_xit" Click="OnExitClick" />
         </MenuItem>
-        <MenuItem Header="_Help" Padding="12,0" CornerRadius="0">
+        <MenuItem Header="_Help" Padding="10,0" CornerRadius="0">
             <MenuItem Header="_Help" Click="OnHelpClick" />
             <Separator />
             <MenuItem Header="_About" Click="OnAboutClick" />

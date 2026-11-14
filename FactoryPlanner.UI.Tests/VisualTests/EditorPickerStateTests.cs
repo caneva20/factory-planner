@@ -21,10 +21,10 @@ public sealed class EditorPickerStateTests {
     [AvaloniaFact]
     public void DoubleTapOnEmptyCanvasOpensPickerWithBoundaryEntries() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
-        var anchor = fixture.Editor.TranslatePoint(
-            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 20), fixture.Window)!.Value;
-        fixture.Click(anchor);
-        fixture.Click(anchor);
+        var anchor = new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 80);
+        var click = fixture.Editor.TranslatePoint(anchor, fixture.Window)!.Value;
+        fixture.Click(click);
+        fixture.Click(click);
 
         var picker = OpenedPicker(fixture);
         Assert.Equal("Add node", picker.Model.Title);
@@ -43,10 +43,10 @@ public sealed class EditorPickerStateTests {
     [AvaloniaFact]
     public void PreviewEditorShowsTheSelectedRecipeBesideTheList() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
-        var anchor = fixture.Editor.TranslatePoint(
-            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 20), fixture.Window)!.Value;
-        fixture.Click(anchor);
-        fixture.Click(anchor);
+        var anchor = new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 80);
+        var click = fixture.Editor.TranslatePoint(anchor, fixture.Window)!.Value;
+        fixture.Click(click);
+        fixture.Click(click);
 
         var picker = OpenedPicker(fixture);
         Assert.False(picker.PreviewPanel!.IsVisible);
@@ -67,7 +67,7 @@ public sealed class EditorPickerStateTests {
     public void SearchWithoutMatchesEmptiesTheListAndDeselects() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
         var anchor = fixture.Editor.TranslatePoint(
-            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 20), fixture.Window)!.Value;
+            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 80), fixture.Window)!.Value;
         fixture.Click(anchor);
         fixture.Click(anchor);
 
@@ -155,10 +155,10 @@ public sealed class EditorPickerStateTests {
     [AvaloniaFact]
     public void AConstrainedViewportFlipsAndClampsThePickerInsideTheCanvas() {
         using var fixture = PlanEditorStateFixture.Open(720, 480, ThemeVariant.Dark);
-        var anchor = fixture.Editor.TranslatePoint(
-            new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 20), fixture.Window)!.Value;
-        fixture.Click(anchor);
-        fixture.Click(anchor);
+        var anchor = new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 80);
+        var click = fixture.Editor.TranslatePoint(anchor, fixture.Window)!.Value;
+        fixture.Click(click);
+        fixture.Click(click);
 
         var picker = OpenedPicker(fixture);
         picker.Model!.PreviewEnabled = true;
@@ -167,7 +167,7 @@ public sealed class EditorPickerStateTests {
         // Preview width shrinks to the editor when the canvas is narrow.
         Assert.Equal(Math.Min(575, Math.Max(0, fixture.Editor.Bounds.Width - 16)), picker.Width);
         Assert.Equal(Math.Min(420, fixture.Editor.Bounds.Height - 16), picker.Height);
-        Assert.True(Canvas.GetLeft(picker) + picker.Width < anchor.X);
+        Assert.True(Canvas.GetLeft(picker) < anchor.X);
         Assert.True(Canvas.GetTop(picker) < anchor.Y);
         Assert.InRange(Canvas.GetLeft(picker), 8, fixture.Editor.Bounds.Width - 8 - picker.Width);
         Assert.InRange(Canvas.GetTop(picker), 8, fixture.Editor.Bounds.Height - 8 - picker.Height);

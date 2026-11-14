@@ -11,6 +11,7 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
     private readonly Func<Task>? _trash;
     private readonly Func<Task>? _export;
     private readonly Func<Task>? _settings;
+    private readonly Func<Task>? _changeIcon;
     private readonly Func<Task>? _retry;
     private readonly Func<Task>? _removeReference;
 
@@ -24,7 +25,9 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
         Func<Task> rename,
         Func<Task> trash,
         Func<Task> export,
-        Func<Task> settings
+        Func<Task> settings,
+        Func<Task> changeIcon,
+        string? iconId
     ) {
         DisplayName = displayName;
         IsSelected = isSelected;
@@ -36,6 +39,8 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
         _trash = trash;
         _export = export;
         _settings = settings;
+        _changeIcon = changeIcon;
+        IconId = iconId;
     }
 
     public PlanSidebarItemViewModel(
@@ -51,6 +56,8 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
     }
 
     public string DisplayName { get; }
+    public string? IconId { get; }
+    public bool HasIcon => IconId is not null;
     public bool IsSelected { get; }
     public PlanSessionState? State { get; }
     public bool IsMismatch { get; }
@@ -81,6 +88,9 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
 
     [RelayCommand(CanExecute = nameof(CanUseAvailablePlan))]
     private Task Settings() => Run(_settings);
+
+    [RelayCommand(CanExecute = nameof(CanUseAvailablePlan))]
+    private Task ChangeIcon() => Run(_changeIcon);
 
     [RelayCommand(CanExecute = nameof(CanUseUnavailablePlan))]
     private Task Retry() => Run(_retry);

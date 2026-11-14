@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="EditorBackgroundBrush" Color="#191D21" />
+            <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#39434B" />
+            <SolidColorBrush x:Key="WorkspaceSidebarBrush" Color="#30383E" />
+            <SolidColorBrush x:Key="WorkspaceSelectedRowBrush" Color="#514B3E" />
+            <SolidColorBrush x:Key="WorkspaceSelectedForegroundBrush" Color="#FFE0A5" />
+            <SolidColorBrush x:Key="WorkspaceSeparatorBrush" Color="#47545E" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="WorkspaceSelectedForegroundBrush" Color="#181B21" />
+            <SolidColorBrush x:Key="WorkspaceSeparatorBrush" Color="#D7DCE4" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

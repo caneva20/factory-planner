@@ -5,74 +5,71 @@
     x:Class="FactoryPlanner.UI.Controls.CanvasZoomStrip">
     <UserControl.Styles>
         <Style Selector="Border.strip-hairline">
-            <Setter Property="Height" Value="1" />
-            <Setter Property="Margin" Value="5,0" />
-            <Setter Property="Background" Value="{DynamicResource AppBorderBrush}" />
-        </Style>
-        <Style Selector="Button.strip-button">
-            <Setter Property="Width" Value="30" />
-            <Setter Property="Height" Value="30" />
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="0" />
-            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Button.strip-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
-        </Style>
-        <Style Selector="Button.strip-button:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Opacity" Value="0.4" />
-        </Style>
-        <Style Selector="Button.strip-level">
-            <Setter Property="Height" Value="24" />
-            <Setter Property="FontFamily" Value="Monospace" />
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style Selector="Button.strip-button.active /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="Background" Value="{DynamicResource WorkspaceSeparatorBrush}" />
         </Style>
     </UserControl.Styles>
 
-    <Border Background="{DynamicResource AppSurfaceBrush}"
-            BorderBrush="{DynamicResource AppBorderBrush}"
+    <Border Background="{DynamicResource GraphiteHousingBrush}"
+            BorderBrush="{DynamicResource GraphiteSteelBrush}"
+            BoxShadow="{DynamicResource GraphiteHousingInsetShadow}"
             BorderThickness="1"
-            CornerRadius="6"
+            CornerRadius="2"
+            Padding="4"
             ClipToBounds="True">
-        <StackPanel>
-            <controls:IconButton x:Name="ZoomInButton"
-                                 Classes="strip-button"
-                                 Label="Zoom in"
-                                 Click="OnZoomInClick">
-                <controls:AppIcon Width="14" Height="14" Icon="Add" />
-            </controls:IconButton>
-            <Button x:Name="ZoomLevelButton"
-                    Classes="strip-button strip-level"
-                    Content="100%"
-                    ToolTip.Tip="Reset to 100%"
-                    Click="OnResetZoomClick" />
-            <controls:IconButton x:Name="ZoomOutButton"
-                                 Classes="strip-button"
-                                 Label="Zoom out"
-                                 Click="OnZoomOutClick">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+            <controls:AppButton x:Name="ZoomOutButton" Variant="Neutral" Size="Compact"
+                                Width="28" Padding="0"
+                                AutomationProperties.Name="Zoom out"
+                                ToolTip.Tip="Zoom out"
+                                Click="OnZoomOutClick">
                 <controls:AppIcon Width="14" Height="14" Icon="Minus" />
-            </controls:IconButton>
+            </controls:AppButton>
+            <controls:AppButton x:Name="ZoomLevelButton" Variant="Neutral" Size="Compact"
+                                Width="48" Padding="4,0"
+                                Content="100%"
+                                AutomationProperties.Name="Reset to 100%"
+                                ToolTip.Tip="Reset to 100%"
+                                Click="OnResetZoomClick" />
+            <controls:AppButton x:Name="ZoomInButton" Variant="Neutral" Size="Compact"
+                                Width="28" Padding="0"
+                                AutomationProperties.Name="Zoom in"
+                                ToolTip.Tip="Zoom in"
+                                Click="OnZoomInClick">
+                <controls:AppIcon Width="14" Height="14" Icon="Add" />
+            </controls:AppButton>
             <Border Classes="strip-hairline" />
-            <controls:IconButton Classes="strip-button"
-                                 Label="Fit to content (Ctrl+0)"
-                                 Click="OnFitClick">
+            <controls:AppButton x:Name="FitButton" Variant="Neutral" Size="Compact"
+                                Width="28" Padding="0"
+                                AutomationProperties.Name="Fit to content"
+                                ToolTip.Tip="Fit to content (Ctrl+0)"
+                                Click="OnFitClick">
                 <controls:AppIcon Width="14" Height="14" Icon="Fit" />
-            </controls:IconButton>
-            <controls:IconButton x:Name="GridButton"
-                                 Classes="strip-button"
-                                 Label="Show grid"
-                                 Click="OnGridClick">
+            </controls:AppButton>
+            <controls:AppButton x:Name="GridButton" Variant="Neutral" Size="Compact"
+                                Width="28" Padding="0"
+                                AutomationProperties.Name="Canvas options"
+                                ToolTip.Tip="Canvas options">
+                <Button.Flyout>
+                    <Flyout Placement="TopEdgeAlignedRight">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+                              ColumnSpacing="24" RowSpacing="16" Width="220" Margin="8">
+                            <controls:AppText Text="Show grid" Role="Caption" VerticalAlignment="Center" />
+                            <ToggleSwitch x:Name="GridToggle" Grid.Column="1"
+                                          AutomationProperties.Name="Show grid"
+                                          IsCheckedChanged="OnGridCheckedChanged" />
+                            <controls:AppText Grid.Row="1" Text="Coordinates" Role="Caption"
+                                              VerticalAlignment="Center" />
+                            <ToggleSwitch x:Name="CoordinatesToggle" Grid.Row="1" Grid.Column="1"
+                                          AutomationProperties.Name="Coordinates"
+                                          IsCheckedChanged="OnCoordinatesCheckedChanged" />
+                        </Grid>
+                    </Flyout>
+                </Button.Flyout>
                 <controls:AppIcon Width="14" Height="14" Icon="Grid" />
-            </controls:IconButton>
+            </controls:AppButton>
         </StackPanel>
     </Border>
 </UserControl>

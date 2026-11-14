@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.Views;
 using System;
 
@@ -15,18 +14,8 @@ public partial class WindowTitleBar : UserControl {
 
     public event Action? HomeRequested;
 
-    private SettingsService? _settings;
-
-    public event Action? SettingsRequested;
-
     public WindowTitleBar() {
         InitializeComponent();
-    }
-
-    public void Configure(SettingsService settings) {
-        _settings = settings;
-        settings.PreferencesChanged += SyncAppearance;
-        SyncAppearance();
     }
 
     public WorkspaceHeaderState? Header {
@@ -41,20 +30,6 @@ public partial class WindowTitleBar : UserControl {
 
     private void OnHomeClick(object? sender, RoutedEventArgs e) {
         HomeRequested?.Invoke();
-    }
-
-    private void OnSettingsClick(object? sender, RoutedEventArgs e) {
-        SettingsRequested?.Invoke();
-    }
-
-    private void OnAppearanceChanged(object? sender, SelectionChangedEventArgs e) {
-        if (_settings != null && AppearanceSelect.SelectedIndex >= 0) {
-            _settings.Appearance = (AppearanceMode)AppearanceSelect.SelectedIndex;
-        }
-    }
-
-    private void SyncAppearance() {
-        AppearanceSelect.SelectedIndex = (int)_settings!.Appearance;
     }
 
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e) {

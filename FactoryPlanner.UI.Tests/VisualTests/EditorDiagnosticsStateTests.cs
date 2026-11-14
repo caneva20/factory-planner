@@ -418,7 +418,7 @@ public sealed class EditorDiagnosticsStateTests {
         fixture.EnableCalculation(feedback);
         await CalculationVisualTestSupport.WaitForFeedback(fixture.Editor, feedback);
         Assert.Equal("2 plan issues", notices.Content);
-        model.ActiveActivity = WorkspaceSidebarActivity.PlanSettings;
+            model.ActiveActivity = WorkspaceSidebarActivity.WorkspaceSettings;
         fixture.Flush();
         Assert.True(sidebar.FindControl<TextBlock>("SettingsCalculationError")!.IsEffectivelyVisible);
         Assert.True(bar.IsEffectivelyVisible);

@@ -2,136 +2,99 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              x:Class="FactoryPlanner.UI.Controls.WindowTitleBar"
-             x:Name="Root">
+              x:Name="Root">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/WorkspaceChrome.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
     <UserControl.Styles>
-        <Style Selector="ComboBox.header-select">
-            <Setter Property="Height" Value="26" />
-            <Setter Property="MinHeight" Value="26" />
-            <Setter Property="Margin" Value="4,0,0,0" />
-            <Setter Property="Padding" Value="8,0" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
-        </Style>
-        <Style Selector="ComboBox.header-select:pointerover /template/ Border#Background">
-            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-        </Style>
+        <StyleInclude Source="/Styles/GraphiteTheme.axaml" />
     </UserControl.Styles>
     <Border Background="{DynamicResource ChromeBackgroundBrush}"
-            BorderBrush="{DynamicResource AppBorderBrush}"
+            BorderBrush="{DynamicResource WorkspaceSeparatorBrush}"
             BorderThickness="0,0,0,1"
             PointerPressed="OnPointerPressed"
             DoubleTapped="OnDoubleTapped">
-        <Grid ColumnDefinitions="36,Auto,*,Auto">
-            <controls:IconButton Width="36"
-                                 Height="31"
+        <Grid Margin="8,4" ColumnDefinitions="28,Auto,*,Auto">
+            <controls:IconButton Classes="window-action" Width="28"
+                                 Height="30"
                                  CornerRadius="0"
                                  Label="Home"
                                  Click="OnHomeClick">
                 <controls:AppIcon Width="14"
                                   Height="14"
                                   Icon="Home"
-                                  Foreground="{DynamicResource AppMutedForegroundBrush}" />
+                                   Foreground="{DynamicResource GraphiteMutedBrush}" />
             </controls:IconButton>
 
             <controls:ApplicationMenu x:Name="MainMenu"
                                       Grid.Column="1"
-                                      VerticalAlignment="Stretch" />
+                                      VerticalAlignment="Center" />
 
             <Grid Grid.Column="2"
-                  Margin="12,0"
-                  ColumnDefinitions="Auto,Auto,Auto,Auto,Auto"
-                  HorizontalAlignment="Center"
+                  Margin="16,0,8,0"
+                  ColumnDefinitions="Auto,Auto,*"
+                  HorizontalAlignment="Left"
                   IsVisible="{Binding Header, ElementName=Root, Converter={x:Static ObjectConverters.IsNotNull}}"
                   VerticalAlignment="Center">
                 <controls:AppText Role="Caption"
                                   Tone="Muted"
                                   MaxWidth="180"
                                   TextTrimming="CharacterEllipsis"
-                                  VerticalAlignment="Center"
-                                  Text="{Binding Header.FactoryName, ElementName=Root}" />
-                <controls:AppText Grid.Column="1"
-                                  Role="Caption"
-                                  Tone="Muted"
-                                  Margin="8,0"
-                                  Text="&#x203A;" />
-                <controls:AppText Grid.Column="2"
-                                  Role="Caption"
-                                  Tone="Muted"
-                                  MaxWidth="180"
-                                  TextTrimming="CharacterEllipsis"
-                                  Text="{Binding Header.GameName, ElementName=Root}" />
-                <controls:AppText Grid.Column="3"
-                                  Role="Caption"
-                                  Tone="Muted"
-                                  Margin="8,0"
-                                  Text="&#x203A;"
+                                   VerticalAlignment="Center"
+                                   ToolTip.Tip="{Binding Header.FactoryName, ElementName=Root}"
+                                   Text="{Binding Header.FactoryName, ElementName=Root}" />
+                 <controls:AppIcon Grid.Column="1"
+                                   Icon="ChevronRight" Width="12" Height="12"
+                                    Foreground="{DynamicResource GraphiteMutedBrush}"
+                                   Margin="8,0"
                                   IsVisible="{Binding Header.PlanName, ElementName=Root, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <controls:AppText Grid.Column="4"
+                <controls:AppText Grid.Column="2"
                                   Role="Caption"
                                   MaxWidth="180"
                                   FontWeight="SemiBold"
-                                  TextTrimming="CharacterEllipsis"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding Header.PlanName, ElementName=Root}"
                                   Text="{Binding Header.PlanName, ElementName=Root}"
                                   IsVisible="{Binding Header.PlanName, ElementName=Root, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </Grid>
 
-            <StackPanel Grid.Column="3" Orientation="Horizontal">
-                <ComboBox x:Name="AppearanceSelect"
-                          Classes="header-select"
-                          ToolTip.Tip="Theme"
-                          SelectionChanged="OnAppearanceChanged">
-                    <ComboBoxItem>Auto theme</ComboBoxItem>
-                    <ComboBoxItem>Light theme</ComboBoxItem>
-                    <ComboBoxItem>Dark theme</ComboBoxItem>
-                </ComboBox>
-                <controls:IconButton x:Name="SettingsButton"
-                                     Width="36"
-                                     Height="31"
-                                     CornerRadius="0"
-                                     Label="Settings (Ctrl+,)"
-                                     Click="OnSettingsClick">
-                    <controls:AppIcon Width="14"
-                                      Height="14"
-                                      Icon="FactorySettings"
-                                      Foreground="{DynamicResource AppMutedForegroundBrush}" />
-                </controls:IconButton>
-                <controls:IconButton Width="42"
-                                     Height="31"
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2">
+                 <controls:IconButton Classes="window-action window-caption" Width="28"
+                                      Height="30"
                                      CornerRadius="0"
                                      Label="Minimize"
                                      Click="OnMinimizeClick">
                     <Border Width="10"
                             Height="1"
-                            Background="{DynamicResource AppMutedForegroundBrush}" />
+                             Background="{DynamicResource GraphiteMutedBrush}" />
                 </controls:IconButton>
-                <controls:IconButton Width="42"
-                                     Height="31"
+                 <controls:IconButton Classes="window-action window-caption" Width="28"
+                                      Height="30"
                                      CornerRadius="0"
                                      Label="Maximize"
                                      Click="OnMaximizeClick">
                     <Border Width="10"
                             Height="10"
-                            BorderBrush="{DynamicResource AppMutedForegroundBrush}"
+                            BorderBrush="{DynamicResource GraphiteMutedBrush}"
                             BorderThickness="1" />
                 </controls:IconButton>
-                <controls:IconButton Width="42"
-                                     Height="31"
+                 <controls:IconButton Classes="window-action window-caption" Width="28"
+                                      Height="30"
                                      CornerRadius="0"
                                      Label="Close"
                                      Click="OnCloseClick">
                     <Grid Width="12" Height="12">
                         <Border Width="12"
                                 Height="1"
-                                Background="{DynamicResource AppMutedForegroundBrush}"
+                                Background="{DynamicResource GraphiteMutedBrush}"
                                 RenderTransform="rotate(45deg)" />
                         <Border Width="12"
                                 Height="1"
-                                Background="{DynamicResource AppMutedForegroundBrush}"
+                                Background="{DynamicResource GraphiteMutedBrush}"
                                 RenderTransform="rotate(-45deg)" />
                     </Grid>
                 </controls:IconButton>

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using FactoryPlanner.Calculation;
 using FactoryPlanner.Diagnostics;
 using FactoryPlanner.Models;
@@ -22,8 +23,10 @@ public partial class WorkspaceSidebar : UserControl {
     public event Action? WorkspaceChanged;
     internal event Action? SettingsPresentationChanged;
 
+    public bool IsExpanded => _viewModel.IsActivityPanelVisible;
+
     internal bool IsSettingsCalculationErrorVisible => _viewModel.IsActivityPanelVisible
-        && _viewModel.IsPlanSettingsActive && SettingsCalculationError.IsVisible;
+        && _viewModel.IsWorkspaceSettingsActive && SettingsCalculationError.IsVisible;
 
     internal void SetCalculationFeedback(PlanCalculationFeedback? feedback) {
         var diagnostics = feedback?.Diagnostics.Where(diagnostic => diagnostic.Code == PlanDiagnosticCodes.InvalidSettings).ToArray() ?? [];
@@ -32,7 +35,7 @@ public partial class WorkspaceSidebar : UserControl {
     }
 
     internal void ShowPlanSettings() {
-        _viewModel.ActiveActivity = WorkspaceSidebarActivity.PlanSettings;
+        _viewModel.ActiveActivity = WorkspaceSidebarActivity.WorkspaceSettings;
         _viewModel.IsActivityPanelVisible = true;
     }
 
@@ -43,6 +46,18 @@ public partial class WorkspaceSidebar : UserControl {
         _viewModel = new WorkspaceSidebarViewModel(RenameFactory, RenameSelectedPlan);
         InitializeComponent();
         DataContext = _viewModel;
+        _viewModel.PropertyChanging += (_, args) => {
+            if (args.PropertyName == nameof(WorkspaceSidebarViewModel.IsActivityPanelVisible)
+                && IsKeyboardFocusWithin) {
+                Dispatcher.UIThread.Post(() => {
+                    if (IsExpanded) {
+                        CollapseSidebarButton.Focus();
+                    } else {
+                        ReopenSidebarButton.Focus();
+                    }
+                }, DispatcherPriority.Loaded);
+            }
+        };
         _viewModel.PropertyChanged += (_, args) => {
             if (args.PropertyName is nameof(WorkspaceSidebarViewModel.ActiveActivity)
                 or nameof(WorkspaceSidebarViewModel.IsActivityPanelVisible)) {
@@ -112,7 +127,9 @@ public partial class WorkspaceSidebar : UserControl {
                 () => RenamePlan(entry.PlanId, displayName),
                 () => TrashPlan(entry.PlanId),
                 () => ExportPlan(entry.PlanId),
-                () => EditPlanSettings(entry.PlanId)
+                () => EditPlanSettings(entry.PlanId),
+                () => ChangePlanIcon(available.Session.Plan),
+                PlanIconPickerViewModel.ResolveIcon(Workspace.Recipes, Workspace.Workspace.Game.GameId, available.Session.Plan.Icon)
             );
         }
 
@@ -163,6 +180,20 @@ public partial class WorkspaceSidebar : UserControl {
             new PlanSettingsDialog(new PlanSettingsEditorViewModel(false, session.Plan.Settings)));
         if (result != null) {
             await RunOperation("Unable to Update Plan Settings", () => Workspace.UpdatePlanSettings(planId, result.Settings));
+        }
+    }
+
+    private async Task ChangePlanIcon(Plan plan) {
+        var result = await DialogService.Show<PlanIcon?>(this,
+            new PlanIconPickerDialog(new PlanIconPickerViewModel(Workspace.Recipes, Workspace.Workspace.Game.GameId, plan.Icon)));
+        if (result != null) {
+            await RunOperation("Unable to Change Plan Icon", () => Workspace.ChangePlanIcon(plan.Id, result));
+        }
+    }
+
+    private async void OnEditSelectedPlanSettingsClick(object? sender, RoutedEventArgs e) {
+        if (Workspace.SelectedPlan is { } selected) {
+            await EditPlanSettings(selected.Plan.Id);
         }
     }
 

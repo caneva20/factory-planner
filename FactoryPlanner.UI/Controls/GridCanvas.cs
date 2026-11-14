@@ -159,16 +159,12 @@ internal sealed class GridCanvas : Decorator {
         }
     }
 
-    private void DrawGrid(DrawingContext context, double gridSpacing, Pen gridPen) {
-        var firstGridX = PositiveModulo(_panOffset.X, gridSpacing);
-        var firstGridY = PositiveModulo(_panOffset.Y, gridSpacing);
-
-        for (var x = firstGridX; x < Bounds.Width; x += gridSpacing) {
-            context.DrawLine(gridPen, new Point(x, 0), new Point(x, Bounds.Height));
+    private void DrawGrid(DrawingContext context, double gridSpacing, Pen pen) {
+        for (var x = PositiveModulo(_panOffset.X, gridSpacing); x < Bounds.Width; x += gridSpacing) {
+            context.DrawLine(pen, new Point(x, 0), new Point(x, Bounds.Height));
         }
-
-        for (var y = firstGridY; y < Bounds.Height; y += gridSpacing) {
-            context.DrawLine(gridPen, new Point(0, y), new Point(Bounds.Width, y));
+        for (var y = PositiveModulo(_panOffset.Y, gridSpacing); y < Bounds.Height; y += gridSpacing) {
+            context.DrawLine(pen, new Point(0, y), new Point(Bounds.Width, y));
         }
     }
 

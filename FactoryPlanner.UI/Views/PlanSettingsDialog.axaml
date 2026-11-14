@@ -3,32 +3,44 @@
                        xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
                        xmlns:vm="clr-namespace:FactoryPlanner.UI.ViewModels"
                        x:Class="FactoryPlanner.UI.Views.PlanSettingsDialog"
-                       x:DataType="vm:PlanSettingsEditorViewModel" Width="420">
+                        x:DataType="vm:PlanSettingsEditorViewModel" Width="420"
+                        Background="{DynamicResource GraphiteHousingBrush}">
+    <controls:DialogWindow.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </controls:DialogWindow.Styles>
     <controls:DialogBody Spacing="14">
-        <StackPanel Spacing="8" IsVisible="{Binding IsCreating}">
-            <controls:AppText Role="Heading" Text="Plan name" />
-            <TextBox x:Name="NameInput" Classes="field-control" Text="{Binding Name, Mode=TwoWay}"
-                     AutomationProperties.Name="Plan name" />
-        </StackPanel>
-        <controls:AppText Role="Heading" Text="Planning mode" />
-        <ComboBox x:Name="ModeInput" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
-                  HorizontalAlignment="Stretch" AutomationProperties.Name="Planning mode">
-            <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:PlanningModeChoice">
-                    <TextBlock Text="{Binding Label}" />
-                </DataTemplate>
-            </ComboBox.ItemTemplate>
-        </ComboBox>
-        <controls:AppText Role="Heading" Text="Objective" />
-        <ComboBox x:Name="ObjectiveInput" ItemsSource="{Binding Objectives}"
-                  SelectedItem="{Binding SelectedObjective, Mode=TwoWay}"
-                  HorizontalAlignment="Stretch" AutomationProperties.Name="Objective">
-            <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:PlanningObjectiveChoice">
-                    <TextBlock Text="{Binding Label}" />
-                </DataTemplate>
-            </ComboBox.ItemTemplate>
-        </ComboBox>
+        <controls:FormField x:Name="NameField" Label="Plan name" IsVisible="{Binding IsCreating}">
+            <controls:FormField.FieldContent>
+                <TextBox x:Name="NameInput" Text="{Binding Name, Mode=TwoWay}"
+                         AutomationProperties.Name="Plan name" />
+            </controls:FormField.FieldContent>
+        </controls:FormField>
+        <controls:FormField Label="Planning mode">
+            <controls:FormField.FieldContent>
+                <ComboBox x:Name="ModeInput" ItemsSource="{Binding Modes}"
+                          SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" AutomationProperties.Name="Planning mode">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PlanningModeChoice">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </controls:FormField.FieldContent>
+        </controls:FormField>
+        <controls:FormField Label="Objective">
+            <controls:FormField.FieldContent>
+                <ComboBox x:Name="ObjectiveInput" ItemsSource="{Binding Objectives}"
+                          SelectedItem="{Binding SelectedObjective, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" AutomationProperties.Name="Objective">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PlanningObjectiveChoice">
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </controls:FormField.FieldContent>
+        </controls:FormField>
         <controls:ValidationMessage Text="{Binding Error}" />
         <controls:DialogActions>
             <controls:AppButton x:Name="CancelButton" Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
