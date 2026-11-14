@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recipe and boundary pickers · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="picker-grid.css">
+  <script src="picker-grid.js" defer></script>
+</head>
+<body>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>Recipe and boundary pickers · Proposal</span>
+  </header>
+  <main class="picker-study">
+    <h1>Recipe and boundary pickers</h1>
+    <p>Preview only. No node is added or changed.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="scenario">Situation</label>
+        <select id="scenario">
+          <optgroup label="Recipes">
+            <option value="recipe">Add node</option>
+            <option value="recipe-change">Change recipe</option>
+            <option value="recipe-port">Add node from an empty port</option>
+          </optgroup>
+          <optgroup label="Boundaries">
+            <option value="boundary-supply">External supply</option>
+            <option value="boundary-goal">Production goal</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="filter-style">Machine filter</label>
+        <select id="filter-style">
+          <option value="dropdown">A · Dropdown beside search</option>
+          <option value="rail">B · Side list</option>
+          <option value="icons">C · Icon strip</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+      </div>
+      <button class="button" id="open-picker" type="button">Open</button>
+    </div>
+    <p id="preview-status" role="status">No preview changes yet.</p>
+    <div class="canvas" aria-hidden="true">
+      <div class="fake-node">Smelter</div>
+      <div class="fake-node second">Constructor</div>
+      <section class="picker" id="picker" role="dialog" aria-labelledby="picker-title" hidden>
+        <header class="picker-head">
+          <div><h2 id="picker-title"></h2><p id="picker-context"></p></div>
+          <button class="button icon-button compact" id="close-picker" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </header>
+        <div class="search-row">
+          <input id="search" type="search" aria-label="Search" autocomplete="off">
+          <select id="machine-select" aria-label="Machine" hidden></select>
+        </div>
+        <div id="kinds" class="segments machine-icons" role="radiogroup" aria-label="Machine" hidden></div>
+        <div class="body">
+          <nav id="rail" class="segments rail" role="radiogroup" aria-label="Machine" hidden></nav>
+          <div class="bay">
+            <div id="grid" class="grid" role="listbox"></div>
+            <div id="empty" class="empty" hidden><strong>No matches</strong><button class="button" id="clear" type="button">Clear search</button></div>
+          </div>
+        </div>
+        <div id="detail" class="detail"></div>
+        <footer class="picker-foot"><button class="button" id="cancel" type="button">Cancel</button><button class="button primary" id="choose" type="button"></button></footer>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

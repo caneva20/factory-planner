@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -17,7 +18,6 @@ public partial class PlanEditor {
     private TaskCompletionSource<RecipeChoice?>? _recipeSelection;
     private IInputElement? _pickerPreviousFocus;
     private Point _pickerAnchor;
-    private bool _recipePreviewEnabled;
 
     private Task<RecipeChoice?> PickRecipe(IReadOnlyList<RecipeChoice> choices, Point anchor,
         string title = "Add node", string context = "", IReadOnlyList<BoundaryChoice>? boundaries = null,
@@ -27,14 +27,13 @@ public partial class PlanEditor {
 
         _pickerPreviousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
         _pickerAnchor = anchor;
-        var model = new RecipePickerViewModel(_recipes, choices, title, context, _recipePreviewEnabled, boundaries);
+        var model = new RecipePickerViewModel(_recipes, choices, title, context, boundaries);
         var picker = new RecipePicker(model);
         if (boundaryRequested != null) picker.BoundaryRequested += boundaryRequested;
         var completion = new TaskCompletionSource<RecipeChoice?>();
         _recipeSelection = completion;
         _recipePicker = picker;
         picker.Completed += CompleteRecipePicker;
-        picker.PreviewChanged += PositionRecipePicker;
         PickerCanvas.Children.Add(picker);
         PickerLayer.IsVisible = true;
         PickerLayer.AddHandler(PointerPressedEvent, OnPickerLayerPressed, RoutingStrategies.Tunnel);
@@ -50,9 +49,7 @@ public partial class PlanEditor {
     private void CompleteRecipePicker(RecipeChoice? choice) {
         if (_recipePicker is not { } picker) return;
         var completion = _recipeSelection;
-        _recipePreviewEnabled = picker.Model.PreviewEnabled;
         picker.Completed -= CompleteRecipePicker;
-        picker.PreviewChanged -= PositionRecipePicker;
         PickerLayer.RemoveHandler(PointerPressedEvent, OnPickerLayerPressed);
         SizeChanged -= OnPickerEditorSizeChanged;
         DetachedFromVisualTree -= OnPickerEditorDetached;
@@ -74,7 +71,7 @@ public partial class PlanEditor {
 
     private void OnPickerLayerPressed(object? sender, PointerPressedEventArgs e) {
         if (_recipePicker is not { } picker || ReferenceEquals(e.Source, picker)
-            || e.Source is Visual source && picker.IsVisualAncestorOf(source)) return;
+            || e.Source is Visual source && (picker.IsVisualAncestorOf(source) || source.FindAncestorOfType<PopupRoot>() is not null)) return;
         CompleteRecipePicker(null);
         e.Handled = true;
     }
@@ -84,19 +81,18 @@ public partial class PlanEditor {
 
     private void PositionRecipePicker() {
         if (_recipePicker is not { } picker) return;
-        var bounds = GetRecipePickerBounds(_pickerAnchor, Bounds.Size, picker.Model.PreviewEnabled);
+        var bounds = GetRecipePickerBounds(_pickerAnchor, Bounds.Size);
         picker.Width = bounds.Width;
         picker.Height = bounds.Height;
-        picker.PreviewPanel.Width = Math.Max(0, (bounds.Width - 20) * .4);
         Canvas.SetLeft(picker, bounds.X);
         Canvas.SetTop(picker, bounds.Y);
     }
 
-    internal static Rect GetRecipePickerBounds(Point anchor, Size viewport, bool preview) {
+    internal static Rect GetRecipePickerBounds(Point anchor, Size viewport) {
         const double padding = 8;
         const double gap = 14;
-        var width = Math.Min(preview ? 575 : 350, Math.Max(0, viewport.Width - padding * 2));
-        var height = Math.Min(420, Math.Max(0, viewport.Height - padding * 2));
+        var width = Math.Min(560, Math.Max(0, viewport.Width - padding * 2));
+        var height = Math.Min(580, Math.Max(0, viewport.Height - padding * 2));
         var left = anchor.X + gap;
         if (left + width > viewport.Width - padding) left = anchor.X - gap - width;
         return new Rect(

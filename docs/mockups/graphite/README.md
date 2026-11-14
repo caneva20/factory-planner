@@ -28,6 +28,8 @@ The component gallery's solid-fill treatment is authoritative for shared materia
 
 ## Unapproved studies
 
+- [Recipe and boundary pickers](picker-grid.html): one item-grid pattern for Add node, Change recipe, External supply and Production goal. Recipe picker: machine dropdown beside search, a tile grid with External supply and Production goal as the first tiles, and a two-column inputs and outputs card. Boundary editor: item grid with a selected-item row, Unlimited switch, and the shared slider with snap points and numeric input. Preview actions change nothing.
+
 - [Plan icon picker](plan-icon-picker.html): approved. icon tile grid with amber selection, name tooltips, search, All/Items/Recipes/Machines segments, and an empty state. Preview actions change nothing.
 
 

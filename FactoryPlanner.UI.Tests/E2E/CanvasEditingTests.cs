@@ -273,22 +273,14 @@ public sealed class CanvasEditingTests {
     }
 
     [AvaloniaFact]
-    public void PickerKeepsTheCanvasVisibleAndRetainsPreviewBetweenOpenings() {
+    public void PickerKeepsTheCanvasVisible() {
         using var app = OpenEditor();
         app.DoubleClick(CanvasPoint(app, new Point(300, 300)));
-        var picker = Assert.Single(app.Window.GetVisualDescendants().OfType<RecipePicker>());
+        Assert.Single(app.Window.GetVisualDescendants().OfType<RecipePicker>());
         Assert.Empty(app.Window.OwnedWindows);
-        Assert.False(picker.Model.PreviewEnabled);
         Assert.True(app.Find<Control>("NodeViewport").IsEffectivelyVisible);
-        app.Click(app.Find<ToggleSwitch>("PreviewSwitch"));
-        Assert.True(picker.Model.PreviewEnabled);
-        var previewWidth = picker.Bounds.Width;
         app.Press(Key.Escape);
         Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
-        app.DoubleClick(CanvasPoint(app, new Point(300, 300)));
-        picker = Assert.Single(app.Window.GetVisualDescendants().OfType<RecipePicker>());
-        Assert.True(picker.Model.PreviewEnabled);
-        Assert.Equal(previewWidth, picker.Bounds.Width);
     }
 
     [AvaloniaFact]
@@ -442,7 +434,7 @@ public sealed class CanvasEditingTests {
         Assert.False(dialog.Model.CanChooseItem);
         Assert.Single(app.Find<ListBox>("ItemInput", dialog).Items);
         Assert.Equal("plate", dialog.Model.SelectedItem!.Id);
-        app.Find<TextBox>("RateInput", dialog).Text = "120";
+        SetRate(app, dialog, 120);
         app.Click(app.FindByText<AppButton>("Select", dialog));
 
         var target = Assert.Single(Plan(app).Nodes.OfType<TargetNode>());
@@ -528,7 +520,7 @@ public sealed class CanvasEditingTests {
         app.Drag(CenterOf(app, port), CanvasPoint(app, new Point(supply ? 250 : 1000, 250)));
         ChooseBoundary(app);
         var add = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
-        app.Find<TextBox>("RateInput", add).Text = "60";
+        SetRate(app, add, 60);
         app.Click(app.FindByText<AppButton>("Select", add));
 
         var boundary = Plan(app).Nodes.Single(node => supply ? node is SupplyNode : node is TargetNode);
@@ -538,7 +530,7 @@ public sealed class CanvasEditingTests {
         var boundaryView = NodeViews(app).Single(view => ReferenceEquals(view.Node, boundary));
         app.Click(boundaryView.MachineSlot);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
-        app.Find<TextBox>("RateInput", edit).Text = "120";
+        SetRate(app, edit, 120);
 
         switch (invalidate) {
             case "detach": app.Find<ContentControl>("EditorHost").Content = null; break;
@@ -563,7 +555,7 @@ public sealed class CanvasEditingTests {
         app.Drag(CenterOf(app, firstPort), CanvasPoint(app, new Point(supply ? 250 : 1000, 250)));
         ChooseBoundary(app);
         var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
-        app.Find<TextBox>("RateInput", dialog).Text = "60";
+        SetRate(app, dialog, 60);
         app.Click(app.FindByText<AppButton>("Select", dialog));
         var original = Assert.Single(Plan(app).Connections);
 
@@ -602,7 +594,7 @@ public sealed class CanvasEditingTests {
         Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
         Assert.False(port.IsPending);
         Assert.Equal(paths, app.Window.GetVisualDescendants().OfType<ConnectionPathView>().Count());
-        if (!supply) app.Find<TextBox>("RateInput", dialog).Text = "60";
+        if (!supply) SetRate(app, dialog, 60);
 
         app.Click(app.FindByText<AppButton>(cancel ? "Cancel" : "Select", dialog));
 
@@ -633,15 +625,18 @@ public sealed class CanvasEditingTests {
     }
 
     [Theory]
-    [InlineData(100, 100, 1000, 650, false)]
-    [InlineData(990, 640, 1000, 650, true)]
-    [InlineData(350, 200, 400, 300, true)]
-    public void PickerBoundsRemainInsideTheEditor(double x, double y, double width, double height, bool preview) {
-        var bounds = PlanEditor.GetRecipePickerBounds(new Point(x, y), new Size(width, height), preview);
+    [InlineData(100, 100, 1000, 650)]
+    [InlineData(990, 640, 1000, 650)]
+    [InlineData(350, 200, 400, 300)]
+    public void PickerBoundsRemainInsideTheEditor(double x, double y, double width, double height) {
+        var bounds = PlanEditor.GetRecipePickerBounds(new Point(x, y), new Size(width, height));
         Assert.True(bounds.X >= 8 && bounds.Y >= 8);
         Assert.True(bounds.Right <= width - 8 && bounds.Bottom <= height - 8);
-        Assert.Equal(Math.Min(preview ? 575 : 350, width - 16), bounds.Width);
+        Assert.Equal(Math.Min(560, width - 16), bounds.Width);
     }
+
+    private static void SetRate(AppHarness app, BoundaryEditorDialog dialog, double rate) =>
+        app.Find<ValueSlider>("RateSlider", dialog).Value = rate;
 
     private static void PickRecipe(AppHarness app, string recipe) {
         var list = app.Find<ListBox>("ChoiceList");
@@ -650,8 +645,6 @@ public sealed class CanvasEditingTests {
     }
 
     [AvaloniaTheory]
-    [InlineData(true, "close")]
-    [InlineData(false, "close")]
     [InlineData(true, "cancel")]
     [InlineData(false, "cancel")]
     [InlineData(true, "escape")]
@@ -664,18 +657,20 @@ public sealed class CanvasEditingTests {
         app.Drag(CenterOf(app, port), CanvasPoint(app, new Point(supply ? 250 : 1000, 250)));
         ChooseBoundary(app);
         var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
-        var rate = app.Find<TextBox>("RateInput", dialog);
-        Assert.True(rate.IsFocused);
+        var rate = app.Find<ValueSlider>("RateSlider", dialog);
         Assert.False(dialog.Model.CanChooseItem);
         Assert.Single(app.Find<ListBox>("ItemInput", dialog).Items);
         if (supply) {
-            Assert.Equal("∞", rate.Text);
+            Assert.True(app.Find<ToggleSwitch>("UnlimitedInput", dialog).IsFocused);
+            Assert.Equal("∞", dialog.Model.RateText);
             Assert.True(dialog.Model.IsUnlimited);
+            Assert.False(rate.IsEnabled);
+        } else {
+            Assert.True(rate.IsKeyboardFocusWithin);
         }
-        rate.Text = "120";
+        SetRate(app, dialog, 120);
 
         switch (action) {
-            case "close": app.Click(app.Find<Button>("CloseButton", dialog)); break;
             case "cancel": app.Click(app.FindByText<AppButton>("Cancel", dialog)); break;
             case "escape":
                 dialog.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
@@ -701,15 +696,15 @@ public sealed class CanvasEditingTests {
         app.Drag(CenterOf(app, port), CanvasPoint(app, new Point(supply ? 250 : 1000, 250)));
         ChooseBoundary(app);
         var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
-        var rate = app.Find<TextBox>("RateInput", dialog);
-        rate.Text = "-1";
+        dialog.Model.RateText = "-1";
+        Assert.False(dialog.Model.CanSelect);
         dialog.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         dialog.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         AppHarness.Settle();
         Assert.Same(dialog, Assert.Single(app.Window.OwnedWindows));
         Assert.Equal("Enter a non-negative rate.", dialog.Model.Error);
 
-        rate.Text = "120";
+        SetRate(app, dialog, 120);
         dialog.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         app.Window.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         AppHarness.Settle();
@@ -737,15 +732,14 @@ public sealed class CanvasEditingTests {
         Assert.Same(item, dialog.Model.SelectedItem);
         var tile = Assert.IsType<ListBoxItem>(items.ContainerFromIndex(0));
         var icon = tile.GetVisualDescendants().OfType<RecipeItemIcon>().Single();
-        var rate = app.Find<TextBox>("RateInput", dialog);
-        rate.Text = "-1";
+        dialog.Model.RateText = "-1";
 
         app.DoubleClick(icon);
 
         Assert.Same(dialog, Assert.Single(app.Window.OwnedWindows));
         Assert.Equal("Enter a non-negative rate.", dialog.Model.Error);
         Assert.Empty(Plan(app).Connections);
-        rate.Text = "120";
+        SetRate(app, dialog, 120);
 
         app.DoubleClick(icon);
 
@@ -778,39 +772,34 @@ public sealed class CanvasEditingTests {
         app.Find<TextBox>("SearchInput", dialog).Text = "";
         AppHarness.Settle();
         Assert.NotEmpty(items.Items);
-        if (supply) Assert.Equal("∞", app.Find<TextBox>("RateInput", dialog).Text);
-        app.Click(dialog.GetVisualDescendants().OfType<Button>().Single(button => button.Tag is double rate && rate == 240));
-        Assert.Equal("240", app.Find<TextBox>("RateInput", dialog).Text);
-        Assert.False(dialog.Model.IsUnlimited);
-        app.Find<Slider>("RateSlider", dialog).Value = 117;
-        AppHarness.Settle();
-        Assert.Equal("120", app.Find<TextBox>("RateInput", dialog).Text);
-        Assert.Equal(120, app.Find<Slider>("RateSlider", dialog).Value);
-        app.Find<Slider>("RateSlider", dialog).Value = 117;
-        AppHarness.Settle();
-        Assert.Equal(120, app.Find<Slider>("RateSlider", dialog).Value);
-        app.Find<Slider>("RateSlider", dialog).Value = 10.8;
-        AppHarness.Settle();
-        Assert.Equal("11", dialog.Model.RateText);
-        Assert.Equal(11, app.Find<Slider>("RateSlider", dialog).Value);
-        app.Find<TextBox>("RateInput", dialog).Text = "117.25";
-        AppHarness.Settle();
-        Assert.Equal("117.25", dialog.Model.RateText);
-        Assert.Equal(117.25, app.Find<Slider>("RateSlider", dialog).Value);
-        app.Find<TextBox>("RateInput", dialog).Text = "117";
+        var slider = app.Find<ValueSlider>("RateSlider", dialog);
+        if (supply) {
+            Assert.True(dialog.Model.IsUnlimited);
+            Assert.False(slider.IsEnabled);
+            app.Click(app.Find<ToggleSwitch>("UnlimitedInput", dialog));
+            Assert.False(dialog.Model.IsUnlimited);
+            Assert.True(slider.IsEnabled);
+        }
+        app.Click(slider.GetVisualDescendants().OfType<Button>().Single(button => Equals(button.Content, "240")));
+        Assert.Equal("240", dialog.Model.RateText);
+        Assert.Equal(240, slider.Value);
+        slider.Value = 117;
         AppHarness.Settle();
         Assert.Equal("117", dialog.Model.RateText);
-        Assert.Equal(117, app.Find<Slider>("RateSlider", dialog).Value);
-        app.Find<TextBox>("RateInput", dialog).Text = "1500";
+        slider.Value = 117.25;
         AppHarness.Settle();
-        Assert.Equal(600, app.Find<Slider>("RateSlider", dialog).Value);
-        Assert.Equal("1500", dialog.Model.RateText);
+        Assert.Equal("117.25", dialog.Model.RateText);
+        Assert.Equal(117.25, slider.Value);
+        dialog.Model.RateText = "1500";
+        AppHarness.Settle();
+        Assert.Equal(600, dialog.Model.SliderValue);
         if (supply) {
-            app.Click(app.Find<CheckBox>("UnlimitedInput", dialog));
-            Assert.Equal("∞", app.Find<TextBox>("RateInput", dialog).Text);
+            app.Click(app.Find<ToggleSwitch>("UnlimitedInput", dialog));
+            Assert.Equal("∞", dialog.Model.RateText);
+            Assert.False(slider.IsEnabled);
         }
         Assert.Equal(bounds, dialog.Bounds);
-        app.Click(app.Find<Button>("CloseButton", dialog));
+        app.Click(app.FindByText<AppButton>("Cancel", dialog));
     }
 
     private static void ChooseBoundary(AppHarness app) {
@@ -829,7 +818,7 @@ public sealed class CanvasEditingTests {
         var dialog = OpenBoundaryDialog(app, supply);
         var items = app.Find<ListBox>("ItemInput", dialog);
         items.SelectedIndex = 0;
-        if (!supply) app.Find<TextBox>("RateInput", dialog).Text = "1500";
+        if (!supply) dialog.Model.RateText = "1500";
         AppHarness.Settle();
         var tile = Assert.IsType<ListBoxItem>(items.ContainerFromIndex(1));
         var item = Assert.IsType<DefinitionItemDocument>(tile.DataContext);
@@ -892,7 +881,7 @@ public sealed class CanvasEditingTests {
     public void BoundaryItemDoubleClickUsesPrimaryButtonValidation(bool supply) {
         using var app = OpenEditor();
         var dialog = OpenBoundaryDialog(app, supply);
-        app.Find<TextBox>("RateInput", dialog).Text = "-1";
+        dialog.Model.RateText = "-1";
         var items = app.Find<ListBox>("ItemInput", dialog);
         var tile = Assert.IsType<ListBoxItem>(items.ContainerFromIndex(0));
 
@@ -944,7 +933,7 @@ public sealed class CanvasEditingTests {
             add = OpenBoundaryDialog(app, supply);
             app.Find<ListBox>("ItemInput", add).SelectedIndex = 0;
         }
-        if (!unlimited) app.Find<TextBox>("RateInput", add).Text = "117.25";
+        if (!unlimited) SetRate(app, add, 117.25);
         app.Click(app.FindByText<AppButton>("Select", add));
         var node = Plan(app).Nodes.Single(candidate => supply ? candidate is SupplyNode : candidate is TargetNode);
         var id = node.Id;
@@ -1003,7 +992,7 @@ public sealed class CanvasEditingTests {
         app.Drag(CenterOf(app, source), CanvasPoint(app, new Point(supply ? 250 : 1000, 250)));
         ChooseBoundary(app);
         var add = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
-        app.Find<TextBox>("RateInput", add).Text = "60";
+        SetRate(app, add, 60);
         app.Click(app.FindByText<AppButton>("Select", add));
         var connection = Assert.Single(Plan(app).Connections);
         var node = Plan(app).Nodes.Single(candidate => supply ? candidate is SupplyNode : candidate is TargetNode);
@@ -1014,7 +1003,7 @@ public sealed class CanvasEditingTests {
         app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).MachineSlot);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
         if (cancel) app.Find<ListBox>("ItemInput", edit).SelectedItem = edit.Model.Items.First(item => item.Id != originalItem);
-        app.Find<TextBox>("RateInput", edit).Text = "120";
+        SetRate(app, edit, 120);
 
         app.Click(app.FindByText<AppButton>(cancel ? "Cancel" : "Select", edit));
 
@@ -1043,7 +1032,7 @@ public sealed class CanvasEditingTests {
         var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
         Assert.True(app.Find<ListBox>("ItemInput", dialog).IsEnabled);
         app.Find<ListBox>("ItemInput", dialog).SelectedIndex = 0;
-        app.Find<TextBox>("RateInput", dialog).Text = "60";
+        SetRate(app, dialog, 60);
         app.Click(app.FindByText<AppButton>("Select", dialog));
 
         var node = Assert.Single(Plan(app).Nodes);

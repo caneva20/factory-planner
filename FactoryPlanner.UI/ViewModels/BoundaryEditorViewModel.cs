@@ -19,7 +19,7 @@ public sealed partial class BoundaryEditorViewModel : ViewModelBase {
     public bool IsSupply => _isSupply;
     public bool ShowItemNames { get; }
     public string RateUnitSuffix { get; }
-    public IReadOnlyList<double> SnapPoints { get; } = [30, 60, 120, 240, 480];
+    public IReadOnlyList<double> SnapPoints { get; } = [30, 60, 120, 240, 480, 600];
     public IReadOnlyList<DefinitionItemDocument> FilteredItems => Items
         .Where(item => (CanChooseItem || item.Id == SelectedItem?.Id)
             && item.Name.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase)).ToArray();
@@ -28,17 +28,19 @@ public sealed partial class BoundaryEditorViewModel : ViewModelBase {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FilteredItems), nameof(HasNoResults))]
     private string _searchText = "";
-    [ObservableProperty] private bool _isUnlimited;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSelect))]
+    private bool _isUnlimited;
     private double _limitedRate;
 
     public double SliderValue {
         get => Math.Clamp(_limitedRate, 0, 600);
-        set {
-            var rounded = Math.Round(value);
-            var closest = SnapPoints.MinBy(point => Math.Abs(point - rounded));
-            SetRate(Math.Abs(closest - rounded) <= 6 ? closest : rounded);
-        }
+        set => SetRate(value);
     }
+
+    public bool CanSelect => SelectedItem != null
+        && (IsUnlimited || double.TryParse(RateText, NumberStyles.Float, CultureInfo.CurrentCulture, out var rate)
+            && double.IsFinite(rate) && rate > 0);
 
     public void SetRate(double rate) => RateText = rate.ToString("G", CultureInfo.CurrentCulture);
 
@@ -56,8 +58,12 @@ public sealed partial class BoundaryEditorViewModel : ViewModelBase {
         else if (RateText == "∞") RateText = _limitedRate.ToString("G", CultureInfo.CurrentCulture);
     }
 
-    [ObservableProperty] private DefinitionItemDocument? _selectedItem;
-    [ObservableProperty] private string _rateText;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSelect))]
+    private DefinitionItemDocument? _selectedItem;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSelect))]
+    private string _rateText;
     [ObservableProperty] private string? _error;
 
     public BoundaryEditorViewModel(RecipeCatalog catalog, bool isSupply, string? itemId = null,

@@ -31,6 +31,10 @@ public sealed class ValueSlider : UserControl {
         AvaloniaProperty.Register<ValueSlider, IReadOnlyList<double>>(nameof(Marks), Array.Empty<double>());
     public static readonly StyledProperty<bool> ShowNumericProperty =
         AvaloniaProperty.Register<ValueSlider, bool>(nameof(ShowNumeric), true);
+    public static readonly StyledProperty<bool> SnapToMarksProperty =
+        AvaloniaProperty.Register<ValueSlider, bool>(nameof(SnapToMarks), true);
+    public static readonly StyledProperty<bool> ShowResetProperty =
+        AvaloniaProperty.Register<ValueSlider, bool>(nameof(ShowReset), true);
 
     private Slider slider = new();
     private NumericUpDown? numeric;
@@ -52,6 +56,9 @@ public sealed class ValueSlider : UserControl {
     public double DefaultValue { get => GetValue(DefaultValueProperty); set => SetValue(DefaultValueProperty, value); }
     public IReadOnlyList<double> Marks { get => GetValue(MarksProperty); set => SetValue(MarksProperty, value); }
     public bool ShowNumeric { get => GetValue(ShowNumericProperty); set => SetValue(ShowNumericProperty, value); }
+    /// <summary>When false, marks are only shortcuts: the slider moves in whole steps and typed values are kept exact.</summary>
+    public bool SnapToMarks { get => GetValue(SnapToMarksProperty); set => SetValue(SnapToMarksProperty, value); }
+    public bool ShowReset { get => GetValue(ShowResetProperty); set => SetValue(ShowResetProperty, value); }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
         base.OnPropertyChanged(change);
@@ -59,7 +66,8 @@ public sealed class ValueSlider : UserControl {
         if (change.Property == ValueProperty) Synchronize(Value);
         else if (change.Property == LabelProperty || change.Property == UnitProperty
                  || change.Property == MinimumProperty || change.Property == MaximumProperty
-                 || change.Property == MarksProperty || change.Property == ShowNumericProperty) Build();
+                 || change.Property == MarksProperty || change.Property == ShowNumericProperty
+                 || change.Property == SnapToMarksProperty || change.Property == ShowResetProperty) Build();
     }
 
     private void Build() {
@@ -70,7 +78,8 @@ public sealed class ValueSlider : UserControl {
         var marks = Marks.Where(x => double.IsFinite(x) && x >= minimum && x <= maximum).Distinct().Order().ToArray();
         slider = new Slider {
             Minimum = minimum, Maximum = maximum, Value = Value, SmallChange = 1,
-            Ticks = new AvaloniaList<double>(marks), IsSnapToTickEnabled = marks.Length > 0
+            Ticks = new AvaloniaList<double>(SnapToMarks ? marks : []),
+            IsSnapToTickEnabled = SnapToMarks ? marks.Length > 0 : true, TickFrequency = 1
         };
         AutomationProperties.SetName(slider, Label);
         var track = new StackPanel { Spacing = 0 };
@@ -95,7 +104,7 @@ public sealed class ValueSlider : UserControl {
                 }
             };
             track.Children.Add(points);
-            slider.AddHandler(KeyDownEvent, (_, e) => {
+            if (SnapToMarks) slider.AddHandler(KeyDownEvent, (_, e) => {
                 double? next = e.Key switch {
                     Key.Left or Key.Down => marks.LastOrDefault(x => x < slider.Value, marks[0]),
                     Key.Right or Key.Up => marks.FirstOrDefault(x => x > slider.Value, marks[^1]),
@@ -106,7 +115,8 @@ public sealed class ValueSlider : UserControl {
                 if (next.HasValue) { SetCurrentValue(ValueProperty, next.Value); e.Handled = true; }
             }, RoutingStrategies.Tunnel);
         }
-        var row = new Grid { ColumnDefinitions = new ColumnDefinitions(ShowNumeric ? "*,88,Auto" : "*,Auto"), ColumnSpacing = 12 };
+        var columns = (ShowNumeric ? "*,88" : "*") + (ShowReset ? ",Auto" : "");
+        var row = new Grid { ColumnDefinitions = new ColumnDefinitions(columns), ColumnSpacing = 12 };
         row.Children.Add(track);
         if (ShowNumeric) {
             numeric = new NumericUpDown {
@@ -124,13 +134,15 @@ public sealed class ValueSlider : UserControl {
             Grid.SetColumn(entry, 1);
             row.Children.Add(entry);
         }
-        var reset = new AppButton {
-            Content = "Reset", Variant = AppButtonVariant.Secondary, Size = AppButtonSize.Compact,
-            VerticalAlignment = VerticalAlignment.Top
-        };
-        reset.Click += (_, _) => SetCurrentValue(ValueProperty, DefaultValue);
-        Grid.SetColumn(reset, ShowNumeric ? 2 : 1);
-        row.Children.Add(reset);
+        if (ShowReset) {
+            var reset = new AppButton {
+                Content = "Reset", Variant = AppButtonVariant.Secondary, Size = AppButtonSize.Compact,
+                VerticalAlignment = VerticalAlignment.Top
+            };
+            reset.Click += (_, _) => SetCurrentValue(ValueProperty, DefaultValue);
+            Grid.SetColumn(reset, ShowNumeric ? 2 : 1);
+            row.Children.Add(reset);
+        }
         slider.PropertyChanged += (_, e) => {
             if (e.Property == Slider.ValueProperty && !synchronizing) SetCurrentValue(ValueProperty, slider.Value);
         };
@@ -148,9 +160,10 @@ public sealed class ValueSlider : UserControl {
         synchronizing = true;
         try {
             slider.Value = value;
-            SetCurrentValue(ValueProperty, slider.Value);
-            if (numeric is not null) numeric.Value = (decimal)slider.Value;
-            foreach (var preset in presets) preset.Button.Classes.Set("current", preset.Value == slider.Value);
+            var shown = SnapToMarks ? slider.Value : Math.Clamp(value, Minimum, Maximum);
+            SetCurrentValue(ValueProperty, shown);
+            if (numeric is not null) numeric.Value = (decimal)shown;
+            foreach (var preset in presets) preset.Button.Classes.Set("current", preset.Value == shown);
         } finally {
             synchronizing = false;
         }
