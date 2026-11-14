@@ -1,6 +1,6 @@
 # UI component guide
 
-All new UI and UI changes follow [the graphite design standard](../DESIGN.md) and [the approved studies](mockups/graphite/README.md). This guide documents existing control APIs and the target presentation. The approved HTML does not mean those styles or optional behaviors have already been implemented in Avalonia.
+All new UI and UI changes follow [the graphite design standard](../DESIGN.md). `FactoryPlanner.GraphitePreview` is the executable visual reference. Its Controls, Containers, and Dialogs galleries use production controls and shared styles; Nodes remains a labeled reference study. The [approved HTML studies](mockups/graphite/README.md) provide supporting design context, not a competing implementation.
 
 Use the controls in `FactoryPlanner.UI.Controls` for application UI. Add this namespace to AXAML files:
 
@@ -14,22 +14,38 @@ Theme the existing library and native Avalonia controls through `FactoryPlanner.
 
 ## Production graphite styling
 
-`FactoryPlanner.UI/Styles/Graphite.axaml` provides opt-in dark brushes and styles for native fields, switches, sliders, dropdown options, buttons, tooltips, and keyboard focus. Settings includes it in its window styles:
+`FactoryPlanner.UI/Styles/GraphiteControls.axaml` owns shared native-control rules for fields, switches, sliders, dropdown options, lists, menus, tooltips, and keyboard focus. `Buttons.axaml` owns production button templates and states. Adopt styling through the shared includes, not by copying it into a view.
+
+Use the complete component treatment for new graphite consumers:
+
+```xml
+<StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+```
+
+`GraphiteComponents.axaml` includes the theme-aware native styles, component tokens, and `Buttons.Graphite.axaml`. `AppButton` retains its `Variant` and `Size` API. `ButtonDefaults.axaml` preserves legacy defaults outside this opt-in scope, including Home. Screens arrange controls and select supported variants; they do not override component internals.
+
+Settings uses the fixed-dark wrapper:
 
 ```xml
 <StyleInclude Source="/Styles/Graphite.axaml" />
 ```
 
-Keep the include scoped to the adopting view. It is not an application-wide theme migration or a light palette. Settings retains its existing forced-dark appearance regardless of the selected application theme.
+Workspace views and separate workspace dialogs use `GraphiteComponents.axaml`. The shared titlebar uses only the theme-aware native-control wrapper and its scoped icon-button treatment:
 
-Use `Classes="graphite"` on `ActionInputField` within that scope to apply the shared field and action brushes. Slider numeric inputs and `slider-mark` preset buttons remain adjacent native controls. Settings owns their synchronization and current-preset state.
+```xml
+<StyleInclude Source="/Styles/GraphiteTheme.axaml" />
+```
+
+Keep includes scoped to the adopting view. Separate dialog windows need their own include. `GraphiteTheme.axaml` supplies theme-aware native-control styling without the complete component treatment. `Graphite.axaml` keeps Settings dark regardless of the application theme. Neither wrapper changes application-wide resources.
+
+Use `Classes="graphite"` on `ActionInputField` within that scope to apply the shared field and action brushes. Settings retains its existing native slider composition and synchronization. Use `ValueSlider` for reusable slider composition in new consumers.
 
 ## Required presentation
 
 - Solid graphite fills, restrained edge highlights, steel framing, recessed fields, and near-square corners. No surface shading gradients or selection glows.
 - Flush amber selection edge with a selected fill, without layout movement. Keep keyboard focus distinct and diagnostic colors separate.
 - Use the Autosave-style rectangular switch for boolean settings, not a second checkbox-style appearance. Retain native switch semantics, keyboard operation, and disabled states.
-- Sliders may independently show a numeric input and configured snap points. Keep one synchronized value. Marks are clickable presets; dragging snaps on release. Typed values may fall between marks if the domain permits them. See `DESIGN.md` for keyboard, bounds, and reset rules.
+- Sliders may independently show a numeric input and configured snap points. Keep one synchronized value. Marks are clickable presets; dragging snaps to configured marks. Typed values may fall between marks if the domain permits them. See `DESIGN.md` for keyboard, bounds, and reset rules.
 - Style dropdown option lists and menu popups, including hover, focus, selection, disabled state, and use within dialogs. Styling only the closed field is incomplete.
 - Preserve both supported themes. The approved dark palette does not authorize hardcoded dark brushes in light UI.
 
@@ -41,9 +57,9 @@ Use `Classes="graphite"` on `ActionInputField` within that scope to apply the sh
 | Text, fields, and errors | `AppText`, `FormField`, `ValidationMessage`, `ActionInputField` | Hosts own values and validation decisions |
 | Dropdowns and numeric inputs | Native `ComboBox`, `NumericUpDown`, shared styles | Preserve native input and popup behavior |
 | Boolean settings | Native `ToggleSwitch`, shared styles | Use the Autosave appearance; do not change exclusive choices into switches |
-| Slider and optional controls | Native `Slider` with adjacent numeric input and preset actions as needed | Optional composition is a target contract, not a new existing control API |
+| Slider and optional controls | `ValueSlider`; existing native Settings composition | One synchronized value, optional numeric input and clickable marks |
 | Lists and status | Native list styles, existing sidebar rows, `PlanStatusIndicator` | Retain domain status meanings and commands |
-| Feedback and empty content | `InlineNotice`, `EmptyState`, `ValidationMessage` | Gallery severity variants are design targets, not existing API guarantees |
+| Feedback and empty content | `InlineNotice`, `EmptyState`, `ValidationMessage` | Hosts choose severity and own messages |
 | Dialogs and menus | `DialogService`, `DialogWindow`, `DialogBody`, `DialogActions`, native menus | Preserve focus, dismissal, and owner positioning |
 | Graph elements | Existing editor controls | Share theme resources, not graph behavior |
 
@@ -66,9 +82,13 @@ Use `AppButton` for ordinary actions. Set both the semantic variant and size whe
                     Command="{Binding RemoveCommand}" />
 ```
 
-Variants are `Neutral`, `Primary`, `Secondary`, and `Danger`. Sizes are `Compact`, `Standard`, and `Large`.
+Variants are `Neutral`, `Primary`, `Secondary`, `Danger`, and `Ghost`. Sizes are `Compact`, `Standard`, and `Large`.
 
-Use `IconButton` for icon-only actions. `Label` supplies the tooltip and automation name.
+Use `Ghost` for unframed text actions. It stays transparent at rest and when disabled, with themed hover and pressed feedback. Use filled `Secondary` for ordinary secondary actions. The zoom strip uses `Neutral` for all five buttons, including the percentage.
+
+Enabled filled graphite buttons share a subtle inset light top edge and dark bottom edge. Ghost and disabled buttons remain flat. The zoom housing has an inset light top edge. These edges add depth without gradients, outer shadows, or layout changes.
+
+Use `IconButton` for unframed icon-only actions. `Label` supplies the tooltip and automation name. For filled icon actions, such as the zoom strip, use a compact `AppButton` containing an `AppIcon`, with a tooltip and automation name.
 
 ```xml
 <controls:IconButton Label="Close" Command="{Binding CloseCommand}">
@@ -77,6 +97,8 @@ Use `IconButton` for icon-only actions. `Label` supplies the tooltip and automat
 ```
 
 Keep native `Button` for structural interaction such as a whole card or row. Caption buttons and editor zoom controls also keep their specialized behavior.
+
+Home and window caption controls reuse `IconButton` with the `window-action` class. They have transparent fills and borders at rest and retain the shared window-action hover and pressed feedback. Caption controls also use `window-caption` and have 2px gaps.
 
 ## Text
 
@@ -126,9 +148,26 @@ Use `ValidationMessage` by itself when the error belongs to a dialog or form rat
 
 Keep validation state and validation decisions in the host view model or control.
 
+## Sliders
+
+`ValueSlider` exposes `Label`, `Unit`, `Minimum`, `Maximum`, two-way `Value`, `DefaultValue`, `Marks`, and `ShowNumeric`. Numeric input defaults on; marks default empty.
+
+```xml
+<controls:ValueSlider Label="Zoom" Unit="%"
+                      Minimum="25" Maximum="200" DefaultValue="100"
+                      Value="{Binding ZoomPercent}"
+                      ShowNumeric="True" />
+```
+
+Set `Marks` to a collection of numeric presets when needed. Marks are clickable and keyboard-accessible. Dragging snaps to marks; typed values remain unsnapped within bounds. Fractional values display without integer rounding; numeric increment defaults to one. Reset restores `DefaultValue`. Changing optional controls preserves the value binding.
+
 ## Sections And Feedback
 
 Use `SectionHeader` for a section title and optional action. The caller owns section content and navigation.
+
+Set `Icon` for an optional shared `AppIcon` with an 8px title gap. `IsCompact="True"` uses a 13px heading; the default heading and `ActionContent` are unchanged. Workspace settings use `Factory` and `PlanSettings` icons with compact headings.
+
+`MetadataField.LabelRole` defaults to `Overline`. Use `Caption` for regular muted labels, as in Workspace settings. Callers supply sentence case. Workspace settings use `Neutral` buttons for rename and calculation-settings actions.
 
 ```xml
 <controls:SectionHeader Title="Plans">
@@ -141,10 +180,13 @@ Use `SectionHeader` for a section title and optional action. The caller owns sec
 </controls:SectionHeader>
 ```
 
-Use `InlineNotice` for warning callouts. Its current styling is warning-oriented; the gallery's information, error, and success treatments are target variants, not existing severity APIs. Do not present an error with warning styling. The default is compact; `banner` spans a surface edge.
+Use `InlineNotice` for callouts. `Severity` accepts `Information`, `Success`, `Warning`, or `Error` and defaults to `Warning`. A nonempty `Title` adds a heading and selects the expanded gallery presentation. Without a title, presentation is compact; `banner` spans a surface edge.
 
 ```xml
 <controls:InlineNotice Message="This plan uses a different factory version." />
+<controls:InlineNotice Severity="Error"
+                       Title="Calculation failed"
+                       Message="{Binding CalculationError}" />
 <controls:InlineNotice Classes="banner"
                        Message="{Binding MismatchMessage}"
                        IsVisible="{Binding IsMismatch}" />
@@ -162,14 +204,15 @@ Use `ValidationMessage` for field errors, not `InlineNotice`.
 
 ## Navigation And Icons
 
-Use `NavigationRailItem` for workspace activity navigation.
+The workspace uses one integrated sidebar for Plans, Trash, and Workspace settings. When collapsed, one compact `Neutral` button shows the active section title and reopens that section. It overlays the canvas at a 12px top-left inset, below any mismatch banner, without reserving sidebar width. Other sections remain reachable through the expanded footer. Workspace settings contains Factory and Current plan metadata, rename actions, and the selected plan's calculation settings. Row settings actions target their own plan without selecting it.
 
-```xml
-<controls:NavigationRailItem Label="Plans"
-                             Icon="Plans"
-                             IsActive="{Binding IsPlansActive}"
-                             Command="{Binding ShowPlansCommand}" />
-```
+The context header shows the factory and current plan, without game/version metadata. File > Application settings opens application preferences, including Theme. `CanvasZoomStrip` sits horizontally at the editor's bottom-right; coordinate preferences remain independent.
+
+`PlanSidebarRow` renders the player's chosen game icon through `RecipeItemIcon`. Its Change icon action opens `PlanIconPickerDialog`, with searchable item, recipe, and machine choices from `PlanIconPickerViewModel`. Each recipe appears once even when several machines support it, and machines without recipes remain available.
+
+Plan icons store game/entity references, never asset paths. Saved-plan icon changes persist immediately without saving dirty graph edits. Draft choices persist on first save. Missing or foreign-game entities render the default fallback without replacing the stored reference. Cancel leaves the choice unchanged.
+
+The collapsed sidebar reuses `AppButton` with `Size="Compact"`, the shared `CollapseSidebar` icon, and the active section title. Collapse and reopen preserve selection, the graph's position in the window, and zoom, and transfer keyboard focus between the two controls. Canvas-local pan compensates for the layout change and stays synchronized with the plan's saved viewport.
 
 Use `AppIcon` for application icons. Callers control size and foreground.
 
@@ -304,4 +347,4 @@ Add a component only when it gives repeated behavior or presentation one clear o
 
 ## Review UI changes
 
-Check the relevant specimens in `docs/mockups/graphite/components.html` and the node study, not an older mockup's palette. Exercise keyboard focus, switches, numeric edits, clickable slider marks, open dropdowns, menus, dialog dismissal, and reset behavior where applicable. Verify default, minimum-size, light, and dark rendering with the [headless visual tests](visual-regression-testing.md). Review intentional snapshot changes against `DESIGN.md`; existing baselines are not the design authority.
+Check the relevant specimens in `FactoryPlanner.GraphitePreview`. Run its headless coverage with `dotnet test FactoryPlanner.GraphitePreview.Tests/FactoryPlanner.GraphitePreview.Tests.csproj`; captures are written under the system temporary directory in `opencode/graphite-preview`. Exercise keyboard focus, switches, numeric edits, clickable slider marks, open dropdowns, menus, dialog dismissal, and reset behavior where applicable. Verify default, minimum-size, light, and dark rendering with the [headless visual tests](visual-regression-testing.md). Review intentional snapshot changes against `DESIGN.md`; existing baselines are not the design authority.

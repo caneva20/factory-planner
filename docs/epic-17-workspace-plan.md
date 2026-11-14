@@ -39,6 +39,18 @@ Turn the single global editor into a folder-based application that manages one a
 - Closing or leaving a factory with drafts includes them in the Save All, Discard All, or Cancel decision.
 - Crash and hot-exit recovery for drafts is deferred.
 
+### Graphite workspace follow-up
+
+- Use the integrated sidebar and compact context header from `docs/mockups/graphite/workspace.html`, layout A. The header omits game name and version.
+- Collapsing the sidebar removes its reserved width. A compact button at the canvas's top-left shows the active section and reopens it. Preserve selection, zoom, and the graph's window-relative position. Compensate and persist canvas-local pan when the sidebar changes the canvas origin. Keep section navigation in the expanded footer.
+- Workspace settings combines factory settings and settings for the selected plan. A plan row's settings action edits that plan without selecting it.
+- Application settings opens from File and contains the theme preference.
+- Keep zoom controls at the editor's bottom-right. Preserve restored viewports, the existing zoom range and increments, and independent coordinate preferences.
+- Plan rows use player-selected game-item, recipe, or machine icons instead of graph thumbnails.
+- Store icon choices as game and entity references, not asset paths. Existing plans use a built-in default. Missing entities render a fallback without replacing the stored choice.
+- Icon changes persist immediately for saved plans without saving dirty graph content. Draft icon changes stay in memory until the draft's first save.
+- Preserve icon references through save, discard, import, export, copying, and metadata retargeting.
+
 ### Save behavior
 
 - Plan content has saved, dirty, or draft state.
@@ -108,6 +120,7 @@ Each plan document contains:
 
 - Schema version.
 - Plan ID, name, and own game reference.
+- Icon reference, with a built-in default when absent in an existing schema-3 document.
 - Nodes and ordered input/output ports.
 - Connections expressed through stable endpoint IDs.
 - Groups expressed through stable group and member IDs.

@@ -26,6 +26,7 @@ State assertions live beside the snapshot tests in `FactoryPlanner.UI.Tests/Visu
 
 - `EditorConnectionStateTests`, `EditorDiagnosticsStateTests`, `EditorPickerStateTests`, `NodeEditorStateTests`
 - `SettingsWindowPageTests`
+- `WorkspaceChromeStateTests`: integrated sidebar routes, merged settings, bottom-right zoom, and icon picker selection in both themes and supported window sizes. Optional temporary captures use `FP_UI_CAPTURE_DIRECTORY`; they are not snapshot baselines.
 - Shared support: `PlanEditorTestGraph` (seeded definitions and a stub calculation service) and `PlanEditorStateFixture` (mounts the real `WorkspaceView` in a headless window).
 
 The pattern for editor state:

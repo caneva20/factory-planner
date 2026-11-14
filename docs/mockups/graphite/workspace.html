@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factory Planner · Workspace mockup</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="workspace.css">
+  <script src="workspace.js" defer></script>
+</head>
+<body>
+<!-- THESIS: One sidebar owns workspace navigation and scoped settings.
+OWN-WORLD: Approved solid graphite, steel framing, recessed fields and flush amber selection.
+STORY: Select plans, inspect grouped settings, collapse navigation and try canvas controls.
+FIRST VIEWPORT: A compact study toolbar above a complete, working desktop-window sketch.
+FORM: Integrated sidebar within the existing graphite identity. Operate mode. Illustrative data.
+FINISH: Inspect at 1100px and the 720px application minimum. No production changes. -->
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="w-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h5v-7h4v7h5V9"/></symbol>
+  <symbol id="w-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="w-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="w-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="w-square" viewBox="0 0 24 24"><path d="M5 5h14v14H5Z"/></symbol>
+  <symbol id="w-plans" viewBox="0 0 24 24"><path d="M4 3h12l4 4v14H4ZM8 9h8M8 13h8M8 17h5"/></symbol>
+  <symbol id="w-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="w-settings" viewBox="0 0 24 24"><path d="M5 3v18M12 3v18M19 3v18M2 8h6m1 8h6m1-9h6"/><circle cx="5" cy="8" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="19" cy="7" r="2"/></symbol>
+  <symbol id="w-factory" viewBox="0 0 24 24"><path d="M3 21V10l6 4V8l6 4V3h4v18ZM6 17h2m3 0h2m3 0h2"/></symbol>
+  <symbol id="w-panel" viewBox="0 0 24 24"><path d="M3 4h18v16H3ZM9 4v16m7-11-3 3 3 3"/></symbol>
+  <symbol id="w-fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6M8 8h8v8H8Z"/></symbol>
+  <symbol id="w-grid" viewBox="0 0 24 24"><path d="M3 3h18v18H3ZM9 3v18m6-18v18M3 9h18M3 15h18"/></symbol>
+  <symbol id="w-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="w-alert" viewBox="0 0 24 24"><path d="M12 3 22 21H2ZM12 9v5m0 3v1"/></symbol>
+  <symbol id="w-plate" viewBox="0 0 24 24"><path d="m2 11 13-7 7 4-13 8-7-5Zm0 0v5l7 5 13-8V8M9 16v5"/></symbol>
+  <symbol id="w-ore" viewBox="0 0 24 24"><path d="m3 16 3-10 8-3 6 6 1 10-11 3ZM6 6l5 9 9-6M3 16l8-1-1 7"/></symbol>
+  <symbol id="w-goal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 9v6m-3-3h6"/></symbol>
+</defs></svg>
+
+<header class="study-header">
+  <div><h1>Workspace mockup</h1><p>Graphite desktop · Integrated sidebar · Illustrative factory</p></div>
+  <a href="components.html">Component reference <svg class="icon" aria-hidden="true"><use href="#w-chevron"/></svg></a>
+</header>
+<nav class="study-tools" aria-label="Mockup controls">
+  <div class="study-options">
+    <label>State <select id="study-state"><option value="normal">Working plan</option><option value="issues">Plan issue</option><option value="mismatch">Definition mismatch</option><option value="empty">Empty plan</option></select></label>
+    <button class="button compact" id="minimum-width" aria-pressed="false">720px preview</button>
+  </div>
+</nav>
+<p class="layout-description" id="layout-description">One sidebar owns navigation. A single top bar keeps context compact; zoom stays at the lower right.</p>
+
+<div class="preview-stage">
+<div class="workspace-study" id="workspace">
+  <header class="window-bar">
+    <button class="button compact icon-button text" aria-label="Home" title="Home" data-demo="Home would open here."><svg class="icon"><use href="#w-home"/></svg></button>
+    <button class="button compact text" popovertarget="file-menu">File</button>
+    <button class="button compact text" popovertarget="help-menu">Help</button>
+    <div class="window-context"><span class="factory-name" title="North works">North works</span><svg class="icon"><use href="#w-chevron"/></svg><strong class="current-plan" title="Iron plates">Iron plates</strong></div>
+    <div class="window-actions">
+      <button class="button compact icon-button text" aria-label="Minimize window" title="Mockup only" data-demo="Window controls are illustrative."><svg class="icon"><use href="#w-minus"/></svg></button>
+      <button class="button compact icon-button text" aria-label="Maximize window" title="Mockup only" data-demo="Window controls are illustrative."><svg class="icon"><use href="#w-square"/></svg></button>
+      <button class="button compact icon-button text" aria-label="Close window" title="Mockup only" data-demo="This preview does not close your window."><svg class="icon"><use href="#w-close"/></svg></button>
+    </div>
+  </header>
+  <div class="workspace-body">
+    <aside class="plans-panel" id="plans-panel" aria-label="Workspace sidebar">
+      <div class="panel-heading"><strong id="panel-title">Plans</strong><span class="panel-count">4</span><button class="button compact icon-button" id="new-plan" aria-label="New plan" title="New plan"><svg class="icon"><use href="#w-plus"/></svg></button><button class="button compact icon-button text" data-collapse aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="icon"><use href="#w-panel"/></svg></button></div>
+      <div id="panel-content" class="panel-content"></div>
+      <nav class="panel-navigation" aria-label="Workspace navigation">
+        <button class="button text" data-activity="plans" aria-pressed="true"><svg class="icon"><use href="#w-plans"/></svg>Plans</button>
+        <button class="button text" data-activity="trash" aria-pressed="false"><svg class="icon"><use href="#w-trash"/></svg>Trash <small>1</small></button>
+        <button class="button text" data-activity="settings" aria-pressed="false"><svg class="icon"><use href="#w-settings"/></svg>Workspace settings</button>
+      </nav>
+    </aside>
+    <div class="canvas-column">
+      <div class="mismatch-banner" hidden><svg class="icon"><use href="#w-alert"/></svg><span>Game definition changed. Review this plan.</span><button class="button compact" data-activity="settings" data-section="current-plan-settings">Review</button></div>
+      <div class="canvas" id="canvas">
+        <button class="button compact reopen-panel" data-collapse aria-label="Expand sidebar" title="Expand sidebar"><svg class="icon"><use href="#w-panel"/></svg><span>Plans</span></button>
+        <div class="production-graph" id="production-graph" aria-label="Illustrative iron plate production chain">
+          <svg class="wires" viewBox="0 0 1100 500" aria-hidden="true"><path d="M275 260H350M725 260H825"/></svg>
+          <article class="production-node supply-node"><header><svg class="icon"><use href="#w-ore"/></svg>Supply</header><div class="node-content"><strong>Iron ore</strong><small>Unlimited supply</small></div><div class="port output"><svg class="icon"><use href="#w-ore"/></svg><div>Iron ore<strong>120 <small>/ min</small></strong></div></div></article>
+          <article class="production-node recipe-node"><header>Stone furnace</header><div class="node-content"><svg class="material-art" viewBox="0 0 64 64" aria-hidden="true"><path fill="#788797" d="m5 34 34-19 21 13v15L25 60 5 46z"/><path fill="#c9d2d6" d="m5 34 34-19 21 13-35 19z"/><path fill="#a0afb5" d="m25 47 35-19v15L25 60z"/></svg><div><strong>Iron plates</strong><small>30 / min per machine</small></div></div><footer>4 machines<span>120 / min</span></footer><div class="port input"><svg class="icon"><use href="#w-ore"/></svg><div>Iron ore<strong>120 <small>/ min</small></strong></div></div><div class="port output"><svg class="icon"><use href="#w-plate"/></svg><div>Iron plates<strong>120 <small>/ min</small></strong></div></div></article>
+          <article class="production-node goal-node"><header><svg class="icon"><use href="#w-goal"/></svg>Production goal</header><div class="node-content"><strong>Iron plates</strong><small>120 / min</small></div><div class="port input"><svg class="icon"><use href="#w-plate"/></svg><div>Iron plates<strong>120 <small>/ min</small></strong></div></div></article>
+        </div>
+        <div class="empty-canvas" hidden><svg class="icon"><use href="#w-goal"/></svg><h2>Start a production chain</h2><p>Add what you want this plan to produce.</p><button class="button primary" id="add-goal"><svg class="icon"><use href="#w-plus"/></svg>Add production goal</button></div>
+        <div class="canvas-readout" id="canvas-readout">X 0 · Y 0 <span>Cell 0, 0</span></div>
+        <div class="zoom-controls" role="group" aria-label="Canvas controls">
+          <button class="button compact icon-button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg class="icon"><use href="#w-minus"/></svg></button>
+          <button class="button compact zoom-value" id="zoom-reset" title="Reset to 100%" aria-label="Reset zoom to 100 percent">100%</button>
+          <button class="button compact icon-button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg class="icon"><use href="#w-plus"/></svg></button>
+          <span class="zoom-divider"></span>
+          <button class="button compact icon-button" id="zoom-fit" aria-label="Fit to content" title="Fit to content"><svg class="icon"><use href="#w-fit"/></svg></button>
+          <button class="button compact icon-button" popovertarget="view-menu" aria-label="Canvas view options" title="Canvas view options"><svg class="icon"><use href="#w-grid"/></svg></button>
+        </div>
+      </div>
+      <footer class="issue-footer" hidden><svg class="icon"><use href="#w-alert"/></svg><span>Plan needs attention</span><button class="button compact text" popovertarget="issue-detail">1 issue<svg class="icon"><use href="#w-chevron"/></svg></button></footer>
+    </div>
+  </div>
+  <div id="file-menu" popover class="workspace-popup" aria-label="File menu"></div>
+  <div id="help-menu" popover class="workspace-popup" aria-label="Help menu"><button data-demo="Help would open here.">Help</button><button data-demo="Factory Planner. HTML layout study.">About</button></div>
+  <div id="application-settings" popover class="workspace-popup application-settings" aria-label="Application settings">
+    <h3>Application settings</h3>
+    <fieldset><legend>Theme</legend><div class="theme-options" role="group" aria-label="Theme"><button class="button compact" data-theme="Light" aria-pressed="false">Light</button><button class="button compact" data-theme="Dark" aria-pressed="true">Dark</button><button class="button compact" data-theme="Auto" aria-pressed="false">Auto</button></div></fieldset>
+    <p id="theme-preview-note">Dark selected. This mockup previews dark graphite only; preferences are not saved.</p>
+  </div>
+  <div id="view-menu" popover class="workspace-popup" aria-label="Canvas view options"><h3>Canvas view</h3><div class="view-option"><label for="grid-switch">Show grid</label><label class="switch"><input id="grid-switch" type="checkbox" role="switch" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div><div class="view-option"><label for="coordinates-switch">Coordinates</label><label class="switch"><input id="coordinates-switch" type="checkbox" role="switch" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label></div></div>
+  <div id="issue-detail" popover class="workspace-popup issue-detail"><div><svg class="icon"><use href="#w-alert"/></svg><p>Planning mode and objective conflict.</p></div><button class="button compact" data-activity="settings" data-section="current-plan-settings">Review plan settings</button></div>
+  <div id="plan-actions" popover class="workspace-popup" aria-label="Plan actions"><button data-demo="Rename would open here.">Rename</button><button data-change-icon>Change icon</button><button data-activity="settings" data-section="current-plan-settings">Settings</button><button data-demo="Export would open here.">Export</button><hr><button data-demo="Move to Trash is illustrative. No files changed.">Move to Trash</button></div>
+  <div id="plan-icon-picker" popover class="workspace-popup plan-icon-picker" aria-labelledby="plan-icon-title">
+    <h3 id="plan-icon-title">Choose plan icon</h3>
+    <div class="game-icon-options" role="group" aria-label="Game icons"></div>
+    <p>Example game icons. Choices last until this page is reloaded.</p>
+  </div>
+  <div class="mockup-status" role="status" id="mockup-status" hidden></div>
+</div>
+</div>
+<footer class="study-footer"><span>Factory and current plan settings share one sidebar entry. Application settings live in File.</span><span>Interactive HTML study. No files are saved.</span></footer>
+</body>
+</html>
