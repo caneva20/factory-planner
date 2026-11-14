@@ -28,6 +28,8 @@ The component gallery's solid-fill treatment is authoritative for shared materia
 
 ## Unapproved studies
 
+- [Plan icon picker](plan-icon-picker.html): approved. icon tile grid with amber selection, name tooltips, search, All/Items/Recipes/Machines segments, and an empty state. Preview actions change nothing.
+
 
 
 - [Keybindings settings](keybindings.html): three layouts for the Keybindings page. Layout C (compact table with keycaps, filter, Reset all and hover actions) was chosen for the production page. Shortcuts are simulated and not saved.

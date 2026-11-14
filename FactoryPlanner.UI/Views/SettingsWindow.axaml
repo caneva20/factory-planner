@@ -11,6 +11,7 @@
                        Foreground="{DynamicResource GraphiteTextBrush}" Title="Settings">
     <controls:DialogWindow.Styles>
         <StyleInclude Source="/Styles/Graphite.axaml" />
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
         <Style Selector="ListBox.settings-nav">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Padding" Value="8,12" />
@@ -32,33 +33,6 @@
             <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
         </Style>
         <Style Selector="ListBox.settings-nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.settings-nav ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
-            <Setter Property="Foreground" Value="#FFE0A5" />
-        </Style>
-        <Style Selector="ListBox.segments">
-            <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="2" />
-            <Setter Property="Padding" Value="3" />
-        </Style>
-        <Style Selector="ListBox.segments ListBoxItem">
-            <Setter Property="Padding" Value="10,6" />
-            <Setter Property="CornerRadius" Value="2" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="MinHeight" Value="28" />
-        </Style>
-        <Style Selector="ListBox.segments ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
-        </Style>
-        <Style Selector="ListBox.segments ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
-        </Style>
-        <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.segments ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
             <Setter Property="Foreground" Value="#FFE0A5" />

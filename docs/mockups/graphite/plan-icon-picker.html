@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan icon picker · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="plan-icon-picker.css">
+  <script src="plan-icon-picker.js" defer></script>
+</head>
+<body>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>Plan icon picker · Proposal</span>
+  </header>
+  <main class="picker-study">
+    <h1>Plan icon picker</h1>
+    <p>Preview only. No plan icon is changed.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <button class="button" id="open-dialog" type="button">Open dialog</button>
+    </div>
+    <p id="preview-status" role="status">No preview changes yet.</p>
+  </main>
+  <dialog id="picker-dialog" aria-labelledby="picker-title">
+    <div class="dialog-heading">
+      <h2 id="picker-title">Change plan icon</h2>
+      <button class="button icon-button compact" id="close-dialog" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+    </div>
+    <div class="dialog-body">
+      <input id="search" type="search" placeholder="Search icons" aria-label="Search plan icons" autocomplete="off">
+      <div class="segments" id="kinds" role="radiogroup" aria-label="Icon kind">
+        <button role="radio" aria-checked="true" tabindex="0" data-kind="all">All</button>
+        <button role="radio" aria-checked="false" tabindex="-1" data-kind="Item">Items</button>
+        <button role="radio" aria-checked="false" tabindex="-1" data-kind="Recipe">Recipes</button>
+        <button role="radio" aria-checked="false" tabindex="-1" data-kind="Machine">Machines</button>
+      </div>
+      <div id="choices" class="choices" role="listbox" aria-label="Icons"></div>
+      <p id="empty" class="empty" hidden>No matching icons</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="button" id="cancel" type="button">Cancel</button>
+      <button class="button primary" id="confirm" type="button" disabled>Use icon</button>
+    </div>
+  </dialog>
+</body>
+</html>

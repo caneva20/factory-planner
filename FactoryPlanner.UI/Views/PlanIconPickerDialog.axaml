@@ -11,25 +11,32 @@
     </controls:DialogWindow.Styles>
     <controls:DialogBody Spacing="12">
         <controls:AppText Role="Heading" Text="Change plan icon" />
-        <TextBox x:Name="SearchInput" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search items, recipes, and machines"
+        <TextBox x:Name="SearchInput" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search icons"
                  AutomationProperties.Name="Search plan icons" />
-        <ListBox x:Name="IconChoices" Height="280" ItemsSource="{Binding FilteredChoices}"
-                 SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" DoubleTapped="OnChoiceDoubleTapped">
+        <ListBox Classes="segments" HorizontalAlignment="Left" ItemsSource="{Binding KindFilters}"
+                 SelectedItem="{Binding SelectedKind, Mode=TwoWay}" AutomationProperties.Name="Icon kind">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlanIconKindFilter"><TextBlock Text="{Binding Label}" /></DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <ListBox x:Name="IconChoices" Height="288" ItemsSource="{Binding FilteredChoices}" IsVisible="{Binding HasResults}"
+                 SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" DoubleTapped="OnChoiceDoubleTapped"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Icons">
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:PlanIconChoice">
-                    <Grid ColumnDefinitions="32,*,Auto" Margin="4" >
-                        <controls:RecipeItemIcon IconId="{Binding IconId}" Width="24" Height="24" IsVisible="{Binding HasIcon}"
+                    <Grid Width="48" Height="48" ToolTip.Tip="{Binding Name}"
+                          AutomationProperties.Name="{Binding Name}">
+                        <controls:RecipeItemIcon IconId="{Binding IconId}" Width="36" Height="36" IsVisible="{Binding HasIcon}"
                                                  Foreground="{DynamicResource GraphiteTextBrush}" />
-                        <controls:AppIcon Icon="Plan" Width="22" Height="22" IsVisible="{Binding !HasIcon}"
+                        <controls:AppIcon Icon="Plan" Width="32" Height="32" IsVisible="{Binding !HasIcon}"
                                           Foreground="{DynamicResource GraphiteTextBrush}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="2" Text="{Binding Category}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource GraphiteMutedBrush}" />
                     </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
-        <TextBlock Text="No matching icons" IsVisible="{Binding HasNoResults}" />
+        <controls:AppText Text="No matching icons" Height="288" IsVisible="{Binding HasNoResults}" />
         <controls:DialogActions>
             <controls:AppButton x:Name="CancelButton" Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
             <controls:AppButton x:Name="ConfirmButton" Variant="Primary" Content="Use icon" IsDefault="True" IsEnabled="{Binding CanConfirm}" Click="OnConfirmClick" />
