@@ -82,6 +82,11 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         }
     }
 
+    public bool CheckDefinitionUpdatesOnOpen {
+        get => _settings.CheckDefinitionUpdatesOnOpen;
+        set => _settings.CheckDefinitionUpdatesOnOpen = value;
+    }
+
     public bool ShowItemNames {
         get => _settings.ShowItemNames;
         set => _settings.ShowItemNames = value;

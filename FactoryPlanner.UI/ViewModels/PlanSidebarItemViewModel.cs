@@ -68,6 +68,12 @@ public sealed partial class PlanSidebarItemViewModel : ViewModelBase {
         1 => "1 node",
         var count => $"{count} nodes"
     };
+    public string? StateLabel => State switch {
+        PlanSessionState.Dirty => "Unsaved",
+        PlanSessionState.Draft => "Draft",
+        _ => null
+    };
+    public bool HasStateLabel => StateLabel is not null;
     public bool IsAvailable => State.HasValue;
     public bool IsUnavailable => !IsAvailable;
 

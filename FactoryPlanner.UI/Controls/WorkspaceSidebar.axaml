@@ -10,11 +10,11 @@
         </Style>
         <Style Selector="ToggleButton.workspace-nav">
             <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Height" Value="36" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Padding" Value="4,6" />
             <Setter Property="CornerRadius" Value="2" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="BorderBrush" Value="Transparent" />
@@ -30,12 +30,19 @@
         <controls:AppButton x:Name="ReopenSidebarButton" Variant="Neutral" Size="Compact"
                             IsVisible="{Binding !IsActivityPanelVisible}"
                             HorizontalAlignment="Left" VerticalAlignment="Top"
-                            AutomationProperties.Name="{Binding PanelTitle}"
+                            AutomationProperties.Name="{Binding ReopenAutomationName}"
                             ToolTip.Tip="Expand sidebar"
                             Command="{Binding TogglePanelCommand}">
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <controls:AppIcon Icon="CollapseSidebar" Width="14" Height="14" VerticalAlignment="Center" />
                 <TextBlock Text="{Binding PanelTitle}" VerticalAlignment="Center" />
+                <Border IsVisible="{Binding HasUnsaved}" MinWidth="18" Padding="5,0" CornerRadius="9"
+                        VerticalAlignment="Center" Background="{DynamicResource GraphiteAmberBrush}">
+                    <TextBlock Text="{Binding UnsavedCount}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"
+                               Foreground="{DynamicResource GraphiteActionTextBrush}" />
+                </Border>
+                <Ellipse IsVisible="{Binding IsUpdateAvailable}" Width="8" Height="8" VerticalAlignment="Center"
+                         Fill="{DynamicResource GraphiteAmberBrush}" />
             </StackPanel>
         </controls:AppButton>
         <Border Width="236" IsVisible="{Binding IsActivityPanelVisible}"
@@ -61,24 +68,57 @@
                     </Grid>
                 </Border>
                 <Grid Grid.Row="1">
-                    <Grid IsVisible="{Binding IsPlansActive}">
-                        <controls:EmptyState Classes="compact" Margin="14,16" Title="No plans yet"
-                                            IsVisible="{Binding HasNoPlans}" />
-                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl x:Name="PlansList" Margin="8,8,8,10" ItemsSource="{Binding Plans}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="viewModels:PlanSidebarItemViewModel">
-                                        <controls:PlanSidebarRow />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
+                    <Grid IsVisible="{Binding IsPlansActive}" RowDefinitions="Auto,Auto,Auto,*">
+                        <Border Padding="12,10" BorderBrush="{DynamicResource WorkspaceSeparatorBrush}" BorderThickness="0,0,0,1">
+                            <StackPanel Spacing="1">
+                                <controls:AppText Text="{Binding FactorySettings.DisplayName}" FontSize="12" FontWeight="SemiBold"
+                                                  TextTrimming="CharacterEllipsis" />
+                                <controls:AppText Text="{Binding FactorySubtitle}" Role="Caption" FontSize="11" Tone="Muted"
+                                                  TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Row="1" IsVisible="{Binding HasUnsaved}" Padding="12,6,8,6"
+                                BorderBrush="{DynamicResource WorkspaceSeparatorBrush}" BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <controls:AppText Text="{Binding UnsavedText}" FontSize="12" VerticalAlignment="Center"
+                                                  Foreground="{DynamicResource GraphiteAmberBrush}" />
+                                <controls:AppButton Grid.Column="1" Variant="Neutral" Size="Compact" Content="Save All"
+                                                    Command="{Binding SaveAllCommand}" />
+                            </Grid>
+                        </Border>
+                        <Grid Grid.Row="2" IsVisible="{Binding ShowPlanTools}" Margin="8,8,8,0" ColumnDefinitions="*,92" ColumnSpacing="4">
+                            <TextBox x:Name="PlanFilter" PlaceholderText="Filter plans" Text="{Binding FilterText, Mode=TwoWay}"
+                                     AutomationProperties.Name="Filter plans" />
+                            <ComboBox x:Name="PlanSort" Grid.Column="1" HorizontalAlignment="Stretch" SelectedIndex="{Binding SortIndex, Mode=TwoWay}"
+                                      AutomationProperties.Name="Sort plans">
+                                <ComboBoxItem Content="Manual" />
+                                <ComboBoxItem Content="A–Z" />
+                                <ComboBoxItem Content="Unsaved" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Grid.Row="3">
+                            <StackPanel Margin="14,16" Spacing="10" IsVisible="{Binding HasNoPlans}">
+                                <controls:EmptyState Classes="compact" Title="No plans yet" />
+                                <controls:AppButton Variant="Primary" Size="Compact" HorizontalAlignment="Left" Content="New plan"
+                                                    Click="OnCreatePlanClick" />
+                            </StackPanel>
+                            <controls:EmptyState Classes="compact" Margin="14,16" Title="No plans match." IsVisible="{Binding HasNoMatches}" />
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl x:Name="PlansList" Margin="8,8,8,10" ItemsSource="{Binding VisiblePlans}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="viewModels:PlanSidebarItemViewModel">
+                                            <controls:PlanSidebarRow />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
                     </Grid>
                     <Grid IsVisible="{Binding IsTrashActive}">
                         <controls:EmptyState Classes="compact" Margin="14,16" Title="Trash is empty"
                                             IsVisible="{Binding HasNoTrash}" />
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl x:Name="TrashList" Margin="8,4,8,10" ItemsSource="{Binding Trash}">
+                            <ItemsControl x:Name="TrashList" Margin="8,8,8,10" ItemsSource="{Binding Trash}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="viewModels:TrashSidebarItemViewModel">
                                         <controls:TrashSidebarRow />
@@ -88,16 +128,69 @@
                         </ScrollViewer>
                     </Grid>
                     <ScrollViewer IsVisible="{Binding IsWorkspaceSettingsActive}" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel Margin="14" Spacing="12">
+                        <StackPanel Margin="12,12,12,12" Spacing="2">
                             <controls:SectionHeader Title="Factory" Icon="Factory" IsCompact="True" />
-                            <controls:WorkspaceMetadataSummary DataContext="{Binding FactorySettings}" />
-                            <controls:SectionHeader Margin="0,8,0,0" Title="Current plan" Icon="PlanSettings" IsCompact="True" />
-                            <controls:EmptyState Classes="compact" Title="Select an available plan to view its settings."
+                            <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8" MinHeight="32">
+                                <controls:AppText Role="Caption" Tone="Muted" Text="Name" VerticalAlignment="Center" />
+                                <controls:AppText Grid.Column="1" Text="{Binding FactorySettings.DisplayName}" VerticalAlignment="Center"
+                                                  TextTrimming="CharacterEllipsis" />
+                                <controls:IconButton Grid.Column="2" Width="28" Height="28" Label="Rename factory"
+                                                     Command="{Binding FactorySettings.RenameCommand}">
+                                    <controls:AppIcon Width="12" Height="12" Icon="Edit" />
+                                </controls:IconButton>
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8" MinHeight="32">
+                                <controls:AppText Role="Caption" Tone="Muted" Text="Game" VerticalAlignment="Center" />
+                                <controls:AppText Grid.Column="1" Text="{Binding FactorySettings.GameName}" VerticalAlignment="Center"
+                                                  TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8" MinHeight="32">
+                                <controls:AppText Role="Caption" Tone="Muted" Text="Version" VerticalAlignment="Center" />
+                                <controls:AppText Grid.Column="1" Text="{Binding FactorySettings.VersionName}" VerticalAlignment="Center"
+                                                  TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8" MinHeight="32">
+                                <controls:AppText Role="Caption" Tone="Muted" Text="Variant" VerticalAlignment="Center" />
+                                <controls:AppText Grid.Column="1" Text="{Binding FactorySettings.VariantName}" VerticalAlignment="Center"
+                                                  TextTrimming="CharacterEllipsis" />
+                                <controls:AppButton x:Name="RetargetButton" Grid.Column="2" Variant="Neutral" Size="Compact"
+                                                    Content="Retarget…" Command="{Binding RetargetFactoryCommand}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8" MinHeight="32">
+                                <controls:AppText Role="Caption" Tone="Muted" Text="Revision" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <controls:AppText Text="{Binding RevisionText}" IsVisible="{Binding !IsUpdateAvailable}" />
+                                    <controls:AppText Text="{Binding RevisionText}" FontWeight="SemiBold" IsVisible="{Binding IsUpdateAvailable}"
+                                                      Foreground="{DynamicResource GraphiteAmberBrush}" />
+                                    <controls:AppText Role="Caption" Tone="Muted" Text="{Binding DefinitionStatusText, StringFormat='· {0}'}"
+                                                      IsVisible="{Binding DefinitionStatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                                <controls:AppButton x:Name="DefinitionCheckButton" Grid.Column="2" Variant="Neutral" Size="Compact"
+                                                    Content="{Binding DefinitionActionText}" IsVisible="{Binding !IsUpdateAvailable}"
+                                                    Command="{Binding RunDefinitionActionCommand}" />
+                                <controls:AppButton x:Name="DefinitionUpdateButton" Grid.Column="2" Variant="Primary" Size="Compact"
+                                                    Content="{Binding DefinitionActionText}" IsVisible="{Binding IsUpdateAvailable}"
+                                                    Command="{Binding RunDefinitionActionCommand}" />
+                            </Grid>
+                            <controls:SectionHeader Margin="0,12,0,0" Title="Current plan" Icon="PlanSettings" IsCompact="True" />
+                            <controls:EmptyState Classes="compact" Margin="0,6,0,0" Title="Select an available plan to view its settings."
                                                 IsVisible="{Binding HasNoSelectedPlan}" />
-                            <StackPanel IsVisible="{Binding HasSelectedPlan}" Spacing="12">
-                                <controls:WorkspaceMetadataSummary DataContext="{Binding PlanSettings}" />
-                                <controls:AppButton Variant="Neutral" Size="Compact" Content="Calculation settings..."
-                                                    Click="OnEditSelectedPlanSettingsClick" />
+                            <StackPanel IsVisible="{Binding HasSelectedPlan}" Spacing="2">
+                                <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8" MinHeight="32">
+                                    <controls:AppText Role="Caption" Tone="Muted" Text="Name" VerticalAlignment="Center" />
+                                    <controls:AppText Grid.Column="1" Text="{Binding PlanSettings.DisplayName}" VerticalAlignment="Center"
+                                                      TextTrimming="CharacterEllipsis" />
+                                    <controls:IconButton Grid.Column="2" Width="28" Height="28" Label="Rename plan"
+                                                         Command="{Binding PlanSettings.RenameCommand}">
+                                        <controls:AppIcon Width="12" Height="12" Icon="Edit" />
+                                    </controls:IconButton>
+                                </Grid>
+                                <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8" MinHeight="32">
+                                    <controls:AppText Role="Caption" Tone="Muted" Text="Settings" VerticalAlignment="Center" />
+                                    <controls:AppText Grid.Column="1" Text="Calculation" VerticalAlignment="Center" />
+                                    <controls:AppButton Grid.Column="2" Variant="Neutral" Size="Compact" Content="Edit…"
+                                                        Click="OnEditSelectedPlanSettingsClick" />
+                                </Grid>
                             </StackPanel>
                             <TextBlock x:Name="SettingsCalculationError" IsVisible="False" TextWrapping="Wrap"
                                        Foreground="{DynamicResource AppDangerBrush}" />
@@ -105,27 +198,37 @@
                     </ScrollViewer>
                 </Grid>
                 <Border Grid.Row="2" BorderBrush="{DynamicResource WorkspaceSeparatorBrush}" BorderThickness="0,1,0,0" Padding="8">
-                    <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
                         <ToggleButton Classes="workspace-nav" IsChecked="{Binding IsPlansActive, Mode=OneWay}" Command="{Binding ShowPlansCommand}">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalAlignment="Center">
-                                <controls:AppIcon Width="14" Height="14" Icon="Plans" />
-                                <TextBlock Grid.Column="1" Text="Plans" />
-                            </Grid>
-                        </ToggleButton>
-                        <ToggleButton Classes="workspace-nav" IsChecked="{Binding IsTrashActive, Mode=OneWay}" Command="{Binding ShowTrashCommand}">
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalAlignment="Center">
-                                <controls:AppIcon Width="14" Height="14" Icon="Trash" />
-                                <TextBlock Grid.Column="1" Text="Trash" />
-                                <TextBlock Grid.Column="2" Text="{Binding Trash.Count}" Foreground="{DynamicResource GraphiteMutedBrush}" />
-                            </Grid>
-                        </ToggleButton>
-                        <ToggleButton Classes="workspace-nav" IsChecked="{Binding IsWorkspaceSettingsActive, Mode=OneWay}" Command="{Binding ShowWorkspaceSettingsCommand}">
-                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                                <controls:AppIcon Width="14" Height="14" Icon="FactorySettings" />
-                                <TextBlock Text="Workspace settings" />
+                            <StackPanel Spacing="2" HorizontalAlignment="Center">
+                                <controls:AppIcon Width="14" Height="14" Icon="Plans" HorizontalAlignment="Center" />
+                                <TextBlock Text="Plans" HorizontalAlignment="Center" />
                             </StackPanel>
                         </ToggleButton>
-                    </StackPanel>
+                        <ToggleButton Grid.Column="1" Classes="workspace-nav" IsChecked="{Binding IsTrashActive, Mode=OneWay}" Command="{Binding ShowTrashCommand}"
+                                      AutomationProperties.Name="Trash">
+                            <StackPanel Spacing="2" HorizontalAlignment="Center">
+                                <controls:AppIcon Width="14" Height="14" Icon="Trash" HorizontalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+                                    <TextBlock Text="Trash" />
+                                    <TextBlock Text="{Binding Trash.Count}" IsVisible="{Binding HasTrash}"
+                                               Foreground="{DynamicResource GraphiteMutedBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton Grid.Column="2" Classes="workspace-nav" IsChecked="{Binding IsWorkspaceSettingsActive, Mode=OneWay}"
+                                      Command="{Binding ShowWorkspaceSettingsCommand}" AutomationProperties.Name="Workspace settings">
+                            <StackPanel Spacing="2" HorizontalAlignment="Center">
+                                <Grid HorizontalAlignment="Center">
+                                    <controls:AppIcon Width="14" Height="14" Icon="FactorySettings" />
+                                    <Ellipse IsVisible="{Binding IsUpdateAvailable}" Width="7" Height="7"
+                                             HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-6,0"
+                                             Fill="{DynamicResource GraphiteAmberBrush}" />
+                                </Grid>
+                                <TextBlock Text="Settings" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </Grid>
                 </Border>
             </Grid>
         </Border>

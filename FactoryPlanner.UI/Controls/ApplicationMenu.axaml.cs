@@ -12,8 +12,6 @@ public partial class ApplicationMenu : UserControl {
     public event Action? SaveRequested;
     public event Action? SaveAllRequested;
     public event Action? SaveFactoryAsRequested;
-    public event Action? RetargetFactoryRequested;
-    public event Action? UpdateDefinitionRequested;
     public event Action? ImportPlanRequested;
     public event Action? ImportFromFactoryRequested;
     public event Action? SettingsRequested;
@@ -46,14 +44,6 @@ public partial class ApplicationMenu : UserControl {
         SaveFactoryAsRequested?.Invoke();
     }
 
-    private void OnUpdateDefinitionClick(object? sender, RoutedEventArgs e) {
-        UpdateDefinitionRequested?.Invoke();
-    }
-
-    private void OnRetargetFactoryClick(object? sender, RoutedEventArgs e) {
-        RetargetFactoryRequested?.Invoke();
-    }
-
     private void OnImportPlanClick(object? sender, RoutedEventArgs e) {
         ImportPlanRequested?.Invoke();
     }
@@ -82,8 +72,6 @@ public partial class ApplicationMenu : UserControl {
     public void SetWorkspaceOpen(bool isOpen) {
         CloseFactoryMenuItem.IsEnabled = isOpen;
         SaveFactoryAsMenuItem.IsEnabled = isOpen;
-        RetargetFactoryMenuItem.IsEnabled = isOpen;
-        UpdateDefinitionMenuItem.IsEnabled = isOpen;
         ImportPlanMenuItem.IsEnabled = isOpen;
         ImportFromFactoryMenuItem.IsEnabled = isOpen;
     }

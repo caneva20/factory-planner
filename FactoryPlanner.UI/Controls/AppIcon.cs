@@ -18,6 +18,7 @@ public enum AppIconName {
     PlanSettings,
     Plan,
     Add,
+    Edit,
     Minus,
     Fit,
     Grid,
@@ -58,6 +59,10 @@ public class AppIcon : PathIcon {
     );
     private static readonly Geometry AddGeometry = StreamGeometry.Parse(
         "M11,4 L13,4 L13,11 L20,11 L20,13 L13,13 L13,20 L11,20 L11,13 L4,13 L4,11 L11,11 Z"
+    );
+
+    private static readonly Geometry EditGeometry = StreamGeometry.Parse(
+        "M4,20 L4,16 L15,5 L19,9 L8,20 Z M16.4,3.6 L17.8,2.2 L21.8,6.2 L20.4,7.6 Z"
     );
 
     private static readonly Geometry MinusGeometry = StreamGeometry.Parse(
@@ -160,6 +165,7 @@ public class AppIcon : PathIcon {
         if (change.Property == IconProperty) {
             Data = Icon switch {
                 AppIconName.Add => AddGeometry,
+                AppIconName.Edit => EditGeometry,
                 AppIconName.CollapseSidebar => CollapseSidebarGeometry,
                 AppIconName.ChevronRight => ChevronRightGeometry,
                 AppIconName.Minus => MinusGeometry,

@@ -58,7 +58,7 @@ Use `Classes="graphite"` on `ActionInputField` within that scope to apply the sh
 | Dropdowns and numeric inputs | Native `ComboBox`, `NumericUpDown`, shared styles | Preserve native input and popup behavior |
 | Boolean settings | Native `ToggleSwitch`, shared styles | Use the Autosave appearance; do not change exclusive choices into switches |
 | Slider and optional controls | `ValueSlider`; existing native Settings composition | One synchronized value, optional numeric input and clickable marks |
-| Lists and status | Native list styles, existing sidebar rows, `PlanStatusIndicator` | Retain domain status meanings and commands |
+| Lists and status | Native list styles, existing sidebar rows | Retain domain status meanings and commands |
 | Feedback and empty content | `InlineNotice`, `EmptyState`, `ValidationMessage` | Hosts choose severity and own messages |
 | Dialogs and menus | `DialogService`, `DialogWindow`, `DialogBody`, `DialogActions`, native menus | Preserve focus, dismissal, and owner positioning |
 | Graph elements | Existing editor controls | Share theme resources, not graph behavior |
@@ -175,7 +175,7 @@ Use `SectionHeader` for a section title and optional action. The caller owns sec
 
 Set `Icon` for an optional shared `AppIcon` with an 8px title gap. `IsCompact="True"` uses a 13px heading; the default heading and `ActionContent` are unchanged. Workspace settings use `Factory` and `PlanSettings` icons with compact headings.
 
-`MetadataField.LabelRole` defaults to `Overline`. Use `Caption` for regular muted labels, as in Workspace settings. Callers supply sentence case. Workspace settings use `Neutral` buttons for rename and calculation-settings actions.
+Workspace settings are compact label/value rows. Caption labels are muted, rename is an icon-only `IconButton` with the `Edit` icon, and Retarget, Check, and Edit use `Neutral` compact buttons. Update is `Primary`.
 
 ```xml
 <controls:SectionHeader Title="Plans">
@@ -212,7 +212,7 @@ Use `ValidationMessage` for field errors, not `InlineNotice`.
 
 ## Navigation And Icons
 
-The workspace uses one integrated sidebar for Plans, Trash, and Workspace settings. When collapsed, one compact `Neutral` button shows the active section title and reopens that section. It overlays the canvas at a 12px top-left inset, below any mismatch banner, without reserving sidebar width. Other sections remain reachable through the expanded footer. Workspace settings contains Factory and Current plan metadata, rename actions, and the selected plan's calculation settings. Row settings actions target their own plan without selecting it.
+The workspace uses one integrated sidebar for Plans, Trash, and Workspace settings. When collapsed, one compact `Neutral` button shows the active section title and reopens that section. It overlays the canvas at a 12px top-left inset, below any mismatch banner, without reserving sidebar width. The expanded footer holds three equal icon-over-label buttons (Plans, Trash with count, Settings). The collapsed button adds an amber count of unsaved plans and a dot when a definition update is available. Plans shows the factory name and version, an unsaved bar with Save All, and a filter and sort from eight plans. Rows state Unsaved, Draft, or Version differs in text. Workspace settings contains the Factory block with Retarget and the definition revision check or Update, and the selected plan's name and calculation settings. Row settings actions target their own plan without selecting it.
 
 The context header shows the factory and current plan, without game/version metadata. File > Application settings opens application preferences, including Theme. `CanvasZoomStrip` sits horizontally at the editor's bottom-right; coordinate preferences remain independent.
 
@@ -293,14 +293,6 @@ Construct item view models in the host and pass operation delegates to their con
 
 Screens follow the same split. `HomeViewModel`, `CreateFactoryViewModel`, and `WorkspaceSidebarViewModel` own lists, form state, and visibility flags. Their views keep only platform work such as folder pickers, drag and drop, and dialogs, and pass it in as delegates.
 
-## Metadata
-
-Use `MetadataField` for a label/value pair. Use `WorkspaceMetadataSummary` with `WorkspaceMetadataSummaryViewModel` for the complete factory or plan metadata block.
-
-```xml
-<controls:MetadataField Label="VERSION" Value="{Binding VersionName}" />
-```
-
 ## Specialized Controls
 
 Editor nodes use `NodeLayout` for body bounds, port placement, and wire anchors on
@@ -347,7 +339,6 @@ Do not replace these controls with generic application primitives:
 | `NodeView`, `NodePortView`, `GroupView`, `ConnectionPathView` | Editor domain presentation and direct manipulation |
 | `GridCanvas`, `CanvasReadout`, and `CanvasZoomStrip` | Editor rendering, coordinate readout, and the right-edge zoom, fit and grid strip |
 | `WindowTitleBar` | Custom window chrome, breadcrumbs, and the application menu |
-| `PlanStatusIndicator` | Unsaved dot, draft dashed ring, and version-mismatch triangle, each with a tooltip; saved plans show nothing |
 | Native `MenuItem` | Platform menu behavior |
 | Structural card, row, caption, and toggle buttons | Their containing surface owns interaction and state |
 

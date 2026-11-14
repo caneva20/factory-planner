@@ -70,6 +70,15 @@ Plan settings is approved and implemented in `be128a4`. Application settings is 
 | 9 | Information, errors, Help, and About | `Views/InformationDialog.axaml` | Pending |
 | 10 | Canvas options | `Controls/CanvasZoomStrip.axaml` | Accepted as is. No changes requested. |
 
+#### Sidebar direction (approved, implemented)
+
+- Study: `docs/mockups/graphite/sidebar.html`. Implemented in the sidebar, Application settings (Definitions page), and File menu. Compiles; tests not run; runtime and both-theme verification pending. Not implemented: per-plan problem counts on rows (only the selected plan is calculated).
+- Navigation: keep the bottom bar, restyled as three equal icon-over-label buttons (Plans, Trash with count, Settings with update dot). The heading names the active section; a factory strip sits under it on Plans. This replaces the three full-width footer toggles.
+- Expanded: unsaved bar with count and Save All; plan rows state Unsaved, Draft, Version differs, and problems in text (no status dots; an alert glyph marks attention) (problems only for the selected plan, the only one calculated); filter and sort from eight plans (Manual, A to Z, Unsaved first; no recency sort because plans store no edit time). Empty states show a title and, for plans, a New plan button. No explanatory sentences.
+- Collapsed: same compact button, with an unsaved-count pill and an update dot. No reserved width.
+- Workspace settings: compact label/value rows with icon-only Rename. Retarget Factory sits on the Variant row. A Revision row shows the check state with Check, Retry, or Update. Both actions leave the File menu.
+- Background check: optional application setting, off by default, because the check downloads the definition from the factory's repository.
+
 Diagnostic popups remain a separate review: plan diagnostics in `Views/WorkspaceView.axaml`, node calculation details in `Controls/CalculationIssueBadge.cs`, and port hover details in `Controls/PlanEditor.PortDiagnostics.cs`. Context menus and ordinary tooltips are not part of the numbered dialog inventory.
 
 #### Rename direction

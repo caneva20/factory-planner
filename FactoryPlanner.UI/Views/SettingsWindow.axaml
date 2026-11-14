@@ -330,6 +330,13 @@
                                                        Placeholder="https://example.com/index.json or /path/to/index.json"
                                                        Text="{Binding NewLocation, Mode=TwoWay}" ActionText="Add" Command="{Binding AddCommand}" ValidationMessage="{Binding LocationError}" />
                           </StackPanel>
+                          <TextBlock Classes="section" Margin="0,20,0,10" Text="Updates" />
+                          <Border Classes="row">
+                              <Grid ColumnDefinitions="*,Auto">
+                                  <TextBlock Classes="label" Text="Check for definition updates when a factory opens" TextWrapping="Wrap" />
+                                  <ToggleSwitch x:Name="CheckDefinitionUpdatesToggle" Grid.Column="1" IsChecked="{Binding CheckDefinitionUpdatesOnOpen}" AutomationProperties.Name="Check for definition updates when a factory opens" />
+                              </Grid>
+                          </Border>
                         </StackPanel>
 
                         <StackPanel x:Name="KeybindingsPage" IsVisible="{Binding IsKeybindingsPage}">
