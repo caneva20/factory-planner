@@ -90,19 +90,17 @@ public partial class ApplicationMenu : UserControl {
         await DialogService.ShowInformation(
             owner,
             "Factory Planner Help",
-            """
-            Drag nodes to move them around the grid.
-
-            Drag empty grid space to select nodes. Ctrl+click toggles a node, and Ctrl+drag adds nodes to the selection.
-
-            Right-drag or middle-drag to pan the grid. Use the mouse wheel to zoom.
-
-            Drag from a port to a compatible port to create or remove a connection. Release on empty grid space to create a connected node.
-
-            Hover a connection to highlight it and show its control points. Click the highlighted path to add a point, then drag points to change the route. Right-click a point to remove it immediately, or focus it and press Delete.
-
-            Auto-routed orthogonal connections follow grid lanes, avoid nodes, and prefer unoccupied stretches. Overlap remains possible when needed. Ports and manual control points keep their exact positions.
-            """
+            "Working on the canvas",
+            detail: new ConfirmationDetail {
+                LabelWidth = 120,
+                Facts = [
+                    new ConfirmationFact("Move nodes", "Drag a node."),
+                    new ConfirmationFact("Select", "Drag empty space. Ctrl+click toggles a node. Ctrl+drag adds to the selection."),
+                    new ConfirmationFact("Pan and zoom", "Right-drag or middle-drag to pan. Mouse wheel to zoom."),
+                    new ConfirmationFact("Connect", "Drag from a port to a compatible port. Release on empty space to add a connected node."),
+                    new ConfirmationFact("Change a route", "Hover a connection, click its path to add a point, then drag points. Right-click a point or press Delete to remove it.")
+                ]
+            }
         );
     }
 
@@ -114,7 +112,13 @@ public partial class ApplicationMenu : UserControl {
         }
 
         var version = typeof(ApplicationMenu).Assembly.GetName().Version?.ToString(3) ?? "Unknown";
-        await DialogService.ShowInformation(owner, "About Factory Planner", $"Factory Planner\nVersion {version}");
+        await DialogService.ShowInformation(
+            owner,
+            "About Factory Planner",
+            "Factory Planner",
+            InformationKind.Brand,
+            new ConfirmationDetail { Facts = [new ConfirmationFact("Version", version)] }
+        );
     }
 
     private Window? GetOwner() => TopLevel.GetTopLevel(this) as Window;

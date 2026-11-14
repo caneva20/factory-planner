@@ -42,7 +42,13 @@ internal sealed class DefinitionUpdateWorkflow(WorkspaceApplication workspaceApp
                 await Interaction.ShowInformation(
                     owner,
                     "Game Definition Up to Date",
-                    $"This factory already uses revision {workspace.Definition.Revision} from {workspace.Definition.RepositoryId}."
+                    "This factory has the latest definition.",
+                    detail: new ConfirmationDetail {
+                        Facts = [
+                            new ConfirmationFact("Revision", workspace.Definition.Revision.ToString()),
+                            new ConfirmationFact("Source", workspace.Definition.RepositoryId)
+                        ]
+                    }
                 );
 
                 return;
@@ -64,10 +70,13 @@ internal sealed class DefinitionUpdateWorkflow(WorkspaceApplication workspaceApp
             await Interaction.ShowInformation(
                 owner,
                 "Game Definition Updated",
-                $"The factory now uses revision {update.Target.Source.Revision}."
+                "Definition updated.",
+                detail: new ConfirmationDetail {
+                    Facts = [new ConfirmationFact("Revision", $"{update.CurrentRevision} → {update.Target.Source.Revision}")]
+                }
             );
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await Interaction.ShowInformation(owner, "Unable to Update Game Definition", exception.Message);
+            await Interaction.ShowError(owner, "Unable to Update Game Definition", exception.Message);
         }
     }
 

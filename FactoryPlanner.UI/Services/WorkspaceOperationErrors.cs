@@ -17,7 +17,16 @@ internal static class WorkspaceOperationErrors {
             or JsonException;
     }
 
-    public static async Task Show(Control source, string title, string message) {
-        await DialogService.ShowInformation(source, title, message);
+    public static string HeadingFor(string title) {
+        const string prefix = "Unable to ";
+
+        return title.StartsWith(prefix, StringComparison.Ordinal)
+            ? $"Could not {title[prefix.Length..].ToLowerInvariant()}."
+            : title;
+    }
+
+    public static async Task Show(Control source, string title, string reason) {
+        await DialogService.ShowInformation(
+            source, title, HeadingFor(title), InformationKind.Error, ConfirmationDetail.Reason(reason));
     }
 }

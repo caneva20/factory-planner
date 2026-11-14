@@ -16,6 +16,7 @@
 ## UI Architecture
 
 - Work on one UI part at a time. Do not expand into other controls, views, or cleanup without the user's approval.
+- Keep UI copy minimal. Do not add explanatory sentences, hints, or notes that restate what the control or state already shows. Add a note only when it prevents a mistake the user could not otherwise foresee.
 - Reuse existing components and their supported variants. Views arrange components; they must not add styling or override component internals.
 - Do not add or change UI styling without the user's explicit approval. If existing components cannot meet the requirement, propose a change to the actual shared component and wait for approval before implementing it.
 - Before editing `.axaml` views, styles, theme resources, or UI copy, and before any UI review, load the `impeccable` skill. Work in Operate mode on the existing graphite identity. `DESIGN.md` is the brief, so refine and do not redesign. This is an Avalonia desktop app: apply Impeccable's principles and playbooks, and skip its web-only tooling (detector, `live` browser mode).

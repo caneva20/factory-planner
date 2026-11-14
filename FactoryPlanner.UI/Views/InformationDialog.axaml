@@ -2,13 +2,41 @@
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                        xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
                        x:Class="FactoryPlanner.UI.Views.InformationDialog"
-                       SizeToContent="WidthAndHeight">
-    <controls:DialogBody Spacing="20"
-                         MaxWidth="420">
-        <controls:AppText x:Name="MessageText"
+                       Width="460" Background="{DynamicResource GraphiteHousingBrush}">
+    <controls:DialogWindow.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+        <Style Selector="controls|AppIcon.kind-information">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+        </Style>
+        <Style Selector="controls|AppIcon.kind-error">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
+        </Style>
+        <Style Selector="controls|AppIcon.kind-warning, controls|AppIcon.kind-brand">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteAmberBrush}" />
+        </Style>
+    </controls:DialogWindow.Styles>
+    <controls:DialogBody Spacing="16">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <controls:AppIcon x:Name="KindIcon" Width="22" Height="22" Margin="0,1,0,0" VerticalAlignment="Top" />
+            <controls:AppText x:Name="MessageText" Grid.Column="1" Role="Heading" TextWrapping="Wrap" />
+        </Grid>
+        <controls:FactList x:Name="Facts" IsVisible="False" />
+        <controls:AppText x:Name="NoteText"
+                          Role="Caption"
+                          Tone="Muted"
+                          IsVisible="False"
                           TextWrapping="Wrap" />
-        <controls:DialogActions HorizontalAlignment="Center">
-            <controls:AppButton Variant="Primary" Content="Close" Click="OnCloseClick" />
+        <controls:AppText x:Name="CautionNoteText"
+                          Role="Caption"
+                          Foreground="{DynamicResource GraphiteAmberBrush}"
+                          IsVisible="False"
+                          TextWrapping="Wrap" />
+        <controls:DialogActions>
+            <controls:AppButton Variant="Primary"
+                                Content="Close"
+                                IsDefault="True"
+                                IsCancel="True"
+                                Click="OnCloseClick" />
         </controls:DialogActions>
     </controls:DialogBody>
 </controls:DialogWindow>

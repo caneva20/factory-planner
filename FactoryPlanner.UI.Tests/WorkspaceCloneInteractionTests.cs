@@ -187,8 +187,14 @@ public sealed class WorkspaceCloneInteractionTests : IDisposable {
             return Task.FromResult(ConfirmationResults.Dequeue());
         }
 
-        public Task ShowInformation(Control source, string title, string message) {
-            InformationMessages.Add((title, message));
+        public Task ShowInformation(
+            Control source,
+            string title,
+            string message,
+            InformationKind kind = InformationKind.Information,
+            ConfirmationDetail? detail = null
+        ) {
+            InformationMessages.Add((title, string.Join("\n", [message, .. (detail?.Facts.Select(fact => fact.Value) ?? [])])));
 
             return Task.CompletedTask;
         }

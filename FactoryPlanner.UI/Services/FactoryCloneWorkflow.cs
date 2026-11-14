@@ -48,7 +48,7 @@ internal sealed class FactoryCloneWorkflow {
             destinationPath = selectedDestination;
             workspace.SaveFactoryAs(destinationPath);
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await TransferInteraction.ShowInformation(_owner, "Unable to Save Factory As", exception.Message);
+            await TransferInteraction.ShowError(_owner, "Unable to Save Factory As", exception.Message);
 
             return;
         }
@@ -89,7 +89,7 @@ internal sealed class FactoryCloneWorkflow {
                 await _workspaceApplication.DownloadDefinitionAsync(target)
             );
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await TransferInteraction.ShowInformation(_owner, "Unable to Retarget Factory", exception.Message);
+            await TransferInteraction.ShowError(_owner, "Unable to Retarget Factory", exception.Message);
 
             return;
         }
@@ -196,7 +196,9 @@ internal sealed class FactoryCloneWorkflow {
             await TransferInteraction.ShowInformation(
                 _owner,
                 "Unable to Switch Factory",
-                $"The new factory was created, but could not be opened: {exception.Message}"
+                "The new factory was created but could not be opened.",
+                InformationKind.Error,
+                ConfirmationDetail.Reason(exception.Message)
             );
         }
     }

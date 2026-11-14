@@ -242,7 +242,7 @@ public partial class WorkspaceSidebar : UserControl {
             RefreshAndNotify();
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             Refresh();
-            await TransferInteraction.ShowInformation(this, "Unable to Import Plan", exception.Message);
+            await TransferInteraction.ShowError(this, "Unable to Import Plan", exception.Message);
         }
     }
 
@@ -279,7 +279,7 @@ public partial class WorkspaceSidebar : UserControl {
             RefreshAndNotify();
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             Refresh();
-            await TransferInteraction.ShowInformation(this, "Unable to Import Plans", exception.Message);
+            await TransferInteraction.ShowError(this, "Unable to Import Plans", exception.Message);
         }
     }
 
@@ -410,11 +410,18 @@ public partial class WorkspaceSidebar : UserControl {
             await TransferInteraction.ShowInformation(
                 this,
                 "Plan Exported",
-                $"'{plan.Plan.Name}' was exported to:\n{destinationPath}"
+                $"'{plan.Plan.Name}' was exported.",
+                detail: new ConfirmationDetail { Facts = [new ConfirmationFact("Location", destinationPath)] }
             );
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             RefreshAndNotify();
-            await TransferInteraction.ShowInformation(this, "Unable to Export Plan", exception.Message);
+            await TransferInteraction.ShowInformation(
+                this,
+                "Unable to Export Plan",
+                $"'{plan.Plan.Name}' could not be exported.",
+                InformationKind.Error,
+                ConfirmationDetail.Reason(exception.Message)
+            );
         }
     }
 

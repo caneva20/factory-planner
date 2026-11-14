@@ -1,0 +1,48 @@
+body { background: var(--canvas); }
+.study-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 16px 24px; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 12px; }
+.info-study { max-width: 760px; margin: 0 auto; padding: 40px 24px; }
+.study-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 28px 0 16px; }
+.study-controls .form-field { flex: 1 1 200px; }
+.study-controls .form-field:has(#theme) { flex: 0 1 120px; }
+.study-note, #preview-status { font-size: 12px; margin-top: 12px; }
+
+#info-dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+#info-dialog .dialog-body { gap: 16px; padding: 24px; background: var(--panel); }
+#info-dialog .dialog-actions { padding: 12px 20px 16px; justify-content: flex-end; }
+#info-dialog .dialog-actions .button { min-width: 80px; }
+.lead { display: flex; gap: 12px; align-items: flex-start; }
+.lead .kind { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; }
+.lead .kind.error { color: var(--error); }
+.lead .kind.info { color: var(--muted); }
+.lead .kind.warn { color: var(--warning); }
+.lead .kind.brand { width: 32px; height: 32px; color: var(--accent); }
+.prompt { font-size: 16px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.dialog-note { color: var(--muted); font-size: 12px; white-space: pre-line; overflow-wrap: anywhere; }
+.dialog-note:empty { display: none; }
+.dialog-note.caution { color: var(--warning); }
+
+.facts { margin: 0; background: var(--well); border: 1px solid var(--rule); border-radius: var(--radius); user-select: text; }
+.facts:empty { display: none; }
+.facts .row { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--rule); font-size: 13px; }
+.facts .row:first-child { border-top: 0; }
+.facts dt { margin: 0; color: var(--muted); }
+.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.facts dd.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 12px; }
+.facts.reference .row { grid-template-columns: 120px 1fr; }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f6f7f9; --panel: #ffffff; --head: #edf0f4; --well: #f6f7f9; --field: #fafbfc;
+  --edge: #d7dce4; --rule: #d7dce4; --text: #181b21; --muted: #687180;
+  --accent: #9a6b23; --accent-hover: #80571b; --hover: #e9edf3; --error: #b42318;
+  --warning: #8a5a12;
+}
+:root[data-theme="light"] .dialog-heading { background: var(--head); border-bottom-color: var(--rule); }
+:root[data-theme="light"] dialog { border-color: var(--edge); }
+:root[data-theme="light"] .button { background: var(--head); border-color: var(--edge); }
+:root[data-theme="light"] .button:hover:not(:disabled) { background: var(--hover); border-color: var(--muted); }
+:root[data-theme="light"] .button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+:root[data-theme="light"] .button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+:root[data-theme="light"] select { border-color: var(--edge); }
+
+@media (max-width: 480px) { .info-study { padding: 24px 16px; } #info-dialog .dialog-body { padding: 20px 16px; } }
