@@ -156,15 +156,6 @@
                     Data: {
                       Type: StreamGeometry
                     },
-                    Foreground: {
-                      Type: SolidColorBrush,
-                      Color: {
-                        A: 255,
-                        R: 211,
-                        G: 221,
-                        B: 228
-                      }
-                    },
                     Width: 32.0,
                     Height: 32.0
                   },
