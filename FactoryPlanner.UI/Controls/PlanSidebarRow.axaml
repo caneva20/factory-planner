@@ -80,15 +80,34 @@
                                       Text="{Binding DisplayName}"
                                       FontWeight="Medium"
                                       TextTrimming="CharacterEllipsis" />
-                     <controls:AppText Role="Caption"
-                                       FontSize="11"
-                                      Tone="Muted"
-                                      Text="{Binding Detail}"
-                                      TextTrimming="CharacterEllipsis" />
+                     <StackPanel Orientation="Horizontal" Spacing="4">
+                         <controls:AppText Role="Caption"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Text="{Binding StateLabel}"
+                                           IsVisible="{Binding HasStateLabel}"
+                                           Foreground="{DynamicResource GraphiteAmberBrush}" />
+                         <controls:AppText Role="Caption"
+                                           FontSize="11"
+                                           Tone="Muted"
+                                           Text="·"
+                                           IsVisible="{Binding HasStateLabel}" />
+                         <controls:AppText Role="Caption"
+                                           FontSize="11"
+                                           Tone="Muted"
+                                           Text="{Binding Detail}"
+                                           TextTrimming="CharacterEllipsis" />
+                     </StackPanel>
                 </StackPanel>
-                <controls:PlanStatusIndicator Grid.Column="2"
-                                              State="{Binding State}"
-                                              IsMismatch="{Binding IsMismatch}" />
+                <controls:AppIcon Grid.Column="2"
+                                  Width="12"
+                                  Height="12"
+                                  Icon="Alert"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding IsMismatch}"
+                                  Foreground="{DynamicResource WorkspaceWarningForegroundBrush}"
+                                  AutomationProperties.Name="Plan game version or variant differs from the factory"
+                                  ToolTip.Tip="Version differs from the factory" />
             </Grid>
         </ToggleButton>
 

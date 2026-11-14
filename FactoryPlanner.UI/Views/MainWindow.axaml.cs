@@ -56,6 +56,9 @@ public partial class MainWindow : Window {
         WorkspaceScreen.Configure(_settingsService);
         WorkspaceScreen.SaveStateChanged += MainMenu.SetSaveState;
         WorkspaceScreen.HeaderStateChanged += state => TitleBar.Header = state;
+        WorkspaceScreen.RetargetFactoryRequested += OnRetargetFactoryRequested;
+        WorkspaceScreen.CheckDefinitionRequested += OnCheckDefinitionRequested;
+        WorkspaceScreen.UpdateDefinitionRequested += OnUpdateDefinitionRequested;
     }
 
     private void ConfigureMenu() {
@@ -65,8 +68,6 @@ public partial class MainWindow : Window {
         MainMenu.SaveRequested += WorkspaceScreen.SaveSelectedPlan;
         MainMenu.SaveAllRequested += WorkspaceScreen.SaveAll;
         MainMenu.SaveFactoryAsRequested += OnSaveFactoryAsRequested;
-        MainMenu.RetargetFactoryRequested += OnRetargetFactoryRequested;
-        MainMenu.UpdateDefinitionRequested += OnUpdateDefinitionRequested;
         MainMenu.SettingsRequested += OnSettingsRequested;
         MainMenu.ImportPlanRequested += OnImportPlanRequested;
         MainMenu.ImportFromFactoryRequested += OnImportFromFactoryRequested;
@@ -81,6 +82,10 @@ public partial class MainWindow : Window {
             // The editor build is the slow step; show the workspace screen first and bind after.
             WorkspaceScreen.LoadWorkspace(workspace, deferEditorBinding: true);
             MainMenu.SetWorkspaceOpen(true);
+        }
+
+        if (_settingsService.CheckDefinitionUpdatesOnOpen) {
+            OnCheckDefinitionRequested();
         }
 
         var shown = Stopwatch.GetTimestamp();
@@ -174,8 +179,28 @@ public partial class MainWindow : Window {
         await RetargetFactory();
     }
 
+    private async void OnCheckDefinitionRequested() {
+        await CheckDefinition();
+    }
+
     private async void OnUpdateDefinitionRequested() {
         await UpdateDefinition();
+        await CheckDefinition();
+    }
+
+    private async Task CheckDefinition() {
+        var workspace = _workspaceApplication.ActiveWorkspace;
+
+        if (workspace == null) {
+            return;
+        }
+
+        WorkspaceScreen.SetDefinitionCheck(new DefinitionCheck(DefinitionCheckState.Checking));
+        var check = await _definitionUpdateWorkflow.Check();
+
+        if (ReferenceEquals(workspace, _workspaceApplication.ActiveWorkspace)) {
+            WorkspaceScreen.SetDefinitionCheck(check);
+        }
     }
 
     private async void OnSettingsRequested() {

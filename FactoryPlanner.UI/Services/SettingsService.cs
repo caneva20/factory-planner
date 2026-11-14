@@ -182,6 +182,17 @@ public sealed class SettingsService {
 
     public AutosaveOptions AutosaveOptions => new(AutosaveEnabled, AutosaveIntervalMinutes);
 
+    public bool CheckDefinitionUpdatesOnOpen {
+        get => _settings.CheckDefinitionUpdatesOnOpen;
+        set {
+            if (_settings.CheckDefinitionUpdatesOnOpen == value) {
+                return;
+            }
+
+            UpdatePreference(_settings with { CheckDefinitionUpdatesOnOpen = value });
+        }
+    }
+
     public IReadOnlyList<RecentFactory> RecentFactories => _settings.RecentFactories;
 
     public IReadOnlyList<string> Repositories => _settings.Repositories;
@@ -341,6 +352,7 @@ public sealed class SettingsService {
         public bool ShowCells { get; init; } = true;
         public bool AutosaveEnabled { get; init; } = true;
         public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
+        public bool CheckDefinitionUpdatesOnOpen { get; init; }
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];
         public IReadOnlyList<string> Repositories { get; init; } = DefaultRepositories;
         public IReadOnlyDictionary<string, string> Keybindings { get; init; } = new Dictionary<string, string>();

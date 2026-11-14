@@ -22,6 +22,9 @@ public partial class WorkspaceSidebar : UserControl {
 
     public event Action? WorkspaceChanged;
     internal event Action? SettingsPresentationChanged;
+    public event Action? RetargetFactoryRequested;
+    public event Action? CheckDefinitionRequested;
+    public event Action? UpdateDefinitionRequested;
 
     public bool IsExpanded => _viewModel.IsActivityPanelVisible;
 
@@ -43,7 +46,14 @@ public partial class WorkspaceSidebar : UserControl {
 
     public WorkspaceSidebar() {
         TransferInteraction = new WorkspaceTransferInteraction();
-        _viewModel = new WorkspaceSidebarViewModel(RenameFactory, RenameSelectedPlan);
+        _viewModel = new WorkspaceSidebarViewModel(
+            RenameFactory,
+            RenameSelectedPlan,
+            () => RunOperation("Unable to Save Factory", () => Workspace.SaveAll()),
+            () => Raise(RetargetFactoryRequested),
+            () => Raise(CheckDefinitionRequested),
+            () => Raise(UpdateDefinitionRequested)
+        );
         InitializeComponent();
         DataContext = _viewModel;
         _viewModel.PropertyChanging += (_, args) => {
@@ -64,6 +74,16 @@ public partial class WorkspaceSidebar : UserControl {
                 SettingsPresentationChanged?.Invoke();
             }
         };
+    }
+
+    public void SetDefinitionCheck(DefinitionCheck check) {
+        _viewModel.SetDefinition(Workspace.Definition.Revision, check);
+    }
+
+    private static Task Raise(Action? handler) {
+        handler?.Invoke();
+
+        return Task.CompletedTask;
     }
 
     public void LoadWorkspace(WorkspaceSession workspace) {
@@ -93,6 +113,9 @@ public partial class WorkspaceSidebar : UserControl {
         factorySettings.GameName = factoryMetadata.GameName;
         factorySettings.VersionName = factoryMetadata.VersionName;
         factorySettings.VariantName = factoryMetadata.VariantName;
+        _viewModel.FactorySubtitle = $"{factoryMetadata.GameName} · {factoryMetadata.VersionName} · {factoryMetadata.VariantName}";
+        _viewModel.UnsavedCount = _workspace.UnsavedPlans.Count();
+        _viewModel.CurrentRevision = _workspace.Definition.Revision;
 
         var selectedPlan = _workspace.SelectedPlan;
         _viewModel.HasSelectedPlan = selectedPlan != null;

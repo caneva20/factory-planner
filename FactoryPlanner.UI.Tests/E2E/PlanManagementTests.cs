@@ -14,8 +14,8 @@ public sealed class PlanManagementTests {
         using var app = OpenFactoryWithPlan("Main");
         app.Press(Key.S, RawInputModifiers.Control);
 
-        app.Click(app.FindByText<ToggleButton>("Workspace settings"));
-        app.Click(app.FindByText<AppButton>("Rename Plan"));
+        app.Click(app.FindByText<ToggleButton>("Settings"));
+        app.Click(app.Window.GetVisualDescendants().OfType<IconButton>().Single(button => button.IsEffectivelyVisible && button.Label == "Rename plan"));
         var dialog = app.Dialog;
         var input = app.Find<TextBox>("ValueInput", dialog);
         input.SelectAll();

@@ -44,6 +44,11 @@ public partial class WorkspaceView : UserControl {
 
     public event Action<bool, bool>? SaveStateChanged;
     public event Action<WorkspaceHeaderState>? HeaderStateChanged;
+    public event Action? RetargetFactoryRequested;
+    public event Action? CheckDefinitionRequested;
+    public event Action? UpdateDefinitionRequested;
+
+    public void SetDefinitionCheck(DefinitionCheck check) => Sidebar.SetDefinitionCheck(check);
 
     public WorkspaceView() {
         InitializeComponent();
@@ -51,6 +56,9 @@ public partial class WorkspaceView : UserControl {
         _autosaveTimer.Tick += OnAutosaveTick;
         Sidebar.WorkspaceChanged += OnSidebarWorkspaceChanged;
         Sidebar.SettingsPresentationChanged += OnSettingsPresentationChanged;
+        Sidebar.RetargetFactoryRequested += () => RetargetFactoryRequested?.Invoke();
+        Sidebar.CheckDefinitionRequested += () => CheckDefinitionRequested?.Invoke();
+        Sidebar.UpdateDefinitionRequested += () => UpdateDefinitionRequested?.Invoke();
         UpdateSidebarPlacement();
     }
 

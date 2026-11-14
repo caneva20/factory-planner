@@ -10,6 +10,24 @@ namespace FactoryPlanner.UI.Services;
 internal sealed class DefinitionUpdateWorkflow(WorkspaceApplication workspaceApplication, Control owner) {
     public IWorkspaceTransferInteraction Interaction { get; set; } = new WorkspaceTransferInteraction();
 
+    public async Task<DefinitionCheck> Check() {
+        var workspace = workspaceApplication.ActiveWorkspace;
+
+        if (workspace == null) {
+            return new DefinitionCheck(DefinitionCheckState.Unchecked);
+        }
+
+        try {
+            var update = await workspaceApplication.CheckDefinitionUpdateAsync(workspace);
+
+            return update == null
+                ? new DefinitionCheck(DefinitionCheckState.Current)
+                : new DefinitionCheck(DefinitionCheckState.Available, update.Target.Source.Revision);
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            return new DefinitionCheck(DefinitionCheckState.Offline);
+        }
+    }
+
     public async Task Run() {
         var workspace = workspaceApplication.ActiveWorkspace;
 

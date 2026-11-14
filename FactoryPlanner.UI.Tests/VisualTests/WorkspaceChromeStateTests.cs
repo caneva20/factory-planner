@@ -263,27 +263,17 @@ public sealed class WorkspaceChromeStateTests {
             Assert.Equal(header.Icon, icon.Icon);
             Assert.NotNull(icon.Data);
         }
-        var summaries = sidebar.GetVisualDescendants().OfType<WorkspaceMetadataSummary>()
-            .Where(summary => summary.IsEffectivelyVisible).ToArray();
-        Assert.Equal(2, summaries.Length);
-        foreach (var summary in summaries) {
-            var fields = summary.GetVisualDescendants().OfType<MetadataField>().ToArray();
-            Assert.Equal(new[] { "Name", "Game", "Version", "Variant" }, fields.Select(field => field.Label));
-            foreach (var field in fields) {
-                Assert.Equal(AppTextRole.Caption, field.LabelRole);
-                var label = field.GetVisualDescendants().OfType<AppText>().Single(text => text.Text == field.Label);
-                Assert.Equal(AppTextRole.Caption, label.Role);
-                Assert.Equal(AppTextTone.Muted, label.Tone);
-                Assert.Equal(FontWeight.Normal, label.FontWeight);
-            }
-            Assert.Equal(AppButtonVariant.Neutral,
-                summary.GetVisualDescendants().OfType<AppButton>().Single().Variant);
-        }
-        Assert.Contains(sidebar.GetVisualDescendants().OfType<AppButton>(), button => button.IsEffectivelyVisible && Equals(button.Content, "Calculation settings..."));
+        var labels = sidebar.GetVisualDescendants().OfType<AppText>()
+            .Where(text => text.IsEffectivelyVisible && text.Role == AppTextRole.Caption && text.Tone == AppTextTone.Muted)
+            .Select(text => text.Text).ToArray();
+        Assert.Equal(new[] { "Name", "Game", "Version", "Variant", "Revision", "Name", "Settings" }, labels);
+        var buttons = sidebar.GetVisualDescendants().OfType<AppButton>().Where(button => button.IsEffectivelyVisible).ToArray();
+        Assert.Equal(new object?[] { "Retarget…", "Check", "Edit…" }, buttons.Select(button => button.Content));
+        Assert.All(buttons, button => Assert.Equal(AppButtonVariant.Neutral, button.Variant));
+        Assert.Equal(new[] { "Rename factory", "Rename plan" }, sidebar.GetVisualDescendants().OfType<IconButton>()
+            .Where(button => button.IsEffectivelyVisible && button.Label.StartsWith("Rename")).Select(button => button.Label));
         Capture(fixture.Window, $"workspace-settings-{theme}-{width}");
-        var calculationSettings = sidebar.GetVisualDescendants().OfType<AppButton>()
-            .Single(button => button.IsEffectivelyVisible && Equals(button.Content, "Calculation settings..."));
-        Assert.Equal(AppButtonVariant.Neutral, calculationSettings.Variant);
+        var calculationSettings = buttons.Single(button => Equals(button.Content, "Edit…"));
         calculationSettings.BringIntoView();
         fixture.Flush();
         var position = calculationSettings.TranslatePoint(default, sidebar)!.Value;

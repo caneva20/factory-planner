@@ -159,32 +159,6 @@
                               Name: SaveFactoryAsMenuItem
                             },
                             {
-                              Type: MenuItem,
-                              Header: _Update Game Definition...,
-                              SelectedIndex: -1,
-                              Selection: {
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single,
-                              IsEnabled: false,
-                              Name: UpdateDefinitionMenuItem
-                            },
-                            {
-                              Type: MenuItem,
-                              Header: _Retarget Factory...,
-                              SelectedIndex: -1,
-                              Selection: {
-                                SingleSelect: true,
-                                SelectedIndex: -1,
-                                AnchorIndex: -1
-                              },
-                              SelectionMode: Single,
-                              IsEnabled: false,
-                              Name: RetargetFactoryMenuItem
-                            },
-                            {
                               Type: Separator
                             },
                             {

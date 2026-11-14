@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sidebar · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="sidebar.css">
+  <script src="sidebar.js" defer></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute"><defs>
+  <symbol id="s-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="s-panel" viewBox="0 0 24 24"><path d="M3 4h18v16H3ZM9 4v16m7-11-3 3 3 3"/></symbol>
+  <symbol id="s-plans" viewBox="0 0 24 24"><path d="M4 3h12l4 4v14H4ZM8 9h8M8 13h8M8 17h5"/></symbol>
+  <symbol id="s-plan" viewBox="0 0 24 24"><path d="M4 3h12l4 4v14H4ZM8 9h8M8 13h8"/></symbol>
+  <symbol id="s-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+  <symbol id="s-settings" viewBox="0 0 24 24"><path d="M5 3v18M12 3v18M19 3v18M2 8h6m1 8h6m1-9h6"/><circle cx="5" cy="8" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="19" cy="7" r="2"/></symbol>
+  <symbol id="s-factory" viewBox="0 0 24 24"><path d="M3 21V10l6 4V8l6 4V3h4v18ZM6 17h2m3 0h2m3 0h2"/></symbol>
+  <symbol id="s-alert" viewBox="0 0 24 24"><path d="M12 3 22 21H2ZM12 9v5m0 3v1"/></symbol>
+  <symbol id="s-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="s-sort" viewBox="0 0 24 24"><path d="M7 4v16m0 0-3-3m3 3 3-3M17 20V4m0 0-3 3m3-3 3 3"/></symbol>
+  <symbol id="s-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+  <symbol id="s-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 2.3 5.7M4 20v-5h5"/></symbol>
+  <symbol id="s-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Zm9-13 4 4"/></symbol>
+</defs></svg>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>Sidebar · Proposal</span>
+  </header>
+  <main class="sidebar-study">
+    <h1>Workspace sidebar</h1>
+    <p>Expanded and collapsed states, with Retarget Factory and Update Game Definition moved into Workspace settings. Preview only. Nothing is saved, renamed, retargeted or updated.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="scenario">Plans</label>
+        <select id="scenario">
+          <option value="typical">Clean factory</option>
+          <option value="unsaved">Unsaved work</option>
+          <option value="many">Many plans</option>
+          <option value="empty">New factory, no plans</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="definition">Definition check</label>
+        <select id="definition">
+          <option value="current">Up to date</option>
+          <option value="available">Update available</option>
+          <option value="offline">Repository unreachable</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+    </div>
+    <div class="setting-card">
+      <label class="switch"><input id="check-on-open" type="checkbox" role="switch" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label>
+      <div>
+        <strong>Check for definition updates when a factory opens</strong>
+        <p>Application setting, Definitions page. Off by default; on here so every state is visible.</p>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="window" id="window">
+        <aside class="panel" id="panel" aria-label="Workspace sidebar">
+          <div id="panel-top"></div>
+          <div class="panel-body" id="panel-body"></div>
+          <div id="panel-bottom"></div>
+        </aside>
+        <div class="canvas">
+          <button class="button compact reopen" id="reopen" aria-label="Expand sidebar"><svg class="icon"><use href="#s-panel"/></svg><span id="reopen-title">Plans</span><b class="pill" id="reopen-pill" hidden></b><i class="dot corner" id="reopen-dot" hidden></i></button>
+          <p class="canvas-note">Canvas</p>
+        </div>
+      </div>
+    </div>
+    <p id="preview-status" role="status">No preview changes yet.</p>
+  </main>
+</body>
+</html>
