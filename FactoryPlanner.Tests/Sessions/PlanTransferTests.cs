@@ -232,6 +232,9 @@ public sealed class PlanTransferTests : IDisposable {
         };
 
         var plan = new Plan(Guid.NewGuid(), name, game);
+        plan.ChangeIcon(new GameEntityPlanIcon {
+            GameId = game.GameId, EntityKind = PlanIconEntityKind.Recipe, EntityId = "test-recipe"
+        });
         plan.Nodes.AddRange([sourceNode, targetNode]);
         plan.Connections.Add(new NodeConnection(sourceNode, output, targetNode, input));
         plan.Groups.Add(new NodeGroup(Guid.NewGuid(), [sourceNode, targetNode], "Process", NodeGroupColor.Teal));
@@ -241,6 +244,7 @@ public sealed class PlanTransferTests : IDisposable {
 
     private static void AssertPlanContentPreserved(Plan expected, Plan actual) {
         Assert.Equal(expected.Name, actual.Name);
+        Assert.Equal(expected.Icon, actual.Icon);
         Assert.Equal(expected.Game, actual.Game);
         Assert.Equal(expected.Nodes.Select(node => node.Id), actual.Nodes.Select(node => node.Id));
         Assert.Equal(

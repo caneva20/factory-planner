@@ -10,6 +10,65 @@ public sealed class WorkspaceSessionTests : IDisposable {
     private static readonly GameReference FactoryGame = new("sample-game", "1.0", "standard");
     private readonly List<string> _temporaryPaths = [];
 
+    private static readonly PlanIcon SelectedIcon = new GameEntityPlanIcon {
+        GameId = FactoryGame.GameId, EntityKind = PlanIconEntityKind.Item, EntityId = "ore"
+    };
+
+    [Fact]
+    public void ChangingDirtyPlanIconPersistsOnlySavedContentAndSurvivesRenameAndDiscard() {
+        var plan = CreatePlan("Original", "Saved content");
+        var (repository, session) = CreateSession(plan);
+        var working = GetSession(session, plan.Id);
+        Assert.IsType<RecipeNode>(working.Plan.Nodes[0]).RecipeId = "Working content";
+        session.MarkPlanDirty(plan.Id);
+
+        session.ChangePlanIcon(plan.Id, SelectedIcon);
+        session.RenamePlan(plan.Id, "Renamed");
+
+        var stored = Assert.IsType<LoadedPlanResult>(repository.LoadPlan(plan.Id, FactoryGame)).Plan;
+        Assert.Equal(SelectedIcon, stored.Icon);
+        Assert.Equal("Saved content", Assert.IsType<RecipeNode>(stored.Nodes[0]).RecipeId);
+        Assert.Equal("Working content", Assert.IsType<RecipeNode>(working.Plan.Nodes[0]).RecipeId);
+        Assert.Equal(PlanSessionState.Dirty, working.State);
+
+        session.DiscardPlan(plan.Id);
+        Assert.Equal(SelectedIcon, working.Plan.Icon);
+        Assert.Equal("Renamed", working.Plan.Name);
+        Assert.Equal(PlanSessionState.Saved, working.State);
+        Assert.Equal(SelectedIcon, GetSession(WorkspaceSession.Open(repository), plan.Id).Plan.Icon);
+    }
+
+    [Fact]
+    public void DraftIconStaysInMemoryUntilItsFirstSave() {
+        var (repository, session) = CreateSession(CreatePlan("Saved", "Saved content"));
+        var draft = session.CreateDraft("Draft");
+
+        session.ChangePlanIcon(draft.Plan.Id, SelectedIcon);
+
+        Assert.Equal(PlanSessionState.Draft, draft.State);
+        Assert.DoesNotContain(draft.Plan.Id, repository.Load().ActivePlans.Select(plan => plan.PlanId));
+        session.SavePlan(draft.Plan.Id);
+        Assert.Equal(SelectedIcon, GetSession(WorkspaceSession.Open(repository), draft.Plan.Id).Plan.Icon);
+    }
+
+    [Fact]
+    public void FailedIconWriteLeavesWorkingAndSavedMetadataUnchanged() {
+        var plan = CreatePlan("Plan", "Saved content");
+        var (repository, session) = CreateSession(plan);
+        var path = Path.Combine(repository.RootPath, "plans", $"{plan.Id}.json");
+        File.Delete(path);
+        Directory.CreateDirectory(path);
+
+        Assert.ThrowsAny<IOException>(() => session.ChangePlanIcon(plan.Id, SelectedIcon));
+
+        var working = GetSession(session, plan.Id);
+        Assert.Equal(PlanIcon.Default, working.Plan.Icon);
+        Assert.Equal(PlanSessionState.Saved, working.State);
+        session.MarkPlanDirty(plan.Id);
+        session.DiscardPlan(plan.Id);
+        Assert.Equal(PlanIcon.Default, working.Plan.Icon);
+    }
+
     [Fact]
     public void SwitchingPlansPreservesWorkingContentAndPersistsSelectionAndViewport() {
         var first = CreatePlan("First", "Original");

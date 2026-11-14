@@ -145,6 +145,7 @@ public static class PlanDocumentSerializer {
             SchemaVersion = PlanDocument.CurrentSchemaVersion,
             Id = plan.Id,
             Name = plan.Name,
+            Icon = plan.Icon,
             Settings = plan.Settings,
             Game = new GameReferenceDocument {
                 GameId = plan.Game.GameId,
@@ -214,6 +215,7 @@ public static class PlanDocumentSerializer {
         }
 
         var plan = new Plan(document.Id, planName, gameReference) { Settings = document.Settings };
+        plan.ChangeIcon(document.Icon);
         plan.Nodes.AddRange(nodes);
 
         foreach (var connectionDocument in document.Connections) {

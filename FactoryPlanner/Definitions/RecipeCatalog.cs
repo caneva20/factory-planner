@@ -22,6 +22,8 @@ public sealed class RecipeCatalog {
 
     public IReadOnlyList<RecipeChoice> Choices { get; }
     public IReadOnlyList<DefinitionItemDocument> Items { get; }
+    public IReadOnlyCollection<DefinitionRecipeDocument> Recipes => _recipes.Values;
+    public IReadOnlyCollection<DefinitionMachineDocument> Machines => _machines.Values;
     public RateUnit RateUnit { get; }
 
     public RecipePreview GetPreview(RecipeChoice choice) {

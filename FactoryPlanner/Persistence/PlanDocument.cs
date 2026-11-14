@@ -11,6 +11,7 @@ public sealed record PlanDocument {
     public required string Name { get; init; }
     public required GameReferenceDocument Game { get; init; }
     public required PlanSettings Settings { get; init; }
+    public PlanIcon Icon { get; init; } = PlanIcon.Default;
     public IReadOnlyList<NodeDocument> Nodes { get; init; } = [];
     public IReadOnlyList<ConnectionDocument> Connections { get; init; } = [];
     public IReadOnlyList<NodeGroupDocument> Groups { get; init; } = [];

@@ -159,6 +159,20 @@ public sealed class WorkspaceSession {
         session.AcceptRename(name, renamedSavedPlan);
     }
 
+    public void ChangePlanIcon(Guid planId, PlanIcon icon) {
+        var session = GetAvailable(planId).Session;
+        if (session.Plan.Icon == icon) return;
+
+        if (session.IsDraft) {
+            session.AcceptIcon(icon, null);
+            return;
+        }
+
+        var savedPlan = session.CreateSavedPlanWithIcon(icon);
+        _repository.SavePlan(savedPlan);
+        session.AcceptIcon(icon, savedPlan);
+    }
+
     public void UpdateViewport(Guid planId, double panX, double panY, double zoom) {
         if (!double.IsFinite(panX)) {
             throw new ArgumentOutOfRangeException(nameof(panX), "Viewport pan must be finite.");

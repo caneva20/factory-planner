@@ -234,6 +234,9 @@ public sealed class WorkspaceCloneTests : IDisposable {
         var target = new RecipeNode(Guid.NewGuid(), "test-machine", "test-recipe", new Position(30, 40)) {
             Label = "Target", InputPorts = [input] };
         var plan = new Plan(Guid.NewGuid(), name, game);
+        plan.ChangeIcon(new GameEntityPlanIcon {
+            GameId = game.GameId, EntityKind = PlanIconEntityKind.Machine, EntityId = "test-machine"
+        });
         plan.Nodes.AddRange([source, target]);
         plan.Connections.Add(new NodeConnection(source, output, target, input));
         plan.Groups.Add(new NodeGroup(Guid.NewGuid(), [source, target], "Process", NodeGroupColor.Teal));
@@ -243,6 +246,7 @@ public sealed class WorkspaceCloneTests : IDisposable {
 
     private static void AssertEditorContentEqual(Plan expected, Plan actual) {
         Assert.Equal(expected.Name, actual.Name);
+        Assert.Equal(expected.Icon, actual.Icon);
         Assert.Equal(expected.Nodes.Select(node => node.Id), actual.Nodes.Select(node => node.Id));
         Assert.Equal(
             expected.Nodes.SelectMany(node => node.InputPorts).Cast<InputPort>().Select(port => port.Id),

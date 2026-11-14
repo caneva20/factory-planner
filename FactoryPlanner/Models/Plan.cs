@@ -7,6 +7,7 @@ public sealed class Plan {
     public string Name { get; private set; }
     public GameReference Game { get; }
     public PlanSettings Settings { get; set; } = new();
+    public PlanIcon Icon { get; private set; } = PlanIcon.Default;
 
     [JsonIgnore]
     public List<Node> Nodes { get; } = [];
@@ -30,6 +31,17 @@ public sealed class Plan {
 
     public void Rename(string name) {
         Name = NormalizeName(name);
+    }
+
+    public void ChangeIcon(PlanIcon icon) {
+        if (icon is GameEntityPlanIcon entity
+            && (string.IsNullOrWhiteSpace(entity.GameId)
+                || string.IsNullOrWhiteSpace(entity.EntityId)
+                || !Enum.IsDefined(entity.EntityKind))) {
+            throw new ArgumentException("A plan icon must identify a game entity.", nameof(icon));
+        }
+
+        Icon = icon;
     }
 
     private static string NormalizeName(string name) {

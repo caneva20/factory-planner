@@ -9,6 +9,44 @@ namespace FactoryPlanner.Tests.Serialization;
 public sealed class PlanDocumentSerializerTests {
     private static readonly GameReference PlanGame = new("sample-game", "2.0", "experimental");
 
+    [Theory]
+    [InlineData(PlanIconEntityKind.Item)]
+    [InlineData(PlanIconEntityKind.Recipe)]
+    [InlineData(PlanIconEntityKind.Machine)]
+    public void PlanIconsRoundTripWithoutResolvingEntities(PlanIconEntityKind kind) {
+        var plan = CreatePlan();
+        plan.ChangeIcon(new GameEntityPlanIcon {
+            GameId = PlanGame.GameId, EntityKind = kind, EntityId = "unresolved-entity"
+        });
+
+        var restored = PlanDocumentSerializer.Deserialize(PlanDocumentSerializer.Serialize(plan));
+
+        Assert.Equal(plan.Icon, restored.Icon);
+    }
+
+    [Fact]
+    public void ExistingDocumentsWithoutAnIconUseTheDefault() {
+        var json = JsonNode.Parse(PlanDocumentSerializer.Serialize(CreatePlan()))!;
+        json.AsObject().Remove("icon");
+
+        Assert.Equal(PlanIcon.Default, PlanDocumentSerializer.Deserialize(json.ToJsonString()).Icon);
+    }
+
+    [Theory]
+    [InlineData("gameId", "")]
+    [InlineData("entityId", " ")]
+    [InlineData("entityKind", "unknown")]
+    public void InvalidIconReferencesAreRejected(string property, string value) {
+        var plan = CreatePlan();
+        plan.ChangeIcon(new GameEntityPlanIcon {
+            GameId = PlanGame.GameId, EntityKind = PlanIconEntityKind.Item, EntityId = "ore"
+        });
+        var json = JsonNode.Parse(PlanDocumentSerializer.Serialize(plan))!;
+        json["icon"]![property] = value;
+
+        Assert.ThrowsAny<Exception>(() => PlanDocumentSerializer.Deserialize(json.ToJsonString()));
+    }
+
     [Fact]
     public void OrderedWaypointsRoundTripWithoutSharingMutableState() {
         var plan = CreatePlan();
