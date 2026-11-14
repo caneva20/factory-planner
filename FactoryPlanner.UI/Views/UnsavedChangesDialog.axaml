@@ -1,18 +1,61 @@
 <controls:DialogWindow xmlns="https://github.com/avaloniaui"
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                        xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       xmlns:views="clr-namespace:FactoryPlanner.UI.Views"
                        x:Class="FactoryPlanner.UI.Views.UnsavedChangesDialog"
-                       Width="460"
-                       Title="Unsaved Factory Changes">
+                       Width="460" Background="{DynamicResource GraphiteHousingBrush}"
+                       Title="Unsaved Changes">
+    <controls:DialogWindow.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </controls:DialogWindow.Styles>
     <controls:DialogBody Spacing="16">
         <controls:AppText x:Name="PromptText"
                           Role="Heading"
-                          Text="Save changed plans and drafts before closing?"
-                          FontSize="16"
                           TextWrapping="Wrap" />
-        <controls:AppText x:Name="DetailText"
+        <Border x:Name="PlanListFrame"
+                Background="{DynamicResource GraphiteRecessBrush}"
+                BorderBrush="{DynamicResource GraphiteRuleBrush}"
+                BorderThickness="1,1,1,0"
+                CornerRadius="2">
+            <StackPanel>
+                <ItemsControl x:Name="PlanList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="views:UnsavedPlanItem">
+                            <Border Padding="12,8"
+                                    BorderBrush="{DynamicResource GraphiteRuleBrush}"
+                                    BorderThickness="0,0,0,1">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <controls:AppText Text="{Binding Name}"
+                                                      TextTrimming="CharacterEllipsis" />
+                                    <controls:AppText Grid.Column="1"
+                                                      Role="Caption"
+                                                      FontWeight="SemiBold"
+                                                      Text="Draft"
+                                                      Foreground="{DynamicResource GraphiteAmberBrush}"
+                                                      IsVisible="{Binding IsDraft}" />
+                                    <controls:AppText Grid.Column="1"
+                                                      Role="Caption"
+                                                      Tone="Muted"
+                                                      FontWeight="SemiBold"
+                                                      Text="Changed"
+                                                      IsVisible="{Binding !IsDraft}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border x:Name="MoreRow"
+                        Padding="12,8"
+                        IsVisible="False"
+                        BorderBrush="{DynamicResource GraphiteRuleBrush}"
+                        BorderThickness="0,0,0,1">
+                    <controls:AppText x:Name="MoreText" Role="Caption" Tone="Muted" />
+                </Border>
+            </StackPanel>
+        </Border>
+        <controls:AppText x:Name="NoteText"
+                          Role="Caption"
                           Tone="Muted"
-                          Text="Discard removes drafts and restores saved plan content."
                           TextWrapping="Wrap" />
         <controls:DialogActions>
             <controls:AppButton x:Name="CancelButton"
@@ -22,11 +65,9 @@
                                 Click="OnCancelClick" />
             <controls:AppButton x:Name="DiscardButton"
                                 Variant="Danger"
-                                Content="Discard All"
                                 Click="OnDiscardClick" />
             <controls:AppButton x:Name="SaveButton"
                                 Variant="Primary"
-                                Content="Save All"
                                 IsDefault="True"
                                 Click="OnSaveClick" />
         </controls:DialogActions>

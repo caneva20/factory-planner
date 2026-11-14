@@ -43,9 +43,12 @@ public sealed class WorkspaceSession {
         return plan.Game != Workspace.Game;
     }
 
-    public bool HasUnsavedChanges => _planEntries
+    public IEnumerable<PlanSession> UnsavedPlans => _planEntries
         .OfType<AvailablePlanEntry>()
-        .Any(entry => entry.Session.State is PlanSessionState.Dirty or PlanSessionState.Draft);
+        .Select(entry => entry.Session)
+        .Where(session => session.State is PlanSessionState.Dirty or PlanSessionState.Draft);
+
+    public bool HasUnsavedChanges => UnsavedPlans.Any();
 
     private WorkspaceSession(WorkspaceRepository repository, WorkspaceLoadResult loaded) {
         using var ctor = LoadPerf.Begin("WorkspaceSession ctor total");
