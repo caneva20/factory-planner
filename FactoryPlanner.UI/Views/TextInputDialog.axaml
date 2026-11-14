@@ -2,15 +2,22 @@
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                        xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
                        x:Class="FactoryPlanner.UI.Views.TextInputDialog"
-                       Width="420">
-    <controls:DialogBody Spacing="14">
-        <controls:AppText x:Name="PromptText"
-                          Role="Heading"
-                          TextWrapping="Wrap" />
-        <TextBox x:Name="ValueInput" Classes="field-control" />
-        <controls:ValidationMessage x:Name="ValidationText" />
+                       Width="420" Background="{DynamicResource GraphiteHousingBrush}">
+    <controls:DialogWindow.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </controls:DialogWindow.Styles>
+    <controls:DialogBody Spacing="16">
+        <controls:FormField x:Name="NameField">
+            <controls:FormField.FieldContent>
+                <StackPanel Spacing="8">
+                    <TextBox x:Name="ValueInput" Classes="field-control" />
+                    <controls:AppText x:Name="UnchangedHint" Role="Caption" Tone="Muted"
+                                      Text="Choose a different name." TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:FormField.FieldContent>
+        </controls:FormField>
         <controls:DialogActions>
-            <controls:AppButton Variant="Secondary"
+            <controls:AppButton x:Name="CancelButton" Variant="Secondary"
                                 Content="Cancel"
                                 IsCancel="True"
                                 Click="OnCancelClick" />

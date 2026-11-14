@@ -1,3 +1,4 @@
+using Avalonia.Automation;
 using Avalonia.Interactivity;
 using FactoryPlanner.UI.Controls;
 using System;
@@ -5,8 +6,17 @@ using System;
 namespace FactoryPlanner.UI.Views;
 
 public partial class TextInputDialog : DialogWindow {
+    private string _initialValue = "";
+    private bool _validationRequested;
+
     public TextInputDialog() {
         InitializeComponent();
+        ValueInput.TextChanged += (_, _) => UpdateFeedback();
+        ValueInput.LostFocus += (_, _) => {
+            _validationRequested = true;
+            UpdateFeedback();
+        };
+        UpdateFeedback();
     }
 
     public TextInputDialog(
@@ -16,9 +26,12 @@ public partial class TextInputDialog : DialogWindow {
         string initialValue = ""
     ) : this() {
         Title = title;
-        PromptText.Text = prompt;
+        NameField.Label = prompt;
+        AutomationProperties.SetName(ValueInput, prompt);
         ConfirmButton.Content = confirmText;
+        _initialValue = initialValue.Trim();
         ValueInput.Text = initialValue;
+        UpdateFeedback();
     }
 
     protected override void OnOpened(EventArgs e) {
@@ -28,14 +41,28 @@ public partial class TextInputDialog : DialogWindow {
     }
 
     private void OnConfirmClick(object? sender, RoutedEventArgs e) {
+        _validationRequested = true;
+        UpdateFeedback();
         var value = ValueInput.Text?.Trim();
 
         if (string.IsNullOrEmpty(value)) {
-            ValidationText.Text = "Enter a name.";
+            ValueInput.Focus();
             return;
         }
 
+        if (value == _initialValue) return;
+
         Close(value);
+    }
+
+    private void UpdateFeedback() {
+        var value = ValueInput.Text?.Trim();
+        var unchanged = string.Equals(value ?? "", _initialValue, StringComparison.Ordinal);
+        var invalid = _validationRequested && string.IsNullOrEmpty(value);
+        ConfirmButton.IsEnabled = !unchanged;
+        UnchangedHint.IsVisible = unchanged && !invalid;
+        NameField.ValidationMessage = invalid ? "Enter a name." : "";
+        ValueInput.Classes.Set("invalid", invalid);
     }
 
     private void OnCancelClick(object? sender, RoutedEventArgs e) {
