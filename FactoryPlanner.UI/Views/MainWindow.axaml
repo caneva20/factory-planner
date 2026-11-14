@@ -10,7 +10,7 @@
         WindowDecorations="BorderOnly"
         Icon="/Assets/avalonia-logo.ico"
         Title="Factory Planner">
-    <Grid RowDefinitions="32,*" Background="{DynamicResource AppBackgroundBrush}">
+    <Grid RowDefinitions="40,*" Background="{DynamicResource AppBackgroundBrush}">
         <controls:WindowTitleBar x:Name="TitleBar" />
 
         <Grid Grid.Row="1">

@@ -1,4 +1,7 @@
 using Avalonia.Controls;
+using Avalonia;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -49,11 +52,11 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             Assert.Contains("experimental", workspaceViewModel.MismatchMessage);
 
             var sidebarViewModel = Assert.IsType<WorkspaceSidebarViewModel>(sidebar.DataContext);
-            sidebarViewModel.ShowPlanSettingsCommand.Execute(null);
-            Assert.True(sidebarViewModel.IsPlanSettingsActive);
+        sidebarViewModel.ShowWorkspaceSettingsCommand.Execute(null);
+        Assert.True(sidebarViewModel.IsWorkspaceSettingsActive);
             Assert.True(sidebarViewModel.IsActivityPanelVisible);
 
-            sidebarViewModel.ShowPlanSettingsCommand.Execute(null);
+        sidebarViewModel.ShowWorkspaceSettingsCommand.Execute(null);
             Assert.False(sidebarViewModel.IsActivityPanelVisible);
         } finally {
             view.UnloadWorkspace();
@@ -73,15 +76,19 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             var strip = view.GetVisualDescendants().OfType<CanvasZoomStrip>().Single();
             var zoomLabel = strip.FindControl<Button>("ZoomLevelButton")!;
 
-            strip.GetVisualDescendants().OfType<IconButton>()
-                .Single(button => button.Label.StartsWith("Fit"))
+            strip.FindControl<AppButton>("FitButton")!
                 .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            strip.GetVisualDescendants().OfType<IconButton>()
-                .Single(button => button.Label == "Show grid")
-                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var options = Assert.IsType<Flyout>(strip.FindControl<AppButton>("GridButton")!.Flyout);
+            options.ShowAt(strip.FindControl<AppButton>("GridButton")!);
+            strip.FindControl<ToggleSwitch>("GridToggle")!.IsChecked = false;
+            strip.FindControl<ToggleSwitch>("CoordinatesToggle")!.IsChecked = false;
 
             Assert.NotEqual("100%", zoomLabel.Content);
-            Assert.False(new SettingsService(Path.Combine(_temporaryPath, "settings")).ShowGrid);
+            var savedSettings = new SettingsService(Path.Combine(_temporaryPath, "settings"));
+            Assert.False(savedSettings.ShowGrid);
+            Assert.False(savedSettings.ShowPosition);
+            Assert.False(savedSettings.ShowCells);
+            options.Hide();
         } finally {
             view.UnloadWorkspace();
             window.Close();
@@ -271,7 +278,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
     }
 
     [AvaloniaFact]
-    public async Task SettingsCommandEditsItsOwnPlanWithoutSelectingIt() {
+    public async Task SettingsButtonEditsItsOwnPlanWithoutSelectingIt() {
         var first = CreatePlan("First", FactoryGame);
         var second = CreatePlan("Second", FactoryGame);
         var session = CreateSession([first, second]);
@@ -281,9 +288,14 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
         try {
             var sidebar = GetSidebar(view);
             var item = GetPlanItems(sidebar).Single(row => row.DisplayName == second.Name);
-            var pending = item.SettingsCommand.ExecuteAsync(null);
+            ClickRowAction(window, sidebar, item, "Plan settings");
+            var pending = item.SettingsCommand.ExecutionTask;
+            Assert.NotNull(pending);
+            Assert.Equal(first.Id, session.SelectedPlanId);
             var dialog = Assert.IsType<PlanSettingsDialog>(Assert.Single(window.OwnedWindows));
-            Assert.False(dialog.FindControl<TextBox>("NameInput")!.IsEffectivelyVisible);
+            Assert.False(dialog.FindControl<FormField>("NameField")!.IsEffectivelyVisible);
+            Assert.DoesNotContain(dialog.GetVisualDescendants().OfType<TextBox>(),
+                input => input.Name == "NameInput" && input.IsEffectivelyVisible);
             dialog.FindControl<ComboBox>("ObjectiveInput")!.SelectedIndex = 1;
             dialog.FindControl<AppButton>("ConfirmButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await pending;
@@ -305,6 +317,66 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             view.UnloadWorkspace();
             window.Close();
         }
+    }
+
+    [AvaloniaFact]
+    public async Task IconButtonEditsItsOwnPlanWithoutSelectingItAndSupportsCancellation() {
+        var first = CreatePlan("First", FactoryGame);
+        var second = CreatePlan("Second", FactoryGame);
+        var session = CreateSession([first, second]);
+        var view = CreateView(session);
+        var window = new Window { Width = 1100, Height = 720, Content = view };
+        window.Show();
+        try {
+            var sidebar = GetSidebar(view);
+            var item = GetPlanItems(sidebar).Single(row => row.DisplayName == second.Name);
+            ClickRowAction(window, sidebar, item, "Change plan icon");
+            var pending = item.ChangeIconCommand.ExecutionTask;
+            Assert.NotNull(pending);
+            Assert.Equal(first.Id, session.SelectedPlanId);
+            var dialog = Assert.IsType<PlanIconPickerDialog>(Assert.Single(window.OwnedWindows));
+            var model = Assert.IsType<PlanIconPickerViewModel>(dialog.DataContext);
+            var choice = model.Choices.First(candidate => candidate.Icon is GameEntityPlanIcon);
+            dialog.FindControl<TextBox>("SearchInput")!.Text = choice.Name;
+            Assert.Contains(choice, model.FilteredChoices);
+            dialog.FindControl<ListBox>("IconChoices")!.SelectedItem = choice;
+            dialog.FindControl<AppButton>("ConfirmButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await pending;
+
+            var edited = session.PlanEntries.OfType<AvailablePlanEntry>().Single(entry => entry.PlanId == second.Id).Session;
+            Assert.Equal(choice.Icon, edited.Plan.Icon);
+            Assert.Equal(PlanSessionState.Saved, edited.State);
+            Assert.Equal(first.Id, session.SelectedPlanId);
+            Assert.Equal(choice.Icon, WorkspaceSession.Open(new WorkspaceRepository(session.RootPath))
+                .PlanEntries.OfType<AvailablePlanEntry>().Single(entry => entry.PlanId == second.Id).Session.Plan.Icon);
+
+            pending = GetPlanItems(sidebar).Single(row => row.DisplayName == second.Name).ChangeIconCommand.ExecuteAsync(null);
+            dialog = Assert.IsType<PlanIconPickerDialog>(Assert.Single(window.OwnedWindows));
+            dialog.FindControl<ListBox>("IconChoices")!.SelectedIndex = 0;
+            dialog.FindControl<AppButton>("CancelButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            await pending;
+            Assert.Equal(choice.Icon, edited.Plan.Icon);
+            Assert.Equal(first.Id, session.SelectedPlanId);
+        } finally {
+            view.UnloadWorkspace();
+            window.Close();
+        }
+    }
+
+    private static void ClickRowAction(Window window, WorkspaceSidebar sidebar, PlanSidebarItemViewModel item, string label) {
+        window.UpdateLayout();
+        var row = sidebar.GetVisualDescendants().OfType<PlanSidebarRow>()
+            .Single(row => ReferenceEquals(row.DataContext, item));
+        var button = row.GetVisualDescendants().OfType<IconButton>().Single(button => button.Label == label);
+        var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+        if (label == "Plan settings") Assert.Equal(0, button.Opacity);
+        window.MouseMove(center);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(row.IsPointerOver);
+        Assert.Equal(1, button.Opacity);
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
     }
 
     private WorkspaceView CreateView(WorkspaceSession session) {
@@ -341,7 +413,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             window.UpdateLayout();
             Assert.True(review.IsEffectivelyVisible);
             review.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-            Assert.True(model.IsPlanSettingsActive);
+            Assert.True(model.IsWorkspaceSettingsActive);
             Assert.True(model.IsActivityPanelVisible);
             Assert.Equal("Choose a compatible objective.", sidebar.FindControl<TextBlock>("SettingsCalculationError")!.Text);
             window.UpdateLayout();

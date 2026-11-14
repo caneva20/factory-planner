@@ -88,7 +88,11 @@ public partial class PlanEditor : UserControl, IDisposable {
         ZoomStrip.ResetZoomRequested += NodeViewport.ResetZoom;
         ZoomStrip.ZoomInRequested += NodeViewport.ZoomIn;
         ZoomStrip.FitRequested += FitToContent;
-        ZoomStrip.GridToggleRequested += () => _settingsService.ShowGrid = !_settingsService.ShowGrid;
+        ZoomStrip.GridVisibilityRequested += value => _settingsService.ShowGrid = value;
+        ZoomStrip.CoordinatesVisibilityRequested += value => {
+            _settingsService.ShowPosition = value;
+            _settingsService.ShowCells = value;
+        };
         NodeViewport.ZoomChanged += ZoomStrip.UpdateZoom;
         NodeViewport.ZoomChanged += _ => {
             ClearConnectionHover();
@@ -165,6 +169,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         SetSnapToGrid(_settingsService.SnapToGrid);
         ShowPosition(_settingsService.ShowPosition);
         ShowCells(_settingsService.ShowCells);
+        ZoomStrip.ShowCoordinates(_settingsService.ShowPosition && _settingsService.ShowCells);
 
         if (_connectionStyle != _settingsService.ConnectionStyle) {
             SetConnectionStyle(_settingsService.ConnectionStyle);
@@ -230,6 +235,18 @@ public partial class PlanEditor : UserControl, IDisposable {
     public void SetViewport(FactoryPlanner.Persistence.PlanViewportState viewport) {
         NodeViewport.SetViewport(viewport.PanX, viewport.PanY, viewport.Zoom);
     }
+
+    internal FactoryPlanner.Persistence.PlanViewportState GetViewport() => new() {
+        PlanId = _planSession.Plan.Id,
+        PanX = NodeViewport.PanOffset.X,
+        PanY = NodeViewport.PanOffset.Y,
+        Zoom = NodeViewport.Zoom
+    };
+
+    internal Point? GetViewportOrigin(Visual relativeTo) =>
+        NodeViewport.IsArrangeValid && NodeViewport.Bounds.Width > 0
+            ? NodeViewport.TranslatePoint(default, relativeTo)
+            : null;
 
     public void Dispose() {
         _disposed = true;

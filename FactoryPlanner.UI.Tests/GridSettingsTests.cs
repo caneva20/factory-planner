@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FactoryPlanner.Sessions;
@@ -78,7 +79,7 @@ public sealed class GridSettingsTests : IDisposable {
     }
 
     [AvaloniaFact]
-    public void SettingsUpdateMountedEditorAndNewEditors_AndHeaderOpensSettingsWindow() {
+    public void SettingsUpdateMountedEditorAndNewEditors_AndFileMenuOpensSettingsWindow() {
         var settings = LoadSettings();
         settings.AutosaveEnabled = false;
         var app = new WorkspaceApplication(TestDefinitions.Source);
@@ -107,9 +108,9 @@ public sealed class GridSettingsTests : IDisposable {
             Assert.False(LoadSettings().ShowMajorGridLines);
             Assert.Equal(wasDirty, session.SelectedPlan!.IsDirty);
 
-            window.GetVisualDescendants().OfType<IconButton>()
-                .Single(button => button.Label.StartsWith("Settings"))
-                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            window.GetLogicalDescendants().OfType<MenuItem>()
+                .Single(item => item.Name == "SettingsMenuItem")
+                .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             var dialog = Assert.Single(window.OwnedWindows.OfType<SettingsWindow>());
             dialog.Close();
             Dispatcher.UIThread.RunJobs();

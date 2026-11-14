@@ -56,8 +56,6 @@ public partial class MainWindow : Window {
         WorkspaceScreen.Configure(_settingsService);
         WorkspaceScreen.SaveStateChanged += MainMenu.SetSaveState;
         WorkspaceScreen.HeaderStateChanged += state => TitleBar.Header = state;
-        TitleBar.Configure(_settingsService);
-        TitleBar.SettingsRequested += OnSettingsRequested;
     }
 
     private void ConfigureMenu() {

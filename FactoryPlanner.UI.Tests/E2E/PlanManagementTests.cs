@@ -10,11 +10,11 @@ namespace FactoryPlanner.UI.Tests.E2E;
 
 public sealed class PlanManagementTests {
     [AvaloniaFact]
-    public void RenamingThePlanFromPlanSettingsUpdatesTheSidebar() {
+    public void RenamingThePlanFromWorkspaceSettingsUpdatesTheSidebar() {
         using var app = OpenFactoryWithPlan("Main");
         app.Press(Key.S, RawInputModifiers.Control);
 
-        app.Click(RailItem(app, "Plan Settings"));
+        app.Click(app.FindByText<ToggleButton>("Workspace settings"));
         app.Click(app.FindByText<AppButton>("Rename Plan"));
         var dialog = app.Dialog;
         var input = app.Find<TextBox>("ValueInput", dialog);
@@ -24,7 +24,7 @@ public sealed class PlanManagementTests {
 
         Assert.Equal("Smelting", Assert.Single(app.Application.ActiveWorkspace!.Workspace.Plans).Name);
 
-        app.Click(RailItem(app, "Plans"));
+        app.Click(app.FindByText<ToggleButton>("Plans"));
         Assert.Contains(PlanRowNames(app), name => name == "Smelting");
     }
 
@@ -40,17 +40,12 @@ public sealed class PlanManagementTests {
         Assert.Single(workspace.TrashedPlans);
         Assert.DoesNotContain("Main", PlanRowNames(app));
 
-        app.Click(RailItem(app, "Trash"));
+        app.Click(app.FindByText<ToggleButton>("Trash"));
         app.Click(app.FindByText<AppButton>("Restore"));
 
         Assert.Empty(workspace.TrashedPlans);
         Assert.Single(workspace.PlanEntries);
     }
-
-    private static NavigationRailItem RailItem(AppHarness app, string label) =>
-        app.Window.GetVisualDescendants()
-            .OfType<NavigationRailItem>()
-            .First(item => item.IsEffectivelyVisible && item.Label == label);
 
     [AvaloniaFact]
     public void ExportingAPlanThenImportingItAddsACopy() {

@@ -5,18 +5,18 @@
              x:DataType="viewModels:WorkspaceMetadataSummaryViewModel"
              x:Class="FactoryPlanner.UI.Controls.WorkspaceMetadataSummary">
     <StackPanel Spacing="10">
-        <controls:MetadataField Label="NAME"
+        <controls:MetadataField Label="Name" LabelRole="Caption"
                                 Value="{Binding DisplayName}"
                                 IsPrimary="True" />
-        <controls:AppButton Variant="Secondary"
+        <controls:AppButton Variant="Neutral"
                             Size="Compact"
                             HorizontalAlignment="Left"
                             Content="{Binding RenameLabel}"
                             Command="{Binding RenameCommand}" />
-        <Border Height="1" Margin="0,5" Background="{DynamicResource AppBorderBrush}" />
-        <controls:MetadataField Label="GAME" Value="{Binding GameName}" />
-        <controls:MetadataField Label="VERSION" Value="{Binding VersionName}" />
-        <controls:MetadataField Label="VARIANT" Value="{Binding VariantName}" />
+        <Border Height="1" Margin="0,5" Background="{DynamicResource GraphiteRuleBrush}" />
+        <controls:MetadataField Label="Game" LabelRole="Caption" Value="{Binding GameName}" />
+        <controls:MetadataField Label="Version" LabelRole="Caption" Value="{Binding VersionName}" />
+        <controls:MetadataField Label="Variant" LabelRole="Caption" Value="{Binding VariantName}" />
         <controls:InlineNotice IsVisible="{Binding ShowMismatch}"
                                Message="This plan uses a different factory version or variant." />
     </StackPanel>

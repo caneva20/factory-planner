@@ -3,61 +3,68 @@
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
              x:DataType="viewModels:WorkspaceViewModel"
-             x:Class="FactoryPlanner.UI.Views.WorkspaceView">
-    <Grid ColumnDefinitions="Auto,*">
-        <controls:WorkspaceSidebar x:Name="Sidebar" />
+              x:Class="FactoryPlanner.UI.Views.WorkspaceView">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/WorkspaceChrome.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </UserControl.Styles>
+    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,*,Auto">
+        <controls:InlineNotice Grid.Column="1" Classes="banner"
+                              IsVisible="{Binding IsMismatch}"
+                              Message="{Binding MismatchMessage}" />
 
-        <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
-            <controls:InlineNotice Classes="banner"
-                                   IsVisible="{Binding IsMismatch}"
-                                   Message="{Binding MismatchMessage}" />
-
-            <Grid Grid.Row="1" Background="{DynamicResource EditorBackgroundBrush}">
-                <ContentControl x:Name="EditorHost" />
-                <controls:EmptyState Width="320"
-                                     HorizontalAlignment="Center"
-                                     VerticalAlignment="Center"
-                                     IsVisible="{Binding IsLoadingPlan}"
-                                     Title="Loading plan"
-                                     Description="Preparing the editor." />
-                <controls:EmptyState Width="320"
-                                     HorizontalAlignment="Center"
-                                     VerticalAlignment="Center"
-                                     IsVisible="{Binding IsPlanEmpty}"
-                                     Title="No plan selected"
-                                     Description="Create or select a plan from the sidebar." />
-            </Grid>
-            <Border x:Name="CalculationStatusBar" Grid.Row="2" IsVisible="False" Padding="12,6"
-                    Background="{DynamicResource WorkspaceSidebarBrush}"
-                    BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
-                <Button x:Name="PlanNotices" HorizontalAlignment="Right" IsVisible="False" MinHeight="28" Padding="8,4"
-                        AutomationProperties.Name="Open plan diagnostics">
-                    <Button.Flyout>
-                        <Flyout Placement="TopEdgeAlignedRight">
-                            <Grid Width="340" RowDefinitions="Auto,*,Auto" RowSpacing="12">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <TextBlock Text="Plan diagnostics" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                    <controls:IconButton Grid.Column="1" Label="Close plan diagnostics" Click="OnClosePlanNotices">
-                                        <controls:AppIcon Icon="Close" Width="10" Height="10" />
-                                    </controls:IconButton>
-                                </Grid>
-                                <ScrollViewer Grid.Row="1" MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
-                                    <StackPanel Spacing="12">
-                                        <ContentControl x:Name="PlanDiagnosticDetail" />
-                                        <Button x:Name="CalculationSettingsIssue" IsVisible="False" HorizontalAlignment="Left"
-                                                Content="Review plan settings" Click="OnReviewPlanSettings" />
-                                    </StackPanel>
-                                </ScrollViewer>
-                                <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                    <Button x:Name="PreviousPlanNotice" Content="Previous" Click="OnPreviousPlanNotice" />
-                                    <TextBlock x:Name="PlanNoticePosition" Grid.Column="1" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                                    <Button x:Name="NextPlanNotice" Grid.Column="2" Content="Next" Click="OnNextPlanNotice" />
-                                </Grid>
-                            </Grid>
-                        </Flyout>
-                    </Button.Flyout>
-                </Button>
-            </Border>
+        <Grid x:Name="CanvasArea" Grid.Column="1" Grid.Row="1" Background="{DynamicResource EditorBackgroundBrush}">
+            <ContentControl x:Name="EditorHost" />
+            <controls:EmptyState Width="320"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding IsLoadingPlan}"
+                                 Title="Loading plan"
+                                 Description="Preparing the editor." />
+            <controls:EmptyState Width="320"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding IsPlanEmpty}"
+                                 Title="No plan selected"
+                                 Description="Create or select a plan from the sidebar." />
         </Grid>
+        <Border x:Name="CalculationStatusBar" Grid.Column="1" Grid.Row="2" IsVisible="False" Padding="12,6"
+                Background="{DynamicResource WorkspaceSidebarBrush}"
+                BorderBrush="{DynamicResource GraphiteRuleBrush}" BorderThickness="0,1,0,0">
+            <Button x:Name="PlanNotices" HorizontalAlignment="Right" IsVisible="False" MinHeight="28" Padding="8,4"
+                    AutomationProperties.Name="Open plan diagnostics">
+                <Button.Flyout>
+                    <Flyout Placement="TopEdgeAlignedRight">
+                        <Grid Width="340" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Plan diagnostics" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                <controls:IconButton Grid.Column="1" Label="Close plan diagnostics" Click="OnClosePlanNotices">
+                                    <controls:AppIcon Icon="Close" Width="10" Height="10" />
+                                </controls:IconButton>
+                            </Grid>
+                            <ScrollViewer Grid.Row="1" MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel Spacing="12">
+                                    <ContentControl x:Name="PlanDiagnosticDetail" />
+                                    <controls:AppButton x:Name="CalculationSettingsIssue" Variant="Secondary" Size="Compact" IsVisible="False" HorizontalAlignment="Left"
+                                            Content="Review plan settings" Click="OnReviewPlanSettings" />
+                                </StackPanel>
+                            </ScrollViewer>
+                            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <controls:AppButton x:Name="PreviousPlanNotice" Variant="Secondary" Size="Compact" Content="Previous" Click="OnPreviousPlanNotice" />
+                                <TextBlock x:Name="PlanNoticePosition" Grid.Column="1" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                <controls:AppButton x:Name="NextPlanNotice" Variant="Secondary" Size="Compact" Grid.Column="2" Content="Next" Click="OnNextPlanNotice" />
+                            </Grid>
+                        </Grid>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </Border>
+        <controls:WorkspaceSidebar x:Name="Sidebar" Grid.RowSpan="3" HorizontalAlignment="Left" />
     </Grid>
 </UserControl>

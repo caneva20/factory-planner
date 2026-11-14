@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
 using Avalonia.Threading;
 using FactoryPlanner.Models;
 using FactoryPlanner.Calculation;
@@ -34,7 +36,11 @@ public partial class WorkspaceView : UserControl {
     private PlanCalculationFeedback? _calculationFeedback;
     private PlanDiagnostic[] _planNotices = [];
     private int _planNoticeIndex;
+    private SidebarViewportAnchor? _sidebarViewportAnchor;
     private Flyout PlanNoticesFlyout => (Flyout)PlanNotices.Flyout!;
+
+    private sealed record SidebarViewportAnchor(
+        WorkspaceSession Workspace, PlanSession Plan, PlanEditor Editor, Point Origin);
 
     public event Action<bool, bool>? SaveStateChanged;
     public event Action<WorkspaceHeaderState>? HeaderStateChanged;
@@ -45,6 +51,7 @@ public partial class WorkspaceView : UserControl {
         _autosaveTimer.Tick += OnAutosaveTick;
         Sidebar.WorkspaceChanged += OnSidebarWorkspaceChanged;
         Sidebar.SettingsPresentationChanged += OnSettingsPresentationChanged;
+        UpdateSidebarPlacement();
     }
 
     public void Configure(SettingsService settingsService) {
@@ -177,7 +184,7 @@ public partial class WorkspaceView : UserControl {
 
     private void OnSidebarWorkspaceChanged() {
         var selectedPlan = _workspace?.SelectedPlan;
-        var rebindNeeded = selectedPlan != null
+        var rebindNeeded = _workspace != null && selectedPlan != null
             && (!ReferenceEquals(selectedPlan, _boundPlanSession)
                 || !ReferenceEquals(_workspace.Calculations, _boundCalculations));
 
@@ -282,6 +289,7 @@ public partial class WorkspaceView : UserControl {
     }
 
     private void ReleasePlanEditor() {
+        ClearSidebarViewportAnchor();
         var editor = _planEditor;
 
         if (editor == null) {
@@ -311,7 +319,70 @@ public partial class WorkspaceView : UserControl {
         ShowPlanNotices(feedback);
     }
 
-    private void OnSettingsPresentationChanged() => ShowPlanNotices(_calculationFeedback);
+    private void OnSettingsPresentationChanged() {
+        UpdateSidebarPlacement();
+        ShowPlanNotices(_calculationFeedback);
+    }
+
+    private void UpdateSidebarPlacement() {
+        var expanded = Sidebar.IsExpanded;
+        if (expanded != (Grid.GetColumn(Sidebar) == 0)
+            && _sidebarViewportAnchor == null
+            && _workspace is { } workspace
+            && _boundPlanSession is { } plan
+            && _planEditor is { IsArrangeValid: true } editor
+            && ReferenceEquals(workspace.SelectedPlan, plan)
+            && editor.GetViewportOrigin(this) is { } origin) {
+            _sidebarViewportAnchor = new SidebarViewportAnchor(workspace, plan, editor, origin);
+            LayoutUpdated += OnSidebarLayoutUpdated;
+        }
+
+        Grid.SetColumn(Sidebar, expanded ? 0 : 1);
+        Grid.SetRow(Sidebar, expanded ? 0 : 1);
+        Grid.SetRowSpan(Sidebar, expanded ? 3 : 1);
+        Sidebar.VerticalAlignment = expanded ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+        Sidebar.Margin = expanded ? new Thickness(0) : new Thickness(12, 12, 0, 0);
+    }
+
+    private async void OnSidebarLayoutUpdated(object? sender, EventArgs args) {
+        var anchor = _sidebarViewportAnchor;
+        if (anchor == null) return;
+
+        if (!ReferenceEquals(_workspace, anchor.Workspace)
+            || !ReferenceEquals(_boundPlanSession, anchor.Plan)
+            || !ReferenceEquals(_planEditor, anchor.Editor)
+            || !ReferenceEquals(anchor.Workspace.SelectedPlan, anchor.Plan)) {
+            ClearSidebarViewportAnchor();
+            return;
+        }
+
+        if (!IsArrangeValid || !anchor.Editor.IsArrangeValid
+            || anchor.Editor.GetViewportOrigin(this) is not { } origin) return;
+
+        ClearSidebarViewportAnchor();
+        var offset = anchor.Origin - origin;
+        if (offset == default) return;
+
+        // Pan is canvas-local, so compensate for the canvas moving within the workspace.
+        var current = anchor.Editor.GetViewport();
+        var corrected = new PlanViewportState {
+            PlanId = anchor.Plan.Plan.Id,
+            PanX = current.PanX + offset.X,
+            PanY = current.PanY + offset.Y,
+            Zoom = current.Zoom
+        };
+        try {
+            anchor.Workspace.UpdateViewport(corrected.PlanId, corrected.PanX, corrected.PanY, corrected.Zoom);
+            anchor.Editor.SetViewport(corrected);
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await WorkspaceOperationErrors.Show(this, "Unable to Save View", exception.Message);
+        }
+    }
+
+    private void ClearSidebarViewportAnchor() {
+        _sidebarViewportAnchor = null;
+        LayoutUpdated -= OnSidebarLayoutUpdated;
+    }
 
     // Canvas and visible settings diagnostics already have a place to request attention.
     private void ShowPlanNotices(PlanCalculationFeedback? feedback) {

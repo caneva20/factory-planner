@@ -27,9 +27,9 @@
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Bottom" />
         <controls:CanvasZoomStrip x:Name="ZoomStrip"
-                                  Margin="0,0,12,0"
+                                      Margin="0,0,16,16"
                                   HorizontalAlignment="Right"
-                                  VerticalAlignment="Center" />
+                                  VerticalAlignment="Bottom" />
                 <controls:AppButton x:Name="EmptyTargetButton" Content="Add production goal" Variant="Primary"
                             HorizontalAlignment="Center" VerticalAlignment="Center" Click="OnAddTargetClick" />
         <Grid x:Name="PickerLayer" IsVisible="False" Background="Transparent" ClipToBounds="True">

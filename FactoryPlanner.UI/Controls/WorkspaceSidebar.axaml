@@ -1,76 +1,71 @@
 <UserControl xmlns="https://github.com/avaloniaui"
-              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
-              xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
-              x:Class="FactoryPlanner.UI.Controls.WorkspaceSidebar"
-              x:DataType="viewModels:WorkspaceSidebarViewModel">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
+             x:Class="FactoryPlanner.UI.Controls.WorkspaceSidebar"
+             x:DataType="viewModels:WorkspaceSidebarViewModel">
     <UserControl.Styles>
-        <Style Selector="ItemsControl#PlansList > ContentPresenter">
+        <Style Selector="ItemsControl#PlansList > ContentPresenter, ItemsControl#TrashList > ContentPresenter">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         </Style>
-        <Style Selector="ItemsControl#TrashList > ContentPresenter">
+        <Style Selector="ToggleButton.workspace-nav">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ToggleButton.workspace-nav:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.workspace-nav:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.workspace-nav:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource WorkspaceSelectedRowBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource WorkspaceSelectedBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WorkspaceSelectedForegroundBrush}" />
         </Style>
     </UserControl.Styles>
-
-    <Grid ColumnDefinitions="44,Auto">
-        <Border Background="{DynamicResource WorkspaceRailBrush}"
-                BorderBrush="{DynamicResource AppBorderBrush}"
-                BorderThickness="0,0,1,0">
-            <StackPanel Margin="0,6,0,0">
-                <controls:NavigationRailItem Label="Plans"
-                                             Icon="Plans"
-                                             IsActive="{Binding IsPlansActive}"
-                                             Command="{Binding ShowPlansCommand}" />
-                <controls:NavigationRailItem Label="Trash"
-                                             Icon="Trash"
-                                             IsActive="{Binding IsTrashActive}"
-                                             Command="{Binding ShowTrashCommand}" />
-                <controls:NavigationRailItem Label="Factory Settings"
-                                             Icon="FactorySettings"
-                                             IsActive="{Binding IsFactorySettingsActive}"
-                                             Command="{Binding ShowFactorySettingsCommand}" />
-                <controls:NavigationRailItem Label="Plan Settings"
-                                             Icon="PlanSettings"
-                                             IsActive="{Binding IsPlanSettingsActive}"
-                                             Command="{Binding ShowPlanSettingsCommand}" />
+    <Grid>
+        <controls:AppButton x:Name="ReopenSidebarButton" Variant="Neutral" Size="Compact"
+                            IsVisible="{Binding !IsActivityPanelVisible}"
+                            HorizontalAlignment="Left" VerticalAlignment="Top"
+                            AutomationProperties.Name="{Binding PanelTitle}"
+                            ToolTip.Tip="Expand sidebar"
+                            Command="{Binding TogglePanelCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <controls:AppIcon Icon="CollapseSidebar" Width="14" Height="14" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding PanelTitle}" VerticalAlignment="Center" />
             </StackPanel>
-        </Border>
-
-        <Border Grid.Column="1"
-                IsVisible="{Binding IsActivityPanelVisible}"
-                 Width="216"
+        </controls:AppButton>
+        <Border Width="236" IsVisible="{Binding IsActivityPanelVisible}"
                 Background="{DynamicResource WorkspaceSidebarBrush}"
-                BorderBrush="{DynamicResource AppBorderBrush}"
-                BorderThickness="0,0,1,0">
-            <Grid>
-                <Grid IsVisible="{Binding IsPlansActive}" RowDefinitions="Auto,*">
-                    <controls:SectionHeader Margin="12,9,8,7" Title="Plans">
-                        <controls:SectionHeader.ActionContent>
-                            <controls:AppButton Variant="Secondary"
-                                                 Size="Compact"
-                                                 ToolTip.Tip="New plan (Ctrl+N)"
-                                                 Click="OnCreatePlanClick">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <controls:AppIcon Width="12"
-                                                      Height="12"
-                                                      Icon="Add"
-                                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                                    <TextBlock Text="New plan" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </controls:AppButton>
-                        </controls:SectionHeader.ActionContent>
-                    </controls:SectionHeader>
-
-                    <Grid Grid.Row="1">
-                        <controls:EmptyState Classes="compact"
-                                             Margin="14,16"
-                                             Title="No plans yet"
-                                             IsVisible="{Binding HasNoPlans}" />
+                BorderBrush="{DynamicResource WorkspaceSeparatorBrush}" BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <Border Background="{DynamicResource GraphiteHeaderBrush}"
+                        BorderBrush="{DynamicResource WorkspaceSeparatorBrush}" BorderThickness="0,0,0,1">
+                    <Grid Margin="12,8,8,8" MinHeight="32" ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <controls:AppText Text="{Binding PanelTitle}" FontSize="12" FontWeight="SemiBold" />
+                            <controls:AppText Text="{Binding Plans.Count}" FontSize="11" Tone="Muted" IsVisible="{Binding IsPlansActive}" />
+                            <controls:AppText Text="{Binding Trash.Count}" FontSize="11" Tone="Muted" IsVisible="{Binding IsTrashActive}" />
+                        </StackPanel>
+                        <controls:IconButton Grid.Column="1" Width="28" Height="28" Label="New plan (Ctrl+N)"
+                                            IsVisible="{Binding IsPlansActive}" Click="OnCreatePlanClick">
+                            <controls:AppIcon Width="12" Height="12" Icon="Add" />
+                        </controls:IconButton>
+                        <controls:IconButton x:Name="CollapseSidebarButton" Grid.Column="2" Width="28" Height="28" Label="Collapse sidebar"
+                                            Command="{Binding TogglePanelCommand}">
+                            <controls:AppIcon Width="14" Height="14" Icon="CollapseSidebar" />
+                        </controls:IconButton>
+                    </Grid>
+                </Border>
+                <Grid Grid.Row="1">
+                    <Grid IsVisible="{Binding IsPlansActive}">
+                        <controls:EmptyState Classes="compact" Margin="14,16" Title="No plans yet"
+                                            IsVisible="{Binding HasNoPlans}" />
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl x:Name="PlansList"
-                                          Margin="6,0,6,10"
-                                          ItemsSource="{Binding Plans}">
+                            <ItemsControl x:Name="PlansList" Margin="8,8,8,10" ItemsSource="{Binding Plans}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="viewModels:PlanSidebarItemViewModel">
                                         <controls:PlanSidebarRow />
@@ -79,19 +74,11 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </Grid>
-                </Grid>
-
-                <Grid IsVisible="{Binding IsTrashActive}" RowDefinitions="Auto,*">
-                    <controls:SectionHeader Margin="14,15,14,10" Title="Trash" />
-                    <Grid Grid.Row="1">
-                        <controls:EmptyState Classes="compact"
-                                             Margin="14,16"
-                                             Title="Trash is empty"
-                                             IsVisible="{Binding HasNoTrash}" />
+                    <Grid IsVisible="{Binding IsTrashActive}">
+                        <controls:EmptyState Classes="compact" Margin="14,16" Title="Trash is empty"
+                                            IsVisible="{Binding HasNoTrash}" />
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl x:Name="TrashList"
-                                          Margin="8,0,8,10"
-                                          ItemsSource="{Binding Trash}">
+                            <ItemsControl x:Name="TrashList" Margin="8,4,8,10" ItemsSource="{Binding Trash}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="viewModels:TrashSidebarItemViewModel">
                                         <controls:TrashSidebarRow />
@@ -100,28 +87,46 @@
                             </ItemsControl>
                         </ScrollViewer>
                     </Grid>
+                    <ScrollViewer IsVisible="{Binding IsWorkspaceSettingsActive}" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="14" Spacing="12">
+                            <controls:SectionHeader Title="Factory" Icon="Factory" IsCompact="True" />
+                            <controls:WorkspaceMetadataSummary DataContext="{Binding FactorySettings}" />
+                            <controls:SectionHeader Margin="0,8,0,0" Title="Current plan" Icon="PlanSettings" IsCompact="True" />
+                            <controls:EmptyState Classes="compact" Title="Select an available plan to view its settings."
+                                                IsVisible="{Binding HasNoSelectedPlan}" />
+                            <StackPanel IsVisible="{Binding HasSelectedPlan}" Spacing="12">
+                                <controls:WorkspaceMetadataSummary DataContext="{Binding PlanSettings}" />
+                                <controls:AppButton Variant="Neutral" Size="Compact" Content="Calculation settings..."
+                                                    Click="OnEditSelectedPlanSettingsClick" />
+                            </StackPanel>
+                            <TextBlock x:Name="SettingsCalculationError" IsVisible="False" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource AppDangerBrush}" />
+                        </StackPanel>
+                    </ScrollViewer>
                 </Grid>
-
-                <ScrollViewer IsVisible="{Binding IsFactorySettingsActive}" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="14" Spacing="10">
-                        <controls:SectionHeader Margin="0,1,0,8" Title="Factory Settings" />
-                        <controls:WorkspaceMetadataSummary DataContext="{Binding FactorySettings}" />
+                <Border Grid.Row="2" BorderBrush="{DynamicResource WorkspaceSeparatorBrush}" BorderThickness="0,1,0,0" Padding="8">
+                    <StackPanel Spacing="4">
+                        <ToggleButton Classes="workspace-nav" IsChecked="{Binding IsPlansActive, Mode=OneWay}" Command="{Binding ShowPlansCommand}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalAlignment="Center">
+                                <controls:AppIcon Width="14" Height="14" Icon="Plans" />
+                                <TextBlock Grid.Column="1" Text="Plans" />
+                            </Grid>
+                        </ToggleButton>
+                        <ToggleButton Classes="workspace-nav" IsChecked="{Binding IsTrashActive, Mode=OneWay}" Command="{Binding ShowTrashCommand}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalAlignment="Center">
+                                <controls:AppIcon Width="14" Height="14" Icon="Trash" />
+                                <TextBlock Grid.Column="1" Text="Trash" />
+                                <TextBlock Grid.Column="2" Text="{Binding Trash.Count}" Foreground="{DynamicResource GraphiteMutedBrush}" />
+                            </Grid>
+                        </ToggleButton>
+                        <ToggleButton Classes="workspace-nav" IsChecked="{Binding IsWorkspaceSettingsActive, Mode=OneWay}" Command="{Binding ShowWorkspaceSettingsCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <controls:AppIcon Width="14" Height="14" Icon="FactorySettings" />
+                                <TextBlock Text="Workspace settings" />
+                            </StackPanel>
+                        </ToggleButton>
                     </StackPanel>
-                </ScrollViewer>
-
-                <ScrollViewer IsVisible="{Binding IsPlanSettingsActive}" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="14" Spacing="10">
-                        <controls:SectionHeader Margin="0,1,0,8" Title="Plan Settings" />
-                        <controls:EmptyState Classes="compact"
-                                             Title="Select an available plan to view its settings."
-                                             IsVisible="{Binding HasNoSelectedPlan}" />
-                        <Panel IsVisible="{Binding HasSelectedPlan}">
-                            <controls:WorkspaceMetadataSummary DataContext="{Binding PlanSettings}" />
-                        </Panel>
-                        <TextBlock x:Name="SettingsCalculationError" IsVisible="False" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource AppDangerBrush}" />
-                    </StackPanel>
-                </ScrollViewer>
+                </Border>
             </Grid>
         </Border>
     </Grid>

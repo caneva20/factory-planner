@@ -1,0 +1,38 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       xmlns:vm="clr-namespace:FactoryPlanner.UI.ViewModels"
+                       x:Class="FactoryPlanner.UI.Views.PlanIconPickerDialog"
+                       x:DataType="vm:PlanIconPickerViewModel"
+                        Title="Change plan icon" Width="520"
+                        Background="{DynamicResource GraphiteHousingBrush}">
+    <controls:DialogWindow.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </controls:DialogWindow.Styles>
+    <controls:DialogBody Spacing="12">
+        <controls:AppText Role="Heading" Text="Change plan icon" />
+        <TextBox x:Name="SearchInput" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search items, recipes, and machines"
+                 AutomationProperties.Name="Search plan icons" />
+        <ListBox x:Name="IconChoices" Height="280" ItemsSource="{Binding FilteredChoices}"
+                 SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" DoubleTapped="OnChoiceDoubleTapped">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PlanIconChoice">
+                    <Grid ColumnDefinitions="32,*,Auto" Margin="4" >
+                        <controls:RecipeItemIcon IconId="{Binding IconId}" Width="24" Height="24" IsVisible="{Binding HasIcon}"
+                                                 Foreground="{DynamicResource GraphiteTextBrush}" />
+                        <controls:AppIcon Icon="Plan" Width="22" Height="22" IsVisible="{Binding !HasIcon}"
+                                          Foreground="{DynamicResource GraphiteTextBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="{Binding Category}" Margin="12,0,0,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource GraphiteMutedBrush}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="No matching icons" IsVisible="{Binding HasNoResults}" />
+        <controls:DialogActions>
+            <controls:AppButton x:Name="CancelButton" Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <controls:AppButton x:Name="ConfirmButton" Variant="Primary" Content="Use icon" IsDefault="True" IsEnabled="{Binding CanConfirm}" Click="OnConfirmClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
+</controls:DialogWindow>

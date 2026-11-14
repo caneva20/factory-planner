@@ -17,7 +17,7 @@ public sealed class RecipeItemIcon : PathIcon {
 
     public RecipeItemIcon() {
         EditorIcon.Apply(this, null);
-        this.Bind(ForegroundProperty, this.GetResourceObservable("NodeIconForegroundBrush"));
+        this.Bind(ForegroundProperty, this.GetResourceObservable("NodeIconForegroundBrush"), Avalonia.Data.BindingPriority.Style);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {

@@ -7,8 +7,8 @@
              Margin="0,1"
              HorizontalAlignment="Stretch">
     <Border Padding="7,6"
-            CornerRadius="4"
-            Background="{DynamicResource AppSurfaceRaisedBrush}">
+            CornerRadius="2"
+            Background="{DynamicResource GraphiteHeaderBrush}">
         <Grid ColumnDefinitions="*,Auto">
             <StackPanel Spacing="2">
                 <controls:AppText Text="{Binding DisplayName}"

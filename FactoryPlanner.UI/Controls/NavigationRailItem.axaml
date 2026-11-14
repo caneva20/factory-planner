@@ -9,15 +9,17 @@
             <Setter Property="Width" Value="44" />
             <Setter Property="Height" Value="44" />
             <Setter Property="CornerRadius" Value="0" />
-            <Setter Property="Foreground" Value="{DynamicResource AppMutedForegroundBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
         </Style>
         <Style Selector="Button.icon-button.rail-item:pointerover">
-            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource AppStrongForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
         </Style>
         <Style Selector="Button.icon-button.rail-item.active">
             <Setter Property="Background" Value="{DynamicResource WorkspaceSelectedRowBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource AppAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteAmberBrush}" />
         </Style>
     </UserControl.Styles>
 
@@ -33,7 +35,7 @@
                 HorizontalAlignment="Left"
                 VerticalAlignment="Center"
                 IsVisible="{Binding IsActive, ElementName=Root}"
-                Background="{DynamicResource AppAccentBrush}" />
+                Background="{DynamicResource GraphiteAmberBrush}" />
             <controls:AppIcon
                 Width="18"
                 Height="18"

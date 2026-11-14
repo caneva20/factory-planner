@@ -10,7 +10,10 @@ public partial class CanvasZoomStrip : UserControl {
     public event Action? ZoomOutRequested;
     public event Action? ResetZoomRequested;
     public event Action? FitRequested;
-    public event Action? GridToggleRequested;
+    public event Action<bool>? GridVisibilityRequested;
+    public event Action<bool>? CoordinatesVisibilityRequested;
+
+    private bool _updatingOptions;
 
     public CanvasZoomStrip() {
         InitializeComponent();
@@ -23,7 +26,21 @@ public partial class CanvasZoomStrip : UserControl {
     }
 
     public void ShowGrid(bool isVisible) {
-        GridButton.Classes.Set("active", isVisible);
+        _updatingOptions = true;
+        try {
+            GridToggle.IsChecked = isVisible;
+        } finally {
+            _updatingOptions = false;
+        }
+    }
+
+    public void ShowCoordinates(bool isVisible) {
+        _updatingOptions = true;
+        try {
+            CoordinatesToggle.IsChecked = isVisible;
+        } finally {
+            _updatingOptions = false;
+        }
     }
 
     private void OnZoomInClick(object? sender, RoutedEventArgs e) => ZoomInRequested?.Invoke();
@@ -34,5 +51,15 @@ public partial class CanvasZoomStrip : UserControl {
 
     private void OnFitClick(object? sender, RoutedEventArgs e) => FitRequested?.Invoke();
 
-    private void OnGridClick(object? sender, RoutedEventArgs e) => GridToggleRequested?.Invoke();
+    private void OnGridCheckedChanged(object? sender, RoutedEventArgs e) {
+        if (!_updatingOptions) {
+            GridVisibilityRequested?.Invoke(GridToggle.IsChecked == true);
+        }
+    }
+
+    private void OnCoordinatesCheckedChanged(object? sender, RoutedEventArgs e) {
+        if (!_updatingOptions) {
+            CoordinatesVisibilityRequested?.Invoke(CoordinatesToggle.IsChecked == true);
+        }
+    }
 }
