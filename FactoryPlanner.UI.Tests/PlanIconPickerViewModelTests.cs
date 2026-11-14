@@ -25,6 +25,20 @@ public sealed class PlanIconPickerViewModelTests {
         Assert.True(picker.HasNoResults);
     }
 
+    [Fact]
+    public void KindFilterNarrowsChoicesAndKeepsDefault() {
+        var picker = new PlanIconPickerViewModel(Catalog(), "game", PlanIcon.Default);
+
+        picker.SelectedKind = picker.KindFilters.Single(filter => filter.Label == "Machines");
+        Assert.Equal(4, picker.FilteredChoices.Count);
+        Assert.Contains(picker.FilteredChoices, choice => choice.Icon == PlanIcon.Default);
+        Assert.DoesNotContain(picker.FilteredChoices, choice => choice.Category == "Recipe");
+
+        picker.SearchText = "not-in-catalog";
+        Assert.True(picker.HasNoResults);
+        Assert.False(picker.HasResults);
+    }
+
     [Theory]
     [InlineData(PlanIconEntityKind.Item, "ore", "ore-icon")]
     [InlineData(PlanIconEntityKind.Recipe, "smelt", "recipe-icon")]

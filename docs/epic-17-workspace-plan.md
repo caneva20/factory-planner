@@ -61,7 +61,7 @@ Plan settings is approved and implemented in `be128a4`. Application settings is 
 | --- | --- | --- | --- |
 | 1 | External supply / production goal | `Views/BoundaryEditorDialog.axaml` | Pending |
 | 2 | Add node / Change recipe | `Controls/RecipePicker.axaml` | Pending |
-| 3 | Change plan icon | `Views/PlanIconPickerDialog.axaml` | Pending |
+| 3 | Change plan icon | `Views/PlanIconPickerDialog.axaml` | Approved (`plan-icon-picker.html`) and implemented. Compiles; tests not run; runtime and both-theme verification pending. |
 | 4 | Import plans | `Views/ImportPlansDialog.axaml` | Leave as is. No substantive UI review requested. |
 | 5 | Retarget factory | `Views/RetargetFactoryDialog.axaml` | Leave as is. No substantive UI review requested. |
 | 6 | Rename plan / factory | `Views/TextInputDialog.axaml` | Approved shared dialog implemented. Compiles; runtime and both-theme verification pending. |
