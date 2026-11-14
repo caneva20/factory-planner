@@ -24,23 +24,24 @@
             Type: SolidColorBrush,
             Color: {
               A: 255,
-              R: 23,
-              G: 24,
-              B: 27
+              R: 57,
+              G: 67,
+              B: 75
             }
           },
           BorderBrush: {
             Type: SolidColorBrush,
             Color: {
               A: 255,
-              R: 50,
-              G: 52,
-              B: 58
+              R: 71,
+              G: 84,
+              B: 94
             }
           },
           BorderThickness: 0,0,0,1,
           Child: {
             Type: Grid,
+            Margin: 8,4,8,4,
             Children: [
               {
                 Type: IconButton,
@@ -53,17 +54,17 @@
                     Type: SolidColorBrush,
                     Color: {
                       A: 255,
-                      R: 146,
-                      G: 149,
-                      B: 157
+                      R: 186,
+                      G: 195,
+                      B: 201
                     }
                   },
                   Width: 14.0,
                   Height: 14.0
                 },
                 CornerRadius: 0,0,0,0,
-                Width: 36.0,
-                Height: 31.0
+                Width: 28.0,
+                Height: 30.0
               },
               {
                 Type: ApplicationMenu,
@@ -221,7 +222,7 @@
                                 Key: OemComma,
                                 KeyModifiers: Control
                               },
-                              Header: _Settings,
+                              Header: _Application settings...,
                               SelectedIndex: -1,
                               Selection: {
                                 SingleSelect: true,
@@ -255,7 +256,7 @@
                           Type: ControlTheme
                         },
                         CornerRadius: 0,0,0,0,
-                        Padding: 12,0,12,0
+                        Padding: 10,0,10,0
                       },
                       {
                         Type: MenuItem,
@@ -298,7 +299,7 @@
                           Type: ControlTheme
                         },
                         CornerRadius: 0,0,0,0,
-                        Padding: 12,0,12,0
+                        Padding: 10,0,10,0
                       }
                     ],
                     SingleSelect: true,
@@ -307,16 +308,17 @@
                   },
                   SelectionMode: Single,
                   Background: Transparent,
-                  Height: 31.0
+                  FontSize: 12.0,
+                  Height: 30.0
                 },
-                VerticalAlignment: Stretch,
+                VerticalAlignment: Center,
                 Name: MainMenu
               },
               {
                 Type: Grid,
                 Column: 2,
-                Margin: 12,0,12,0,
-                HorizontalAlignment: Center,
+                Margin: 16,0,8,0,
+                HorizontalAlignment: Left,
                 VerticalAlignment: Center,
                 IsVisible: false,
                 Children: [
@@ -327,18 +329,21 @@
                     VerticalAlignment: Center
                   },
                   {
-                    Type: AppText,
-                    Text: ›,
-                    Margin: 8,0,8,0
-                  },
-                  {
-                    Type: AppText,
-                    TextTrimming: {},
-                    MaxWidth: 180.0
-                  },
-                  {
-                    Type: AppText,
-                    Text: ›,
+                    Type: AppIcon,
+                    Data: {
+                      Type: StreamGeometry
+                    },
+                    Foreground: {
+                      Type: SolidColorBrush,
+                      Color: {
+                        A: 255,
+                        R: 186,
+                        G: 195,
+                        B: 201
+                      }
+                    },
+                    Width: 12.0,
+                    Height: 12.0,
                     Margin: 8,0,8,0
                   },
                   {
@@ -354,83 +359,6 @@
                 Orientation: Horizontal,
                 Children: [
                   {
-                    Type: ComboBox,
-                    SelectedIndex: 0,
-                    SelectedItem: {
-                      Type: ComboBoxItem,
-                      Content: Auto theme
-                    },
-                    SelectedItems: [
-                      {
-                        Type: ComboBoxItem,
-                        Content: Auto theme
-                      }
-                    ],
-                    Selection: {
-                      WritableSelectedItems: [
-                        {
-                          Type: ComboBoxItem,
-                          Content: Auto theme
-                        }
-                      ],
-                      Source: [
-                        {
-                          Type: ComboBoxItem,
-                          Content: Auto theme
-                        },
-                        {
-                          Type: ComboBoxItem,
-                          Content: Light theme
-                        },
-                        {
-                          Type: ComboBoxItem,
-                          Content: Dark theme
-                        }
-                      ],
-                      SingleSelect: true,
-                      SelectedIndexes: [
-                        0
-                      ],
-                      SelectedItem: {
-                        Type: ComboBoxItem,
-                        Content: Auto theme
-                      },
-                      SelectedItems: [
-                        {
-                          Type: ComboBoxItem,
-                          Content: Auto theme
-                        }
-                      ],
-                      Count: 1
-                    },
-                    SelectionMode: Single,
-                    Name: AppearanceSelect
-                  },
-                  {
-                    Type: IconButton,
-                    Content: {
-                      Type: AppIcon,
-                      Data: {
-                        Type: StreamGeometry
-                      },
-                      Foreground: {
-                        Type: SolidColorBrush,
-                        Color: {
-                          A: 255,
-                          R: 146,
-                          G: 149,
-                          B: 157
-                        }
-                      },
-                      Width: 14.0,
-                      Height: 14.0
-                    },
-                    CornerRadius: 0,0,0,0,
-                    Width: 36.0,
-                    Height: 31.0,
-                    Name: SettingsButton
-                  },
-                  {
                     Type: IconButton,
                     Content: {
                       Type: Border,
@@ -438,17 +366,17 @@
                         Type: SolidColorBrush,
                         Color: {
                           A: 255,
-                          R: 146,
-                          G: 149,
-                          B: 157
+                          R: 186,
+                          G: 195,
+                          B: 201
                         }
                       },
                       Width: 10.0,
                       Height: 1.0
                     },
                     CornerRadius: 0,0,0,0,
-                    Width: 42.0,
-                    Height: 31.0
+                    Width: 28.0,
+                    Height: 30.0
                   },
                   {
                     Type: IconButton,
@@ -458,9 +386,9 @@
                         Type: SolidColorBrush,
                         Color: {
                           A: 255,
-                          R: 146,
-                          G: 149,
-                          B: 157
+                          R: 186,
+                          G: 195,
+                          B: 201
                         }
                       },
                       BorderThickness: 1,
@@ -468,8 +396,8 @@
                       Height: 10.0
                     },
                     CornerRadius: 0,0,0,0,
-                    Width: 42.0,
-                    Height: 31.0
+                    Width: 28.0,
+                    Height: 30.0
                   },
                   {
                     Type: IconButton,
@@ -484,9 +412,9 @@
                             Type: SolidColorBrush,
                             Color: {
                               A: 255,
-                              R: 146,
-                              G: 149,
-                              B: 157
+                              R: 186,
+                              G: 195,
+                              B: 201
                             }
                           },
                           Width: 12.0,
@@ -499,9 +427,9 @@
                             Type: SolidColorBrush,
                             Color: {
                               A: 255,
-                              R: 146,
-                              G: 149,
-                              B: 157
+                              R: 186,
+                              G: 195,
+                              B: 201
                             }
                           },
                           Width: 12.0,
@@ -511,8 +439,8 @@
                       ]
                     },
                     CornerRadius: 0,0,0,0,
-                    Width: 42.0,
-                    Height: 31.0
+                    Width: 28.0,
+                    Height: 30.0
                   }
                 ]
               }
@@ -985,18 +913,18 @@
                           Type: SolidColorBrush,
                           Color: {
                             A: 255,
-                            R: 32,
-                            G: 33,
-                            B: 36
+                            R: 48,
+                            G: 56,
+                            B: 62
                           }
                         },
                         BorderBrush: {
                           Type: SolidColorBrush,
                           Color: {
                             A: 255,
-                            R: 50,
-                            G: 52,
-                            B: 58
+                            R: 71,
+                            G: 84,
+                            B: 94
                           }
                         },
                         BorderThickness: 0,0,1,0,
@@ -1020,9 +948,9 @@
                                         Type: SolidColorBrush,
                                         Color: {
                                           A: 255,
-                                          R: 8,
-                                          G: 123,
-                                          B: 255
+                                          R: 226,
+                                          G: 188,
+                                          B: 119
                                         }
                                       },
                                       Width: 2.0,
@@ -1060,9 +988,9 @@
                                         Type: SolidColorBrush,
                                         Color: {
                                           A: 255,
-                                          R: 8,
-                                          G: 123,
-                                          B: 255
+                                          R: 226,
+                                          G: 188,
+                                          B: 119
                                         }
                                       },
                                       Width: 2.0,
@@ -1100,49 +1028,9 @@
                                         Type: SolidColorBrush,
                                         Color: {
                                           A: 255,
-                                          R: 8,
-                                          G: 123,
-                                          B: 255
-                                        }
-                                      },
-                                      Width: 2.0,
-                                      Height: 24.0,
-                                      HorizontalAlignment: Left,
-                                      VerticalAlignment: Center,
-                                      IsVisible: false
-                                    },
-                                    {
-                                      Type: AppIcon,
-                                      Data: {
-                                        Type: StreamGeometry
-                                      },
-                                      Width: 18.0,
-                                      Height: 18.0
-                                    }
-                                  ]
-                                }
-                              },
-                              Name: Root
-                            },
-                            {
-                              Type: NavigationRailItem,
-                              Content: {
-                                Type: IconButton,
-                                Command: {},
-                                Content: {
-                                  Type: Grid,
-                                  Width: 44.0,
-                                  Height: 44.0,
-                                  Children: [
-                                    {
-                                      Type: Border,
-                                      Background: {
-                                        Type: SolidColorBrush,
-                                        Color: {
-                                          A: 255,
-                                          R: 8,
-                                          G: 123,
-                                          B: 255
+                                          R: 226,
+                                          G: 188,
+                                          B: 119
                                         }
                                       },
                                       Width: 2.0,
@@ -1165,7 +1053,9 @@
                               Name: Root
                             }
                           ]
-                        }
+                        },
+                        Width: 44.0,
+                        IsVisible: false
                       },
                       {
                         Type: Border,
@@ -1173,18 +1063,18 @@
                           Type: SolidColorBrush,
                           Color: {
                             A: 255,
-                            R: 37,
-                            G: 38,
-                            B: 41
+                            R: 48,
+                            G: 56,
+                            B: 62
                           }
                         },
                         BorderBrush: {
                           Type: SolidColorBrush,
                           Color: {
                             A: 255,
-                            R: 50,
-                            G: 52,
-                            B: 58
+                            R: 71,
+                            G: 84,
+                            B: 94
                           }
                         },
                         BorderThickness: 0,0,1,0,
@@ -1192,58 +1082,95 @@
                           Type: Grid,
                           Children: [
                             {
-                              Type: Grid,
-                              IsVisible: true,
-                              Children: [
-                                {
-                                  Type: SectionHeader,
-                                  Content: {
-                                    Type: Grid,
-                                    MinHeight: 28.0,
+                              Type: Border,
+                              Background: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 57,
+                                  G: 67,
+                                  B: 75
+                                }
+                              },
+                              BorderBrush: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 71,
+                                  G: 84,
+                                  B: 94
+                                }
+                              },
+                              BorderThickness: 0,0,0,1,
+                              Child: {
+                                Type: Grid,
+                                MinHeight: 32.0,
+                                Margin: 12,8,8,8,
+                                Children: [
+                                  {
+                                    Type: StackPanel,
+                                    Spacing: 8.0,
+                                    Orientation: Horizontal,
+                                    VerticalAlignment: Center,
                                     Children: [
                                       {
                                         Type: AppText,
-                                        Text: Plans,
-                                        VerticalAlignment: Center
+                                        FontSize: 12.0,
+                                        FontWeight: DemiBold,
+                                        Text: Plans
                                       },
                                       {
-                                        Type: ContentPresenter,
-                                        Content: {
-                                          Type: AppButton,
-                                          Content: {
-                                            Type: StackPanel,
-                                            Spacing: 5.0,
-                                            Orientation: Horizontal,
-                                            Children: [
-                                              {
-                                                Type: AppIcon,
-                                                Data: {
-                                                  Type: StreamGeometry
-                                                },
-                                                Width: 12.0,
-                                                Height: 12.0
-                                              },
-                                              {
-                                                Type: TextBlock,
-                                                FontSize: 11.0,
-                                                FontWeight: DemiBold,
-                                                Text: New plan,
-                                                VerticalAlignment: Center
-                                              }
-                                            ]
-                                          }
-                                        },
-                                        HorizontalAlignment: Right,
-                                        VerticalAlignment: Center
+                                        Type: AppText,
+                                        FontSize: 11.0,
+                                        Text: 0,
+                                        IsVisible: true
+                                      },
+                                      {
+                                        Type: AppText,
+                                        FontSize: 11.0,
+                                        Text: 0,
+                                        IsVisible: false
                                       }
                                     ]
                                   },
-                                  Margin: 12,9,8,7,
-                                  Name: Root
-                                },
+                                  {
+                                    Type: IconButton,
+                                    Content: {
+                                      Type: AppIcon,
+                                      Data: {
+                                        Type: StreamGeometry
+                                      },
+                                      Width: 12.0,
+                                      Height: 12.0
+                                    },
+                                    Width: 28.0,
+                                    Height: 28.0,
+                                    IsVisible: true
+                                  },
+                                  {
+                                    Type: IconButton,
+                                    Command: {},
+                                    Content: {
+                                      Type: AppIcon,
+                                      Data: {
+                                        Type: StreamGeometry
+                                      },
+                                      Width: 14.0,
+                                      Height: 14.0
+                                    },
+                                    Width: 28.0,
+                                    Height: 28.0
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              Type: Grid,
+                              Row: 1,
+                              Children: [
                                 {
                                   Type: Grid,
-                                  Row: 1,
+                                  IsVisible: true,
                                   Children: [
                                     {
                                       Type: EmptyState,
@@ -1272,42 +1199,15 @@
                                           DataType: PlanSidebarItemViewModel,
                                           Content: {}
                                         },
-                                        Margin: 6,0,6,10,
+                                        Margin: 8,8,8,10,
                                         Name: PlansList
                                       }
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              Type: Grid,
-                              IsVisible: false,
-                              Children: [
-                                {
-                                  Type: SectionHeader,
-                                  Content: {
-                                    Type: Grid,
-                                    MinHeight: 28.0,
-                                    Children: [
-                                      {
-                                        Type: AppText,
-                                        Text: Trash,
-                                        VerticalAlignment: Center
-                                      },
-                                      {
-                                        Type: ContentPresenter,
-                                        HorizontalAlignment: Right,
-                                        VerticalAlignment: Center
-                                      }
-                                    ]
-                                  },
-                                  Margin: 14,15,14,10,
-                                  Name: Root
                                 },
                                 {
                                   Type: Grid,
-                                  Row: 1,
+                                  IsVisible: false,
                                   Children: [
                                     {
                                       Type: EmptyState,
@@ -1336,229 +1236,40 @@
                                           DataType: TrashSidebarItemViewModel,
                                           Content: {}
                                         },
-                                        Margin: 8,0,8,10,
+                                        Margin: 8,4,8,10,
                                         Name: TrashList
                                       }
                                     }
                                   ]
-                                }
-                              ]
-                            },
-                            {
-                              Type: ScrollViewer,
-                              HorizontalScrollBarVisibility: Disabled,
-                              Content: {
-                                Type: StackPanel,
-                                Spacing: 10.0,
-                                Margin: 14,
-                                Children: [
-                                  {
-                                    Type: SectionHeader,
-                                    Content: {
-                                      Type: Grid,
-                                      MinHeight: 28.0,
-                                      Children: [
-                                        {
-                                          Type: AppText,
-                                          Text: Factory Settings,
-                                          VerticalAlignment: Center
-                                        },
-                                        {
-                                          Type: ContentPresenter,
-                                          HorizontalAlignment: Right,
-                                          VerticalAlignment: Center
-                                        }
-                                      ]
-                                    },
-                                    Margin: 0,1,0,8,
-                                    Name: Root
-                                  },
-                                  {
-                                    Type: WorkspaceMetadataSummary,
-                                    Content: {
-                                      Type: StackPanel,
-                                      Spacing: 10.0,
-                                      Children: [
-                                        {
-                                          Type: MetadataField,
-                                          Content: {
-                                            Type: StackPanel,
-                                            Spacing: 10.0,
-                                            Children: [
-                                              {
-                                                Type: AppText,
-                                                Text: NAME
-                                              },
-                                              {
-                                                Type: AppText,
-                                                Text: ,
-                                                TextWrapping: Wrap
-                                              }
-                                            ]
-                                          },
-                                          Name: Root
-                                        },
-                                        {
-                                          Type: AppButton,
-                                          Command: {
-                                            CanBeCanceled: false,
-                                            IsCancellationRequested: false,
-                                            IsRunning: false
-                                          },
-                                          Content: Rename Factory,
-                                          HorizontalAlignment: Left
-                                        },
-                                        {
-                                          Type: Border,
-                                          Background: {
-                                            Type: SolidColorBrush,
-                                            Color: {
-                                              A: 255,
-                                              R: 50,
-                                              G: 52,
-                                              B: 58
-                                            }
-                                          },
-                                          Height: 1.0,
-                                          Margin: 0,5,0,5
-                                        },
-                                        {
-                                          Type: MetadataField,
-                                          Content: {
-                                            Type: StackPanel,
-                                            Spacing: 10.0,
-                                            Children: [
-                                              {
-                                                Type: AppText,
-                                                Text: GAME
-                                              },
-                                              {
-                                                Type: AppText,
-                                                Text: ,
-                                                TextWrapping: Wrap
-                                              }
-                                            ]
-                                          },
-                                          Name: Root
-                                        },
-                                        {
-                                          Type: MetadataField,
-                                          Content: {
-                                            Type: StackPanel,
-                                            Spacing: 10.0,
-                                            Children: [
-                                              {
-                                                Type: AppText,
-                                                Text: VERSION
-                                              },
-                                              {
-                                                Type: AppText,
-                                                Text: ,
-                                                TextWrapping: Wrap
-                                              }
-                                            ]
-                                          },
-                                          Name: Root
-                                        },
-                                        {
-                                          Type: MetadataField,
-                                          Content: {
-                                            Type: StackPanel,
-                                            Spacing: 10.0,
-                                            Children: [
-                                              {
-                                                Type: AppText,
-                                                Text: VARIANT
-                                              },
-                                              {
-                                                Type: AppText,
-                                                Text: ,
-                                                TextWrapping: Wrap
-                                              }
-                                            ]
-                                          },
-                                          Name: Root
-                                        },
-                                        {
-                                          Type: InlineNotice,
-                                          Content: {
-                                            Type: Border,
-                                            Child: {
-                                              Type: TextBlock
-                                            }
-                                          },
-                                          IsVisible: false
-                                        }
-                                      ]
-                                    },
-                                    DataContext: {
-                                      DisplayName: ,
-                                      GameName: ,
-                                      VersionName: ,
-                                      VariantName: ,
-                                      ShowMismatch: false,
-                                      RenameLabel: Rename Factory,
-                                      RenameCommand: {
-                                        CanBeCanceled: false,
-                                        IsCancellationRequested: false,
-                                        IsRunning: false
-                                      }
-                                    }
-                                  }
-                                ]
-                              },
-                              IsVisible: false
-                            },
-                            {
-                              Type: ScrollViewer,
-                              HorizontalScrollBarVisibility: Disabled,
-                              Content: {
-                                Type: StackPanel,
-                                Spacing: 10.0,
-                                Margin: 14,
-                                Children: [
-                                  {
-                                    Type: SectionHeader,
-                                    Content: {
-                                      Type: Grid,
-                                      MinHeight: 28.0,
-                                      Children: [
-                                        {
-                                          Type: AppText,
-                                          Text: Plan Settings,
-                                          VerticalAlignment: Center
-                                        },
-                                        {
-                                          Type: ContentPresenter,
-                                          HorizontalAlignment: Right,
-                                          VerticalAlignment: Center
-                                        }
-                                      ]
-                                    },
-                                    Margin: 0,1,0,8,
-                                    Name: Root
-                                  },
-                                  {
-                                    Type: EmptyState,
-                                    Content: {
-                                      Type: StackPanel,
-                                      Spacing: 7.0,
-                                      HorizontalAlignment: Stretch,
-                                      Children: [
-                                        {
-                                          Type: TextBlock
-                                        },
-                                        {
-                                          Type: TextBlock
-                                        }
-                                      ]
-                                    },
-                                    IsVisible: true
-                                  },
-                                  {
-                                    Type: Panel,
-                                    IsVisible: false,
+                                },
+                                {
+                                  Type: ScrollViewer,
+                                  HorizontalScrollBarVisibility: Disabled,
+                                  Content: {
+                                    Type: StackPanel,
+                                    Spacing: 12.0,
+                                    Margin: 14,
                                     Children: [
+                                      {
+                                        Type: SectionHeader,
+                                        Content: {
+                                          Type: Grid,
+                                          MinHeight: 28.0,
+                                          Children: [
+                                            {
+                                              Type: AppText,
+                                              Text: Factory,
+                                              VerticalAlignment: Center
+                                            },
+                                            {
+                                              Type: ContentPresenter,
+                                              HorizontalAlignment: Right,
+                                              VerticalAlignment: Center
+                                            }
+                                          ]
+                                        },
+                                        Name: Root
+                                      },
                                       {
                                         Type: WorkspaceMetadataSummary,
                                         Content: {
@@ -1591,7 +1302,7 @@
                                                 IsCancellationRequested: false,
                                                 IsRunning: false
                                               },
-                                              Content: Rename Plan,
+                                              Content: Rename Factory,
                                               HorizontalAlignment: Left
                                             },
                                             {
@@ -1600,9 +1311,9 @@
                                                 Type: SolidColorBrush,
                                                 Color: {
                                                   A: 255,
-                                                  R: 50,
-                                                  G: 52,
-                                                  B: 58
+                                                  R: 71,
+                                                  G: 84,
+                                                  B: 94
                                                 }
                                               },
                                               Height: 1.0,
@@ -1683,38 +1394,325 @@
                                           VersionName: ,
                                           VariantName: ,
                                           ShowMismatch: false,
-                                          RenameLabel: Rename Plan,
+                                          RenameLabel: Rename Factory,
                                           RenameCommand: {
                                             CanBeCanceled: false,
                                             IsCancellationRequested: false,
                                             IsRunning: false
                                           }
                                         }
+                                      },
+                                      {
+                                        Type: SectionHeader,
+                                        Content: {
+                                          Type: Grid,
+                                          MinHeight: 28.0,
+                                          Children: [
+                                            {
+                                              Type: AppText,
+                                              Text: Current plan,
+                                              VerticalAlignment: Center
+                                            },
+                                            {
+                                              Type: ContentPresenter,
+                                              HorizontalAlignment: Right,
+                                              VerticalAlignment: Center
+                                            }
+                                          ]
+                                        },
+                                        Margin: 0,8,0,0,
+                                        Name: Root
+                                      },
+                                      {
+                                        Type: EmptyState,
+                                        Content: {
+                                          Type: StackPanel,
+                                          Spacing: 7.0,
+                                          HorizontalAlignment: Stretch,
+                                          Children: [
+                                            {
+                                              Type: TextBlock
+                                            },
+                                            {
+                                              Type: TextBlock
+                                            }
+                                          ]
+                                        },
+                                        IsVisible: true
+                                      },
+                                      {
+                                        Type: StackPanel,
+                                        Spacing: 12.0,
+                                        IsVisible: false,
+                                        Children: [
+                                          {
+                                            Type: WorkspaceMetadataSummary,
+                                            Content: {
+                                              Type: StackPanel,
+                                              Spacing: 10.0,
+                                              Children: [
+                                                {
+                                                  Type: MetadataField,
+                                                  Content: {
+                                                    Type: StackPanel,
+                                                    Spacing: 10.0,
+                                                    Children: [
+                                                      {
+                                                        Type: AppText,
+                                                        Text: NAME
+                                                      },
+                                                      {
+                                                        Type: AppText,
+                                                        Text: ,
+                                                        TextWrapping: Wrap
+                                                      }
+                                                    ]
+                                                  },
+                                                  Name: Root
+                                                },
+                                                {
+                                                  Type: AppButton,
+                                                  Command: {
+                                                    CanBeCanceled: false,
+                                                    IsCancellationRequested: false,
+                                                    IsRunning: false
+                                                  },
+                                                  Content: Rename Plan,
+                                                  HorizontalAlignment: Left
+                                                },
+                                                {
+                                                  Type: Border,
+                                                  Background: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 71,
+                                                      G: 84,
+                                                      B: 94
+                                                    }
+                                                  },
+                                                  Height: 1.0,
+                                                  Margin: 0,5,0,5
+                                                },
+                                                {
+                                                  Type: MetadataField,
+                                                  Content: {
+                                                    Type: StackPanel,
+                                                    Spacing: 10.0,
+                                                    Children: [
+                                                      {
+                                                        Type: AppText,
+                                                        Text: GAME
+                                                      },
+                                                      {
+                                                        Type: AppText,
+                                                        Text: ,
+                                                        TextWrapping: Wrap
+                                                      }
+                                                    ]
+                                                  },
+                                                  Name: Root
+                                                },
+                                                {
+                                                  Type: MetadataField,
+                                                  Content: {
+                                                    Type: StackPanel,
+                                                    Spacing: 10.0,
+                                                    Children: [
+                                                      {
+                                                        Type: AppText,
+                                                        Text: VERSION
+                                                      },
+                                                      {
+                                                        Type: AppText,
+                                                        Text: ,
+                                                        TextWrapping: Wrap
+                                                      }
+                                                    ]
+                                                  },
+                                                  Name: Root
+                                                },
+                                                {
+                                                  Type: MetadataField,
+                                                  Content: {
+                                                    Type: StackPanel,
+                                                    Spacing: 10.0,
+                                                    Children: [
+                                                      {
+                                                        Type: AppText,
+                                                        Text: VARIANT
+                                                      },
+                                                      {
+                                                        Type: AppText,
+                                                        Text: ,
+                                                        TextWrapping: Wrap
+                                                      }
+                                                    ]
+                                                  },
+                                                  Name: Root
+                                                },
+                                                {
+                                                  Type: InlineNotice,
+                                                  Content: {
+                                                    Type: Border,
+                                                    Child: {
+                                                      Type: TextBlock
+                                                    }
+                                                  },
+                                                  IsVisible: false
+                                                }
+                                              ]
+                                            },
+                                            DataContext: {
+                                              DisplayName: ,
+                                              GameName: ,
+                                              VersionName: ,
+                                              VariantName: ,
+                                              ShowMismatch: false,
+                                              RenameLabel: Rename Plan,
+                                              RenameCommand: {
+                                                CanBeCanceled: false,
+                                                IsCancellationRequested: false,
+                                                IsRunning: false
+                                              }
+                                            }
+                                          },
+                                          {
+                                            Type: AppButton,
+                                            Content: Calculation settings...
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        Type: TextBlock,
+                                        Foreground: {
+                                          Type: SolidColorBrush,
+                                          Color: {
+                                            A: 255,
+                                            R: 197,
+                                            G: 61,
+                                            B: 53
+                                          }
+                                        },
+                                        TextWrapping: Wrap,
+                                        IsVisible: false,
+                                        Name: SettingsCalculationError
                                       }
                                     ]
                                   },
+                                  IsVisible: false
+                                }
+                              ]
+                            },
+                            {
+                              Type: Border,
+                              BorderBrush: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 71,
+                                  G: 84,
+                                  B: 94
+                                }
+                              },
+                              BorderThickness: 0,1,0,0,
+                              Child: {
+                                Type: StackPanel,
+                                Spacing: 4.0,
+                                Children: [
                                   {
-                                    Type: TextBlock,
-                                    Foreground: {
-                                      Type: SolidColorBrush,
-                                      Color: {
-                                        A: 255,
-                                        R: 197,
-                                        G: 61,
-                                        B: 53
-                                      }
-                                    },
-                                    TextWrapping: Wrap,
-                                    IsVisible: false,
-                                    Name: SettingsCalculationError
+                                    Type: ToggleButton,
+                                    IsChecked: true,
+                                    Command: {},
+                                    Content: {
+                                      Type: Grid,
+                                      ColumnSpacing: 10.0,
+                                      VerticalAlignment: Center,
+                                      Children: [
+                                        {
+                                          Type: AppIcon,
+                                          Data: {
+                                            Type: StreamGeometry
+                                          },
+                                          Width: 14.0,
+                                          Height: 14.0
+                                        },
+                                        {
+                                          Type: TextBlock,
+                                          Text: Plans
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    Type: ToggleButton,
+                                    IsChecked: false,
+                                    Command: {},
+                                    Content: {
+                                      Type: Grid,
+                                      ColumnSpacing: 10.0,
+                                      VerticalAlignment: Center,
+                                      Children: [
+                                        {
+                                          Type: AppIcon,
+                                          Data: {
+                                            Type: StreamGeometry
+                                          },
+                                          Width: 14.0,
+                                          Height: 14.0
+                                        },
+                                        {
+                                          Type: TextBlock,
+                                          Text: Trash
+                                        },
+                                        {
+                                          Type: TextBlock,
+                                          Foreground: {
+                                            Type: SolidColorBrush,
+                                            Color: {
+                                              A: 255,
+                                              R: 186,
+                                              G: 195,
+                                              B: 201
+                                            }
+                                          },
+                                          Text: 0
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    Type: ToggleButton,
+                                    IsChecked: false,
+                                    Command: {},
+                                    Content: {
+                                      Type: StackPanel,
+                                      Spacing: 10.0,
+                                      Orientation: Horizontal,
+                                      VerticalAlignment: Center,
+                                      Children: [
+                                        {
+                                          Type: AppIcon,
+                                          Data: {
+                                            Type: StreamGeometry
+                                          },
+                                          Width: 14.0,
+                                          Height: 14.0
+                                        },
+                                        {
+                                          Type: TextBlock,
+                                          Text: Workspace settings
+                                        }
+                                      ]
+                                    }
                                   }
                                 ]
                               },
-                              IsVisible: false
+                              Padding: 8
                             }
                           ]
                         },
-                        Width: 216.0,
+                        Width: 236.0,
                         IsVisible: true
                       }
                     ]
@@ -1753,12 +1751,12 @@
                     IsActivityPanelVisible: true,
                     IsPlansActive: true,
                     IsTrashActive: false,
-                    IsFactorySettingsActive: false,
-                    IsPlanSettingsActive: false,
+                    IsWorkspaceSettingsActive: false,
+                    PanelTitle: Plans,
                     ShowPlansCommand: {},
                     ShowTrashCommand: {},
-                    ShowFactorySettingsCommand: {},
-                    ShowPlanSettingsCommand: {}
+                    ShowWorkspaceSettingsCommand: {},
+                    TogglePanelCommand: {}
                   },
                   Name: Sidebar
                 },
@@ -1783,9 +1781,9 @@
                         Type: SolidColorBrush,
                         Color: {
                           A: 255,
-                          R: 43,
-                          G: 43,
-                          B: 43
+                          R: 25,
+                          G: 29,
+                          B: 33
                         }
                       },
                       Children: [
@@ -1841,18 +1839,18 @@
                         Type: SolidColorBrush,
                         Color: {
                           A: 255,
-                          R: 37,
-                          G: 38,
-                          B: 41
+                          R: 48,
+                          G: 56,
+                          B: 62
                         }
                       },
                       BorderBrush: {
                         Type: SolidColorBrush,
                         Color: {
                           A: 255,
-                          R: 50,
-                          G: 52,
-                          B: 58
+                          R: 71,
+                          G: 84,
+                          B: 94
                         }
                       },
                       BorderThickness: 0,1,0,0,
@@ -1900,7 +1898,7 @@
                                       Name: PlanDiagnosticDetail
                                     },
                                     {
-                                      Type: Button,
+                                      Type: AppButton,
                                       Content: Review plan settings,
                                       HorizontalAlignment: Left,
                                       IsVisible: false,
@@ -1916,7 +1914,7 @@
                                 Row: 2,
                                 Children: [
                                   {
-                                    Type: Button,
+                                    Type: AppButton,
                                     Content: Previous,
                                     Name: PreviousPlanNotice
                                   },
@@ -1928,7 +1926,7 @@
                                     Name: PlanNoticePosition
                                   },
                                   {
-                                    Type: Button,
+                                    Type: AppButton,
                                     Content: Next,
                                     Name: NextPlanNotice
                                   }
