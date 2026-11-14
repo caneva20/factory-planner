@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unsaved changes · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="unsaved-changes.css">
+  <script src="unsaved-changes.js" defer></script>
+</head>
+<body>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>Unsaved changes · Proposal</span>
+  </header>
+  <main class="unsaved-study">
+    <h1>One unsaved changes dialog</h1>
+    <p>The same dialog for quitting, closing or switching factories, and trashing a plan. Preview only. Nothing is saved or discarded.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="scenario">Situation</label>
+        <select id="scenario">
+          <option value="quit">Quit the app</option>
+          <option value="close">Close the factory</option>
+          <option value="open">Open another factory</option>
+          <option value="trash-changed">Trash a changed plan</option>
+          <option value="trash-draft">Trash a draft</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <button class="button" id="open-dialog" type="button">Open dialog</button>
+    </div>
+    <p class="study-note">The heading names the action being interrupted. Affected plans are listed as Draft or Changed. Trash situations add a note on what Discard does. Save is the default. Escape cancels.</p>
+    <p id="preview-status" role="status">No preview changes yet.</p>
+  </main>
+  <dialog id="unsaved-dialog" aria-labelledby="unsaved-title" aria-describedby="unsaved-note">
+    <div class="dialog-heading">
+      <h2 id="unsaved-title">Unsaved changes</h2>
+      <button class="button icon-button compact" id="close-dialog" type="button" aria-label="Cancel">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p id="unsaved-prompt" class="prompt"></p>
+      <ul id="plan-list" class="plan-list" aria-label="Plans with unsaved work"></ul>
+      <p id="unsaved-note" class="dialog-note"></p>
+    </div>
+    <div class="dialog-actions">
+      <button class="button secondary" id="cancel-dialog" type="button">Cancel</button>
+      <button class="button danger" id="discard-dialog" type="button"></button>
+      <button class="button primary" id="save-dialog" type="button"></button>
+    </div>
+  </dialog>
+</body>
+</html>

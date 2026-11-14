@@ -291,16 +291,15 @@ public partial class WorkspaceSidebar : UserControl {
             var isDraft = plan.IsDraft;
 
             var dialog = new UnsavedChangesDialog(
-                isDraft ? "Discard Draft?" : "Save Plan Before Trashing?",
                 isDraft
                     ? $"Save '{plan.Plan.Name}' before moving it to Trash?"
                     : $"Save changes to '{plan.Plan.Name}' before moving it to Trash?",
-                isDraft
-                    ? "Discard removes this unsaved draft instead of adding it to Trash."
-                    : "Discard restores the saved content before moving the plan to Trash.",
+                [],
                 isDraft ? "Save Draft" : "Save",
                 isDraft ? "Discard Draft" : "Discard",
-                !isDraft
+                isDraft
+                    ? "Discard removes this unsaved draft instead of adding it to Trash."
+                    : "Discard restores the saved content before moving the plan to Trash."
             );
 
             choice = await DialogService.Show<UnsavedChangesChoice?>(this, dialog);

@@ -1,0 +1,66 @@
+.study-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+body { background: var(--canvas); }
+.unsaved-study { max-width: 760px; margin: 0 auto; padding: 40px 24px; }
+.study-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 28px 0 16px; }
+.study-controls .form-field { flex: 1 1 200px; }
+.study-controls .form-field:has(#theme) { flex: 0 1 120px; }
+.study-note, #preview-status { font-size: 12px; margin-top: 12px; }
+
+#unsaved-dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+#unsaved-dialog .dialog-body { gap: 16px; padding: 24px; background: var(--panel); }
+#unsaved-dialog .prompt { font-size: 16px; font-weight: 600; }
+#unsaved-dialog .dialog-note { color: var(--muted); }
+#unsaved-dialog .dialog-note:empty { display: none; }
+#unsaved-dialog .dialog-actions { padding: 12px 20px 16px; }
+#unsaved-dialog .dialog-actions .button { min-width: 80px; }
+
+.plan-list { list-style: none; margin: 0; padding: 0; background: var(--well); border: 1px solid var(--rule); border-radius: var(--radius); }
+.plan-list:empty { display: none; }
+.plan-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--rule); font-size: 13px; }
+.plan-list li:first-child { border-top: 0; }
+.plan-list .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-list .tag { flex-shrink: 0; font-size: 11px; font-weight: 600; color: var(--muted); }
+.plan-list .tag.draft { color: var(--accent); }
+.plan-list .more { color: var(--muted); font-size: 12px; }
+
+/* Preserve the existing production light-theme palette. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f6f7f9;
+  --panel: #ffffff;
+  --head: #edf0f4;
+  --well: #f6f7f9;
+  --field: #fafbfc;
+  --edge: #d7dce4;
+  --rule: #d7dce4;
+  --text: #181b21;
+  --muted: #687180;
+  --accent: #9a6b23;
+  --accent-hover: #80571b;
+  --hover: #e9edf3;
+  --error: #b42318;
+}
+:root[data-theme="light"] .dialog-heading { background: var(--head); border-bottom-color: var(--rule); }
+:root[data-theme="light"] dialog { border-color: var(--edge); }
+:root[data-theme="light"] .button { background: var(--head); border-color: var(--edge); }
+:root[data-theme="light"] .button:hover:not(:disabled) { background: var(--hover); border-color: var(--muted); }
+:root[data-theme="light"] .button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+:root[data-theme="light"] .button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+:root[data-theme="light"] .button.danger { background: #fbe5df; border-color: var(--edge); color: #b42318; }
+:root[data-theme="light"] .button.danger:hover { background: #f4d2c9; border-color: var(--muted); }
+:root[data-theme="light"] select { border-color: var(--edge); }
+
+@media (max-width: 480px) {
+  .unsaved-study { padding: 24px 16px; }
+  #unsaved-dialog .dialog-body { padding: 20px 16px; }
+}

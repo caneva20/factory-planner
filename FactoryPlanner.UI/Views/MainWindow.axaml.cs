@@ -117,7 +117,7 @@ public partial class MainWindow : Window {
             return;
         }
 
-        var choice = await GetTransitionChoice();
+        var choice = await GetTransitionChoice("opening another factory");
 
         if (choice == null || choice == UnsavedChangesChoice.Cancel) {
             return;
@@ -138,13 +138,13 @@ public partial class MainWindow : Window {
     }
 
     private async void OnCloseFactoryRequested() {
-        if (_workspaceApplication.ActiveWorkspace == null) {
+        if (_workspaceApplication.ActiveWorkspace is not { } active) {
             ShowHome();
 
             return;
         }
 
-        var choice = await GetTransitionChoice();
+        var choice = await GetTransitionChoice($"closing {active.Workspace.Name}");
 
         if (choice == null || choice == UnsavedChangesChoice.Cancel) {
             return;
@@ -193,12 +193,12 @@ public partial class MainWindow : Window {
 
     public Task RetargetFactory() => _cloneWorkflow.RetargetFactory();
 
-    private async Task<UnsavedChangesChoice?> GetTransitionChoice() {
-        if (_workspaceApplication.ActiveWorkspace?.HasUnsavedChanges != true) {
+    private async Task<UnsavedChangesChoice?> GetTransitionChoice(string action) {
+        if (_workspaceApplication.ActiveWorkspace is not { HasUnsavedChanges: true } workspace) {
             return UnsavedChangesChoice.Discard;
         }
 
-        return await DialogService.Show<UnsavedChangesChoice?>(this, new UnsavedChangesDialog());
+        return await DialogService.Show<UnsavedChangesChoice?>(this, UnsavedChangesDialog.ForWorkspace(workspace, action));
     }
 
     private async void OnKeyDown(object? sender, KeyEventArgs e) {
@@ -266,7 +266,10 @@ public partial class MainWindow : Window {
         _closePromptOpen = true;
 
         try {
-            var choice = await DialogService.Show<UnsavedChangesChoice?>(this, new UnsavedChangesDialog());
+            var choice = await DialogService.Show<UnsavedChangesChoice?>(
+                this,
+                UnsavedChangesDialog.ForWorkspace(workspace, "quitting")
+            );
 
             if (choice == null || choice == UnsavedChangesChoice.Cancel) {
                 return;
