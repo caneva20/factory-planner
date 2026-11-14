@@ -207,7 +207,7 @@ public partial class WorkspaceSidebar : UserControl {
 
             var preview = Workspace.InspectPlanImport(sourcePath);
             var allowMismatch = !preview.IsMismatched || await ConfirmMismatch(
-                preview.Name,
+                $"'{preview.Name}'",
                 preview.GameDisplay
             );
 
@@ -244,7 +244,7 @@ public partial class WorkspaceSidebar : UserControl {
                 .ToArray();
 
             var allowMismatches = mismatches.Length == 0 || await ConfirmMismatch(
-                mismatches.Length == 1 ? mismatches[0].Name : $"{mismatches.Length} selected plans",
+                mismatches.Length == 1 ? $"'{mismatches[0].Name}'" : $"{mismatches.Length} selected plans",
                 string.Join(", ", mismatches.Select(plan => plan.GameDisplay).Distinct())
             );
 
@@ -314,7 +314,8 @@ public partial class WorkspaceSidebar : UserControl {
                 this,
                 "Move Plan to Trash?",
                 $"Move '{plan.Plan.Name}' to Trash?",
-                "Move to Trash"
+                "Move to Trash",
+                detail: new ConfirmationDetail { Note = "You can restore it from Trash." }
             );
 
             if (!confirmed) {
@@ -334,8 +335,9 @@ public partial class WorkspaceSidebar : UserControl {
         var confirmed = await DialogService.Confirm(
             this,
             "Remove Plan Reference?",
-            "Remove this unavailable plan from the factory manifest? The plan file will not be deleted.",
-            "Remove Reference"
+            "Remove this unavailable plan from the factory?",
+            "Remove Reference",
+            detail: new ConfirmationDetail { Note = "The plan file is not deleted." }
         );
 
         if (!confirmed) {
@@ -424,9 +426,12 @@ public partial class WorkspaceSidebar : UserControl {
         return TransferInteraction.Confirm(
             this,
             "Import Mismatched Plan?",
-            $"{subject} uses {sourceContext}. The factory uses {Workspace.Workspace.Game.ToDisplayString()}. "
-            + "The imported plan will keep its source context.",
-            "Import"
+            $"Import {subject} anyway?",
+            "Import",
+            detail: new ConfirmationDetail {
+                Note = $"The source uses {sourceContext}. The factory uses {Workspace.Workspace.Game.ToDisplayString()}.\n"
+                       + "The imported plan keeps its source context."
+            }
         );
     }
 

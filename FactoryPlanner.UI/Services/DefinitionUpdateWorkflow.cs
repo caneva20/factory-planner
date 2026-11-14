@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Sessions;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace FactoryPlanner.UI.Services;
@@ -29,7 +30,13 @@ internal sealed class DefinitionUpdateWorkflow(WorkspaceApplication workspaceApp
                 return;
             }
 
-            var confirmed = await Interaction.Confirm(owner, "Update Game Definition", Describe(update), "Update");
+            var confirmed = await Interaction.Confirm(
+                owner,
+                "Update Game Definition",
+                $"Update to revision {update.Target.Source.Revision}?",
+                "Update",
+                detail: Describe(update)
+            );
 
             if (!confirmed) {
                 return;
@@ -46,13 +53,36 @@ internal sealed class DefinitionUpdateWorkflow(WorkspaceApplication workspaceApp
         }
     }
 
-    private static string Describe(DefinitionUpdate update) {
+    private static ConfirmationDetail Describe(DefinitionUpdate update) {
         var changes = update.Changes;
-        var summary = changes.IsEmpty
-            ? "Only metadata or icons changed."
-            : $"Items: {changes.Items}\nMachines: {changes.Machines}\nRecipes: {changes.Recipes}";
+        var removesPlanContent = changes.Machines.Removed > 0 || changes.Recipes.Removed > 0;
 
-        return $"Update from revision {update.CurrentRevision} to {update.Target.Source.Revision}?\n\n{summary}\n\n"
-               + "The factory's definition and icons are replaced. Plans that use removed machines or recipes need attention.";
+        return new ConfirmationDetail {
+            Facts = [
+                new ConfirmationFact("Revision", $"{update.CurrentRevision} → {update.Target.Source.Revision}"),
+                CountFact("Items", changes.Items),
+                CountFact("Machines", changes.Machines),
+                CountFact("Recipes", changes.Recipes)
+            ],
+            Note = (changes.IsEmpty, removesPlanContent) switch {
+                (true, _) => "Only metadata or icons changed.",
+                (_, true) => "Check your plans after updating. Plans that use removed machines or recipes need attention.",
+                _ => "The factory's definition and icons are replaced."
+            },
+            IsCaution = removesPlanContent
+        };
+    }
+
+    private static ConfirmationFact CountFact(string label, ChangeCount count) {
+        if (count.IsEmpty) {
+            return new ConfirmationFact(label, "No changes", IsMuted: true);
+        }
+
+        var value = string.Join(" · ", new[] {
+            count.Added > 0 ? $"{count.Added} added" : null,
+            count.Changed > 0 ? $"{count.Changed} changed" : null
+        }.OfType<string>());
+
+        return new ConfirmationFact(label, value, count.Removed > 0 ? $"{count.Removed} removed" : "");
     }
 }

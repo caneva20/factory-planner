@@ -3,6 +3,7 @@ using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -52,7 +53,7 @@ internal sealed class FactoryCloneWorkflow {
             return;
         }
 
-        await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Copied");
+        await CompleteClone(workspace, destinationPath, "Factory Copied", "The copy is ready. Open it now?");
     }
 
     public async Task RetargetFactory() {
@@ -63,6 +64,7 @@ internal sealed class FactoryCloneWorkflow {
         }
 
         string destinationPath;
+        ConfirmationFact gameFact;
 
         try {
             var target = await SelectRetargetOffering(workspace);
@@ -78,6 +80,10 @@ internal sealed class FactoryCloneWorkflow {
             }
 
             destinationPath = selectedDestination;
+            gameFact = new ConfirmationFact(
+                "Game",
+                $"{DescribeContext(workspace.GameMetadata)} → {DescribeContext(target.Metadata)}"
+            );
             workspace.RetargetFactory(
                 destinationPath,
                 await _workspaceApplication.DownloadDefinitionAsync(target)
@@ -88,7 +94,13 @@ internal sealed class FactoryCloneWorkflow {
             return;
         }
 
-        await CompleteClone(destinationPath, workspace.Workspace.Name, "Factory Retargeted");
+        await CompleteClone(
+            workspace,
+            destinationPath,
+            "Factory Retargeted",
+            "The retargeted copy is ready. Open it now?",
+            gameFact
+        );
     }
 
     private async Task<GameOffering?> SelectRetargetOffering(WorkspaceSession workspace) {
@@ -133,14 +145,41 @@ internal sealed class FactoryCloneWorkflow {
         return true;
     }
 
-    private async Task CompleteClone(string destinationPath, string factoryName, string title) {
+    private static string DescribeContext(SupportedGameMetadata metadata) {
+        return $"{metadata.VersionName} / {metadata.VariantName}";
+    }
+
+    private async Task CompleteClone(
+        WorkspaceSession workspace,
+        string destinationPath,
+        string title,
+        string message,
+        ConfirmationFact? gameFact = null
+    ) {
+        var factoryName = workspace.Workspace.Name;
         _settingsService.RecordRecentFactory(destinationPath, factoryName);
+
+        var facts = new List<ConfirmationFact> {
+            new("Name", factoryName),
+            new("Location", destinationPath)
+        };
+
+        if (gameFact != null) {
+            facts.Add(gameFact);
+        }
+
+        facts.Add(new ConfirmationFact("Plans", workspace.PlanEntries.Count.ToString()));
+
         var switchFactory = await TransferInteraction.Confirm(
             _owner,
             title,
-            $"The new factory was created at:\n{destinationPath}\n\nOpen it now?",
+            message,
             "Switch Factory",
-            "Stay Here"
+            "Stay Here",
+            new ConfirmationDetail {
+                Facts = facts,
+                Note = "You stay in the current factory if you choose Stay Here."
+            }
         );
 
         if (!switchFactory) {
@@ -148,10 +187,10 @@ internal sealed class FactoryCloneWorkflow {
         }
 
         try {
-            var workspace = await _workspaceApplication.SwitchFactoryAsync(destinationPath, UnsavedChangesChoice.Discard);
+            var opened = await _workspaceApplication.SwitchFactoryAsync(destinationPath, UnsavedChangesChoice.Discard);
 
-            if (workspace != null) {
-                _showWorkspace(workspace);
+            if (opened != null) {
+                _showWorkspace(opened);
             }
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             await TransferInteraction.ShowInformation(

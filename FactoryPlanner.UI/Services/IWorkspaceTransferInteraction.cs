@@ -28,7 +28,8 @@ public interface IWorkspaceTransferInteraction {
         string title,
         string message,
         string confirmText,
-        string cancelText = "Cancel"
+        string cancelText = "Cancel",
+        ConfirmationDetail? detail = null
     );
 
     Task ShowInformation(Control source, string title, string message);
