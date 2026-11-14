@@ -10,7 +10,6 @@ namespace FactoryPlanner.UI.Controls;
 public partial class RecipePicker : UserControl {
     public RecipePickerViewModel Model { get; }
     public event Action<RecipeChoice?>? Completed;
-    public event Action? PreviewChanged;
     public event Action<BoundaryChoice>? BoundaryRequested;
 
     public RecipePicker(RecipePickerViewModel model) {
@@ -18,7 +17,6 @@ public partial class RecipePicker : UserControl {
         InitializeComponent();
         DataContext = model;
         model.PropertyChanged += (_, e) => {
-            if (e.PropertyName == nameof(model.PreviewEnabled)) PreviewChanged?.Invoke();
             if (e.PropertyName == nameof(model.SelectedChoice) && model.SelectedChoice is { } choice)
                 ChoiceList.ScrollIntoView(choice);
             if (e.PropertyName == nameof(model.SelectedBoundary) && model.SelectedBoundary is { } boundary)

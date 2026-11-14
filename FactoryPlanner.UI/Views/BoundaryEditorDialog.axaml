@@ -4,139 +4,58 @@
                        xmlns:vm="clr-namespace:FactoryPlanner.UI.ViewModels"
                        xmlns:definitions="clr-namespace:FactoryPlanner.Definitions;assembly=FactoryPlanner"
                        x:Class="FactoryPlanner.UI.Views.BoundaryEditorDialog"
-                        x:Name="BoundaryDialog"
-                         x:DataType="vm:BoundaryEditorViewModel" Width="600" Height="640" SizeToContent="Manual"
-                        RequestedThemeVariant="Dark" WindowDecorations="None"
-                        Background="{DynamicResource NodeBackgroundBrush}"
-                        Foreground="{DynamicResource NodeTitleForegroundBrush}">
-    <controls:DialogWindow.Resources>
-        <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#182127" />
-        <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#182127" />
-        <SolidColorBrush x:Key="ComboBoxBackground" Color="#182127" />
-        <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#20282E" />
-        <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#182127" />
-        <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#182127" />
-        <SolidColorBrush x:Key="ComboBoxForegroundDisabled" Color="#D2DCE4" />
-        <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="#67737B" />
-        <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#20282E" />
-    </controls:DialogWindow.Resources>
+                       x:Name="BoundaryDialog"
+                       x:DataType="vm:BoundaryEditorViewModel" Width="600"
+                       Background="{DynamicResource GraphiteHousingBrush}">
     <controls:DialogWindow.Styles>
-        <Style Selector="Slider">
-            <Style.Resources>
-                <SolidColorBrush x:Key="SliderTrackValueFill" Color="#E2BC77" />
-                <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#F0CD91" />
-                <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#F0CD91" />
-                <SolidColorBrush x:Key="SliderThumbBackground" Color="#E2BC77" />
-                <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#F0CD91" />
-                <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#F0CD91" />
-            </Style.Resources>
-        </Style>
-        <Style Selector="Button.snap">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="#E2BC77" />
-            <Setter Property="MinHeight" Value="28" />
-        </Style>
-        <Style Selector="TextBlock.field-label">
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style Selector="TextBox, ComboBox">
-            <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource NodeTitleForegroundBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource NodeBorderBrush}" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="MinHeight" Value="34" />
-            <Setter Property="CornerRadius" Value="3" />
-        </Style>
-        <Style Selector="TextBox:empty /template/ TextBlock#PART_Placeholder">
-            <Setter Property="Opacity" Value="1" />
-        </Style>
-        <Style Selector="Button.close">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{DynamicResource NodeTitleForegroundBrush}" />
-            <Setter Property="Padding" Value="6" />
-            <Setter Property="MinHeight" Value="28" />
-        </Style>
-        <Style Selector="ListBoxItem">
-            <Setter Property="Padding" Value="4" />
-            <Setter Property="Margin" Value="3" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="BorderBrush" Value="#49565F" />
-            <Setter Property="Background" Value="#29353C" />
-        </Style>
-        <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-            <Setter Property="BorderBrush" Value="#E6BD70" />
-            <Setter Property="Background" Value="#3B4143" />
-        </Style>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
     </controls:DialogWindow.Styles>
-    <Border Background="{DynamicResource NodeBackgroundBrush}" BorderBrush="{DynamicResource NodeBorderBrush}"
-            BorderThickness="2" CornerRadius="5" Padding="6">
-        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="8">
-            <Border Background="{DynamicResource NodeHeaderBrush}" Padding="10" PointerPressed="OnHeaderPointerPressed">
-                <Grid ColumnDefinitions="*,Auto">
-                    <TextBlock Text="{Binding #BoundaryDialog.Title}" FontSize="14" FontWeight="SemiBold"
-                               VerticalAlignment="Center" />
-                    <Button Grid.Column="1" x:Name="CloseButton" Classes="close" Click="OnCancelClick"
-                            AutomationProperties.Name="Close dialog">
-                        <PathIcon Data="M5,6L6,5L12,11L18,5L19,6L13,12L19,18L18,19L12,13L6,19L5,18L11,12Z" Width="14" Height="14" />
-                    </Button>
-                </Grid>
-            </Border>
-            <TextBox Grid.Row="1" x:Name="SearchInput" Text="{Binding SearchText, Mode=TwoWay}"
-                     IsEnabled="{Binding CanChooseItem}" PlaceholderText="Search items…"
-                     PlaceholderForeground="#B4BFC7" AutomationProperties.Name="Search items" />
-            <Grid Grid.Row="2">
-                <ListBox x:Name="ItemInput" ItemsSource="{Binding FilteredItems}"
-                         DoubleTapped="OnItemDoubleTapped"
-                         SelectedItem="{Binding SelectedItem, Mode=OneWay}" SelectionChanged="OnItemSelectionChanged"
-                         Background="{DynamicResource NodeBayBrush}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         AutomationProperties.Name="Item">
-                    <ListBox.ItemsPanel>
-                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-                    </ListBox.ItemsPanel>
-                    <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="definitions:DefinitionItemDocument">
-                            <StackPanel Width="120" Spacing="6" Margin="2,6" ToolTip.Tip="{Binding Name}">
-                                <controls:RecipeItemIcon IconId="{Binding Icon}" Width="32" Height="32" HorizontalAlignment="Center" />
-                                <TextBlock Text="{Binding Name}" FontSize="11" TextAlignment="Center"
-                                           TextTrimming="CharacterEllipsis" IsVisible="{Binding #BoundaryDialog.Model.ShowItemNames}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-                <TextBlock Text="No matching items" IsVisible="{Binding HasNoResults}" Margin="18" Foreground="#B4BFC7" IsHitTestVisible="False" />
-            </Grid>
-            <Border Grid.Row="3" Background="{DynamicResource NodeBayBrush}"
-                    BorderBrush="{DynamicResource NodeBayBorderBrush}" BorderThickness="1" Padding="14">
-                <StackPanel Spacing="12">
-                    <Grid ColumnDefinitions="32,*" ColumnSpacing="10" Height="36">
-                        <controls:RecipeItemIcon IconId="{Binding SelectedItem.Icon}" Width="32" Height="32" />
-                        <TextBlock Grid.Column="1" Text="{Binding SelectedItem.Name, TargetNullValue='Choose an item', FallbackValue='Choose an item'}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                    </Grid>
-                    <StackPanel Spacing="6">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Classes="field-label" Text="{Binding RateLabel}" VerticalAlignment="Center" />
-                            <CheckBox x:Name="UnlimitedInput" Grid.Column="1" Content="Unlimited" IsVisible="{Binding IsSupply}"
-                                      IsChecked="{Binding IsUnlimited, Mode=TwoWay}" MinHeight="28" />
-                        </Grid>
-                        <Grid ColumnDefinitions="*,90,Auto" ColumnSpacing="10">
-                            <StackPanel>
-                                <Slider x:Name="RateSlider" Minimum="0" Maximum="600" Value="{Binding SliderValue, Mode=OneWay}" />
-                                <Grid x:Name="SnapLabels" Height="30" SizeChanged="OnSnapLabelsSizeChanged" />
-                            </StackPanel>
-                        <TextBox x:Name="RateInput" Text="{Binding RateText, Mode=TwoWay}" PlaceholderForeground="#B4BFC7"
-                                 Grid.Column="1" VerticalAlignment="Top" GotFocus="OnRateGotFocus" TextAlignment="Right"
-                                 PlaceholderText="{Binding RatePlaceholder}" AutomationProperties.Name="Rate" />
-                            <TextBlock Grid.Column="2" Text="{Binding RateUnitSuffix}" VerticalAlignment="Top" Margin="0,8,0,0" Foreground="#B4BFC7" />
-                        </Grid>
-                    </StackPanel>
-                    <Panel Height="24"><controls:ValidationMessage Text="{Binding Error}" /></Panel>
-                </StackPanel>
-            </Border>
-            <controls:DialogActions Grid.Row="4" Margin="4,2,4,0">
-                <controls:AppButton Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
-                <controls:AppButton Variant="Primary" Content="Select" IsDefault="True" Click="OnConfirmClick" />
-            </controls:DialogActions>
+    <controls:DialogBody Spacing="12">
+        <controls:AppText Role="Heading" Text="{Binding #BoundaryDialog.Title}" />
+        <TextBox x:Name="SearchInput" Text="{Binding SearchText, Mode=TwoWay}"
+                 IsEnabled="{Binding CanChooseItem}" PlaceholderText="Search items"
+                 AutomationProperties.Name="Search items" />
+        <Panel Height="232">
+            <ListBox x:Name="ItemInput" ItemsSource="{Binding FilteredItems}"
+                     DoubleTapped="OnItemDoubleTapped"
+                     SelectedItem="{Binding SelectedItem, Mode=OneWay}" SelectionChanged="OnItemSelectionChanged"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Item">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="definitions:DefinitionItemDocument">
+                        <StackPanel Width="96" Spacing="6" Margin="0,4" ToolTip.Tip="{Binding Name}">
+                            <controls:RecipeItemIcon IconId="{Binding Icon}" Width="32" Height="32" HorizontalAlignment="Center" />
+                            <controls:AppText Role="Caption" Text="{Binding Name}" TextAlignment="Center"
+                                              TextTrimming="CharacterEllipsis"
+                                              IsVisible="{Binding #BoundaryDialog.Model.ShowItemNames}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <controls:AppText Text="No matching items" IsVisible="{Binding HasNoResults}" Margin="16,20"
+                              VerticalAlignment="Top" HorizontalAlignment="Left" IsHitTestVisible="False" />
+        </Panel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <controls:RecipeItemIcon IconId="{Binding SelectedItem.Icon}" Width="28" Height="28" />
+                <controls:AppText Role="Body" FontWeight="SemiBold" VerticalAlignment="Center"
+                                  Text="{Binding SelectedItem.Name, TargetNullValue='Choose an item', FallbackValue='Choose an item'}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsSupply}">
+                <controls:AppText Role="Caption" Tone="Muted" Text="Unlimited" VerticalAlignment="Center" />
+                <ToggleSwitch x:Name="UnlimitedInput" IsChecked="{Binding IsUnlimited, Mode=TwoWay}"
+                              AutomationProperties.Name="Unlimited" />
+            </StackPanel>
         </Grid>
-    </Border>
+        <controls:ValueSlider x:Name="RateSlider" Label="{Binding RateLabel}" Unit="{Binding RateUnitSuffix}"
+                              Minimum="0" Maximum="600" Marks="{Binding SnapPoints}" Value="{Binding SliderValue}"
+                              SnapToMarks="False" ShowReset="False" IsEnabled="{Binding !IsUnlimited}" />
+        <Panel Height="20"><controls:ValidationMessage Text="{Binding Error}" /></Panel>
+        <controls:DialogActions>
+            <controls:AppButton Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
+            <controls:AppButton Variant="Primary" Content="Select" IsDefault="True" IsEnabled="{Binding CanSelect}" Click="OnConfirmClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
 </controls:DialogWindow>

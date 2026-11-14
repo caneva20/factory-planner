@@ -59,8 +59,8 @@ Plan settings is approved and implemented in `be128a4`. Application settings is 
 
 | Review ID | Surface | Source under `FactoryPlanner.UI/` | Decision |
 | --- | --- | --- | --- |
-| 1 | External supply / production goal | `Views/BoundaryEditorDialog.axaml` | Pending |
-| 2 | Add node / Change recipe | `Controls/RecipePicker.axaml` | Pending |
+| 1 | External supply / production goal | `Views/BoundaryEditorDialog.axaml` | Done. Item grid, selected-item row, Unlimited switch, shared slider with snap points. Mockup `picker-grid.html`. |
+| 2 | Add node / Change recipe | `Controls/RecipePicker.axaml` | Done. Machine dropdown beside search, tile grid with boundary tiles, inputs and outputs card. Mockup `picker-grid.html`. |
 | 3 | Change plan icon | `Views/PlanIconPickerDialog.axaml` | Approved (`plan-icon-picker.html`) and implemented. Compiles; tests not run; runtime and both-theme verification pending. |
 | 4 | Import plans | `Views/ImportPlansDialog.axaml` | Leave as is. No substantive UI review requested. |
 | 5 | Retarget factory | `Views/RetargetFactoryDialog.axaml` | Leave as is. No substantive UI review requested. |

@@ -32,8 +32,8 @@ public sealed class EditorPickerStateTests {
         Assert.Equal(["External supply", "Production goal"],
             picker.Model.BoundaryMatches.Select(boundary => boundary.Name));
         Assert.Equal("Add recipe", picker.Model.SelectLabel);
-        Assert.Equal(350, picker.Width);
-        Assert.True(picker.Height >= Math.Min(420, fixture.Editor.Bounds.Height - 16));
+        Assert.Equal(560, picker.Width);
+        Assert.True(picker.Height >= Math.Min(580, fixture.Editor.Bounds.Height - 16));
         // The pointer sits near the editor's right edge, so the picker flips over to its left.
         Assert.True(Canvas.GetLeft(picker) + picker.Width < anchor.X);
         Assert.InRange(Canvas.GetLeft(picker), 8, fixture.Editor.Bounds.Width - 8 - picker.Width);
@@ -41,7 +41,7 @@ public sealed class EditorPickerStateTests {
     }
 
     [AvaloniaFact]
-    public void PreviewEditorShowsTheSelectedRecipeBesideTheList() {
+    public void SelectingARecipeFillsTheRecipeCard() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
         var anchor = new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 80);
         var click = fixture.Editor.TranslatePoint(anchor, fixture.Window)!.Value;
@@ -49,18 +49,35 @@ public sealed class EditorPickerStateTests {
         fixture.Click(click);
 
         var picker = OpenedPicker(fixture);
-        Assert.False(picker.PreviewPanel!.IsVisible);
-        picker.Model!.PreviewEnabled = true;
-        fixture.Flush();
-
-        Assert.Equal(575, picker.Width);
-        Assert.Equal((575 - 20) * .4, picker.PreviewPanel.Width);
-        Assert.True(picker.PreviewPanel.IsVisible);
+        var card = picker.GetVisualDescendants().OfType<Grid>().Single(grid => grid.Name == "RecipeCard");
+        Assert.True(card.IsVisible);
         Assert.NotNull(picker.Model.Preview);
         Assert.Equal(picker.Model.Matches[0], picker.Model.SelectedChoice);
+        Assert.StartsWith(picker.Model.SelectedChoice!.MachineName, picker.Model.PreviewSummary);
+        Assert.EndsWith("s per craft", picker.Model.PreviewSummary);
         Assert.True(Canvas.GetLeft(picker) + picker.Width < anchor.X);
         Assert.InRange(Canvas.GetLeft(picker), 8, fixture.Editor.Bounds.Width - 8 - picker.Width);
         Assert.InRange(Canvas.GetTop(picker), 8, fixture.Editor.Bounds.Height - 8 - picker.Height);
+    }
+
+    [AvaloniaFact]
+    public void MachineFilterNarrowsTheRecipes() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var anchor = new Point(fixture.Editor.Bounds.Width - 20, fixture.Editor.Bounds.Height - 80);
+        var click = fixture.Editor.TranslatePoint(anchor, fixture.Window)!.Value;
+        fixture.Click(click);
+        fixture.Click(click);
+
+        var picker = OpenedPicker(fixture);
+        var all = picker.Model.Matches.Count;
+        Assert.Equal("All machines", picker.Model.SelectedMachine.Label);
+        picker.Model.SelectedMachine = picker.Model.MachineFilters[1];
+        fixture.Flush();
+
+        Assert.InRange(picker.Model.Matches.Count, 1, all - 1);
+        Assert.All(picker.Model.Matches, choice =>
+            Assert.Equal(picker.Model.SelectedMachine.MachineId, choice.MachineId));
+        Assert.NotNull(picker.Model.SelectedChoice);
     }
 
     [AvaloniaFact]
@@ -79,10 +96,9 @@ public sealed class EditorPickerStateTests {
         Assert.Empty(picker.Model.Matches);
         Assert.Null(picker.Model.SelectedChoice);
         Assert.Null(picker.Model.SelectedBoundary);
-        Assert.Equal("0 recipes", picker.Model.Summary);
-        var hint = picker.GetVisualDescendants().OfType<TextBlock>()
-            .Single(text => text.Text == "Try another recipe or machine name.");
-        Assert.True(hint.IsVisible);
+        var empty = picker.GetVisualDescendants().OfType<TextBlock>()
+            .Single(text => text.Text == "No recipes match");
+        Assert.True(empty.IsVisible);
     }
 
     [AvaloniaFact]
@@ -100,7 +116,7 @@ public sealed class EditorPickerStateTests {
         Assert.Equal($"Current: {MinerLabel}", picker.Model.Context);
         Assert.Equal(fixture.Session!.Recipes.Choices.Count, picker.Model.Matches.Count);
         Assert.Equal("Mine iron", picker.Model.SelectedChoice!.RecipeName);
-        Assert.Equal(350, picker.Width);
+        Assert.Equal(560, picker.Width);
     }
 
     [AvaloniaFact]
@@ -161,12 +177,10 @@ public sealed class EditorPickerStateTests {
         fixture.Click(click);
 
         var picker = OpenedPicker(fixture);
-        picker.Model!.PreviewEnabled = true;
-        fixture.Flush();
 
-        // Preview width shrinks to the editor when the canvas is narrow.
-        Assert.Equal(Math.Min(575, Math.Max(0, fixture.Editor.Bounds.Width - 16)), picker.Width);
-        Assert.Equal(Math.Min(420, fixture.Editor.Bounds.Height - 16), picker.Height);
+        // The picker shrinks to the editor when the canvas is narrow.
+        Assert.Equal(Math.Min(560, Math.Max(0, fixture.Editor.Bounds.Width - 16)), picker.Width);
+        Assert.Equal(Math.Min(580, fixture.Editor.Bounds.Height - 16), picker.Height);
         Assert.True(Canvas.GetLeft(picker) < anchor.X);
         Assert.True(Canvas.GetTop(picker) < anchor.Y);
         Assert.InRange(Canvas.GetLeft(picker), 8, fixture.Editor.Bounds.Width - 8 - picker.Width);
