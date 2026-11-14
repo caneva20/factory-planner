@@ -67,7 +67,7 @@ Plan settings is approved and implemented in `be128a4`. Application settings is 
 | 6 | Rename plan / factory | `Views/TextInputDialog.axaml` | Approved shared dialog implemented. Compiles; runtime and both-theme verification pending. |
 | 7 | Unsaved changes | `Views/UnsavedChangesDialog.axaml` | Approved (`unsaved-changes.html`) and implemented. Compiles; tests not run; runtime and both-theme verification pending. |
 | 8 | Confirmations | `Views/ConfirmationDialog.axaml` | Approved (`confirmations.html`) and implemented. Compiles; tests not run; runtime and both-theme verification pending. |
-| 9 | Information, errors, Help, and About | `Views/InformationDialog.axaml` | Pending |
+| 9 | Information, errors, Help, and About | `Views/InformationDialog.axaml` | Approved (`information.html`) and implemented. Compiles; tests not run; runtime and both-theme verification pending. |
 | 10 | Canvas options | `Controls/CanvasZoomStrip.axaml` | Accepted as is. No changes requested. |
 
 #### Sidebar direction (approved, implemented)

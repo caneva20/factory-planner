@@ -35,9 +35,8 @@ public sealed class ConfirmationDialogTests {
             _ = dialog.ShowDialog<bool>(owner);
 
             Assert.Equal("Update to revision 14?", dialog.FindControl<AppText>("MessageText")!.Text);
-            Assert.True(dialog.FindControl<Border>("FactsFrame")!.IsVisible);
-            Assert.Equal(3, Assert.IsAssignableFrom<IReadOnlyList<ConfirmationFact>>(
-                dialog.FindControl<ItemsControl>("FactList")!.ItemsSource).Count);
+            Assert.True(dialog.FindControl<FactList>("Facts")!.IsVisible);
+            Assert.Equal(3, dialog.FindControl<FactList>("Facts")!.Items.Count);
             Assert.False(dialog.FindControl<AppText>("NoteText")!.IsVisible);
             Assert.True(dialog.FindControl<AppText>("CautionNoteText")!.IsVisible);
             Assert.Equal("Check your plans.", dialog.FindControl<AppText>("CautionNoteText")!.Text);
@@ -55,7 +54,7 @@ public sealed class ConfirmationDialogTests {
         try {
             var pending = dialog.ShowDialog<bool>(owner);
 
-            Assert.False(dialog.FindControl<Border>("FactsFrame")!.IsVisible);
+            Assert.False(dialog.FindControl<FactList>("Facts")!.IsVisible);
             Assert.False(dialog.FindControl<AppText>("NoteText")!.IsVisible);
             Assert.False(dialog.FindControl<AppText>("CautionNoteText")!.IsVisible);
             dialog.FindControl<AppButton>("ConfirmButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

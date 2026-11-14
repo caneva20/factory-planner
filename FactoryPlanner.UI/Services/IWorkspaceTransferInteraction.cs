@@ -32,5 +32,11 @@ public interface IWorkspaceTransferInteraction {
         ConfirmationDetail? detail = null
     );
 
-    Task ShowInformation(Control source, string title, string message);
+    Task ShowInformation(
+        Control source,
+        string title,
+        string message,
+        InformationKind kind = InformationKind.Information,
+        ConfirmationDetail? detail = null
+    );
 }

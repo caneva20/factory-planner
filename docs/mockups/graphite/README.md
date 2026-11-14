@@ -6,6 +6,7 @@ These interactive studies define the approved visual direction for new UI and UI
 - [Plan settings](plan-settings.html): approved create/edit dialog with icon-led mode choices, plain-language objectives, and a fixed goal for capacity-based plans. Includes missing-name validation and the existing light-theme palette. Preview controls do not save files.
 - [Unsaved changes](unsaved-changes.html): approved dialog for quit, close factory, open factory and trash plan. Names the interrupted action, lists affected plans as Draft or Changed, and adds a Discard note only when trashing a plan. Preview actions do not save or discard anything.
 - [Sidebar](sidebar.html): approved. expanded and collapsed sidebar. Bottom icon-bar navigation. Plan rows state Unsaved, Draft, Version differs and problems; an unsaved bar offers Save All; long lists get filter and sort. Workspace settings is a compact label/value list with Retarget and the revision check and Update. The collapsed button shows an unsaved count and an update dot. Includes the optional background update-check setting. Preview actions change nothing.
+- [Information and errors](information.html): approved. one dialog for errors, results, Help and About. Kind icon beside the heading, selectable fact rows for reasons, paths and revisions, a two-column Help reference, and an About card. Preview actions change nothing.
 - [Confirmations](confirmations.html): approved yes/no dialog for trash, remove reference, save before export or clone, import mismatch, open copied or retargeted factory, and definition update. Question as heading, consequences as muted note, labelled fact rows for the new factory and the definition update, amber for removals. Preview actions change nothing.
 - [Rename](rename.html): approved shared plan/factory dialog with selected current text, unchanged-name detection, and adjacent empty-name validation. Preserves duplicate names and case-only edits. Preview changes stay in memory and do not rename files or folders.
 - [Application settings](settings.html): approved General, Canvas, Definitions, and Advanced composition with compact label/control rows, immediate updates, and dependency help for connection bundling. The production Settings window uses this design. The HTML simulates preferences and repository states without saving files.
@@ -26,6 +27,7 @@ The component gallery's solid-fill treatment is authoritative for shared materia
 - Nodes and port tabs align to a common grid in both orientations, without visible IN/OUT labels. Body and ports use the same flush selection treatment.
 
 ## Unapproved studies
+
 
 
 - [Keybindings settings](keybindings.html): three layouts for the Keybindings page. Layout C (compact table with keycaps, filter, Reset all and hover actions) was chosen for the production page. Shortcuts are simulated and not saved.

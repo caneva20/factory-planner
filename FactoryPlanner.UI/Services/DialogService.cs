@@ -7,8 +7,14 @@ using System.Threading.Tasks;
 namespace FactoryPlanner.UI.Services;
 
 public static class DialogService {
-    public static Task ShowInformation(Control source, string title, string message) {
-        return Show(source, new InformationDialog(title, message));
+    public static Task ShowInformation(
+        Control source,
+        string title,
+        string message,
+        InformationKind kind = InformationKind.Information,
+        ConfirmationDetail? detail = null
+    ) {
+        return Show(source, new InformationDialog(title, message, kind, detail));
     }
 
     public static Task<bool> Confirm(

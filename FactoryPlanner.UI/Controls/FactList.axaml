@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             xmlns:services="clr-namespace:FactoryPlanner.UI.Services"
+             x:Class="FactoryPlanner.UI.Controls.FactList"
+             x:DataType="controls:FactList">
+    <Border Background="{DynamicResource GraphiteRecessBrush}"
+            BorderBrush="{DynamicResource GraphiteRuleBrush}"
+            BorderThickness="1,1,1,0"
+            CornerRadius="2">
+        <ItemsControl ItemsSource="{Binding Items, RelativeSource={RelativeSource AncestorType=controls:FactList}}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="services:ConfirmationFact">
+                    <Border Padding="12,8"
+                            BorderBrush="{DynamicResource GraphiteRuleBrush}"
+                            BorderThickness="0,0,0,1">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{Binding LabelWidth, RelativeSource={RelativeSource AncestorType=controls:FactList}}" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:AppText Text="{Binding Label}" Tone="Muted" />
+                            <WrapPanel Grid.Column="1">
+                                <SelectableTextBlock Text="{Binding Value}"
+                                                     TextWrapping="Wrap"
+                                                     IsVisible="{Binding !IsMuted}" />
+                                <SelectableTextBlock Text="{Binding Value}"
+                                                     TextWrapping="Wrap"
+                                                     Foreground="{DynamicResource GraphiteMutedBrush}"
+                                                     IsVisible="{Binding IsMuted}" />
+                                <controls:AppText Text="{Binding CautionText}"
+                                                  Foreground="{DynamicResource GraphiteAmberBrush}" />
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Border>
+</UserControl>

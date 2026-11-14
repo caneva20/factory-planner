@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Information and errors · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="information.css">
+  <script src="information.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-error" viewBox="0 0 24 24"><path d="M8 3h8l5 5v8l-5 5H8l-5-5V8ZM12 7v6m0 3v1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-9v1"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 22 21H2ZM12 9v5m0 3v1"/></symbol>
+    <symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 21V10l6 4V8l6 4V3h4v18ZM6 17h2m3 0h2m3 0h2"/></symbol>
+  </defs></svg>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>Information and errors · Proposal</span>
+  </header>
+  <main class="info-study">
+    <h1>One information dialog</h1>
+    <p>The same dialog for errors, results, Help and About. Preview only. Nothing is exported, updated or saved.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="scenario">Situation</label>
+        <select id="scenario">
+          <option value="error">Error: export failed</option>
+          <option value="error-long">Error: long path and reason</option>
+          <option value="autosave">Error: autosave stopped</option>
+          <option value="exported">Result: plan exported</option>
+          <option value="updated">Result: definition updated</option>
+          <option value="current">Result: definition up to date</option>
+          <option value="help">Help</option>
+          <option value="about">About</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <button class="button" id="open-dialog" type="button">Open dialog</button>
+    </div>
+    <p class="study-note">The window title keeps the caller's title. A kind icon sits beside the heading: error, information or warning. Errors state the reason in the heading and put paths and codes in selectable fact rows. Results use the same fact rows. Help becomes a two-column reference. Close is the default; Escape also closes.</p>
+    <p id="preview-status" role="status">No preview changes yet.</p>
+  </main>
+  <dialog id="info-dialog" aria-labelledby="info-title" aria-describedby="info-heading">
+    <div class="dialog-heading">
+      <h2 id="info-title"></h2>
+      <button class="button icon-button compact" id="close-dialog" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+    </div>
+    <div class="dialog-body">
+      <div class="lead">
+        <svg class="icon kind" id="info-icon" aria-hidden="true"><use href="#i-info"/></svg>
+        <p id="info-heading" class="prompt"></p>
+      </div>
+      <dl id="info-facts" class="facts" aria-label="Details"></dl>
+      <p id="info-note" class="dialog-note"></p>
+    </div>
+    <div class="dialog-actions">
+      <button class="button primary" id="close-button" type="button">Close</button>
+    </div>
+  </dialog>
+</body>
+</html>

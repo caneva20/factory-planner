@@ -236,10 +236,16 @@ public partial class WorkspaceView : UserControl {
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             _autosaveTimer.Stop();
 
-            await WorkspaceOperationErrors.Show(
+            await DialogService.ShowInformation(
                 this,
                 "Autosave Failed",
-                $"{exception.Message}\n\nAutosave has stopped for this session."
+                "Autosave could not write your plans.",
+                InformationKind.Warning,
+                new ConfirmationDetail {
+                    Facts = [new ConfirmationFact("Reason", exception.Message)],
+                    Note = "Autosave has stopped for this session.",
+                    IsCaution = true
+                }
             );
         }
     }

@@ -81,8 +81,14 @@ internal sealed class WorkspaceTransferInteraction : IWorkspaceTransferInteracti
         return DialogService.Confirm(source, title, message, confirmText, cancelText, detail);
     }
 
-    public Task ShowInformation(Control source, string title, string message) {
-        return DialogService.ShowInformation(source, title, message);
+    public Task ShowInformation(
+        Control source,
+        string title,
+        string message,
+        InformationKind kind = InformationKind.Information,
+        ConfirmationDetail? detail = null
+    ) {
+        return DialogService.ShowInformation(source, title, message, kind, detail);
     }
 
     private static IStorageProvider GetStorageProvider(Control source) {

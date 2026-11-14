@@ -47,7 +47,13 @@ public sealed class FakeTransferInteraction : IWorkspaceTransferInteraction {
         return Task.FromResult(Confirmation);
     }
 
-    public Task ShowInformation(Control source, string title, string message) {
+    public Task ShowInformation(
+        Control source,
+        string title,
+        string message,
+        InformationKind kind = InformationKind.Information,
+        ConfirmationDetail? detail = null
+    ) {
         InformationTitles.Add(title);
 
         return Task.CompletedTask;

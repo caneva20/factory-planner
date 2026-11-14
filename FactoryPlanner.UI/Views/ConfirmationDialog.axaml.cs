@@ -27,8 +27,8 @@ public partial class ConfirmationDialog : DialogWindow {
     }
 
     private void ShowDetail(ConfirmationDetail detail) {
-        FactList.ItemsSource = detail.Facts;
-        FactsFrame.IsVisible = detail.Facts.Count > 0;
+        Facts.Items = detail.Facts;
+        Facts.IsVisible = detail.Facts.Count > 0;
 
         var note = detail.IsCaution ? CautionNoteText : NoteText;
         note.Text = detail.Note;

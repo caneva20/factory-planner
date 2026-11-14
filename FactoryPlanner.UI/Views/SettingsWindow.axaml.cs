@@ -107,7 +107,9 @@ public partial class SettingsWindow : DialogWindow {
             await Services.DialogService.ShowInformation(
                 this,
                 "Unable to Open Folder",
-                $"The settings folder could not be opened:\n{viewModel.SettingsDirectory}"
+                "The settings folder could not be opened.",
+                Services.InformationKind.Error,
+                new Services.ConfirmationDetail { Facts = [new Services.ConfirmationFact("Location", viewModel.SettingsDirectory)] }
             );
         }
     }
