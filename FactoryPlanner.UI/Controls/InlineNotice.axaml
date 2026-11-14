@@ -23,10 +23,72 @@
         <Style Selector="controls|InlineNotice.banner TextBlock.notice-message">
             <Setter Property="FontSize" Value="11" />
         </Style>
+        <Style Selector="TextBlock.notice-title">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="controls|InlineNotice:detailed TextBlock.notice-title">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="controls|InlineNotice:detailed Border.notice-surface">
+            <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
+            <Setter Property="BorderThickness" Value="3,0,0,0" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Padding" Value="14,12" />
+        </Style>
+        <Style Selector="controls|InlineNotice:detailed StackPanel.notice-content">
+            <Setter Property="Spacing" Value="12" />
+        </Style>
+        <Style Selector="controls|InlineNotice:detailed TextBlock.notice-message">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="controls|InlineNotice:information Border.notice-surface">
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteMutedBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:information TextBlock.notice-title">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:success Border.notice-surface">
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSuccessBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:success TextBlock.notice-title">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteSuccessBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:detailed:warning Border.notice-surface">
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteWarningBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:warning TextBlock.notice-title">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteWarningBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:error Border.notice-surface">
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteErrorBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:error TextBlock.notice-title">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:not(:detailed):information Border.notice-surface, controls|InlineNotice:not(:detailed):success Border.notice-surface, controls|InlineNotice:not(:detailed):error Border.notice-surface">
+            <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:not(:detailed):information TextBlock.notice-message">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:not(:detailed):success TextBlock.notice-message">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteSuccessBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:not(:detailed):error TextBlock.notice-message">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
+        </Style>
     </UserControl.Styles>
 
     <Border Classes="notice-surface">
-        <TextBlock Classes="notice-message"
-                   Text="{Binding Message, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
+        <StackPanel Classes="notice-content">
+            <TextBlock Classes="notice-title"
+                       Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
+            <TextBlock Classes="notice-message"
+                       Text="{Binding Message, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
+        </StackPanel>
     </Border>
 </UserControl>

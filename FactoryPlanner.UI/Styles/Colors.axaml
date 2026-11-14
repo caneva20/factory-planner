@@ -82,8 +82,8 @@
             <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#F4F5F7" />
             <SolidColorBrush x:Key="WorkspaceRailBrush" Color="#ECEEF2" />
             <SolidColorBrush x:Key="WorkspaceSidebarBrush" Color="#F7F8FA" />
-            <SolidColorBrush x:Key="WorkspaceSelectedRowBrush" Color="#E8F1FF" />
-            <SolidColorBrush x:Key="WorkspaceSelectedBorderBrush" Color="#74AAFF" />
+            <SolidColorBrush x:Key="WorkspaceSelectedRowBrush" Color="#F2E6CF" />
+            <SolidColorBrush x:Key="WorkspaceSelectedBorderBrush" Color="#9A6B23" />
             <SolidColorBrush x:Key="WorkspaceSuccessForegroundBrush" Color="#277A4A" />
             <SolidColorBrush x:Key="WorkspaceWarningForegroundBrush" Color="#9A5B08" />
             <SolidColorBrush x:Key="WorkspaceWarningBackgroundBrush" Color="#FFF0D5" />
@@ -169,8 +169,8 @@
             <SolidColorBrush x:Key="ChromeBackgroundBrush" Color="#17181B" />
             <SolidColorBrush x:Key="WorkspaceRailBrush" Color="#202124" />
             <SolidColorBrush x:Key="WorkspaceSidebarBrush" Color="#252629" />
-            <SolidColorBrush x:Key="WorkspaceSelectedRowBrush" Color="#313744" />
-            <SolidColorBrush x:Key="WorkspaceSelectedBorderBrush" Color="#486FAD" />
+            <SolidColorBrush x:Key="WorkspaceSelectedRowBrush" Color="#504735" />
+            <SolidColorBrush x:Key="WorkspaceSelectedBorderBrush" Color="#E2BC77" />
             <SolidColorBrush x:Key="WorkspaceSuccessForegroundBrush" Color="#73D296" />
             <SolidColorBrush x:Key="WorkspaceWarningForegroundBrush" Color="#F2C66D" />
             <SolidColorBrush x:Key="WorkspaceWarningBackgroundBrush" Color="#493615" />

@@ -1,0 +1,114 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="GraphiteHoverBrush">#53636D</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryBackground">#E2BC77</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryBorder">#141D23</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryForeground">#252A2D</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryHover">#EFCC8E</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryPressed">#C5A268</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryHoverBorder">#9EABB3</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryBackground">#313E46</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryBorder">#141D23</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryForeground">#EFEEE7</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryHover">#53636D</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryPressed">#26323A</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerBackground">#624439</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerBorder">#141D23</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerForeground">#FFC0AC</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerHover">#795042</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerHoverBorder">#9EABB3</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonNeutralBackground">#46535C</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonNeutralPressed">#26323A</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDisabledBackground">#303A41</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDisabledForeground">#929DA5</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDisabledBorder">#222B31</SolidColorBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppButtonPrimaryBackground">#9A6B23</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryBorder">#9A6B23</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryForeground">White</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryHover">#80571B</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryPressed">#694715</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonPrimaryHoverBorder">#687180</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryBackground">#EDF0F4</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryBorder">#D7DCE4</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryForeground">#181B21</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryHover">#E9EDF3</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonSecondaryPressed">#D7DCE4</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerBackground">#FBE5DF</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerBorder">#D7DCE4</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerForeground">#B42318</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerHover">#F4D2C9</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerHoverBorder">#687180</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonNeutralBackground">#EDF0F4</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonNeutralPressed">#D7DCE4</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDisabledBackground">#EDF0F4</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDisabledForeground">#687180</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDisabledBorder">#D7DCE4</SolidColorBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <x:Double x:Key="AppButtonStandardHeight">36</x:Double>
+            <x:Double x:Key="AppButtonLargeHeight">40</x:Double>
+            <x:Double x:Key="AppButtonCompactFontSize">12</x:Double>
+            <Thickness x:Key="AppButtonStandardPadding">12,6</Thickness>
+            <Thickness x:Key="AppButtonLargePadding">12,6</Thickness>
+            <CornerRadius x:Key="AppButtonCompactRadius">2</CornerRadius>
+            <CornerRadius x:Key="AppButtonStandardRadius">2</CornerRadius>
+            <CornerRadius x:Key="AppButtonLargeRadius">2</CornerRadius>
+            <FontWeight x:Key="AppButtonFontWeight">SemiBold</FontWeight>
+        </ResourceDictionary>
+    </Styles.Resources>
+    <StyleInclude Source="/Styles/GraphiteTheme.axaml" />
+    <StyleInclude Source="/Styles/Buttons.Graphite.axaml" />
+    <Style Selector="TextBlock.app-text:role-heading">
+        <Setter Property="FontSize" Value="16" />
+    </Style>
+    <Style Selector="TextBlock.app-text:role-body">
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.app-text:role-caption">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="ContextMenu">
+        <Setter Property="MinWidth" Value="190" />
+    </Style>
+    <Style Selector="MenuItem">
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style Selector="MenuItem.danger">
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
+    </Style>
+    <Style Selector="MenuItem.danger /template/ ContentPresenter#PART_HeaderPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
+    </Style>
+    <Style Selector="MenuItem.danger:pointerover /template/ ContentPresenter#PART_HeaderPresenter, MenuItem.danger:selected /template/ ContentPresenter#PART_HeaderPresenter">
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
+    </Style>
+    <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteErrorBrush}" />
+    </Style>
+    <Style Selector="ListBox.segments">
+        <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
+        <Setter Property="Padding" Value="4" />
+    </Style>
+    <Style Selector="Button, ToggleSwitch, Slider, TextBox, ComboBox, NumericUpDown, ListBoxItem">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border Margin="-5" BorderThickness="2" CornerRadius="2" IsHitTestVisible="False"
+                        BorderBrush="{DynamicResource GraphiteAmberBrush}" />
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="controls|ValueSlider Button.slider-mark">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+</Styles>

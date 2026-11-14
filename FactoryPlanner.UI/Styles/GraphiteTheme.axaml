@@ -1,0 +1,100 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <BoxShadows x:Key="GraphiteButtonInsetShadow">inset 0 1 0 0 #1CFFFFFF, inset 0 -1 0 0 #44000000</BoxShadows>
+                    <BoxShadows x:Key="GraphiteHousingInsetShadow">inset 0 1 0 0 #1CFFFFFF</BoxShadows>
+                    <SolidColorBrush x:Key="GraphiteCanvasBrush" Color="#191D21" />
+                    <SolidColorBrush x:Key="GraphiteHousingBrush" Color="#30383E" />
+                    <SolidColorBrush x:Key="GraphiteHeaderBrush" Color="#39434B" />
+                    <SolidColorBrush x:Key="GraphiteContentBrush" Color="#29333A" />
+                    <SolidColorBrush x:Key="GraphiteRecessBrush" Color="#20282E" />
+                    <SolidColorBrush x:Key="GraphiteFieldBrush" Color="#182127" />
+                    <SolidColorBrush x:Key="GraphiteSteelBrush" Color="#67737B" />
+                    <SolidColorBrush x:Key="GraphiteRuleBrush" Color="#47545E" />
+                    <SolidColorBrush x:Key="GraphiteHoverBrush" Color="#46535E" />
+                    <SolidColorBrush x:Key="GraphiteAmberBrush" Color="#E2BC77" />
+                    <SolidColorBrush x:Key="GraphiteAmberHoverBrush" Color="#EFCC8E" />
+                    <SolidColorBrush x:Key="GraphiteTextBrush" Color="#EFEEE7" />
+                    <SolidColorBrush x:Key="GraphiteMutedBrush" Color="#BAC3C9" />
+                    <SolidColorBrush x:Key="GraphiteSelectedBrush" Color="#504735" />
+                    <SolidColorBrush x:Key="GraphiteSelectedRowBrush" Color="#514B3E" />
+                    <SolidColorBrush x:Key="GraphiteSelectedTextBrush" Color="#FFE0A5" />
+                    <SolidColorBrush x:Key="GraphiteErrorBrush" Color="#FFC0AC" />
+                    <SolidColorBrush x:Key="GraphiteSuccessBrush" Color="#C4D6AE" />
+                    <SolidColorBrush x:Key="GraphiteWarningBrush" Color="#F0C58C" />
+                    <SolidColorBrush x:Key="GraphiteDisabledBrush" Color="#293137" />
+                    <SolidColorBrush x:Key="GraphiteActionTextBrush" Color="#252A2D" />
+                    <SolidColorBrush x:Key="GraphiteThumbBrush" Color="#53616A" />
+                    <SolidColorBrush x:Key="GraphiteThumbHoverBrush" Color="#71808A" />
+                    <SolidColorBrush x:Key="GraphiteFieldEdgeBrush" Color="#111B21" />
+                    <SolidColorBrush x:Key="GraphiteTipRuleBrush" Color="#85949F" />
+                    <SolidColorBrush x:Key="GraphiteHoverEdgeBrush" Color="#9EABB3" />
+                    <SolidColorBrush x:Key="GraphiteDangerBrush" Color="#C53D35" />
+                    <SolidColorBrush x:Key="GraphiteDangerHoverBrush" Color="#D94D44" />
+                    <SolidColorBrush x:Key="GraphiteDangerTextBrush" Color="White" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#20282E" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#67737B" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="#182127" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushFocused" Color="#E2BC77" />
+                    <SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="#EFEEE7" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused" Color="#EFEEE7" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#BAC3C9" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled" Color="#BAC3C9" />
+                    <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#BAC3C9" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#20282E" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#67737B" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <BoxShadows x:Key="GraphiteButtonInsetShadow">inset 0 1 0 0 #1CFFFFFF, inset 0 -1 0 0 #44000000</BoxShadows>
+                    <BoxShadows x:Key="GraphiteHousingInsetShadow">inset 0 1 0 0 #1CFFFFFF</BoxShadows>
+                    <SolidColorBrush x:Key="GraphiteCanvasBrush" Color="#F6F7F9" />
+                    <SolidColorBrush x:Key="GraphiteHousingBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="GraphiteHeaderBrush" Color="#EDF0F4" />
+                    <SolidColorBrush x:Key="GraphiteContentBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="GraphiteRecessBrush" Color="#F6F7F9" />
+                    <SolidColorBrush x:Key="GraphiteFieldBrush" Color="#FAFBFC" />
+                    <SolidColorBrush x:Key="GraphiteSteelBrush" Color="#D7DCE4" />
+                    <SolidColorBrush x:Key="GraphiteRuleBrush" Color="#D7DCE4" />
+                    <SolidColorBrush x:Key="GraphiteHoverBrush" Color="#E9EDF3" />
+                    <SolidColorBrush x:Key="GraphiteAmberBrush" Color="#9A6B23" />
+                    <SolidColorBrush x:Key="GraphiteAmberHoverBrush" Color="#9A6B23" />
+                    <SolidColorBrush x:Key="GraphiteTextBrush" Color="#181B21" />
+                    <SolidColorBrush x:Key="GraphiteMutedBrush" Color="#687180" />
+                    <SolidColorBrush x:Key="GraphiteSelectedBrush" Color="#F2E6CF" />
+                    <SolidColorBrush x:Key="GraphiteSelectedRowBrush" Color="#F2E6CF" />
+                    <SolidColorBrush x:Key="GraphiteSelectedTextBrush" Color="#181B21" />
+                    <SolidColorBrush x:Key="GraphiteErrorBrush" Color="#B42318" />
+                    <SolidColorBrush x:Key="GraphiteSuccessBrush" Color="#277A4A" />
+                    <SolidColorBrush x:Key="GraphiteWarningBrush" Color="#9A5B08" />
+                    <SolidColorBrush x:Key="GraphiteDisabledBrush" Color="#EDF0F4" />
+                    <SolidColorBrush x:Key="GraphiteActionTextBrush" Color="White" />
+                    <SolidColorBrush x:Key="GraphiteThumbBrush" Color="#687180" />
+                    <SolidColorBrush x:Key="GraphiteThumbHoverBrush" Color="#181B21" />
+                    <SolidColorBrush x:Key="GraphiteFieldEdgeBrush" Color="#D7DCE4" />
+                    <SolidColorBrush x:Key="GraphiteTipRuleBrush" Color="#687180" />
+                    <SolidColorBrush x:Key="GraphiteHoverEdgeBrush" Color="#687180" />
+                    <SolidColorBrush x:Key="GraphiteDangerBrush" Color="#B42318" />
+                    <SolidColorBrush x:Key="GraphiteDangerHoverBrush" Color="#941D14" />
+                    <SolidColorBrush x:Key="GraphiteDangerTextBrush" Color="White" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#F6F7F9" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#D7DCE4" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="#FAFBFC" />
+                    <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushFocused" Color="#9A6B23" />
+                    <SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="#181B21" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused" Color="#181B21" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#687180" />
+                    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundDisabled" Color="#687180" />
+                    <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#687180" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#F6F7F9" />
+                    <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#D7DCE4" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <CornerRadius x:Key="OverlayCornerRadius">2</CornerRadius>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <StyleInclude Source="/Styles/GraphiteControls.axaml" />
+</Styles>

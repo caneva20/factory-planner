@@ -3,10 +3,29 @@
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              x:Class="FactoryPlanner.UI.Controls.SectionHeader"
              x:Name="Root">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.app-text.compact">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="PathIcon.section-icon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="controls|SectionHeader:has-icon PathIcon.section-icon">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
     <Grid MinHeight="28" ColumnDefinitions="*,Auto">
-        <controls:AppText Role="Heading"
-                          Text="{Binding Title, ElementName=Root}"
-                          VerticalAlignment="Center" />
+        <Grid ColumnDefinitions="Auto,*">
+            <controls:AppIcon Classes="section-icon"
+                              Icon="{Binding Icon, ElementName=Root}"
+                              Width="14" Height="14" Margin="0,0,8,0"
+                              Foreground="{DynamicResource GraphiteMutedBrush}"
+                              VerticalAlignment="Center" />
+            <controls:AppText Grid.Column="1" Role="Heading"
+                              Classes.compact="{Binding IsCompact, ElementName=Root}"
+                              Text="{Binding Title, ElementName=Root}"
+                              VerticalAlignment="Center" />
+        </Grid>
         <ContentPresenter Grid.Column="1"
                           Content="{Binding ActionContent, ElementName=Root}"
                           HorizontalAlignment="Right"

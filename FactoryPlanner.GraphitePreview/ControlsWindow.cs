@@ -1,10 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
+using FactoryPlanner.UI.Controls;
 
 namespace FactoryPlanner.GraphitePreview;
 
 public sealed class ControlsWindow : PreviewWindow {
-    public ControlsWindow() : base("Controls", "Native Avalonia specimens. Preview-only styling, no application settings or files are changed.", Build()) { }
+    public ControlsWindow() : base("Controls", "Production components and themed native controls. No application settings or files are changed.", Build()) { }
 
     private static Control Build() {
         var disabled = Specimens.Button("Unavailable");
@@ -33,7 +34,8 @@ public sealed class ControlsWindow : PreviewWindow {
         return Specimens.Stack(
             Specimens.Panel("Actions", Specimens.Stack(
                 Specimens.Row(Specimens.Button("Create plan", "primary"), Specimens.Button("Open folder", "secondary"),
-                    Specimens.Button("Forget", "danger"), disabled),
+                    Specimens.Button("Forget", "danger"), disabled,
+                    new AppButton { Content = "Reset zoom", Variant = AppButtonVariant.Ghost }),
                 Specimens.Row(Specimens.Button("Compact · 28", "compact"), Specimens.Button("Standard · 36"),
                     Specimens.Button("Large · 40", "large"))), "Hover, press, disable and tab through real controls."),
             Specimens.Panel("Fields & validation", fields, "Open the rate-unit dropdown to inspect its option list."),
@@ -42,9 +44,9 @@ public sealed class ControlsWindow : PreviewWindow {
                 SwitchRow("Show grid", "Draw a reference grid behind nodes.", false),
                 SwitchRow("Unavailable option", "Disabled boolean state.", true, false))),
             Specimens.Panel("Sliders", Specimens.Stack(
-                new SliderSpecimen("Zoom", 25, 200, 100, [25, 50, 100, 150, 200], true, "%"),
-                new SliderSpecimen("Pan speed", 1, 5, 3, [1, 2, 3, 4, 5], false, ""),
-                new SliderSpecimen("Volume", 0, 100, 75, [], true, "%")),
+                new ValueSlider { Label = "Zoom", Minimum = 25, Maximum = 200, Value = 100, DefaultValue = 100, Marks = [25, 50, 100, 150, 200], Unit = "%" },
+                new ValueSlider { Label = "Pan speed", Minimum = 1, Maximum = 5, Value = 3, DefaultValue = 3, Marks = [1, 2, 3, 4, 5], ShowNumeric = false },
+                new ValueSlider { Label = "Volume", Maximum = 100, Value = 75, DefaultValue = 75, Unit = "%" }),
                 "Numeric input and snap points are independently optional. Typed values may sit between marks."));
     }
 
@@ -54,6 +56,9 @@ public sealed class ControlsWindow : PreviewWindow {
         var toggle = new ToggleSwitch { IsChecked = value, IsEnabled = enabled, VerticalAlignment = VerticalAlignment.Center };
         Grid.SetColumn(toggle, 1);
         row.Children.Add(toggle);
-        return new Border { Padding = new Avalonia.Thickness(12), Background = Specimens.Brush("#283138"), Child = row };
+        var surface = Specimens.Surface("Content");
+        surface.Padding = new Avalonia.Thickness(12);
+        surface.Child = row;
+        return surface;
     }
 }
