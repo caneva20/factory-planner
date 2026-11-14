@@ -253,8 +253,12 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
         try {
             var pending = view.CreatePlan();
             var dialog = Assert.IsType<PlanSettingsDialog>(Assert.Single(window.OwnedWindows));
+            dialog.FindControl<AppButton>("ConfirmButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Equal("Enter a name.", dialog.Model.Error);
+            Assert.True(dialog.FindControl<TextBox>("NameInput")!.Classes.Contains("invalid"));
+            Assert.True(dialog.FindControl<TextBox>("NameInput")!.IsFocused);
             dialog.FindControl<TextBox>("NameInput")!.Text = "Capacity plan";
-            dialog.FindControl<ComboBox>("ModeInput")!.SelectedIndex = 1;
+            dialog.FindControl<RadioButton>("CapacityModeInput")!.IsChecked = true;
             Assert.Equal(PlanningObjective.MaximizeTargetOutput, dialog.Model.SelectedObjective.Value);
             dialog.FindControl<AppButton>("ConfirmButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await pending;
@@ -296,7 +300,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             Assert.False(dialog.FindControl<FormField>("NameField")!.IsEffectivelyVisible);
             Assert.DoesNotContain(dialog.GetVisualDescendants().OfType<TextBox>(),
                 input => input.Name == "NameInput" && input.IsEffectivelyVisible);
-            dialog.FindControl<ComboBox>("ObjectiveInput")!.SelectedIndex = 1;
+            dialog.FindControl<RadioButton>("SurplusInput")!.IsChecked = true;
             dialog.FindControl<AppButton>("ConfirmButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await pending;
 
@@ -309,7 +313,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             pending = GetPlanItems(sidebar).Single(row => row.DisplayName == second.Name).SettingsCommand.ExecuteAsync(null);
             dialog = Assert.IsType<PlanSettingsDialog>(Assert.Single(window.OwnedWindows));
             Assert.Equal(PlanningObjective.MinimizeSurplus, dialog.Model.SelectedObjective.Value);
-            dialog.FindControl<ComboBox>("ModeInput")!.SelectedIndex = 1;
+            dialog.FindControl<RadioButton>("CapacityModeInput")!.IsChecked = true;
             dialog.FindControl<AppButton>("CancelButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             await pending;
             Assert.Equal(PlanningMode.TargetDriven, edited.Plan.Settings.Mode);

@@ -1,0 +1,156 @@
+.study-header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.plan-study {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.study-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 28px 0 16px;
+}
+
+.study-controls .form-field { flex: 1 1 180px; }
+.study-controls .form-field:has(#theme) { flex: 0 1 120px; }
+.study-note, #preview-status { font-size: 12px; }
+#preview-status { margin-top: 12px; }
+
+#plan-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+#plan-dialog .dialog-body { gap: 16px; padding: 24px; }
+#plan-dialog .form-field { gap: 8px; }
+#plan-dialog .dialog-actions { padding: 12px 20px 16px; }
+#plan-dialog .dialog-actions .button { min-width: 80px; }
+#plan-dialog .validation { margin-top: 0; }
+
+.choice-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.choice-group legend, .objective-label {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mode-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.objective-choices { display: grid; gap: 4px; }
+.choice {
+  display: grid;
+  grid-template-columns: 16px 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 8px;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--well);
+  cursor: pointer;
+}
+
+.choice:hover { background: var(--hover); }
+.choice:has(:checked) {
+  background: var(--choice-selected-fill);
+  border-color: var(--accent);
+  color: var(--choice-selected-text);
+}
+
+.choice:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+#plan-dialog .choice-input {
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  accent-color: var(--accent);
+}
+
+#plan-dialog .choice-input:focus-visible { outline: none; }
+.choice-title { font-size: 13px; font-weight: 600; }
+.choice-description { grid-column: 3; color: var(--muted); font-size: 12px; }
+.choice:has(:checked) .choice-description { color: inherit; }
+.mode-choice { grid-template-columns: 18px minmax(0, 1fr) 16px; }
+.mode-choice .icon { grid-column: 1; grid-row: 1; }
+.mode-choice .choice-title { grid-column: 2; grid-row: 1; }
+.mode-choice .choice-input { grid-column: 3; grid-row: 1; }
+.mode-choice .choice-description { grid-column: 1 / -1; margin-top: 4px; }
+.fixed-objective {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.fixed-objective .icon { margin-top: 2px; }
+.fixed-objective strong { font-size: 13px; font-weight: 600; }
+.fixed-objective p { margin-top: 4px; font-size: 12px; }
+.fixed-objective .fixed-explanation { margin-top: 12px; }
+
+:root {
+  --choice-selected-fill: #504735;
+  --choice-selected-text: #ffe0a5;
+}
+
+/* Light colors match the existing production GraphiteTheme resources. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f6f7f9;
+  --panel: #ffffff;
+  --head: #edf0f4;
+  --well: #f6f7f9;
+  --field: #fafbfc;
+  --edge: #d7dce4;
+  --rule: #d7dce4;
+  --text: #181b21;
+  --muted: #687180;
+  --accent: #9a6b23;
+  --accent-hover: #9a6b23;
+  --hover: #e9edf3;
+  --error: #b42318;
+  --choice-selected-fill: #f2e6cf;
+  --choice-selected-text: #181b21;
+}
+
+:root[data-theme="light"] .dialog-heading {
+  background: var(--head);
+  border-bottom-color: var(--rule);
+}
+
+:root[data-theme="light"] .dialog-body { background: var(--panel); }
+:root[data-theme="light"] dialog { border-color: var(--edge); }
+:root[data-theme="light"] .dialog-heading .button {
+  background: var(--head);
+  border-color: var(--edge);
+}
+
+:root[data-theme="light"] .button.primary { color: #ffffff; }
+:root[data-theme="light"] select option:checked {
+  background: #f2e6cf;
+  color: var(--text);
+}
+
+@media (max-height: 480px) {
+  #plan-dialog .dialog-body { padding: 16px 24px; gap: 12px; }
+}
+
+@media (max-width: 480px) {
+  .mode-choices { grid-template-columns: 1fr; }
+  #plan-dialog .dialog-body { padding: 20px 16px; }
+}

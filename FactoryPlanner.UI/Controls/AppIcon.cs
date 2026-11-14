@@ -30,10 +30,26 @@ public enum AppIconName {
     Error,
     CollapseSidebar,
     ChevronRight,
-    Factory
+    Factory,
+    Target,
+    Supply,
+    Surplus,
+    Output
 }
 
 public class AppIcon : PathIcon {
+    private static readonly Geometry TargetGeometry = StreamGeometry.Parse(
+        "F0 M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 Z M12,5 A7,7 0 1 1 12,19 A7,7 0 1 1 12,5 Z M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 Z M12,10 A2,2 0 1 1 12,14 A2,2 0 1 1 12,10 Z M11,1 L13,1 L13,6 L11,6 Z M11,18 L13,18 L13,23 L11,23 Z M1,11 L6,11 L6,13 L1,13 Z M18,11 L23,11 L23,13 L18,13 Z"
+    );
+    private static readonly Geometry SupplyGeometry = StreamGeometry.Parse(
+        "M14,3 L21,3 L21,21 L14,21 L14,19 L19,19 L19,5 L14,5 Z M3,11 L12.6,11 L9.6,8 L11,6.6 L16.4,12 L11,17.4 L9.6,16 L12.6,13 L3,13 Z"
+    );
+    private static readonly Geometry SurplusGeometry = StreamGeometry.Parse(
+        "F0 M12,2 L22,6.5 L22,17.5 L12,22 L2,17.5 L2,6.5 Z M4,8.5 L4,16.2 L11,19.4 L11,11.7 Z M13,11.7 L13,19.4 L20,16.2 L20,8.5 Z M5.4,7 L12,10 L18.6,7 L12,4 Z M15,13 L19,13 L19,15 L15,15 Z"
+    );
+    private static readonly Geometry OutputGeometry = StreamGeometry.Parse(
+        "M3,3 L5,3 L5,19 L21,19 L21,21 L3,21 Z M7.3,14.3 L13,8.6 L16.7,11.4 L19.4,6 L16,6 L16,4 L23,4 L23,11 L21,11 L21,7.2 L17.4,14.5 L13.2,11.3 L8.7,15.7 Z"
+    );
     private static readonly Geometry CollapseSidebarGeometry = StreamGeometry.Parse(
         "F0 M3,3 L21,3 L21,21 L3,21 Z M5,5 L5,19 L8,19 L8,5 Z M10,5 L10,19 L19,19 L19,5 Z M16,7 L17.5,8.5 L14,12 L17.5,15.5 L16,17 L11,12 Z"
     );
@@ -158,6 +174,10 @@ public class AppIcon : PathIcon {
                 AppIconName.Trash => TrashGeometry,
                 AppIconName.FactorySettings => FactorySettingsGeometry,
                 AppIconName.Factory => FactoryGeometry,
+                AppIconName.Target => TargetGeometry,
+                AppIconName.Supply => SupplyGeometry,
+                AppIconName.Surplus => SurplusGeometry,
+                AppIconName.Output => OutputGeometry,
                 AppIconName.PlanSettings => PlanSettingsGeometry,
                 AppIconName.Plan => PlanGeometry,
                 AppIconName.External => ExternalGeometry,

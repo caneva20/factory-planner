@@ -328,21 +328,31 @@ public sealed class WorkspaceChromeStateTests {
         settings.UpdateLayout();
         Assert.Equal(Color.Parse(theme == "Dark" ? "#30383E" : "#FFFFFF"),
             Assert.IsAssignableFrom<ISolidColorBrush>(settings.Background).Color);
-        Assert.Equal(Color.Parse(theme == "Dark" ? "#182127" : "#FAFBFC"),
-            Assert.IsAssignableFrom<ISolidColorBrush>(settings.FindControl<ComboBox>("ModeInput")!.Background).Color);
-        Assert.Equal(new CornerRadius(2), settings.FindControl<ComboBox>("ModeInput")!.CornerRadius);
+        var targetMode = settings.FindControl<RadioButton>("TargetModeInput")!;
+        var capacityMode = settings.FindControl<RadioButton>("CapacityModeInput")!;
+        Assert.True(targetMode.IsChecked);
+        Assert.Equal(Color.Parse(theme == "Dark" ? "#504735" : "#F2E6CF"),
+            Assert.IsAssignableFrom<ISolidColorBrush>(targetMode.Background).Color);
+        Assert.Equal(new CornerRadius(2), targetMode.CornerRadius);
         var save = settings.FindControl<AppButton>("ConfirmButton")!;
         Assert.Equal(Color.Parse(theme == "Dark" ? "#E2BC77" : "#9A6B23"),
             Assert.IsAssignableFrom<ISolidColorBrush>(save.Background).Color);
         Assert.Equal(2, settings.GetVisualDescendants().OfType<FormField>().Count(field => field.IsEffectivelyVisible));
         Capture(settings, $"plan-settings-{theme}-{width}");
-        var modes = settings.FindControl<ComboBox>("ModeInput")!;
-        modes.IsDropDownOpen = true;
+        settings.FindControl<RadioButton>("SurplusInput")!.IsChecked = true;
+        Assert.Equal(PlanningObjective.MinimizeSurplus, settings.Model.SelectedObjective.Value);
+        capacityMode.IsChecked = true;
         AppHarness.Settle();
-        Assert.True(modes.IsDropDownOpen);
-        Assert.Contains(modes.GetVisualDescendants().OfType<Popup>(), popup => popup.IsOpen);
-        Capture(settings, $"plan-settings-dropdown-{theme}-{width}");
-        modes.IsDropDownOpen = false;
+        Assert.False(targetMode.IsChecked);
+        Assert.False(settings.FindControl<FormField>("TargetObjectiveField")!.IsEffectivelyVisible);
+        Assert.True(settings.FindControl<StackPanel>("CapacityObjectiveSection")!.IsEffectivelyVisible);
+        Assert.Equal(PlanningObjective.MaximizeTargetOutput, settings.Model.SelectedObjective.Value);
+        targetMode.IsChecked = true;
+        AppHarness.Settle();
+        Assert.True(settings.FindControl<FormField>("TargetObjectiveField")!.IsEffectivelyVisible);
+        Assert.False(settings.FindControl<StackPanel>("CapacityObjectiveSection")!.IsEffectivelyVisible);
+        Assert.True(settings.FindControl<RadioButton>("ExternalSupplyInput")!.IsChecked);
+        Assert.Equal(PlanningObjective.MinimizeExternalSupply, settings.Model.SelectedObjective.Value);
         settings.FindControl<AppButton>("CancelButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         await settingsPending;
         Assert.Equal(selectedId, fixture.Session.SelectedPlanId);

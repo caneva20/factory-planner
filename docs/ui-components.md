@@ -126,6 +126,14 @@ Tones are `Default`, `Muted`, and `Error`. Standard `TextBlock` properties such 
 
 Keep native `TextBlock` inside a component when it must inherit state from a parent control. Editor node, port, group, coordinate, and badge text remains specialized.
 
+## Exclusive choices
+
+Use native `RadioButton` controls with `Classes="choice mode"` for side-by-side mode choices or `Classes="choice objective"` for objective rows. `GraphiteComponents.axaml` includes both shared treatments. Set a distinct `GroupName` per choice group, bind `IsChecked`, and supply an automation name.
+
+Arrange an `AppIcon` and native text inside each choice. Use `choice-title` and `choice-description` on the text blocks for shared typography, wrapping, and selected-state colors. Mode choices place the radio indicator at the top right; objective rows place it at the left. The controls retain native radio behavior and the shared outer focus ring.
+
+For a fixed goal, use a `Border` with `Classes="choice-summary"` containing existing icon and text components, not a disabled radio button. Its `choice-title` text receives shared semibold emphasis.
+
 ## Forms And Validation
 
 Use `FormField` when a label, input, and field-owned validation message form one unit. Apply `field-control` to standard text, selection, and numeric inputs.

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan settings · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="plan-settings.css">
+  <script src="plan-settings.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
+    </symbol>
+    <symbol id="icon-factory" viewBox="0 0 24 24">
+      <path d="M3 21V10l6 3V8l6 3V3h4l2 18H3Zm4-4h1m4 0h1m4 0h1"/>
+    </symbol>
+    <symbol id="icon-supply" viewBox="0 0 24 24">
+      <path d="M14 4h6v16h-6M3 12h12m-4-4 4 4-4 4"/>
+    </symbol>
+    <symbol id="icon-surplus" viewBox="0 0 24 24">
+      <path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4M12 11v10m3-6h4"/>
+    </symbol>
+    <symbol id="icon-output" viewBox="0 0 24 24">
+      <path d="M4 20V4m0 16h16M8 15l5-5 4 3 4-7m-5 0h5v5"/>
+    </symbol>
+  </svg>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>Plan settings · Proposal</span>
+  </header>
+  <main class="plan-study">
+    <h1>Plan settings</h1>
+    <p>Review the dialog before changing the application. This preview does not save files.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="scenario">Preview state</label>
+        <select id="scenario">
+          <option value="edit">Edit plan</option>
+          <option value="create">New plan</option>
+          <option value="validation">New plan · Missing name</option>
+          <option value="capacity">Edit plan · Use available capacity</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <button class="button" id="open-dialog" type="button">Open dialog</button>
+    </div>
+    <p class="study-note">Close the dialog to change the preview state or theme. Use arrow keys within a choice group, Tab between groups, Enter to confirm, and Escape to cancel.</p>
+    <p id="preview-status" role="status">Preview only. No application settings are changed.</p>
+  </main>
+
+  <dialog id="plan-dialog" aria-labelledby="plan-title">
+    <div class="dialog-heading">
+      <h2 id="plan-title">Plan Settings</h2>
+      <button class="button icon-button compact" id="close-dialog" type="button" aria-label="Close plan settings">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <form id="plan-form" novalidate>
+      <div class="dialog-body">
+        <div class="form-field" id="name-field" hidden>
+          <label for="plan-name">Plan name</label>
+          <input id="plan-name" name="name" autocomplete="off" aria-describedby="name-error">
+          <p class="validation" id="name-error" role="alert" hidden>Enter a name.</p>
+        </div>
+        <fieldset class="choice-group">
+          <legend>How should this plan work?</legend>
+          <div class="mode-choices">
+            <label class="choice mode-choice">
+              <input class="choice-input" type="radio" name="mode" value="target" checked aria-describedby="target-description">
+              <svg class="icon" aria-hidden="true"><use href="#icon-target"/></svg>
+              <span class="choice-title">Meet a production target</span>
+              <span class="choice-description" id="target-description">Start with how much you want to make.</span>
+            </label>
+            <label class="choice mode-choice">
+              <input class="choice-input" type="radio" name="mode" value="capacity" aria-describedby="capacity-description">
+              <svg class="icon" aria-hidden="true"><use href="#icon-factory"/></svg>
+              <span class="choice-title">Use available capacity</span>
+              <span class="choice-description" id="capacity-description">Start with the production capacity you have.</span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="choice-group" id="target-objectives">
+          <legend>What should it prioritize?</legend>
+          <div class="objective-choices">
+            <label class="choice objective-choice">
+              <input class="choice-input" type="radio" name="objective" value="external" checked aria-describedby="external-description">
+              <svg class="icon" aria-hidden="true"><use href="#icon-supply"/></svg>
+              <span class="choice-title">Use less from outside</span>
+              <span class="choice-description" id="external-description">Bring in fewer materials from outside this plan.</span>
+            </label>
+            <label class="choice objective-choice">
+              <input class="choice-input" type="radio" name="objective" value="surplus" aria-describedby="surplus-description">
+              <svg class="icon" aria-hidden="true"><use href="#icon-surplus"/></svg>
+              <span class="choice-title">Make less extra output</span>
+              <span class="choice-description" id="surplus-description">Produce less beyond the amounts you need.</span>
+            </label>
+          </div>
+        </fieldset>
+        <div id="capacity-objective" hidden>
+          <h3 class="objective-label">What this plan will do</h3>
+          <div class="fixed-objective">
+            <svg class="icon" aria-hidden="true"><use href="#icon-output"/></svg>
+            <div>
+              <strong>Make as much as possible</strong>
+              <p>Use the available capacity to make as much of your target products as possible.</p>
+              <p class="fixed-explanation">This is always the goal when you choose Use available capacity.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button class="button secondary" id="cancel-dialog" type="button">Cancel</button>
+        <button class="button primary" id="confirm-dialog" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
