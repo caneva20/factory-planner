@@ -99,10 +99,24 @@ public sealed class PlanSession {
         History.MarkSaved();
     }
 
+    internal Plan CreateSavedPlanWithIcon(PlanIcon icon) {
+        var saved = Clone(_lastSavedPlan ?? throw new InvalidOperationException("A draft has no saved content."));
+        saved.ChangeIcon(icon);
+        return saved;
+    }
+
+    internal void AcceptIcon(PlanIcon icon, Plan? savedPlan) {
+        Plan.ChangeIcon(icon);
+        if (savedPlan != null) {
+            _lastSavedPlan = savedPlan;
+        }
+    }
+
     internal void DiscardChanges() {
         var savedPlan = Clone(_lastSavedPlan ?? throw new InvalidOperationException("A draft has no saved content."));
 
         Plan.Rename(savedPlan.Name);
+        Plan.ChangeIcon(savedPlan.Icon);
         Plan.Settings = savedPlan.Settings;
         Plan.Nodes.Clear();
         Plan.Nodes.AddRange(savedPlan.Nodes);
