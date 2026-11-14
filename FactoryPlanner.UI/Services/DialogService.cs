@@ -16,9 +16,10 @@ public static class DialogService {
         string title,
         string message,
         string confirmText,
-        string cancelText = "Cancel"
+        string cancelText = "Cancel",
+        ConfirmationDetail? detail = null
     ) {
-        return Show<bool>(source, new ConfirmationDialog(title, message, confirmText, cancelText));
+        return Show<bool>(source, new ConfirmationDialog(title, message, confirmText, cancelText, detail));
     }
 
     public static Task<string?> Prompt(

@@ -34,7 +34,14 @@ public sealed class FakeTransferInteraction : IWorkspaceTransferInteraction {
     public Task<IReadOnlyList<Guid>?> SelectSourcePlans(Control source, FactoryPlanImportPreview preview) =>
         Task.FromResult<IReadOnlyList<Guid>?>(null);
 
-    public Task<bool> Confirm(Control source, string title, string message, string confirmText, string cancelText = "Cancel") {
+    public Task<bool> Confirm(
+        Control source,
+        string title,
+        string message,
+        string confirmText,
+        string cancelText = "Cancel",
+        ConfirmationDetail? detail = null
+    ) {
         Confirmations.Add(title);
 
         return Task.FromResult(Confirmation);

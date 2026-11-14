@@ -629,7 +629,8 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
             string title,
             string message,
             string confirmText,
-            string cancelText = "Cancel"
+            string cancelText = "Cancel",
+            ConfirmationDetail? detail = null
         ) {
             Confirmations.Add((title, message));
 
