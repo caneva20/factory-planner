@@ -15,6 +15,9 @@
 
 ## UI Architecture
 
+- Work on one UI part at a time. Do not expand into other controls, views, or cleanup without the user's approval.
+- Reuse existing components and their supported variants. Views arrange components; they must not add styling or override component internals.
+- Do not add or change UI styling without the user's explicit approval. If existing components cannot meet the requirement, propose a change to the actual shared component and wait for approval before implementing it.
 - Before editing `.axaml` views, styles, theme resources, or UI copy, and before any UI review, load the `impeccable` skill. Work in Operate mode on the existing graphite identity. `DESIGN.md` is the brief, so refine and do not redesign. This is an Avalonia desktop app: apply Impeccable's principles and playbooks, and skip its web-only tooling (detector, `live` browser mode).
 - All new UI and UI changes must follow `DESIGN.md` and `docs/ui-components.md`. The approved graphite references are indexed in `docs/mockups/graphite/README.md`; older mockups do not override them.
 - Reuse existing controls and shared theme resources. Do not create a second component library or wrappers for every native Avalonia control.
@@ -24,7 +27,8 @@
 
 ## Visual Verification
 
-- UI work is not done until you have built it, run the affected tests in `FactoryPlanner.UI.Tests`, and opened the rendered output for the touched surface in both themes. For a surface without a snapshot, say so and state what the state assertions cover. Report the commands, their results, what you saw, and any gap.
+- Do not run tests unless the user asks. When requested, limit testing to the changed part; broader suites require explicit approval.
+- When verification is authorized, build the changed UI, run only the approved affected tests in `FactoryPlanner.UI.Tests`, and inspect the touched surface in both themes. For a surface without a snapshot, say so and state what the state assertions cover. Report what was checked and any gaps. If verification was not requested, state that it remains unverified rather than running tests automatically.
 - Use the headless visual tests before desktop automation or screenshot workarounds.
 - Almost never add new snapshot baselines. The sanctioned snapshot set is the per-theme smoke pair, `MainWindowVisualTests.Home_Default_*` and `PlanEditorVisualTests.Nodes_Default_*`, plus maintenance of the existing baselines listed in `docs/visual-regression-testing.md`. Do not create a baseline for a feature's state, selection, diagnostics, or interaction result; verify those with headless state assertions in `FactoryPlanner.UI.Tests/VisualTests` (seeded graph + `PlanEditorStateFixture`).
 - Write the state assertions against real mounted controls: text, visibility, classes, routes, and view-model values, not pixel output. Follow `docs/visual-regression-testing.md` to run, inspect, and approve snapshots.
