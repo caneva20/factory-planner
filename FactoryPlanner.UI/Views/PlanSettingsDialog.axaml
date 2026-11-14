@@ -3,45 +3,82 @@
                        xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
                        xmlns:vm="clr-namespace:FactoryPlanner.UI.ViewModels"
                        x:Class="FactoryPlanner.UI.Views.PlanSettingsDialog"
-                        x:DataType="vm:PlanSettingsEditorViewModel" Width="420"
+                       x:DataType="vm:PlanSettingsEditorViewModel" Width="520"
                         Background="{DynamicResource GraphiteHousingBrush}">
     <controls:DialogWindow.Styles>
         <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
     </controls:DialogWindow.Styles>
-    <controls:DialogBody Spacing="14">
-        <controls:FormField x:Name="NameField" Label="Plan name" IsVisible="{Binding IsCreating}">
+    <controls:DialogBody Spacing="16">
+        <controls:FormField x:Name="NameField" Label="Plan name" IsVisible="{Binding IsCreating}"
+                            ValidationMessage="{Binding Error}">
             <controls:FormField.FieldContent>
                 <TextBox x:Name="NameInput" Text="{Binding Name, Mode=TwoWay}"
+                         Classes.invalid="{Binding HasNameError}"
                          AutomationProperties.Name="Plan name" />
             </controls:FormField.FieldContent>
         </controls:FormField>
-        <controls:FormField Label="Planning mode">
+        <controls:FormField Label="How should this plan work?">
             <controls:FormField.FieldContent>
-                <ComboBox x:Name="ModeInput" ItemsSource="{Binding Modes}"
-                          SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
-                          HorizontalAlignment="Stretch" AutomationProperties.Name="Planning mode">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:PlanningModeChoice">
-                            <TextBlock Text="{Binding Label}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <RadioButton x:Name="TargetModeInput" Classes="choice mode" GroupName="PlanningMode"
+                                 IsChecked="{Binding IsTargetDriven, Mode=TwoWay}"
+                                 AutomationProperties.Name="{Binding TargetMode.Label}">
+                        <Grid ColumnDefinitions="18,*,16" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                            <controls:AppIcon Icon="{Binding TargetMode.Icon}" Width="18" Height="18" VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="1" Classes="choice-title" Text="{Binding TargetMode.Label}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="choice-description" Text="{Binding TargetMode.Description}" />
+                        </Grid>
+                    </RadioButton>
+                    <RadioButton x:Name="CapacityModeInput" Grid.Column="1" Classes="choice mode" GroupName="PlanningMode"
+                                 IsChecked="{Binding IsCapacityDriven, Mode=TwoWay}"
+                                 AutomationProperties.Name="{Binding CapacityMode.Label}">
+                        <Grid ColumnDefinitions="18,*,16" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                            <controls:AppIcon Icon="{Binding CapacityMode.Icon}" Width="18" Height="18" VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="1" Classes="choice-title" Text="{Binding CapacityMode.Label}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="choice-description" Text="{Binding CapacityMode.Description}" />
+                        </Grid>
+                    </RadioButton>
+                </Grid>
             </controls:FormField.FieldContent>
         </controls:FormField>
-        <controls:FormField Label="Objective">
+        <controls:FormField x:Name="TargetObjectiveField" Label="What should it prioritize?" IsVisible="{Binding IsTargetDriven}">
             <controls:FormField.FieldContent>
-                <ComboBox x:Name="ObjectiveInput" ItemsSource="{Binding Objectives}"
-                          SelectedItem="{Binding SelectedObjective, Mode=TwoWay}"
-                          HorizontalAlignment="Stretch" AutomationProperties.Name="Objective">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="vm:PlanningObjectiveChoice">
-                            <TextBlock Text="{Binding Label}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
+                <StackPanel Spacing="4">
+                    <RadioButton x:Name="ExternalSupplyInput" Classes="choice objective" GroupName="PlanningObjective"
+                                 IsChecked="{Binding UsesLessExternalSupply, Mode=TwoWay}"
+                                 AutomationProperties.Name="{Binding ExternalSupplyObjective.Label}">
+                        <Grid ColumnDefinitions="18,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                            <controls:AppIcon Icon="{Binding ExternalSupplyObjective.Icon}" Width="18" Height="18" VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="1" Classes="choice-title" Text="{Binding ExternalSupplyObjective.Label}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="choice-description" Text="{Binding ExternalSupplyObjective.Description}" />
+                        </Grid>
+                    </RadioButton>
+                    <RadioButton x:Name="SurplusInput" Classes="choice objective" GroupName="PlanningObjective"
+                                 IsChecked="{Binding MakesLessSurplus, Mode=TwoWay}"
+                                 AutomationProperties.Name="{Binding SurplusObjective.Label}">
+                        <Grid ColumnDefinitions="18,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                            <controls:AppIcon Icon="{Binding SurplusObjective.Icon}" Width="18" Height="18" VerticalAlignment="Top" />
+                            <TextBlock Grid.Column="1" Classes="choice-title" Text="{Binding SurplusObjective.Label}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="choice-description" Text="{Binding SurplusObjective.Description}" />
+                        </Grid>
+                    </RadioButton>
+                </StackPanel>
             </controls:FormField.FieldContent>
         </controls:FormField>
-        <controls:ValidationMessage Text="{Binding Error}" />
+        <StackPanel x:Name="CapacityObjectiveSection" Spacing="8" IsVisible="{Binding IsCapacityDriven}">
+            <controls:AppText Role="FieldLabel" Text="What this plan will do" />
+            <Border Classes="choice-summary">
+                <Grid ColumnDefinitions="18,*" ColumnSpacing="12">
+                    <controls:AppIcon Icon="{Binding CapacityObjective.Icon}" Width="18" Height="18" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <controls:AppText Role="Body" Classes="choice-title" Text="{Binding CapacityObjective.Label}" TextWrapping="Wrap" />
+                        <controls:AppText Role="Caption" Text="{Binding CapacityObjective.Description}" TextWrapping="Wrap" />
+                        <controls:AppText Role="Caption" Tone="Muted" Margin="0,8,0,0" TextWrapping="Wrap"
+                                          Text="This is always the goal when you choose Use available capacity." />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </StackPanel>
         <controls:DialogActions>
             <controls:AppButton x:Name="CancelButton" Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />
             <controls:AppButton x:Name="ConfirmButton" Variant="Primary" Content="{Binding ConfirmText}" IsDefault="True" Click="OnConfirmClick" />

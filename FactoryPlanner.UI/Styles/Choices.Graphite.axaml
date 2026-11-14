@@ -1,0 +1,94 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style Selector="RadioButton.choice">
+        <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid Name="ChoiceLayout" ColumnDefinitions="16,8,*">
+                        <Border Name="ChoiceIndicator" Width="16" Height="16" CornerRadius="8"
+                                BorderThickness="1" BorderBrush="{TemplateBinding Foreground}" VerticalAlignment="Top">
+                            <Ellipse Name="ChoiceDot" Width="8" Height="8" Fill="{TemplateBinding Foreground}"
+                                     IsVisible="{TemplateBinding IsChecked}" />
+                        </Border>
+                        <ContentPresenter Name="PART_ContentPresenter" Grid.Column="2"
+                                          Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.choice.mode">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}">
+                    <Grid ColumnDefinitions="*,8,16">
+                        <ContentPresenter Name="PART_ContentPresenter" Grid.ColumnSpan="3"
+                                          Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        <Border Name="ChoiceIndicator" Grid.Column="2" Width="16" Height="16" CornerRadius="8"
+                                BorderThickness="1" BorderBrush="{TemplateBinding Foreground}" VerticalAlignment="Top">
+                            <Ellipse Name="ChoiceDot" Width="8" Height="8" Fill="{TemplateBinding Foreground}"
+                                     IsVisible="{TemplateBinding IsChecked}" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="RadioButton.choice TextBlock.choice-title">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="RadioButton.choice TextBlock.choice-description">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+    </Style>
+    <Style Selector="RadioButton.choice:pointerover">
+        <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteHoverEdgeBrush}" />
+    </Style>
+    <Style Selector="RadioButton.choice:pressed">
+        <Setter Property="Background" Value="{DynamicResource GraphiteHeaderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+    </Style>
+    <Style Selector="RadioButton.choice:checked">
+        <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteSelectedTextBrush}" />
+    </Style>
+    <Style Selector="RadioButton.choice:checked TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteSelectedTextBrush}" />
+    </Style>
+    <Style Selector="RadioButton.choice:disabled">
+        <Setter Property="Background" Value="{DynamicResource GraphiteDisabledBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+    </Style>
+    <Style Selector="RadioButton.choice:disabled TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+    </Style>
+    <Style Selector="Border.choice-summary">
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteRuleBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="0,12" />
+    </Style>
+    <Style Selector="Border.choice-summary TextBlock.choice-title">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+</Styles>

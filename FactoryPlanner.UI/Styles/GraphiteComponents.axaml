@@ -65,6 +65,7 @@
     </Styles.Resources>
     <StyleInclude Source="/Styles/GraphiteTheme.axaml" />
     <StyleInclude Source="/Styles/Buttons.Graphite.axaml" />
+    <StyleInclude Source="/Styles/Choices.Graphite.axaml" />
     <Style Selector="TextBlock.app-text:role-heading">
         <Setter Property="FontSize" Value="16" />
     </Style>
@@ -97,7 +98,7 @@
         <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
         <Setter Property="Padding" Value="4" />
     </Style>
-    <Style Selector="Button, ToggleSwitch, Slider, TextBox, ComboBox, NumericUpDown, ListBoxItem">
+    <Style Selector="Button, RadioButton, ToggleSwitch, Slider, TextBox, ComboBox, NumericUpDown, ListBoxItem">
         <Setter Property="FocusAdorner">
             <Template>
                 <Border Margin="-5" BorderThickness="2" CornerRadius="2" IsHitTestVisible="False"

@@ -20,11 +20,13 @@ public partial class PlanSettingsDialog : DialogWindow {
     protected override void OnOpened(EventArgs e) {
         base.OnOpened(e);
         if (Model.IsCreating) NameInput.Focus();
-        else ModeInput.Focus();
+        else if (Model.IsTargetDriven) TargetModeInput.Focus();
+        else CapacityModeInput.Focus();
     }
 
     private void OnConfirmClick(object? sender, RoutedEventArgs e) {
         if (Model.Validate() is { } result) Close(result);
+        else NameInput.Focus();
     }
 
     private void OnCancelClick(object? sender, RoutedEventArgs e) => Close(null);
