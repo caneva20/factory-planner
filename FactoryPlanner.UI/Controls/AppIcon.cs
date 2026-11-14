@@ -27,10 +27,19 @@ public enum AppIconName {
     Play,
     Brand,
     Information,
-    Error
+    Error,
+    CollapseSidebar,
+    ChevronRight,
+    Factory
 }
 
 public class AppIcon : PathIcon {
+    private static readonly Geometry CollapseSidebarGeometry = StreamGeometry.Parse(
+        "F0 M3,3 L21,3 L21,21 L3,21 Z M5,5 L5,19 L8,19 L8,5 Z M10,5 L10,19 L19,19 L19,5 Z M16,7 L17.5,8.5 L14,12 L17.5,15.5 L16,17 L11,12 Z"
+    );
+    private static readonly Geometry ChevronRightGeometry = StreamGeometry.Parse(
+        "M8,4 L16,12 L8,20 L6.5,18.5 L13,12 L6.5,5.5 Z"
+    );
     private static readonly Geometry AddGeometry = StreamGeometry.Parse(
         "M11,4 L13,4 L13,11 L20,11 L20,13 L13,13 L13,20 L11,20 L11,13 L4,13 L4,11 L11,11 Z"
     );
@@ -77,6 +86,10 @@ public class AppIcon : PathIcon {
 
     private static readonly Geometry FactorySettingsGeometry = StreamGeometry.Parse(
         "M3,5 L10,5 L10,3 L14,3 L14,5 L21,5 L21,7 L14,7 L14,9 L10,9 L10,7 L3,7 Z M3,11 L6,11 L6,9 L10,9 L10,11 L21,11 L21,13 L10,13 L10,15 L6,15 L6,13 L3,13 Z M3,17 L14,17 L14,15 L18,15 L18,17 L21,17 L21,19 L18,19 L18,21 L14,21 L14,19 L3,19 Z"
+    );
+
+    private static readonly Geometry FactoryGeometry = StreamGeometry.Parse(
+        "F0 M3,21 L3,10 L9,14 L9,8 L15,12 L15,3 L19,3 L19,21 Z M5,19 L17,19 L17,5 L16,5 L16,14 L11,10.7 L11,17.7 L5,13.7 Z M6,16 L8,16 L8,18 L6,18 Z M11,16 L13,16 L13,18 L11,18 Z M15,16 L17,16 L17,18 L15,18 Z"
     );
 
     private static readonly Geometry PlanSettingsGeometry = StreamGeometry.Parse(
@@ -131,6 +144,8 @@ public class AppIcon : PathIcon {
         if (change.Property == IconProperty) {
             Data = Icon switch {
                 AppIconName.Add => AddGeometry,
+                AppIconName.CollapseSidebar => CollapseSidebarGeometry,
+                AppIconName.ChevronRight => ChevronRightGeometry,
                 AppIconName.Minus => MinusGeometry,
                 AppIconName.Fit => FitGeometry,
                 AppIconName.Grid => GridGeometry,
@@ -142,6 +157,7 @@ public class AppIcon : PathIcon {
                 AppIconName.Plans => PlansGeometry,
                 AppIconName.Trash => TrashGeometry,
                 AppIconName.FactorySettings => FactorySettingsGeometry,
+                AppIconName.Factory => FactoryGeometry,
                 AppIconName.PlanSettings => PlanSettingsGeometry,
                 AppIconName.Plan => PlanGeometry,
                 AppIconName.External => ExternalGeometry,

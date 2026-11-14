@@ -1,0 +1,38 @@
+<Styles xmlns="https://github.com/avaloniaui">
+    <Style Selector="Button.app-button:standard, Button.app-button:large">
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button.app-button:not(:ghost) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="{DynamicResource GraphiteButtonInsetShadow}" />
+    </Style>
+    <Style Selector="Button.app-button:neutral">
+        <Setter Property="Background" Value="{DynamicResource AppButtonNeutralBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppButtonPrimaryBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
+    </Style>
+    <Style Selector="Button.app-button:neutral /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppButtonNeutralBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppButtonPrimaryBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
+    </Style>
+    <Style Selector="Button.app-button:neutral:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppButtonSecondaryHover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteHoverEdgeBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
+    </Style>
+    <Style Selector="Button.app-button:neutral:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AppButtonNeutralPressed}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
+    </Style>
+    <Style Selector="Button.app-button:not(:ghost):disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BoxShadow" Value="none" />
+        <Setter Property="Background" Value="{DynamicResource AppButtonDisabledBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppButtonDisabledBorder}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppButtonDisabledForeground}" />
+    </Style>
+    <Style Selector="Button.app-button:ghost:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AppButtonDisabledForeground}" />
+    </Style>
+</Styles>

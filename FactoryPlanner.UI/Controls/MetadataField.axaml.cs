@@ -13,6 +13,9 @@ public partial class MetadataField : UserControl {
     public static readonly StyledProperty<bool> IsPrimaryProperty =
         AvaloniaProperty.Register<MetadataField, bool>(nameof(IsPrimary));
 
+    public static readonly StyledProperty<AppTextRole> LabelRoleProperty =
+        AvaloniaProperty.Register<MetadataField, AppTextRole>(nameof(LabelRole), AppTextRole.Overline);
+
     public MetadataField() {
         InitializeComponent();
     }
@@ -30,5 +33,10 @@ public partial class MetadataField : UserControl {
     public bool IsPrimary {
         get => GetValue(IsPrimaryProperty);
         set => SetValue(IsPrimaryProperty, value);
+    }
+
+    public AppTextRole LabelRole {
+        get => GetValue(LabelRoleProperty);
+        set => SetValue(LabelRoleProperty, value);
     }
 }

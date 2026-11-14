@@ -187,7 +187,7 @@ public sealed partial class NodeComponent : UserControl {
         TextTrimming = TextTrimming.CharacterEllipsis
     };
 
-    private static IBrush Brush(string key) => Application.Current is { } app && app.FindResource(key) is IBrush brush
+    private static IBrush Brush(string key) => Application.Current is { } app && app.FindResource(app.ActualThemeVariant, "Graphite" + key) is IBrush brush
         ? brush : throw new InvalidOperationException($"Missing preview brush {key}.");
 
     private static Image Image(string artwork, double size) {

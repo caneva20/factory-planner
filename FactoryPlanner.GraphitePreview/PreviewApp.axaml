@@ -4,48 +4,18 @@
              RequestedThemeVariant="Dark">
     <Application.Resources>
         <ResourceDictionary>
-            <SolidColorBrush x:Key="CanvasBrush" Color="#191D21" />
-            <SolidColorBrush x:Key="HousingBrush" Color="#30383E" />
-            <SolidColorBrush x:Key="HeaderBrush" Color="#39434B" />
-            <SolidColorBrush x:Key="RecessBrush" Color="#20282E" />
-            <SolidColorBrush x:Key="FieldBrush" Color="#182127" />
-            <SolidColorBrush x:Key="SteelBrush" Color="#67737B" />
-            <SolidColorBrush x:Key="RuleBrush" Color="#47545E" />
-            <SolidColorBrush x:Key="HoverBrush" Color="#53636D" />
-            <SolidColorBrush x:Key="AmberBrush" Color="#E2BC77" />
-            <SolidColorBrush x:Key="AmberHoverBrush" Color="#EFCC8E" />
-            <SolidColorBrush x:Key="TextBrush" Color="#EFEEE7" />
-            <SolidColorBrush x:Key="MutedBrush" Color="#BAC3C9" />
-            <SolidColorBrush x:Key="SelectedBrush" Color="#504735" />
-            <SolidColorBrush x:Key="ErrorBrush" Color="#FFC0AC" />
-            <SolidColorBrush x:Key="NodeTextBrush" Color="#EFEEE7" />
-            <SolidColorBrush x:Key="NodeFocusBrush" Color="#CFE3F1" />
-            <SolidColorBrush x:Key="NodeSeparatorBrush" Color="#47545E" />
-            <SolidColorBrush x:Key="NodeFieldBrush" Color="#182127" />
-            <SolidColorBrush x:Key="NodeBorderBrush" Color="#67737B" />
-            <SolidColorBrush x:Key="NodeCountErrorBrush" Color="#FFC0AC" />
-            <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#BAC3C9" />
-            <SolidColorBrush x:Key="SliderTrackFill" Color="#182127" />
-            <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#182127" />
-            <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#182127" />
-            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#E2BC77" />
-            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#EFCC8E" />
-            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#C5A268" />
-            <SolidColorBrush x:Key="SliderThumbBackground" Color="#53616A" />
-            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#71808A" />
-            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#E2BC77" />
-            <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#20282E" />
-            <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#67737B" />
-            <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="#182127" />
-            <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushFocused" Color="#E2BC77" />
-            <SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="#EFEEE7" />
-            <SolidColorBrush x:Key="ComboBoxDropDownGlyphForegroundFocused" Color="#EFEEE7" />
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://FactoryPlanner.UI/Styles/Colors.axaml" />
+            </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
         <FluentTheme />
+        <StyleInclude Source="avares://FactoryPlanner.UI/Styles/Buttons.axaml" />
+        <StyleInclude Source="avares://FactoryPlanner.UI/Styles/IconButton.axaml" />
+        <StyleInclude Source="avares://FactoryPlanner.UI/Styles/Typography.axaml" />
+        <StyleInclude Source="avares://FactoryPlanner.UI/Styles/GraphiteComponents.axaml" />
         <StyleInclude Source="avares://FactoryPlanner.GraphitePreview/Styles.axaml" />
-        <StyleInclude Source="avares://FactoryPlanner.GraphitePreview/ValueControls.axaml" />
         <StyleInclude Source="avares://FactoryPlanner.GraphitePreview/NodeCountStyles.axaml" />
     </Application.Styles>
 </Application>

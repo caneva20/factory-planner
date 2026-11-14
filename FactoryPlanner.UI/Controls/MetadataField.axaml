@@ -14,7 +14,7 @@
     </UserControl.Styles>
 
     <StackPanel Spacing="10">
-        <controls:AppText Role="Overline"
+        <controls:AppText Role="{Binding LabelRole, ElementName=Root}"
                           Tone="Muted"
                           Text="{Binding Label, ElementName=Root}" />
         <controls:AppText Classes="value"

@@ -6,7 +6,7 @@ using Avalonia.Layout;
 namespace FactoryPlanner.GraphitePreview;
 
 public sealed class NodesWindow : PreviewWindow {
-    public NodesWindow() : base("Nodes", "One node component, body and ports together. Actual size, no editor or solver.", BuildSpecimens()) { }
+    public NodesWindow() : base("Nodes", "Reference study only. This is not the production editor node control.", BuildSpecimens()) { }
 
     private static Control BuildSpecimens() {
         var node = new NodeComponent { Name = "PreviewNode" };

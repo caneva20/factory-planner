@@ -8,7 +8,8 @@ public enum AppButtonVariant {
     Neutral,
     Primary,
     Secondary,
-    Danger
+    Danger,
+    Ghost
 }
 
 public enum AppButtonSize {
@@ -57,6 +58,7 @@ public sealed class AppButton : Button {
         PseudoClasses.Set(":primary", Variant == AppButtonVariant.Primary);
         PseudoClasses.Set(":secondary", Variant == AppButtonVariant.Secondary);
         PseudoClasses.Set(":danger", Variant == AppButtonVariant.Danger);
+        PseudoClasses.Set(":ghost", Variant == AppButtonVariant.Ghost);
     }
 
     private void UpdateSizePseudoClasses() {

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.LogicalTree;
+using FactoryPlanner.UI.Controls;
 
 namespace FactoryPlanner.GraphitePreview;
 
@@ -26,7 +27,7 @@ public sealed class DialogsWindow : PreviewWindow {
                 Specimens.Text("An editable name, themed rate-unit dropdown and explicit Cancel / Apply actions.", "muted"),
                 Specimens.Button("Open plan settings", "primary"))),
             Specimens.Panel("Forget confirmation", Specimens.Stack(
-                Specimens.Notice("Files are not deleted", "Forgetting only removes the factory from the recent list.", "#F0C58C"),
+                Specimens.Notice("Files are not deleted", "Forgetting only removes the factory from the recent list.", NoticeSeverity.Warning),
                 Specimens.Button("Open forget confirmation", "danger"))),
             Specimens.Panel("Plan actions menu", Specimens.Stack(
                 Specimens.Text("Inspect the open menu with pointer and keyboard. Menu entries are inert demo actions.", "muted"), actions)),

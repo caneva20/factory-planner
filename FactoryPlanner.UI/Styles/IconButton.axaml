@@ -8,4 +8,21 @@
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <Style Selector="Button.icon-button.window-action">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.icon-button.window-action /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.icon-button.window-action:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteHoverEdgeBrush}" />
+    </Style>
+    <Style Selector="Button.icon-button.window-action:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+    </Style>
 </Styles>
