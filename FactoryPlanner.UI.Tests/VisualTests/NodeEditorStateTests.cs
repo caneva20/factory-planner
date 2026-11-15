@@ -184,7 +184,7 @@ public sealed class NodeEditorStateTests {
         Assert.Equal("5.333", view.FindControl<TextBlock>("ComputedCountText")!.Text);
         var slot = view.FindControl<Border>("MachineSlot")!;
         Assert.Equal(new Size(96, 96), slot.Bounds.Size);
-        Assert.IsType<ImageBrush>(view.FindControl<PathIcon>("MachineIcon")!.Background);
+        Assert.IsType<ImageBrush>(view.FindControl<PathIcon>("SlotIcon")!.Background);
         Assert.IsType<ImageBrush>(view.FindControl<PathIcon>("HeaderIcon")!.Background);
         var recipeBounds = recipe.Bounds;
         var anchors = view.GetVisualDescendants().OfType<NodePortView>().Select(port => port.AnchorOffset).ToArray();

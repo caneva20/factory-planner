@@ -28,10 +28,8 @@
                                 Background="{DynamicResource NodeBayBrush}" BorderBrush="{DynamicResource NodeSeparatorBrush}"
                                 BorderThickness="1">
                           <Grid>
-                            <PathIcon x:Name="MachineIcon" Classes="node-icon" Width="84" Height="84"
+                            <PathIcon x:Name="SlotIcon" Classes="node-icon"
                                       Foreground="{DynamicResource NodeIconForegroundBrush}" />
-                            <PathIcon x:Name="RecipeIcon" Classes="node-icon" Width="48" Height="48"
-                                       Foreground="{DynamicResource NodeIconForegroundBrush}" />
                             <Border Classes="hero-focus" Margin="3" BorderThickness="2"
                                     CornerRadius="2" BorderBrush="{DynamicResource NodeFocusBrush}"
                                     IsHitTestVisible="False" />
