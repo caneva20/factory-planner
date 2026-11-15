@@ -33,6 +33,7 @@ public partial class PlanEditor {
                 ? computed : (decimal?)null;
             view.SetCalculation(_planSession.Plan.Settings.Mode, count,
                 CalculationDiagnosticTargets.ForNode(diagnostics, node.Id));
+            view.SetPortRates(feedback?.PortRates ?? new Dictionary<Guid, double>());
         }
         foreach (var (connection, path) in _paths) {
             var issues = CalculationDiagnosticTargets.ForConnection(diagnostics, connection.Id);

@@ -22,7 +22,8 @@ public sealed class FactoryGraphCalculator {
             lines.Add(new PlanLineResult(result, line.NodeIds));
             overflow.AddRange(lineOverflow);
         }
-        return new PlanCalculationResult(SolveResultMerger.Merge(results), lines, snapshot.Elements, overflow);
+        return new PlanCalculationResult(SolveResultMerger.Merge(results), lines, snapshot.Elements, overflow,
+            snapshot.Ports);
     }
 
     private (SolveResult Result, IReadOnlyList<ComputedSurplusOutlet> Overflow) CalculateLine(PlanCalculationLine line) {

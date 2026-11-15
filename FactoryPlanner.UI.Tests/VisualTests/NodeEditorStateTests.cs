@@ -27,21 +27,27 @@ public sealed class NodeEditorStateTests {
     [AvaloniaTheory]
     [InlineData("Dark")]
     [InlineData("Light")]
-    public void MissingRatesShowMarkedSamplesWithoutChangingTheModel(string theme) {
+    public void PortRatesComeFromTheCalculationWithoutChangingTheModel(string theme) {
         using var fixture = PlanEditorStateFixture.Open(1100, 720,
             theme == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light);
         var view = fixture.View.GetVisualDescendants().OfType<NodeView>()
             .Single(candidate => candidate.Node.Label == "Smelt iron");
-        var modelPort = view.Node.InputPorts[0];
+        var modelPort = (NodePort)view.Node.InputPorts[0];
         modelPort.ValueLabel = null;
         view.Rebuild();
-        foreach (var (unit, label) in new[] { (RateUnit.Second, "1/s"), (RateUnit.Minute, "60/min"), (RateUnit.Hour, "3600/h") }) {
+        view.SetPortRates(new Dictionary<Guid, double>());
+        fixture.Flush();
+        var unrated = view.GetVisualDescendants().OfType<NodePortView>().Single(port => port.IsInput);
+        Assert.Null(unrated.ValueLabel);
+        Assert.False(unrated.FindControl<TextBlock>("ValueText")!.IsVisible);
+
+        view.SetPortRates(new Dictionary<Guid, double> { [modelPort.Id] = 1.5 });
+        foreach (var (unit, label) in new[] { (RateUnit.Second, "1.5/s"), (RateUnit.Minute, "90/min"), (RateUnit.Hour, "5400/h") }) {
             view.RateUnit = unit;
             fixture.Flush();
             var port = view.GetVisualDescendants().OfType<NodePortView>().Single(port => port.IsInput);
             Assert.Equal(label, port.ValueLabel);
             Assert.True(port.FindControl<TextBlock>("ValueText")!.IsVisible);
-            Assert.True(port.Find<TextBlock>("SampleRateText")!.IsVisible);
             Assert.Null(modelPort.ValueLabel);
         }
         modelPort.ValueLabel = "23.5/min";
@@ -50,7 +56,6 @@ public sealed class NodeEditorStateTests {
         fixture.Flush();
         var supplied = view.GetVisualDescendants().OfType<NodePortView>().Single(port => port.IsInput);
         Assert.Equal("23.5/min", supplied.ValueLabel);
-        Assert.Null(supplied.Find<TextBlock>("SampleRateText"));
     }
 
     [AvaloniaTheory]

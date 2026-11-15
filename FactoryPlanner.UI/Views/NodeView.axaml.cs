@@ -41,6 +41,7 @@ public partial class NodeView : UserControl {
     private ConnectionColorMode _colorMode;
     private PlanningMode? _calculationMode;
     private decimal? _computedCount;
+    private IReadOnlyDictionary<Guid, double> _portRates = new Dictionary<Guid, double>();
     private IReadOnlyList<PlanDiagnostic> _calculationDiagnostics = [];
     private Node? _presentedNode;
     private TextBox? _countEditor;
@@ -221,11 +222,7 @@ public partial class NodeView : UserControl {
         if (!_countDraftChanged) RestoreMachineCount();
         MachineCountPanel.IsVisible = node is RecipeNode;
         BoundaryRateText.IsVisible = node is SupplyNode or TargetNode;
-        var (multiplier, suffix) = RateUnit switch {
-            FactoryPlanner.Definitions.RateUnit.Minute => (60d, "/min"),
-            FactoryPlanner.Definitions.RateUnit.Hour => (3600d, "/h"),
-            _ => (1d, "/s")
-        };
+        var (multiplier, suffix) = GetRateScale();
         BoundaryRateText.Text = node switch {
             SupplyNode { MaximumRate: { } cap } => $"≤ {cap * multiplier:0.###} {suffix}",
             SupplyNode => "Unlimited",
@@ -430,7 +427,6 @@ public partial class NodeView : UserControl {
                 ItemBrush = CreatePortBrush(port),
                 IconId = port.IconId,
                 ValueLabel = GetPortRateLabel(port),
-                IsSampleRate = string.IsNullOrWhiteSpace(port.ValueLabel),
                 IsInput = isInput,
                 IsConnected = _connectedPorts.Contains(port),
                 Side = side,
@@ -452,13 +448,22 @@ public partial class NodeView : UserControl {
         return new Avalonia.Media.SolidColorBrush(ConnectionColors.For(port, _colorMode));
     }
 
-    private string GetPortRateLabel(IPort port) {
+    private (double Multiplier, string Suffix) GetRateScale() => RateUnit switch {
+        FactoryPlanner.Definitions.RateUnit.Minute => (60d, "/min"),
+        FactoryPlanner.Definitions.RateUnit.Hour => (3600d, "/h"),
+        _ => (1d, "/s")
+    };
+
+    private string? GetPortRateLabel(IPort port) {
         if (!string.IsNullOrWhiteSpace(port.ValueLabel)) return port.ValueLabel;
-        return RateUnit switch {
-            FactoryPlanner.Definitions.RateUnit.Minute => "60/min",
-            FactoryPlanner.Definitions.RateUnit.Hour => "3600/h",
-            _ => "1/s"
-        };
+        if (port is not NodePort { Id: var id } || !_portRates.TryGetValue(id, out var rate)) return null;
+        var (multiplier, suffix) = GetRateScale();
+        return $"{rate * multiplier:0.###}{suffix}";
+    }
+
+    internal void SetPortRates(IReadOnlyDictionary<Guid, double> rates) {
+        _portRates = rates;
+        foreach (var (port, view) in _portViews) view.ValueLabel = GetPortRateLabel(port);
     }
 
     private static void PlaceBody(Control control, Rect bounds) {

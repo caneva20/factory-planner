@@ -241,7 +241,10 @@ public sealed class PlanCalculationSnapshotFactory {
             lines.Add(new PlanCalculationLine(request, lineOverflow[line].ToArray(), lineDiagnostics[line].AsReadOnly(),
                 lineNodes[line].ToArray()));
         }
-        return new PlanCalculationSnapshot(lines.AsReadOnly(), elements.ToFrozenDictionary(), planDiagnostics.AsReadOnly());
+        var portReferences = ports.Values.Select(port => new PlanPortReference(port.PortId, port.NodeId, port.ItemId, port.IsOutput))
+            .ToArray();
+        return new PlanCalculationSnapshot(lines.AsReadOnly(), elements.ToFrozenDictionary(), planDiagnostics.AsReadOnly(),
+            portReferences);
     }
 
     private static bool HasError(IEnumerable<SolveDiagnostic> diagnostics) =>

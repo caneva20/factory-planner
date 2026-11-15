@@ -311,9 +311,9 @@ deep and 20 px wide, centered on the existing anchors in every orientation.
 Select nodes by their body bounds, not the complete rectangle around the ports.
 The machine-icon bay alone opens recipe or boundary editing by click, Enter, or
 Space. Keep recipe text stable on hover and preserve dragging from the body.
-Display existing port `ValueLabel` strings without calculating replacement rates.
-Missing labels show a presentation-only sample of 1/s, converted to the selected
-rate unit and marked SAMPLE. Never save sample rates into the model.
+Display an existing port `ValueLabel` string as is. Otherwise show the planned rate
+through the port from the calculation, converted to the selected rate unit. Show
+no rate before a calculation supplies one. Never save calculated rates into the model.
 Keep the numeric rate at 13 px and any existing slash suffix at 9 px without
 changing the label content.
 

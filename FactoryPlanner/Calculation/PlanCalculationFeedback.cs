@@ -27,6 +27,11 @@ public sealed record PlanCalculationFeedback(
     IReadOnlyList<PlanDiagnostic> Diagnostics) {
     public IReadOnlyList<PlanGraphFeedback> Graphs { get; init; } = [];
 
+    /// <summary>
+    ///     The planned rate through each port, in items per second, keyed by port ID.
+    /// </summary>
+    public IReadOnlyDictionary<Guid, double> PortRates { get; init; } = new Dictionary<Guid, double>();
+
     public static PlanCalculationFeedback Failure() => new(PlanCalculationStatus.Failed,
         new Dictionary<Guid, decimal>(),
         [new(PlanDiagnosticCodes.CalculationFailed, PlanDiagnosticSeverity.Error, "Calculation failed.", [])]);
