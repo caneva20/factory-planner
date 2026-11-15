@@ -99,22 +99,15 @@
                     VerticalAlignment="Center"
                     Margin="0,0,6,0">
             <controls:IconButton Classes="recent-action"
-                                 Label="Show in folder"
-                                 IsVisible="{Binding IsAvailable}"
-                                 Command="{Binding ShowInFolderCommand}">
-                <controls:AppIcon Width="14"
-                                  Height="14"
-                                  Icon="External"
-                                  Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-            </controls:IconButton>
+                                         Icon="External"
+                                         Label="Show in folder"
+                                         IsVisible="{Binding IsAvailable}"
+                                         Command="{Binding ShowInFolderCommand}" />
             <controls:IconButton Classes="recent-action"
-                                 Label="Forget recent factory"
-                                 Command="{Binding ForgetCommand}">
-                <controls:AppIcon Width="10"
-                                  Height="10"
-                                  Icon="Close"
-                                  Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-            </controls:IconButton>
+                                         Icon="Close"
+                                         IconSize="10"
+                                         Label="Forget recent factory"
+                                         Command="{Binding ForgetCommand}" />
         </StackPanel>
     </Grid>
 </UserControl>

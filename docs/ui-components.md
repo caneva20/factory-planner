@@ -67,7 +67,7 @@ When an optional behavior needs implementation, use the smallest composition tha
 
 ## Actions
 
-Use `AppButton` for ordinary actions. Set both the semantic variant and size when the default does not express the action.
+Use `AppButton` for ordinary actions. `Icon` and `IconSize` add a glyph before the `Content` text, or show it alone when there is no content. Set both the semantic variant and size when the default does not express the action.
 
 ```xml
 <controls:AppButton Variant="Primary"
@@ -88,7 +88,7 @@ Use `Ghost` for unframed text actions. It stays transparent at rest and when dis
 
 Enabled filled graphite buttons share a subtle inset light top edge and dark bottom edge. Ghost and disabled buttons remain flat. The zoom housing has an inset light top edge. These edges add depth without gradients, outer shadows, or layout changes.
 
-Use `IconButton` for unframed icon-only actions. `Label` supplies the tooltip and automation name. For filled icon actions, such as the zoom strip, use a compact `AppButton` containing an `AppIcon`, with a tooltip and automation name.
+Use `IconButton` for unframed icon-only actions. `Icon` and `IconSize` select the glyph; `Label` supplies the tooltip and automation name. For filled icon actions, such as the zoom strip, use a compact `AppButton` containing an `AppIcon`, with a tooltip and automation name.
 
 ```xml
 <controls:IconButton Label="Close" Command="{Binding CloseCommand}">
