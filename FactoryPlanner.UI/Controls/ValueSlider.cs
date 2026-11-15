@@ -33,11 +33,14 @@ public sealed class ValueSlider : UserControl {
         AvaloniaProperty.Register<ValueSlider, bool>(nameof(ShowNumeric), true);
     public static readonly StyledProperty<bool> SnapToMarksProperty =
         AvaloniaProperty.Register<ValueSlider, bool>(nameof(SnapToMarks), true);
+    public static readonly StyledProperty<string?> DisplayTextProperty =
+        AvaloniaProperty.Register<ValueSlider, string?>(nameof(DisplayText));
     public static readonly StyledProperty<bool> ShowResetProperty =
         AvaloniaProperty.Register<ValueSlider, bool>(nameof(ShowReset), true);
 
     private Slider slider = new();
     private NumericUpDown? numeric;
+    private TextBox? readout;
     private readonly List<(double Value, Button Button)> presets = [];
     private bool synchronizing;
     private bool initialized;
@@ -58,12 +61,15 @@ public sealed class ValueSlider : UserControl {
     public bool ShowNumeric { get => GetValue(ShowNumericProperty); set => SetValue(ShowNumericProperty, value); }
     /// <summary>When false, marks are only shortcuts: the slider moves in whole steps and typed values are kept exact.</summary>
     public bool SnapToMarks { get => GetValue(SnapToMarksProperty); set => SetValue(SnapToMarksProperty, value); }
+    /// <summary>When set, the numeric field is replaced by this read-only text, for example "∞".</summary>
+    public string? DisplayText { get => GetValue(DisplayTextProperty); set => SetValue(DisplayTextProperty, value); }
     public bool ShowReset { get => GetValue(ShowResetProperty); set => SetValue(ShowResetProperty, value); }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
         base.OnPropertyChanged(change);
         if (!initialized || synchronizing) return;
-        if (change.Property == ValueProperty) Synchronize(Value);
+        if (change.Property == DisplayTextProperty) UpdateReadout();
+        else if (change.Property == ValueProperty) Synchronize(Value);
         else if (change.Property == LabelProperty || change.Property == UnitProperty
                  || change.Property == MinimumProperty || change.Property == MaximumProperty
                  || change.Property == MarksProperty || change.Property == ShowNumericProperty
@@ -73,6 +79,7 @@ public sealed class ValueSlider : UserControl {
     private void Build() {
         presets.Clear();
         numeric = null;
+        readout = null;
         var minimum = Minimum;
         var maximum = Math.Max(minimum, Maximum);
         var marks = Marks.Where(x => double.IsFinite(x) && x >= minimum && x <= maximum).Distinct().Order().ToArray();
@@ -129,7 +136,12 @@ public sealed class ValueSlider : UserControl {
                 if (!synchronizing && numeric.Value.HasValue) SetCurrentValue(ValueProperty, (double)numeric.Value.Value);
             };
             var entry = new StackPanel { Spacing = 0 };
+            readout = new TextBox {
+                IsReadOnly = true, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Top
+            };
             entry.Children.Add(numeric);
+            entry.Children.Add(readout);
             entry.Children.Add(new AppText { Text = Unit, Tone = AppTextTone.Muted, Role = AppTextRole.Caption });
             Grid.SetColumn(entry, 1);
             row.Children.Add(entry);
@@ -154,6 +166,14 @@ public sealed class ValueSlider : UserControl {
         content.Children.Add(row);
         Content = content;
         Synchronize(Value);
+        UpdateReadout();
+    }
+
+    private void UpdateReadout() {
+        if (numeric is null || readout is null) return;
+        readout.Text = DisplayText;
+        readout.IsVisible = DisplayText is not null;
+        numeric.IsVisible = DisplayText is null;
     }
 
     private void Synchronize(double value) {

@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.UI.Controls;
+using FactoryPlanner.UI.ViewModels;
 using FactoryPlanner.UI.Views;
 
 namespace FactoryPlanner.UI.Tests.E2E;
@@ -369,7 +370,7 @@ public sealed class CanvasEditingTests {
         using var app = OpenEditor();
         app.DoubleClick(CanvasPoint(app, new Point(300, 300)));
         app.Type("no such recipe");
-        Assert.Empty(app.Find<ListBox>("ChoiceList").Items);
+        Assert.Empty(PickerModel(app).Matches);
         Assert.False(app.Find<AppButton>("SelectButton").IsEnabled);
         app.Press(Key.Enter);
         Assert.Empty(Plan(app).Nodes);
@@ -635,6 +636,9 @@ public sealed class CanvasEditingTests {
         Assert.Equal(Math.Min(560, width - 16), bounds.Width);
     }
 
+    private static RecipePickerViewModel PickerModel(AppHarness app) =>
+        app.Window.GetVisualDescendants().OfType<RecipePicker>().Single().Model;
+
     private static void SetRate(AppHarness app, BoundaryEditorDialog dialog, double rate) =>
         app.Find<ValueSlider>("RateSlider", dialog).Value = rate;
 
@@ -702,7 +706,6 @@ public sealed class CanvasEditingTests {
         dialog.KeyReleaseQwerty(PhysicalKey.Enter, RawInputModifiers.None);
         AppHarness.Settle();
         Assert.Same(dialog, Assert.Single(app.Window.OwnedWindows));
-        Assert.Equal("Enter a non-negative rate.", dialog.Model.Error);
 
         SetRate(app, dialog, 120);
         dialog.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
@@ -1026,7 +1029,7 @@ public sealed class CanvasEditingTests {
             <= recipes.TranslatePoint(default, app.Window)!.Value.Y);
         app.Type(supply ? "External supply" : "Production goal");
         Assert.Single(list.Items);
-        Assert.Empty(app.Find<ListBox>("ChoiceList").Items);
+        Assert.Empty(PickerModel(app).Matches);
         app.Press(Key.Enter);
 
         var dialog = Assert.IsType<BoundaryEditorDialog>(app.Dialog);

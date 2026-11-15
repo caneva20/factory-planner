@@ -18,6 +18,13 @@ public partial class BoundaryEditorDialog : DialogWindow {
         InitializeComponent();
         Title = title;
         DataContext = model;
+        AddHandler(KeyDownEvent, OnKeyDownConfirm, RoutingStrategies.Tunnel);
+    }
+
+    private void OnKeyDownConfirm(object? sender, KeyEventArgs e) {
+        if (e.Key != Key.Enter || e.Source is not ToggleSwitch || !Model.CanSelect) return;
+        OnConfirmClick(sender, e);
+        e.Handled = true;
     }
     protected override void OnOpened(EventArgs e) {
         base.OnOpened(e);

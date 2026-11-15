@@ -8,7 +8,7 @@
   CanResize: false,
   Content: {
     Type: DialogBody,
-    Spacing: 14.0,
+    Spacing: 16.0,
     Margin: 24,
     Children: [
       {
@@ -32,7 +32,6 @@
             },
             {
               Type: ValidationMessage,
-              Text: ,
               TextWrapping: Wrap,
               IsVisible: false
             }
@@ -49,66 +48,75 @@
           Children: [
             {
               Type: AppText,
-              Text: Planning mode
+              Text: How should this plan work?
             },
             {
               Type: ContentPresenter,
               Content: {
-                Type: ComboBox,
-                SelectedIndex: 0,
-                SelectedItem: {
-                  Label: Target-driven
-                },
-                SelectedItems: [
+                Type: Grid,
+                ColumnSpacing: 8.0,
+                Children: [
                   {
-                    Label: Target-driven
-                  }
-                ],
-                Selection: {
-                  WritableSelectedItems: [
-                    {
-                      Label: Target-driven
-                    }
-                  ],
-                  Source: [
-                    {
-                      Label: Target-driven
+                    Type: RadioButton,
+                    GroupName: PlanningMode,
+                    IsChecked: true,
+                    Content: {
+                      Type: Grid,
+                      RowSpacing: 8.0,
+                      ColumnSpacing: 8.0,
+                      Children: [
+                        {
+                          Type: AppIcon,
+                          Data: {
+                            Type: StreamGeometry
+                          },
+                          Width: 18.0,
+                          Height: 18.0,
+                          VerticalAlignment: Top
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Meet a production target
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Start with how much you want to make.
+                        }
+                      ]
                     },
-                    {
-                      Value: CapacityDriven,
-                      Label: Capacity-driven
-                    }
-                  ],
-                  SingleSelect: true,
-                  SelectedIndexes: [
-                    0
-                  ],
-                  SelectedItem: {
-                    Label: Target-driven
-                  },
-                  SelectedItems: [
-                    {
-                      Label: Target-driven
-                    }
-                  ],
-                  Count: 1
-                },
-                SelectionMode: Single,
-                ItemsSource: [
-                  {
-                    Label: Target-driven
+                    Name: TargetModeInput
                   },
                   {
-                    Value: CapacityDriven,
-                    Label: Capacity-driven
+                    Type: RadioButton,
+                    GroupName: PlanningMode,
+                    IsChecked: false,
+                    Content: {
+                      Type: Grid,
+                      RowSpacing: 8.0,
+                      ColumnSpacing: 8.0,
+                      Children: [
+                        {
+                          Type: AppIcon,
+                          Data: {
+                            Type: StreamGeometry
+                          },
+                          Width: 18.0,
+                          Height: 18.0,
+                          VerticalAlignment: Top
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Use available capacity
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Start with the production capacity you have.
+                        }
+                      ]
+                    },
+                    Name: CapacityModeInput
                   }
-                ],
-                ItemTemplate: {
-                  DataType: PlanningModeChoice,
-                  Content: {}
-                },
-                HorizontalAlignment: Stretch,
-                Name: ModeInput
+                ]
               },
               HorizontalContentAlignment: Stretch
             },
@@ -130,66 +138,75 @@
           Children: [
             {
               Type: AppText,
-              Text: Objective
+              Text: What should it prioritize?
             },
             {
               Type: ContentPresenter,
               Content: {
-                Type: ComboBox,
-                SelectedIndex: 0,
-                SelectedItem: {
-                  Label: Minimize external supply
-                },
-                SelectedItems: [
+                Type: StackPanel,
+                Spacing: 4.0,
+                Children: [
                   {
-                    Label: Minimize external supply
-                  }
-                ],
-                Selection: {
-                  WritableSelectedItems: [
-                    {
-                      Label: Minimize external supply
-                    }
-                  ],
-                  Source: [
-                    {
-                      Label: Minimize external supply
+                    Type: RadioButton,
+                    GroupName: PlanningObjective,
+                    IsChecked: true,
+                    Content: {
+                      Type: Grid,
+                      RowSpacing: 4.0,
+                      ColumnSpacing: 8.0,
+                      Children: [
+                        {
+                          Type: AppIcon,
+                          Data: {
+                            Type: StreamGeometry
+                          },
+                          Width: 18.0,
+                          Height: 18.0,
+                          VerticalAlignment: Top
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Use less from outside
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Bring in fewer materials from outside this plan.
+                        }
+                      ]
                     },
-                    {
-                      Value: MinimizeSurplus,
-                      Label: Minimize surplus
-                    }
-                  ],
-                  SingleSelect: true,
-                  SelectedIndexes: [
-                    0
-                  ],
-                  SelectedItem: {
-                    Label: Minimize external supply
-                  },
-                  SelectedItems: [
-                    {
-                      Label: Minimize external supply
-                    }
-                  ],
-                  Count: 1
-                },
-                SelectionMode: Single,
-                ItemsSource: [
-                  {
-                    Label: Minimize external supply
+                    Name: ExternalSupplyInput
                   },
                   {
-                    Value: MinimizeSurplus,
-                    Label: Minimize surplus
+                    Type: RadioButton,
+                    GroupName: PlanningObjective,
+                    IsChecked: false,
+                    Content: {
+                      Type: Grid,
+                      RowSpacing: 4.0,
+                      ColumnSpacing: 8.0,
+                      Children: [
+                        {
+                          Type: AppIcon,
+                          Data: {
+                            Type: StreamGeometry
+                          },
+                          Width: 18.0,
+                          Height: 18.0,
+                          VerticalAlignment: Top
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Make less extra output
+                        },
+                        {
+                          Type: TextBlock,
+                          Text: Produce less beyond the amounts you need.
+                        }
+                      ]
+                    },
+                    Name: SurplusInput
                   }
-                ],
-                ItemTemplate: {
-                  DataType: PlanningObjectiveChoice,
-                  Content: {}
-                },
-                HorizontalAlignment: Stretch,
-                Name: ObjectiveInput
+                ]
               },
               HorizontalContentAlignment: Stretch
             },
@@ -201,12 +218,60 @@
             }
           ]
         },
-        Name: Root
+        IsVisible: true,
+        Name: TargetObjectiveField
       },
       {
-        Type: ValidationMessage,
-        TextWrapping: Wrap,
-        IsVisible: false
+        Type: StackPanel,
+        Spacing: 8.0,
+        IsVisible: false,
+        Name: CapacityObjectiveSection,
+        Children: [
+          {
+            Type: AppText,
+            Text: What this plan will do
+          },
+          {
+            Type: Border,
+            Child: {
+              Type: Grid,
+              ColumnSpacing: 12.0,
+              Children: [
+                {
+                  Type: AppIcon,
+                  Data: {
+                    Type: StreamGeometry
+                  },
+                  Width: 18.0,
+                  Height: 18.0,
+                  VerticalAlignment: Top
+                },
+                {
+                  Type: StackPanel,
+                  Spacing: 4.0,
+                  Children: [
+                    {
+                      Type: AppText,
+                      Text: Make as much as possible,
+                      TextWrapping: Wrap
+                    },
+                    {
+                      Type: AppText,
+                      Text: Use the available capacity to make as much of your target products as possible.,
+                      TextWrapping: Wrap
+                    },
+                    {
+                      Type: AppText,
+                      Text: This is always the goal when you choose Use available capacity.,
+                      TextWrapping: Wrap,
+                      Margin: 0,8,0,0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       },
       {
         Type: DialogActions,
@@ -239,27 +304,68 @@
       B: 62
     }
   },
-  Width: 420.0,
-  Height: 299.0,
+  Width: 520.0,
+  Height: 449.0,
   IsVisible: true,
   DataContext: {
     IsCreating: true,
     ConfirmText: Create,
+    TargetMode: {
+      Label: Meet a production target,
+      Description: Start with how much you want to make.,
+      Icon: Target
+    },
+    CapacityMode: {
+      Value: CapacityDriven,
+      Label: Use available capacity,
+      Description: Start with the production capacity you have.,
+      Icon: Factory
+    },
+    ExternalSupplyObjective: {
+      Label: Use less from outside,
+      Description: Bring in fewer materials from outside this plan.,
+      Icon: Supply
+    },
+    SurplusObjective: {
+      Value: MinimizeSurplus,
+      Label: Make less extra output,
+      Description: Produce less beyond the amounts you need.,
+      Icon: Surplus
+    },
+    CapacityObjective: {
+      Value: MaximizeTargetOutput,
+      Label: Make as much as possible,
+      Description: Use the available capacity to make as much of your target products as possible.,
+      Icon: Output
+    },
+    IsTargetDriven: true,
+    IsCapacityDriven: false,
+    UsesLessExternalSupply: true,
+    MakesLessSurplus: false,
+    HasNameError: false,
     Objectives: [
       {
-        Label: Minimize external supply
+        Label: Use less from outside,
+        Description: Bring in fewer materials from outside this plan.,
+        Icon: Supply
       },
       {
         Value: MinimizeSurplus,
-        Label: Minimize surplus
+        Label: Make less extra output,
+        Description: Produce less beyond the amounts you need.,
+        Icon: Surplus
       }
     ],
     Name: Iron production,
     SelectedMode: {
-      Label: Target-driven
+      Label: Meet a production target,
+      Description: Start with how much you want to make.,
+      Icon: Target
     },
     SelectedObjective: {
-      Label: Minimize external supply
+      Label: Use less from outside,
+      Description: Bring in fewer materials from outside this plan.,
+      Icon: Supply
     }
   }
 }
