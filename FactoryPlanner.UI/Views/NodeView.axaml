@@ -53,8 +53,10 @@
                   <Grid>
                   <StackPanel x:Name="MachineCountPanel" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
                     <Grid x:Name="AuthoredCountField">
-                        <TextBox x:Name="CountBox" Classes="node-count" ToolTip.Tip="Manually set"
-                                 AutomationProperties.Name="Machine count" />
+                        <Border x:Name="CountLabel" Classes="node-count-label" Focusable="True"
+                                ToolTip.Tip="Manually set" AutomationProperties.Name="Machine count">
+                            <TextBlock x:Name="CountLabelText" Foreground="{DynamicResource NodeTextBrush}" />
+                        </Border>
                         <Border x:Name="ManualCountIndicator" Width="4" Height="4" CornerRadius="2"
                                 Background="{DynamicResource NodeSelectedBorderBrush}"
                                 HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,3,0"
