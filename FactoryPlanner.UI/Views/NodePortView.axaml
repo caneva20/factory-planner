@@ -3,59 +3,6 @@
              xmlns:v="clr-namespace:FactoryPlanner.UI.Views"
              Cursor="Hand" Focusable="True"
              x:Class="FactoryPlanner.UI.Views.NodePortView">
-    <UserControl.Styles>
-        <Style Selector="Path.port-background">
-            <Setter Property="Fill" Value="{DynamicResource NodeBackgroundBrush}" />
-        </Style>
-        <Style Selector="Path.port-outline">
-            <Setter Property="Stroke" Value="{DynamicResource NodeBorderBrush}" />
-            <Setter Property="StrokeThickness" Value="1" />
-        </Style>
-        <Style Selector="v|NodePortView:pointerover Path.port-outline">
-            <Setter Property="Stroke" Value="{DynamicResource NodeHoverBorderBrush}" />
-        </Style>
-        <Style Selector="v|NodePortView:pointerover Path.port-background">
-            <Setter Property="Fill" Value="{DynamicResource NodeHoverBrush}" />
-        </Style>
-        <Style Selector="v|NodePortView.calculation-warning Path.port-background">
-            <Setter Property="Fill" Value="{DynamicResource NodeWarningHeaderBrush}" />
-        </Style>
-        <Style Selector="v|NodePortView.calculation-error Path.port-background">
-            <Setter Property="Fill" Value="{DynamicResource NodeErrorHeaderBrush}" />
-        </Style>
-        <Style Selector="v|NodePortView.calculation-warning Path.item-tint, v|NodePortView.calculation-error Path.item-tint">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="v|NodePortView:focus Path.port-outline">
-            <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
-        </Style>
-        <Style Selector="v|NodePortView.selected Path.port-outline">
-            <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
-            <Setter Property="StrokeThickness" Value="2" />
-        </Style>
-        <Style Selector="v|NodePortView.highlighted Path.port-outline">
-            <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
-            <Setter Property="StrokeThickness" Value="2" />
-        </Style>
-        <Style Selector="v|NodePortView.pending Path.port-outline">
-            <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
-            <Setter Property="StrokeThickness" Value="2" />
-        </Style>
-        <Style Selector="Border.socket">
-            <Setter Property="Background" Value="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource NodeSeparatorBrush}" />
-        </Style>
-        <Style Selector="v|NodePortView.free Border.socket">
-            <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
-            <Setter Property="BorderBrush" Value="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}" />
-        </Style>
-        <Style Selector="Border.port-focus">
-            <Setter Property="IsVisible" Value="False" />
-        </Style>
-        <Style Selector="v|NodePortView:focus-visible Border.port-focus">
-            <Setter Property="IsVisible" Value="True" />
-        </Style>
-    </UserControl.Styles>
     <Grid Background="Transparent">
         <Path Classes="port-background" Data="{Binding Data, ElementName=Outline}" />
         <Path x:Name="ItemTint" Classes="item-tint" Data="{Binding Data, ElementName=Outline}" Opacity="0.22"

@@ -1,0 +1,140 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:FactoryPlanner.UI.Views">
+    <Style Selector="Canvas.node-root Border.node-card">
+        <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
+    </Style>
+    <Style Selector="Grid.recipe-hero">
+        <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
+    </Style>
+    <Style Selector="Border.node-header">
+        <Setter Property="Background" Value="{DynamicResource NodeHeaderBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root Border.node-edge">
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Canvas.node-root.empty Border.node-card">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Background" Value="{DynamicResource EditorBackgroundBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.empty Grid.recipe-hero">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Canvas.node-root.empty Border.node-header">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Canvas.node-root.empty Border.node-footer">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Canvas.node-root.empty Border.node-edge">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Canvas.node-root:pointerover Border.node-edge">
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeHoverBorderBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.errored Border.node-edge">
+        <Setter Property="BorderBrush" Value="{DynamicResource AppDangerBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.calculation-warning Border.node-card">
+        <Setter Property="Background" Value="{DynamicResource NodeWarningBackgroundBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.calculation-error Border.node-card">
+        <Setter Property="Background" Value="{DynamicResource NodeErrorBackgroundBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.calculation-warning Grid.recipe-hero">
+        <Setter Property="Background" Value="{DynamicResource NodeWarningBackgroundBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.calculation-error Grid.recipe-hero">
+        <Setter Property="Background" Value="{DynamicResource NodeErrorBackgroundBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.calculation-warning Border.node-header">
+        <Setter Property="Background" Value="{DynamicResource NodeWarningHeaderBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.calculation-error Border.node-header">
+        <Setter Property="Background" Value="{DynamicResource NodeErrorHeaderBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.selected Border.node-edge">
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Canvas.node-root.targeted Border.node-edge">
+        <Setter Property="BorderBrush" Value="{DynamicResource EditorTargetBorderBrush}" />
+    </Style>
+    <Style Selector="Rectangle.card-outline">
+        <Setter Property="Stroke" Value="{DynamicResource AppMutedForegroundBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeDashArray" Value="3,3" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Canvas.node-root.errored Rectangle.card-outline">
+        <Setter Property="Stroke" Value="{DynamicResource AppDangerBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.selected Rectangle.card-outline">
+        <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
+    </Style>
+    <Style Selector="Canvas.node-root.targeted Rectangle.card-outline">
+        <Setter Property="Stroke" Value="{DynamicResource EditorTargetBorderBrush}" />
+    </Style>
+    <Style Selector="Border.machine-slot:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeHoverBorderBrush}" />
+    </Style>
+    <Style Selector="Border.hero-focus">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.machine-slot:focus-visible Border.hero-focus">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Path.port-background">
+        <Setter Property="Fill" Value="{DynamicResource NodeBackgroundBrush}" />
+    </Style>
+    <Style Selector="Path.port-outline">
+        <Setter Property="Stroke" Value="{DynamicResource NodeBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="1" />
+    </Style>
+    <Style Selector="v|NodePortView:pointerover Path.port-outline">
+        <Setter Property="Stroke" Value="{DynamicResource NodeHoverBorderBrush}" />
+    </Style>
+    <Style Selector="v|NodePortView:pointerover Path.port-background">
+        <Setter Property="Fill" Value="{DynamicResource NodeHoverBrush}" />
+    </Style>
+    <Style Selector="v|NodePortView.calculation-warning Path.port-background">
+        <Setter Property="Fill" Value="{DynamicResource NodeWarningHeaderBrush}" />
+    </Style>
+    <Style Selector="v|NodePortView.calculation-error Path.port-background">
+        <Setter Property="Fill" Value="{DynamicResource NodeErrorHeaderBrush}" />
+    </Style>
+    <Style Selector="v|NodePortView.calculation-warning Path.item-tint, v|NodePortView.calculation-error Path.item-tint">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|NodePortView:focus Path.port-outline">
+        <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
+    </Style>
+    <Style Selector="v|NodePortView.selected Path.port-outline">
+        <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="2" />
+    </Style>
+    <Style Selector="v|NodePortView.highlighted Path.port-outline">
+        <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="2" />
+    </Style>
+    <Style Selector="v|NodePortView.pending Path.port-outline">
+        <Setter Property="Stroke" Value="{DynamicResource NodeSelectedBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.socket">
+        <Setter Property="Background" Value="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeSeparatorBrush}" />
+    </Style>
+    <Style Selector="v|NodePortView.free Border.socket">
+        <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
+        <Setter Property="BorderBrush" Value="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}" />
+    </Style>
+    <Style Selector="Border.port-focus">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="v|NodePortView:focus-visible Border.port-focus">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+</Styles>
