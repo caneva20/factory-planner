@@ -1,324 +1,241 @@
 ﻿{
   Type: BoundaryEditorDialog,
-  SizeToContent: Manual,
-  WindowDecorations: None,
+  SizeToContent: Height,
   ShowInTaskbar: false,
   WindowState: Normal,
   Title: Add production goal,
   WindowStartupLocation: CenterOwner,
   CanResize: false,
-  ActualThemeVariant: Dark,
-  RequestedThemeVariant: Dark,
   Content: {
-    Type: Border,
-    Background: {
-      Type: SolidColorBrush,
-      Color: {
-        A: 255,
-        R: 48,
-        G: 56,
-        B: 62
-      }
-    },
-    BorderBrush: {
-      Type: SolidColorBrush,
-      Color: {
-        A: 255,
-        R: 103,
-        G: 115,
-        B: 123
-      }
-    },
-    BorderThickness: 2,
-    CornerRadius: 5,5,5,5,
-    Child: {
-      Type: Grid,
-      RowSpacing: 8.0,
-      Children: [
-        {
-          Type: Border,
-          Background: {
-            Type: SolidColorBrush,
-            Color: {
-              A: 255,
-              R: 57,
-              G: 67,
-              B: 75
-            }
+    Type: DialogBody,
+    Spacing: 12.0,
+    Margin: 24,
+    Children: [
+      {
+        Type: AppText,
+        Text: Add production goal
+      },
+      {
+        Type: TextBox,
+        Text: missing item,
+        PlaceholderText: Search items,
+        IsEnabled: true,
+        Name: SearchInput
+      },
+      {
+        Type: Panel,
+        Height: 232.0,
+        Children: [
+          {
+            Type: ListBox,
+            SelectedIndex: -1,
+            Selection: {
+              SingleSelect: true,
+              SelectedIndex: -1,
+              AnchorIndex: -1
+            },
+            SelectionMode: Single,
+            ItemsPanel: {
+              Content: {}
+            },
+            ItemTemplate: {
+              DataType: DefinitionItemDocument,
+              Content: {}
+            },
+            Name: ItemInput
           },
-          Child: {
-            Type: Grid,
+          {
+            Type: AppText,
+            Text: No matching items,
+            IsHitTestVisible: false,
+            Margin: 16,20,16,20,
+            HorizontalAlignment: Left,
+            VerticalAlignment: Top,
+            IsVisible: true
+          }
+        ]
+      },
+      {
+        Type: Grid,
+        ColumnSpacing: 12.0,
+        Children: [
+          {
+            Type: StackPanel,
+            Spacing: 10.0,
+            Orientation: Horizontal,
             Children: [
               {
-                Type: TextBlock,
-                FontSize: 14.0,
+                Type: RecipeItemIcon,
+                Data: {
+                  Type: StreamGeometry
+                },
+                Foreground: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 239,
+                    G: 238,
+                    B: 231
+                  }
+                },
+                Width: 28.0,
+                Height: 28.0
+              },
+              {
+                Type: AppText,
                 FontWeight: DemiBold,
-                Text: Add production goal,
+                Text: Choose an item,
+                VerticalAlignment: Center
+              }
+            ]
+          },
+          {
+            Type: StackPanel,
+            Spacing: 10.0,
+            Orientation: Horizontal,
+            IsVisible: false,
+            Children: [
+              {
+                Type: AppText,
+                Text: Unlimited,
                 VerticalAlignment: Center
               },
               {
-                Type: Button,
-                Content: {
-                  Type: PathIcon,
-                  Data: {
-                    Type: StreamGeometry
-                  },
-                  Width: 14.0,
-                  Height: 14.0
-                },
-                Name: CloseButton
+                Type: ToggleSwitch,
+                IsChecked: false,
+                Name: UnlimitedInput
               }
             ]
-          },
-          Padding: 10
-        },
-        {
-          Type: TextBox,
-          Text: missing item,
-          PlaceholderText: Search items…,
-          PlaceholderForeground: #ffb4bfc7,
-          IsEnabled: true,
-          Name: SearchInput
-        },
-        {
-          Type: Grid,
-          Row: 2,
-          Children: [
-            {
-              Type: ListBox,
-              SelectedIndex: -1,
-              Selection: {
-                SingleSelect: true,
-                SelectedIndex: -1,
-                AnchorIndex: -1
-              },
-              SelectionMode: Single,
-              ItemsPanel: {
-                Content: {}
-              },
-              ItemTemplate: {
-                DataType: DefinitionItemDocument,
-                Content: {}
-              },
-              Background: {
-                Type: SolidColorBrush,
-                Color: {
-                  A: 255,
-                  R: 32,
-                  G: 40,
-                  B: 46
-                }
-              },
-              Name: ItemInput
-            },
-            {
-              Type: TextBlock,
-              Foreground: #ffb4bfc7,
-              Text: No matching items,
-              IsHitTestVisible: false,
-              Margin: 18,
-              IsVisible: true
-            }
-          ]
-        },
-        {
-          Type: Border,
-          Background: {
-            Type: SolidColorBrush,
-            Color: {
-              A: 255,
-              R: 32,
-              G: 40,
-              B: 46
-            }
-          },
-          BorderBrush: {
-            Type: SolidColorBrush,
-            Color: {
-              A: 255,
-              R: 19,
-              G: 27,
-              B: 32
-            }
-          },
-          BorderThickness: 1,
-          Child: {
-            Type: StackPanel,
-            Spacing: 12.0,
-            Children: [
-              {
-                Type: Grid,
-                ColumnSpacing: 10.0,
-                Height: 36.0,
-                Children: [
-                  {
-                    Type: RecipeItemIcon,
-                    Data: {
-                      Type: StreamGeometry
-                    },
-                    Width: 32.0,
-                    Height: 32.0
-                  },
-                  {
-                    Type: TextBlock,
-                    FontWeight: DemiBold,
-                    Text: Choose an item,
-                    VerticalAlignment: Center
-                  }
-                ]
-              },
-              {
-                Type: StackPanel,
-                Spacing: 6.0,
-                Children: [
-                  {
-                    Type: Grid,
-                    Children: [
-                      {
-                        Type: TextBlock,
-                        Text: Goal rate /min,
-                        VerticalAlignment: Center
-                      },
-                      {
-                        Type: CheckBox,
-                        IsChecked: false,
-                        Content: Unlimited,
-                        MinHeight: 28.0,
-                        IsVisible: false,
-                        Name: UnlimitedInput
-                      }
-                    ]
-                  },
-                  {
-                    Type: Grid,
-                    ColumnSpacing: 10.0,
-                    Children: [
-                      {
-                        Type: StackPanel,
-                        Children: [
-                          {
-                            Type: Slider,
-                            Minimum: 0.0,
-                            Maximum: 600.0,
-                            Value: 0.0,
-                            Name: RateSlider
-                          },
-                          {
-                            Type: Grid,
-                            Height: 30.0,
-                            Name: SnapLabels,
-                            Children: [
-                              {
-                                Type: Button,
-                                Content: 30,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 30.0,
-                                MinWidth: 26.0,
-                                Margin: 14.95,0,0,0,
-                                HorizontalAlignment: Left
-                              },
-                              {
-                                Type: Button,
-                                Content: 60,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 60.0,
-                                MinWidth: 26.0,
-                                Margin: 34.9,0,0,0,
-                                HorizontalAlignment: Left
-                              },
-                              {
-                                Type: Button,
-                                Content: 120,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 120.0,
-                                MinWidth: 26.0,
-                                Margin: 74.8,0,0,0,
-                                HorizontalAlignment: Left
-                              },
-                              {
-                                Type: Button,
-                                Content: 240,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 240.0,
-                                MinWidth: 26.0,
-                                Margin: 154.6,0,0,0,
-                                HorizontalAlignment: Left
-                              },
-                              {
-                                Type: Button,
-                                Content: 480,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 480.0,
-                                MinWidth: 26.0,
-                                Margin: 314.2,0,0,0,
-                                HorizontalAlignment: Left
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        Type: TextBox,
-                        Text: 0,
-                        TextAlignment: Right,
-                        PlaceholderText: 0,
-                        PlaceholderForeground: #ffb4bfc7,
-                        VerticalAlignment: Top,
-                        Name: RateInput
-                      },
-                      {
-                        Type: TextBlock,
-                        Foreground: #ffb4bfc7,
-                        Text: /min,
-                        Margin: 0,8,0,0,
-                        VerticalAlignment: Top
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                Type: Panel,
-                Height: 24.0,
-                Children: [
-                  {
-                    Type: ValidationMessage,
-                    TextWrapping: Wrap,
-                    IsVisible: false
-                  }
-                ]
-              }
-            ]
-          },
-          Padding: 14
-        },
-        {
-          Type: DialogActions,
+          }
+        ]
+      },
+      {
+        Type: ValueSlider,
+        Content: {
+          Type: StackPanel,
           Spacing: 8.0,
-          Orientation: Horizontal,
-          Margin: 4,2,4,0,
-          HorizontalAlignment: Right,
           Children: [
             {
-              Type: AppButton,
-              IsCancel: true,
-              Content: Cancel
+              Type: AppText,
+              Text: Goal rate /min
             },
             {
-              Type: AppButton,
-              IsDefault: true,
-              Content: Select
+              Type: Grid,
+              ColumnSpacing: 12.0,
+              Children: [
+                {
+                  Type: StackPanel,
+                  Spacing: 0.0,
+                  Children: [
+                    {
+                      Type: Slider,
+                      IsSnapToTickEnabled: true,
+                      TickFrequency: 1.0,
+                      Minimum: 0.0,
+                      Maximum: 600.0,
+                      Value: 0.0,
+                      SmallChange: 1.0
+                    },
+                    {
+                      Type: Canvas,
+                      Height: 32.0,
+                      ClipToBounds: false,
+                      Children: [
+                        {
+                          Type: Button,
+                          Content: 30
+                        },
+                        {
+                          Type: Button,
+                          Content: 60
+                        },
+                        {
+                          Type: Button,
+                          Content: 120
+                        },
+                        {
+                          Type: Button,
+                          Content: 240
+                        },
+                        {
+                          Type: Button,
+                          Content: 480
+                        },
+                        {
+                          Type: Button,
+                          Content: 600
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  Type: StackPanel,
+                  Spacing: 0.0,
+                  Children: [
+                    {
+                      Type: NumericUpDown,
+                      ShowButtonSpinner: false,
+                      FormatString: 0.################,
+                      Increment: 1.0,
+                      Maximum: 600.0,
+                      Minimum: 0.0,
+                      Value: 0.0,
+                      VerticalAlignment: Top,
+                      IsVisible: true
+                    },
+                    {
+                      Type: TextBox,
+                      IsReadOnly: true,
+                      HorizontalContentAlignment: Right,
+                      Focusable: false,
+                      VerticalAlignment: Top,
+                      IsVisible: false
+                    },
+                    {
+                      Type: AppText,
+                      Text: /min
+                    }
+                  ]
+                }
+              ]
             }
           ]
-        }
-      ]
-    },
-    Padding: 6
+        },
+        IsEnabled: true,
+        Name: RateSlider
+      },
+      {
+        Type: Panel,
+        Height: 20.0,
+        Children: [
+          {
+            Type: ValidationMessage,
+            TextWrapping: Wrap,
+            IsVisible: false
+          }
+        ]
+      },
+      {
+        Type: DialogActions,
+        Spacing: 8.0,
+        Orientation: Horizontal,
+        HorizontalAlignment: Right,
+        Children: [
+          {
+            Type: AppButton,
+            IsCancel: true,
+            Content: Cancel
+          },
+          {
+            Type: AppButton,
+            IsDefault: true,
+            Content: Select,
+            IsEnabled: false
+          }
+        ]
+      }
+    ]
   },
   Background: {
     Type: SolidColorBrush,
@@ -329,17 +246,8 @@
       B: 62
     }
   },
-  Foreground: {
-    Type: SolidColorBrush,
-    Color: {
-      A: 255,
-      R: 237,
-      G: 240,
-      B: 241
-    }
-  },
   Width: 600.0,
-  Height: 640.0,
+  Height: 579.0,
   IsVisible: true,
   DataContext: {
     Items: [
@@ -379,14 +287,14 @@
       60.0,
       120.0,
       240.0,
-      480.0
+      480.0,
+      600.0
     ],
     HasNoResults: true,
+    CanSelect: false,
     SearchText: missing item,
     IsUnlimited: false,
     RateText: 0
   },
-  Name: BoundaryDialog,
-  ActualThemeVariant: Dark,
-  RequestedThemeVariant: Dark
+  Name: BoundaryDialog
 }

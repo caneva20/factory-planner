@@ -30,6 +30,7 @@ public sealed partial class BoundaryEditorViewModel : ViewModelBase {
     private string _searchText = "";
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSelect))]
+    [NotifyPropertyChangedFor(nameof(RateDisplay))]
     private bool _isUnlimited;
     private double _limitedRate;
 
@@ -37,6 +38,8 @@ public sealed partial class BoundaryEditorViewModel : ViewModelBase {
         get => Math.Clamp(_limitedRate, 0, 600);
         set => SetRate(value);
     }
+
+    public string? RateDisplay => IsUnlimited ? "∞" : null;
 
     public bool CanSelect => SelectedItem != null
         && (IsUnlimited || double.TryParse(RateText, NumberStyles.Float, CultureInfo.CurrentCulture, out var rate)

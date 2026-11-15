@@ -26,7 +26,7 @@
                 <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="definitions:DefinitionItemDocument">
                         <StackPanel Width="96" Spacing="6" Margin="0,4" ToolTip.Tip="{Binding Name}">
-                            <controls:RecipeItemIcon IconId="{Binding Icon}" Width="32" Height="32" HorizontalAlignment="Center" />
+                            <controls:RecipeItemIcon IconId="{Binding Icon}" Width="32" Height="32" HorizontalAlignment="Center" Foreground="{DynamicResource GraphiteTextBrush}" />
                             <controls:AppText Role="Caption" Text="{Binding Name}" TextAlignment="Center"
                                               TextTrimming="CharacterEllipsis"
                                               IsVisible="{Binding #BoundaryDialog.Model.ShowItemNames}" />
@@ -39,7 +39,7 @@
         </Panel>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <StackPanel Orientation="Horizontal" Spacing="10">
-                <controls:RecipeItemIcon IconId="{Binding SelectedItem.Icon}" Width="28" Height="28" />
+                <controls:RecipeItemIcon IconId="{Binding SelectedItem.Icon}" Width="28" Height="28" Foreground="{DynamicResource GraphiteTextBrush}" />
                 <controls:AppText Role="Body" FontWeight="SemiBold" VerticalAlignment="Center"
                                   Text="{Binding SelectedItem.Name, TargetNullValue='Choose an item', FallbackValue='Choose an item'}" />
             </StackPanel>
@@ -51,7 +51,7 @@
         </Grid>
         <controls:ValueSlider x:Name="RateSlider" Label="{Binding RateLabel}" Unit="{Binding RateUnitSuffix}"
                               Minimum="0" Maximum="600" Marks="{Binding SnapPoints}" Value="{Binding SliderValue}"
-                              SnapToMarks="False" ShowReset="False" IsEnabled="{Binding !IsUnlimited}" />
+                              SnapToMarks="False" ShowReset="False" DisplayText="{Binding RateDisplay}" IsEnabled="{Binding !IsUnlimited}" />
         <Panel Height="20"><controls:ValidationMessage Text="{Binding Error}" /></Panel>
         <controls:DialogActions>
             <controls:AppButton Variant="Secondary" Content="Cancel" IsCancel="True" Click="OnCancelClick" />

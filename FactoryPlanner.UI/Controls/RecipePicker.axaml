@@ -15,7 +15,7 @@
             <Grid ColumnDefinitions="40,20,*" ColumnSpacing="6" Margin="0,3">
                 <controls:AppText Role="Caption" Tone="Muted" Text="{Binding Amount, StringFormat={}{0:0.###}×}"
                                   HorizontalAlignment="Right" VerticalAlignment="Center" />
-                <controls:RecipeItemIcon Grid.Column="1" IconId="{Binding Icon}" Width="18" Height="18" />
+                <controls:RecipeItemIcon Grid.Column="1" IconId="{Binding Icon}" Width="18" Height="18" Foreground="{DynamicResource GraphiteTextBrush}" />
                 <controls:AppText Grid.Column="2" Role="Caption" Text="{Binding Name}"
                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
             </Grid>
@@ -73,7 +73,7 @@
                                 <DataTemplate x:DataType="definitions:RecipeChoice">
                                     <StackPanel Width="88" Height="56" Spacing="4" ToolTip.Tip="{Binding MachineName}"
                                                 AutomationProperties.Name="{Binding RecipeName}">
-                                        <controls:RecipeItemIcon IconId="{Binding RecipeIcon}" Width="28" Height="28" />
+                                        <controls:RecipeItemIcon IconId="{Binding RecipeIcon}" Width="28" Height="28" Foreground="{DynamicResource GraphiteTextBrush}" />
                                         <controls:AppText Role="Caption" Text="{Binding RecipeName}" TextAlignment="Center"
                                                           TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>

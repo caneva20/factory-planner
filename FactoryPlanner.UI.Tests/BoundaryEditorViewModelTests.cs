@@ -88,7 +88,7 @@ public sealed class BoundaryEditorViewModelTests {
         model.IsUnlimited = true;
         model.SliderValue = 117;
         Assert.False(model.IsUnlimited);
-        Assert.Equal("120", model.RateText);
+        Assert.Equal("117", model.RateText);
         model.SetRate(240);
         Assert.Equal(240, model.Validate()!.RatePerSecond);
     }
@@ -126,14 +126,12 @@ public sealed class BoundaryEditorViewModelTests {
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void SliderRoundsToIntegersButManualRatesStayExact(bool supply) {
+    public void SliderAndManualRatesStayExact(bool supply) {
         var model = new BoundaryEditorViewModel(Catalog(), supply, "ore");
-        model.SliderValue = 10.2;
+        model.SliderValue = 10;
         Assert.Equal(10, model.Validate()!.RatePerSecond);
-        model.SliderValue = 10.8;
-        Assert.Equal(11, model.Validate()!.RatePerSecond);
         model.SliderValue = 117.25;
-        Assert.Equal(120, model.Validate()!.RatePerSecond);
+        Assert.Equal(117.25, model.Validate()!.RatePerSecond);
         model.RateText = "117.25";
         Assert.Equal(117.25, model.SliderValue);
         Assert.Equal(117.25, model.Validate()!.RatePerSecond);

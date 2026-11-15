@@ -158,7 +158,7 @@ Keep validation state and validation decisions in the host view model or control
 
 ## Sliders
 
-`ValueSlider` exposes `Label`, `Unit`, `Minimum`, `Maximum`, two-way `Value`, `DefaultValue`, `Marks`, `ShowNumeric`, `SnapToMarks`, and `ShowReset`. Numeric input, mark snapping, and Reset default on; marks default empty. With `SnapToMarks` off, marks are click shortcuts, the slider moves in whole steps, and typed values stay exact.
+`ValueSlider` exposes `Label`, `Unit`, `Minimum`, `Maximum`, two-way `Value`, `DefaultValue`, `Marks`, `ShowNumeric`, `SnapToMarks`, and `ShowReset`, and `DisplayText`. Numeric input, mark snapping, and Reset default on; marks default empty. `DisplayText` replaces the numeric field with read-only text. With `SnapToMarks` off, marks are click shortcuts, the slider moves in whole steps, and typed values stay exact.
 
 ```xml
 <controls:ValueSlider Label="Zoom" Unit="%"

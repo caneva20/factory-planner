@@ -1,163 +1,55 @@
 ﻿{
   Type: BoundaryEditorDialog,
-  SizeToContent: Manual,
-  WindowDecorations: None,
+  SizeToContent: Height,
   ShowInTaskbar: false,
   WindowState: Normal,
   Title: Edit external supply,
   WindowStartupLocation: CenterOwner,
   CanResize: false,
-  ActualThemeVariant: Dark,
-  RequestedThemeVariant: Dark,
   Content: {
-    Type: Border,
-    Background: {
-      Type: SolidColorBrush,
-      Color: {
-        A: 255,
-        R: 48,
-        G: 56,
-        B: 62
-      }
-    },
-    BorderBrush: {
-      Type: SolidColorBrush,
-      Color: {
-        A: 255,
-        R: 103,
-        G: 115,
-        B: 123
-      }
-    },
-    BorderThickness: 2,
-    CornerRadius: 5,5,5,5,
-    Child: {
-      Type: Grid,
-      RowSpacing: 8.0,
-      Children: [
-        {
-          Type: Border,
-          Background: {
-            Type: SolidColorBrush,
-            Color: {
-              A: 255,
-              R: 57,
-              G: 67,
-              B: 75
-            }
-          },
-          Child: {
-            Type: Grid,
-            Children: [
+    Type: DialogBody,
+    Spacing: 12.0,
+    Margin: 24,
+    Children: [
+      {
+        Type: AppText,
+        Text: Edit external supply
+      },
+      {
+        Type: TextBox,
+        Text: ,
+        PlaceholderText: Search items,
+        IsEnabled: true,
+        Name: SearchInput
+      },
+      {
+        Type: Panel,
+        Height: 232.0,
+        Children: [
+          {
+            Type: ListBox,
+            SelectedIndex: 2,
+            SelectedItem: {
+              Id: iron-ore,
+              Name: Iron ore,
+              Icon: iron
+            },
+            SelectedItems: [
               {
-                Type: TextBlock,
-                FontSize: 14.0,
-                FontWeight: DemiBold,
-                Text: Edit external supply,
-                VerticalAlignment: Center
-              },
-              {
-                Type: Button,
-                Content: {
-                  Type: PathIcon,
-                  Data: {
-                    Type: StreamGeometry
-                  },
-                  Width: 14.0,
-                  Height: 14.0
-                },
-                Name: CloseButton
-              }
-            ]
-          },
-          Padding: 10
-        },
-        {
-          Type: TextBox,
-          Text: ,
-          PlaceholderText: Search items…,
-          PlaceholderForeground: #ffb4bfc7,
-          IsEnabled: true,
-          Name: SearchInput
-        },
-        {
-          Type: Grid,
-          Row: 2,
-          Children: [
-            {
-              Type: ListBox,
-              SelectedIndex: 2,
-              SelectedItem: {
                 Id: iron-ore,
                 Name: Iron ore,
                 Icon: iron
-              },
-              SelectedItems: [
+              }
+            ],
+            Selection: {
+              WritableSelectedItems: [
                 {
                   Id: iron-ore,
                   Name: Iron ore,
                   Icon: iron
                 }
               ],
-              Selection: {
-                WritableSelectedItems: [
-                  {
-                    Id: iron-ore,
-                    Name: Iron ore,
-                    Icon: iron
-                  }
-                ],
-                Source: [
-                  {
-                    Id: gear,
-                    Name: Gear,
-                    Icon: gear
-                  },
-                  {
-                    Id: iron-ingot,
-                    Name: Iron ingot,
-                    Icon: iron
-                  },
-                  {
-                    Id: iron-ore,
-                    Name: Iron ore,
-                    Icon: iron
-                  },
-                  {
-                    Id: part,
-                    Name: Part,
-                    Icon: copper
-                  },
-                  {
-                    Id: stock,
-                    Name: Stock
-                  }
-                ],
-                SingleSelect: true,
-                SelectedIndex: 2,
-                SelectedIndexes: [
-                  2
-                ],
-                SelectedItem: {
-                  Id: iron-ore,
-                  Name: Iron ore,
-                  Icon: iron
-                },
-                SelectedItems: [
-                  {
-                    Id: iron-ore,
-                    Name: Iron ore,
-                    Icon: iron
-                  }
-                ],
-                AnchorIndex: 2,
-                Count: 1
-              },
-              SelectionMode: Single,
-              ItemsPanel: {
-                Content: {}
-              },
-              ItemsSource: [
+              Source: [
                 {
                   Id: gear,
                   Name: Gear,
@@ -183,229 +75,254 @@
                   Name: Stock
                 }
               ],
-              ItemTemplate: {
-                DataType: DefinitionItemDocument,
-                Content: {}
+              SingleSelect: true,
+              SelectedIndex: 2,
+              SelectedIndexes: [
+                2
+              ],
+              SelectedItem: {
+                Id: iron-ore,
+                Name: Iron ore,
+                Icon: iron
               },
-              Background: {
-                Type: SolidColorBrush,
-                Color: {
-                  A: 255,
-                  R: 32,
-                  G: 40,
-                  B: 46
+              SelectedItems: [
+                {
+                  Id: iron-ore,
+                  Name: Iron ore,
+                  Icon: iron
                 }
-              },
-              Name: ItemInput
+              ],
+              AnchorIndex: 2,
+              Count: 1
             },
-            {
-              Type: TextBlock,
-              Foreground: #ffb4bfc7,
-              Text: No matching items,
-              IsHitTestVisible: false,
-              Margin: 18,
-              IsVisible: false
-            }
-          ]
-        },
-        {
-          Type: Border,
-          Background: {
-            Type: SolidColorBrush,
-            Color: {
-              A: 255,
-              R: 32,
-              G: 40,
-              B: 46
-            }
+            SelectionMode: Single,
+            ItemsPanel: {
+              Content: {}
+            },
+            ItemsSource: [
+              {
+                Id: gear,
+                Name: Gear,
+                Icon: gear
+              },
+              {
+                Id: iron-ingot,
+                Name: Iron ingot,
+                Icon: iron
+              },
+              {
+                Id: iron-ore,
+                Name: Iron ore,
+                Icon: iron
+              },
+              {
+                Id: part,
+                Name: Part,
+                Icon: copper
+              },
+              {
+                Id: stock,
+                Name: Stock
+              }
+            ],
+            ItemTemplate: {
+              DataType: DefinitionItemDocument,
+              Content: {}
+            },
+            Name: ItemInput
           },
-          BorderBrush: {
-            Type: SolidColorBrush,
-            Color: {
-              A: 255,
-              R: 19,
-              G: 27,
-              B: 32
-            }
-          },
-          BorderThickness: 1,
-          Child: {
+          {
+            Type: AppText,
+            Text: No matching items,
+            IsHitTestVisible: false,
+            Margin: 16,20,16,20,
+            HorizontalAlignment: Left,
+            VerticalAlignment: Top,
+            IsVisible: false
+          }
+        ]
+      },
+      {
+        Type: Grid,
+        ColumnSpacing: 12.0,
+        Children: [
+          {
             Type: StackPanel,
-            Spacing: 12.0,
+            Spacing: 10.0,
+            Orientation: Horizontal,
             Children: [
               {
-                Type: Grid,
-                ColumnSpacing: 10.0,
-                Height: 36.0,
-                Children: [
-                  {
-                    Type: RecipeItemIcon,
-                    Data: {
-                      Type: StreamGeometry
-                    },
-                    Width: 32.0,
-                    Height: 32.0
-                  },
-                  {
-                    Type: TextBlock,
-                    FontWeight: DemiBold,
-                    Text: Iron ore,
-                    VerticalAlignment: Center
+                Type: RecipeItemIcon,
+                Data: {
+                  Type: StreamGeometry
+                },
+                Foreground: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 239,
+                    G: 238,
+                    B: 231
                   }
-                ]
+                },
+                Width: 28.0,
+                Height: 28.0
               },
               {
-                Type: StackPanel,
-                Spacing: 6.0,
-                Children: [
-                  {
-                    Type: Grid,
-                    Children: [
-                      {
-                        Type: TextBlock,
-                        Text: Maximum supply /min,
-                        VerticalAlignment: Center
-                      },
-                      {
-                        Type: CheckBox,
-                        IsChecked: false,
-                        Content: Unlimited,
-                        MinHeight: 28.0,
-                        IsVisible: true,
-                        Name: UnlimitedInput
-                      }
-                    ]
-                  },
-                  {
-                    Type: Grid,
-                    ColumnSpacing: 10.0,
-                    Children: [
-                      {
-                        Type: StackPanel,
-                        Children: [
-                          {
-                            Type: Slider,
-                            Minimum: 0.0,
-                            Maximum: 600.0,
-                            Value: 120.0,
-                            Name: RateSlider
-                          },
-                          {
-                            Type: Grid,
-                            Height: 30.0,
-                            Name: SnapLabels,
-                            Children: [
-                              {
-                                Type: Button,
-                                Content: 30,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 30.0,
-                                MinWidth: 26.0,
-                                Margin: 14.95,0,0,0,
-                                HorizontalAlignment: Left
-                              },
-                              {
-                                Type: Button,
-                                Content: 60,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 60.0,
-                                MinWidth: 26.0,
-                                Margin: 34.9,0,0,0,
-                                HorizontalAlignment: Left
-                              },
-                              {
-                                Type: Button,
-                                Content: 120,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 120.0,
-                                MinWidth: 26.0,
-                                Margin: 74.8,0,0,0,
-                                HorizontalAlignment: Left
-                              },
-                              {
-                                Type: Button,
-                                Content: 240,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 240.0,
-                                MinWidth: 26.0,
-                                Margin: 154.6,0,0,0,
-                                HorizontalAlignment: Left
-                              },
-                              {
-                                Type: Button,
-                                Content: 480,
-                                FontSize: 10.0,
-                                Padding: 3,2,3,2,
-                                Tag: 480.0,
-                                MinWidth: 26.0,
-                                Margin: 314.2,0,0,0,
-                                HorizontalAlignment: Left
-                              }
-                            ]
-                          }
-                        ]
-                      },
-                      {
-                        Type: TextBox,
-                        Text: 120,
-                        TextAlignment: Right,
-                        PlaceholderText: Unlimited,
-                        PlaceholderForeground: #ffb4bfc7,
-                        VerticalAlignment: Top,
-                        Name: RateInput
-                      },
-                      {
-                        Type: TextBlock,
-                        Foreground: #ffb4bfc7,
-                        Text: /min,
-                        Margin: 0,8,0,0,
-                        VerticalAlignment: Top
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                Type: Panel,
-                Height: 24.0,
-                Children: [
-                  {
-                    Type: ValidationMessage,
-                    TextWrapping: Wrap,
-                    IsVisible: false
-                  }
-                ]
+                Type: AppText,
+                FontWeight: DemiBold,
+                Text: Iron ore,
+                VerticalAlignment: Center
               }
             ]
           },
-          Padding: 14
-        },
-        {
-          Type: DialogActions,
+          {
+            Type: StackPanel,
+            Spacing: 10.0,
+            Orientation: Horizontal,
+            IsVisible: true,
+            Children: [
+              {
+                Type: AppText,
+                Text: Unlimited,
+                VerticalAlignment: Center
+              },
+              {
+                Type: ToggleSwitch,
+                IsChecked: false,
+                Name: UnlimitedInput
+              }
+            ]
+          }
+        ]
+      },
+      {
+        Type: ValueSlider,
+        Content: {
+          Type: StackPanel,
           Spacing: 8.0,
-          Orientation: Horizontal,
-          Margin: 4,2,4,0,
-          HorizontalAlignment: Right,
           Children: [
             {
-              Type: AppButton,
-              IsCancel: true,
-              Content: Cancel
+              Type: AppText,
+              Text: Maximum supply /min
             },
             {
-              Type: AppButton,
-              IsDefault: true,
-              Content: Select
+              Type: Grid,
+              ColumnSpacing: 12.0,
+              Children: [
+                {
+                  Type: StackPanel,
+                  Spacing: 0.0,
+                  Children: [
+                    {
+                      Type: Slider,
+                      IsSnapToTickEnabled: true,
+                      TickFrequency: 1.0,
+                      Minimum: 0.0,
+                      Maximum: 600.0,
+                      Value: 120.0,
+                      SmallChange: 1.0
+                    },
+                    {
+                      Type: Canvas,
+                      Height: 32.0,
+                      ClipToBounds: false,
+                      Children: [
+                        {
+                          Type: Button,
+                          Content: 30
+                        },
+                        {
+                          Type: Button,
+                          Content: 60
+                        },
+                        {
+                          Type: Button,
+                          Content: 120
+                        },
+                        {
+                          Type: Button,
+                          Content: 240
+                        },
+                        {
+                          Type: Button,
+                          Content: 480
+                        },
+                        {
+                          Type: Button,
+                          Content: 600
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  Type: StackPanel,
+                  Spacing: 0.0,
+                  Children: [
+                    {
+                      Type: NumericUpDown,
+                      ShowButtonSpinner: false,
+                      FormatString: 0.################,
+                      Increment: 1.0,
+                      Maximum: 600.0,
+                      Minimum: 0.0,
+                      Value: 120.0,
+                      VerticalAlignment: Top,
+                      IsVisible: true
+                    },
+                    {
+                      Type: TextBox,
+                      IsReadOnly: true,
+                      HorizontalContentAlignment: Right,
+                      Focusable: false,
+                      VerticalAlignment: Top,
+                      IsVisible: false
+                    },
+                    {
+                      Type: AppText,
+                      Text: /min
+                    }
+                  ]
+                }
+              ]
             }
           ]
-        }
-      ]
-    },
-    Padding: 6
+        },
+        IsEnabled: true,
+        Name: RateSlider
+      },
+      {
+        Type: Panel,
+        Height: 20.0,
+        Children: [
+          {
+            Type: ValidationMessage,
+            TextWrapping: Wrap,
+            IsVisible: false
+          }
+        ]
+      },
+      {
+        Type: DialogActions,
+        Spacing: 8.0,
+        Orientation: Horizontal,
+        HorizontalAlignment: Right,
+        Children: [
+          {
+            Type: AppButton,
+            IsCancel: true,
+            Content: Cancel
+          },
+          {
+            Type: AppButton,
+            IsDefault: true,
+            Content: Select,
+            IsEnabled: true
+          }
+        ]
+      }
+    ]
   },
   Background: {
     Type: SolidColorBrush,
@@ -416,17 +333,8 @@
       B: 62
     }
   },
-  Foreground: {
-    Type: SolidColorBrush,
-    Color: {
-      A: 255,
-      R: 237,
-      G: 240,
-      B: 241
-    }
-  },
   Width: 600.0,
-  Height: 640.0,
+  Height: 579.0,
   IsVisible: true,
   DataContext: {
     Items: [
@@ -466,7 +374,8 @@
       60.0,
       120.0,
       240.0,
-      480.0
+      480.0,
+      600.0
     ],
     FilteredItems: [
       {
@@ -496,6 +405,7 @@
     ],
     HasNoResults: false,
     SliderValue: 120.0,
+    CanSelect: true,
     SearchText: ,
     IsUnlimited: false,
     SelectedItem: {
@@ -505,7 +415,5 @@
     },
     RateText: 120
   },
-  Name: BoundaryDialog,
-  ActualThemeVariant: Dark,
-  RequestedThemeVariant: Dark
+  Name: BoundaryDialog
 }
