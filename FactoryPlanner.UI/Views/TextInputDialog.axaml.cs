@@ -1,4 +1,5 @@
 using Avalonia.Automation;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using FactoryPlanner.UI.Controls;
 using System;
@@ -12,7 +13,8 @@ public partial class TextInputDialog : DialogWindow {
     public TextInputDialog() {
         InitializeComponent();
         ValueInput.TextChanged += (_, _) => UpdateFeedback();
-        ValueInput.LostFocus += (_, _) => {
+        ValueInput.LostFocus += (_, e) => {
+            if (e is not FocusChangedEventArgs { NewFocusedElement: not null }) return;
             _validationRequested = true;
             UpdateFeedback();
         };
