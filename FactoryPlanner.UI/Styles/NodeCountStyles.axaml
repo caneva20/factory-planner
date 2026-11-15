@@ -20,6 +20,31 @@
             </Template>
         </Setter>
     </Style>
+    <Style Selector="Border.node-count-label">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="60" />
+        <Setter Property="MaxWidth" Value="130" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border Margin="-4" BorderThickness="2" CornerRadius="2"
+                        BorderBrush="{DynamicResource NodeFocusBrush}" IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="Border.node-count-label > TextBlock">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Border.node-count-label:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeSeparatorBrush}" />
+    </Style>
     <Style Selector="TextBox.node-count /template/ Border#PART_BorderElement">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
