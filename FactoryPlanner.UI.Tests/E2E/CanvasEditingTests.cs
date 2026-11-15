@@ -147,6 +147,47 @@ public sealed class CanvasEditingTests {
     }
 
     [AvaloniaFact]
+    public void PressingShiftRFipsTheSelectedNode() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(300, 300));
+        var node = Plan(app).Nodes[0];
+        app.Click(NodeViews(app)[0].FindControl<Control>("HeaderBar")!);
+
+        app.Press(Key.R, RawInputModifiers.Shift);
+        Assert.Equal(NodeOrientation.Left, node.Orientation);
+
+        app.Press(Key.R, RawInputModifiers.Shift);
+        Assert.Equal(NodeOrientation.Horizontal, node.Orientation);
+    }
+
+    [AvaloniaFact]
+    public void PressingMMirrorsTheSelectedNode() {
+        using var app = OpenEditor();
+        AddNodeAt(app, new Point(300, 300));
+        var node = Plan(app).Nodes[0];
+        app.Click(NodeViews(app)[0].FindControl<Control>("HeaderBar")!);
+
+        app.Press(Key.M);
+        Assert.True(node.Mirrored);
+
+        app.Press(Key.M);
+        Assert.False(node.Mirrored);
+    }
+
+    [AvaloniaFact]
+    public void NewNodesUseTheConfiguredOrientationAndMirroring() {
+        using var app = OpenEditor();
+        app.Settings.DefaultNodeOrientation = NodeOrientation.Vertical;
+        app.Settings.DefaultNodeMirror = true;
+
+        AddNodeAt(app, new Point(300, 300));
+
+        var node = Plan(app).Nodes[0];
+        Assert.Equal(NodeOrientation.Vertical, node.Orientation);
+        Assert.True(node.Mirrored);
+    }
+
+    [AvaloniaFact]
     public void DragSelectingNodesAndPressingCtrlGGroupsThem() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(300, 300));

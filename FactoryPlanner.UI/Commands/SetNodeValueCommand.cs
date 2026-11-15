@@ -38,6 +38,11 @@ public static class NodeValueCommands {
             nodes, node, before, after, (target, value) => target.Orientation = value, PlanChangeKind.Layout);
     }
 
+    public static IUndoableCommand Mirror(NodeService nodes, Node node, bool before, bool after) {
+        return new SetNodeValueCommand<Node, bool>(
+            nodes, node, before, after, (target, value) => target.Mirrored = value, PlanChangeKind.Layout);
+    }
+
     public static IUndoableCommand SetMachineCount(NodeService nodes, RecipeNode node, decimal before, decimal after) {
         return new SetNodeValueCommand<RecipeNode, decimal>(
             nodes, node, before, after, (target, value) => target.MachineCount = value, PlanChangeKind.Content);

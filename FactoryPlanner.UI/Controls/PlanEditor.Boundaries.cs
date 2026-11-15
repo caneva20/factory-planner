@@ -75,6 +75,7 @@ public partial class PlanEditor {
         if (isSupply) node = new SupplyNode(edit.ItemId, default) { MaximumRate = edit.RatePerSecond };
         else if (edit.RatePerSecond is { } targetRate) node = new TargetNode(edit.ItemId, targetRate, default);
         else return;
+        ApplyNodeDefaults(node);
         _recipes.Resolve(node);
         var point = position ?? NodeViewport.ScreenToWorld(new Point(NodeViewport.Bounds.Width / 2, NodeViewport.Bounds.Height / 2));
         if (source != null) {

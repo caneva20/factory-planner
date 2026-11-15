@@ -470,6 +470,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         if (choice == null) return;
 
         var node = _recipes.CreateNode(choice, default);
+        ApplyNodeDefaults(node);
         var size = NodeLayout.GetSize(node);
         node.Position = ApplyGridSnapping(
             new Position(pointerPosition.X - size.Width / 2, pointerPosition.Y - size.Height / 2)
@@ -785,6 +786,16 @@ public partial class PlanEditor : UserControl, IDisposable {
                 e.Handled = true;
 
                 break;
+            case KeyAction.FlipNodes when _selectionService.SelectedNodes.Count > 0:
+                FlipNodes(_selectionService.SelectedNodes);
+                e.Handled = true;
+
+                break;
+            case KeyAction.MirrorNodes when _selectionService.SelectedNodes.Count > 0:
+                MirrorNodes(_selectionService.SelectedNodes);
+                e.Handled = true;
+
+                break;
             case KeyAction.DeleteNodes when RemoveNodes(_selectionService.SelectedNodes):
                 e.Handled = true;
 
@@ -819,7 +830,20 @@ public partial class PlanEditor : UserControl, IDisposable {
         replay();
     }
 
-    private void RotateNodes(IEnumerable<Node> nodes) {
+    private void RotateNodes(IEnumerable<Node> nodes) => ChangeOrientation(nodes, Rotate);
+
+    // A flip is the same 180-degree turn as two rotations, applied as one undoable step.
+    private void FlipNodes(IEnumerable<Node> nodes) => ChangeOrientation(nodes, before => Rotate(Rotate(before)));
+
+    private static NodeOrientation Rotate(NodeOrientation orientation) => orientation switch {
+        NodeOrientation.Horizontal => NodeOrientation.Vertical,
+        NodeOrientation.Vertical => NodeOrientation.Left,
+        NodeOrientation.Left => NodeOrientation.Up,
+        NodeOrientation.Up => NodeOrientation.Horizontal,
+        _ => throw new ArgumentOutOfRangeException(nameof(orientation))
+    };
+
+    private void ChangeOrientation(IEnumerable<Node> nodes, Func<NodeOrientation, NodeOrientation> transform) {
         var affectedGroups = new HashSet<NodeGroup>();
         using var batch = History.BeginBatch();
 
@@ -829,13 +853,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             }
 
             var before = node.Orientation;
-            node.Orientation = before switch {
-                NodeOrientation.Horizontal => NodeOrientation.Vertical,
-                NodeOrientation.Vertical => NodeOrientation.Left,
-                NodeOrientation.Left => NodeOrientation.Up,
-                NodeOrientation.Up => NodeOrientation.Horizontal,
-                _ => throw new ArgumentOutOfRangeException(nameof(node.Orientation))
-            };
+            node.Orientation = transform(before);
             History.Record(NodeValueCommands.Rotate(_nodeService, node, before, node.Orientation));
             RefreshNodeView(node);
 
@@ -849,6 +867,28 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
 
         MarkDirty(PlanChangeKind.Layout);
+    }
+
+    private void MirrorNodes(IEnumerable<Node> nodes) {
+        using var batch = History.BeginBatch();
+
+        foreach (var node in nodes.Distinct().ToList()) {
+            if (!_nodeViews.ContainsKey(node)) {
+                continue;
+            }
+
+            var before = node.Mirrored;
+            node.Mirrored = !before;
+            History.Record(NodeValueCommands.Mirror(_nodeService, node, before, node.Mirrored));
+            RefreshNodeView(node);
+        }
+
+        MarkDirty(PlanChangeKind.Layout);
+    }
+
+    private void ApplyNodeDefaults(Node node) {
+        node.Orientation = _settingsService.DefaultNodeOrientation;
+        node.Mirrored = _settingsService.DefaultNodeMirror;
     }
 
     private bool RemoveNodes(IEnumerable<Node> nodes) {
@@ -1009,6 +1049,18 @@ public partial class PlanEditor : UserControl, IDisposable {
                 InputGesture = () => _settingsService.Keybindings.GetGesture(KeyAction.RotateNodes),
                 IsVisible = () => _selectionService.Target is Node,
                 Execute = () => RotateNodes(GetContextActionNodes())
+            },
+            new EditorContextMenuAction {
+                Header = "_Flip node",
+                InputGesture = () => _settingsService.Keybindings.GetGesture(KeyAction.FlipNodes),
+                IsVisible = () => _selectionService.Target is Node,
+                Execute = () => FlipNodes(GetContextActionNodes())
+            },
+            new EditorContextMenuAction {
+                Header = "_Mirror node",
+                InputGesture = () => _settingsService.Keybindings.GetGesture(KeyAction.MirrorNodes),
+                IsVisible = () => _selectionService.Target is Node,
+                Execute = () => MirrorNodes(GetContextActionNodes())
             },
             new EditorContextMenuSeparator {
                 IsVisible = () => _selectionService.Target is Node
@@ -1389,6 +1441,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         if (selected is not { } choice) return;
 
         var node = _recipes.CreateNode(choice, default);
+        ApplyNodeDefaults(node);
 
         var newPort = (sourceIsInput ? node.OutputPorts.Cast<NodePort>() : node.InputPorts.Cast<NodePort>())
             .First(port => port.ItemId == itemId);
