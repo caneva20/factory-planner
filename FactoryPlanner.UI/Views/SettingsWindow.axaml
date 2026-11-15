@@ -315,7 +315,8 @@
                         </StackPanel>
 
                         <StackPanel x:Name="KeybindingsPage" IsVisible="{Binding IsKeybindingsPage}">
-                          <StackPanel DataContext="{Binding Shortcuts}" x:DataType="viewModels:KeybindingSettingsViewModel">
+                          <StackPanel DataContext="{Binding Shortcuts}">
+                          <StackPanel x:DataType="viewModels:KeybindingSettingsViewModel">
                             <TextBlock Classes="page-title" Text="Keybindings" />
                             <controls:InlineNotice x:Name="KeybindingNotice" Margin="0,0,0,10" Message="{Binding Notice}" IsVisible="{Binding HasNotice}" />
                             <TextBlock x:Name="KeybindingError" FontSize="11" Margin="0,0,0,10" TextWrapping="Wrap"
@@ -378,6 +379,7 @@
                                     <TextBlock Classes="muted" Padding="10,16" FontSize="12" Text="No shortcuts match." IsVisible="{Binding HasNoMatches}" />
                                 </StackPanel>
                             </Border>
+                          </StackPanel>
                           </StackPanel>
                         </StackPanel>
 
