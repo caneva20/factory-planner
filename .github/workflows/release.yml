@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  PUBLISH_PROPS: >-
+    -c Release
+    --self-contained
+    -p:PublishSingleFile=true
+    -p:IncludeNativeLibrariesForSelfExtract=true
+    -p:DebugType=None
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          echo "MSI_VERSION=${v%%-*}" >> "$GITHUB_ENV"
+
+      - name: Publish
+        run: >-
+          dotnet publish FactoryPlanner.UI -r win-x64 $PUBLISH_PROPS
+          -p:Version=$VERSION -o publish
+
+      - name: Stage portable exe
+        run: |
+          mkdir dist
+          cp publish/FactoryPlanner.UI.exe dist/FactoryPlanner-$VERSION-win-x64-portable.exe
+
+      - name: Build MSI
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          cp publish/FactoryPlanner.UI.exe publish/FactoryPlanner.exe
+          wix build packaging/windows/Package.wxs -arch x64 \
+            -d Version=$MSI_VERSION \
+            -d SourceExe=publish/FactoryPlanner.exe \
+            -d IconFile=FactoryPlanner.UI/Assets/avalonia-logo.ico \
+            -o dist/FactoryPlanner-$VERSION-win-x64.msi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0"; fi
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+
+      - name: Publish
+        run: >-
+          dotnet publish FactoryPlanner.UI -r linux-x64 $PUBLISH_PROPS
+          -p:Version=$VERSION -o publish
+
+      - name: Build tar.gz
+        run: |
+          mkdir -p dist stage/factory-planner
+          cp publish/FactoryPlanner.UI stage/factory-planner/factory-planner
+          cp LICENSE stage/factory-planner/
+          tar -czf dist/FactoryPlanner-$VERSION-linux-x64.tar.gz -C stage factory-planner
+
+      - name: Build AppImage
+        run: |
+          appdir=FactoryPlanner.AppDir
+          mkdir -p $appdir/usr/bin
+          cp publish/FactoryPlanner.UI $appdir/usr/bin/factory-planner
+          cp packaging/linux/factory-planner.desktop $appdir/
+          convert 'FactoryPlanner.UI/Assets/avalonia-logo.ico[8]' $appdir/factory-planner.png
+          ln -s usr/bin/factory-planner $appdir/AppRun
+          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ARCH=x86_64 ./appimagetool --appimage-extract-and-run $appdir dist/FactoryPlanner-$VERSION-linux-x86_64.AppImage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}

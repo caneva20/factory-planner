@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Factory Planner
+Comment=Plan production chains for factory games
+Exec=factory-planner
+Icon=factory-planner
+Categories=Game;Utility;
+Terminal=false
