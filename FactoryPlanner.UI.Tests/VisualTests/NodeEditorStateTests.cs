@@ -41,7 +41,7 @@ public sealed class NodeEditorStateTests {
             var port = view.GetVisualDescendants().OfType<NodePortView>().Single(port => port.IsInput);
             Assert.Equal(label, port.ValueLabel);
             Assert.True(port.FindControl<TextBlock>("ValueText")!.IsVisible);
-            Assert.True(port.FindControl<TextBlock>("SampleRateText")!.IsVisible);
+            Assert.True(port.Find<TextBlock>("SampleRateText")!.IsVisible);
             Assert.Null(modelPort.ValueLabel);
         }
         modelPort.ValueLabel = "23.5/min";
@@ -50,7 +50,7 @@ public sealed class NodeEditorStateTests {
         fixture.Flush();
         var supplied = view.GetVisualDescendants().OfType<NodePortView>().Single(port => port.IsInput);
         Assert.Equal("23.5/min", supplied.ValueLabel);
-        Assert.False(supplied.FindControl<TextBlock>("SampleRateText")!.IsVisible);
+        Assert.Null(supplied.Find<TextBlock>("SampleRateText"));
     }
 
     [AvaloniaTheory]
@@ -181,7 +181,7 @@ public sealed class NodeEditorStateTests {
         Assert.Equal("", view.FindControl<TextBlock>("MachineSubtitle")!.Text);
         Assert.Null(view.FindControl<TextBlock>("RecipeAction"));
         Assert.Equal("Change recipe", ToolTip.GetTip(view.MachineSlot));
-        Assert.Equal("5.333", view.FindControl<TextBlock>("ComputedCountText")!.Text);
+        Assert.Equal("5.333", view.Find<TextBlock>("ComputedCountText")!.Text);
         var slot = view.FindControl<Border>("MachineSlot")!;
         Assert.Equal(new Size(96, 96), slot.Bounds.Size);
         Assert.IsType<ImageBrush>(view.FindControl<PathIcon>("SlotIcon")!.Background);
@@ -256,7 +256,7 @@ public sealed class NodeEditorStateTests {
         // Per-line solving zeroes every affected line instead of leaving counts pending.
         var smelter = fixture.View.GetVisualDescendants().OfType<NodeView>()
             .Single(view => view.Node.Label == "Smelt iron");
-        var computed = smelter.FindControl<TextBlock>("ComputedCountText")!;
+        var computed = smelter.Find<TextBlock>("ComputedCountText")!;
         Assert.True(computed.IsVisible);
         Assert.Equal("0", computed.Text);
     }
@@ -282,7 +282,7 @@ public sealed class NodeEditorStateTests {
         Assert.Equal(((FactoryPlanner.Models.RecipeNode)view.Node).Machine!.Name,
             view.FindControl<TextBlock>("MachineName")!.Text);
         Assert.NotEmpty(view.FindControl<StackPanel>("ProductPreview")!.Children);
-        var computed = view.FindControl<TextBlock>("ComputedCountText")!;
+        var computed = view.Find<TextBlock>("ComputedCountText")!;
         Assert.True(computed.IsVisible);
         Assert.Equal("0", computed.Text);
 

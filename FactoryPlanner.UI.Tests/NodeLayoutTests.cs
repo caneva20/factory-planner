@@ -23,10 +23,11 @@ public sealed class NodeLayoutTests {
         var window = new Window { Content = canvas };
         window.Show();
         try {
-            var countBox = view.FindControl<TextBox>("CountBox")!;
-            var computed = view.FindControl<TextBlock>("ComputedCountText")!;
+            view.SetCalculation(PlanningMode.CapacityDriven, null, []);
+            var countLabel = view.Find<Border>("CountLabel")!;
             view.SetCalculation(PlanningMode.TargetDriven, 1.25m, []);
-            Assert.False(countBox.IsVisible);
+            var computed = view.Find<TextBlock>("ComputedCountText")!;
+            Assert.False(countLabel.IsEffectivelyVisible);
             Assert.True(computed.IsVisible);
             Assert.Equal("1.25", computed.Text);
             Assert.Equal(99.75m, node.MachineCount);
@@ -37,7 +38,7 @@ public sealed class NodeLayoutTests {
             // While the next result is missing, the last computed count stays visible.
             Assert.Equal("0", computed.Text);
             view.SetCalculation(PlanningMode.CapacityDriven, 1.25m, []);
-            Assert.True(countBox.IsVisible);
+            Assert.True(countLabel.IsEffectivelyVisible);
             Assert.False(computed.IsVisible);
             Assert.Equal(99.75m, node.MachineCount);
         } finally {
@@ -54,9 +55,8 @@ public sealed class NodeLayoutTests {
         var window = new Window { Content = canvas };
         window.Show();
         try {
-            var computed = view.FindControl<TextBlock>("ComputedCountText")!;
-
             view.SetCalculation(PlanningMode.TargetDriven, null, []);
+            var computed = view.Find<TextBlock>("ComputedCountText")!;
             Assert.Equal("…", computed.Text);
 
             view.SetCalculation(PlanningMode.TargetDriven, 24m, []);

@@ -198,164 +198,121 @@
                                         Name: HeaderBar
                                       },
                                       {
-                                        Type: Border,
-                                        Child: {
-                                          Type: Grid,
-                                          ColumnSpacing: 12.0,
-                                          Name: TileHost,
-                                          Children: [
-                                            {
-                                              Type: Border,
-                                              Background: {
+                                        Type: Grid,
+                                        ColumnSpacing: 12.0,
+                                        Row: 1,
+                                        Name: TileHost,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            Background: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 32,
+                                                G: 40,
+                                                B: 46
+                                              }
+                                            },
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
+                                              }
+                                            },
+                                            BorderThickness: 1,
+                                            Child: {
+                                              Type: PathIcon,
+                                              Data: {
+                                                Type: StreamGeometry
+                                              },
+                                              Foreground: {
                                                 Type: SolidColorBrush,
                                                 Color: {
                                                   A: 255,
-                                                  R: 32,
-                                                  G: 40,
-                                                  B: 46
+                                                  R: 211,
+                                                  G: 221,
+                                                  B: 228
                                                 }
                                               },
-                                              BorderBrush: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 71,
-                                                  G: 84,
-                                                  B: 94
-                                                }
+                                              Width: 84.0,
+                                              Height: 84.0,
+                                              Name: SlotIcon
+                                            },
+                                            Focusable: true,
+                                            Cursor: {},
+                                            Width: 96.0,
+                                            Height: 96.0,
+                                            Margin: 12,0,0,0,
+                                            Name: MachineSlot
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Margin: 0,6,12,6,
+                                            VerticalAlignment: Center,
+                                            Children: [
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 16.0,
+                                                FontWeight: DemiBold,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 239,
+                                                    G: 238,
+                                                    B: 231
+                                                  }
+                                                },
+                                                LineHeight: 18.0,
+                                                MaxLines: 2,
+                                                Text: Mine iron,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: RecipeName
                                               },
-                                              BorderThickness: 1,
-                                              Child: {
-                                                Type: Grid,
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 11.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 186,
+                                                    G: 195,
+                                                    B: 201
+                                                  }
+                                                },
+                                                MaxLines: 2,
+                                                Text: ,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: MachineSubtitle
+                                              },
+                                              {
+                                                Type: StackPanel,
+                                                Spacing: 2.0,
+                                                Orientation: Horizontal,
+                                                Margin: 0,4,0,0,
+                                                Name: ProductPreview,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
+                                                    Type: RecipeItemIcon,
                                                     Data: {
                                                       Type: StreamGeometry
                                                     },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 84.0,
-                                                    Height: 84.0,
-                                                    IsVisible: true,
-                                                    Name: MachineIcon
-                                                  },
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 48.0,
-                                                    Height: 48.0,
-                                                    IsVisible: false,
-                                                    Name: RecipeIcon
-                                                  },
-                                                  {
-                                                    Type: Border,
-                                                    BorderBrush: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 207,
-                                                        G: 227,
-                                                        B: 241
-                                                      }
-                                                    },
-                                                    BorderThickness: 2,
-                                                    CornerRadius: 2,2,2,2,
-                                                    IsHitTestVisible: false,
-                                                    Margin: 3
+                                                    Width: 24.0,
+                                                    Height: 24.0
                                                   }
                                                 ]
-                                              },
-                                              Focusable: true,
-                                              Cursor: {},
-                                              Width: 96.0,
-                                              Height: 96.0,
-                                              Margin: 12,0,0,0,
-                                              Name: MachineSlot
-                                            },
-                                            {
-                                              Type: StackPanel,
-                                              Spacing: 3.0,
-                                              Margin: 0,6,12,6,
-                                              VerticalAlignment: Center,
-                                              Children: [
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 16.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
-                                                  LineHeight: 18.0,
-                                                  MaxLines: 2,
-                                                  Text: Mine iron,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: RecipeName
-                                                },
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 11.0,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 186,
-                                                      G: 195,
-                                                      B: 201
-                                                    }
-                                                  },
-                                                  MaxLines: 2,
-                                                  Text: ,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: MachineSubtitle
-                                                },
-                                                {
-                                                  Type: StackPanel,
-                                                  Spacing: 2.0,
-                                                  Orientation: Horizontal,
-                                                  Margin: 0,4,0,0,
-                                                  Name: ProductPreview,
-                                                  Children: [
-                                                    {
-                                                      Type: RecipeItemIcon,
-                                                      Data: {
-                                                        Type: StreamGeometry
-                                                      },
-                                                      Width: 24.0,
-                                                      Height: 24.0
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
+                                              }
+                                            ]
+                                          }
+                                        ]
                                       },
                                       {
                                         Type: Border,
@@ -391,60 +348,8 @@
                                               Name: MachineCountPanel,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  IsVisible: false,
-                                                  Name: AuthoredCountField,
-                                                  Children: [
-                                                    {
-                                                      Type: TextBox,
-                                                      Text: 2,
-                                                      IsVisible: false,
-                                                      Name: CountBox
-                                                    },
-                                                    {
-                                                      Type: Border,
-                                                      Background: {
-                                                        Type: SolidColorBrush,
-                                                        Color: {
-                                                          A: 255,
-                                                          R: 226,
-                                                          G: 188,
-                                                          B: 119
-                                                        }
-                                                      },
-                                                      CornerRadius: 2,2,2,2,
-                                                      IsHitTestVisible: false,
-                                                      Width: 4.0,
-                                                      Height: 4.0,
-                                                      Margin: 0,3,3,0,
-                                                      HorizontalAlignment: Right,
-                                                      VerticalAlignment: Top,
-                                                      IsVisible: false,
-                                                      Name: ManualCountIndicator
-                                                    }
-                                                  ]
-                                                },
-                                                {
                                                   Type: TextBlock,
-                                                  Padding: 8,0,8,0,
-                                                  FontSize: 18.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
                                                   Text: 0,
-                                                  TextTrimming: {},
-                                                  Focusable: true,
-                                                  Height: 28.0,
-                                                  MinWidth: 60.0,
-                                                  MaxWidth: 130.0,
-                                                  VerticalAlignment: Center,
                                                   IsVisible: true,
                                                   Name: ComputedCountText
                                                 },
@@ -497,57 +402,6 @@
                                   Height: 200.0,
                                   ZIndex: 1,
                                   Name: NodeCard
-                                },
-                                {
-                                  Type: Rectangle,
-                                  RadiusX: 3.0,
-                                  RadiusY: 3.0,
-                                  Width: 225.0,
-                                  Height: 200.0,
-                                  IsVisible: false,
-                                  ZIndex: 2,
-                                  Name: CardOutline
-                                },
-                                {
-                                  Type: Border,
-                                  Background: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 24,
-                                      G: 33,
-                                      B: 39
-                                    }
-                                  },
-                                  BorderBrush: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 255,
-                                      G: 192,
-                                      B: 172
-                                    }
-                                  },
-                                  BorderThickness: 1,
-                                  CornerRadius: 2,2,2,2,
-                                  Child: {
-                                    Type: TextBlock,
-                                    FontSize: 11.0,
-                                    Foreground: {
-                                      Type: SolidColorBrush,
-                                      Color: {
-                                        A: 255,
-                                        R: 239,
-                                        G: 238,
-                                        B: 231
-                                      }
-                                    },
-                                    Text: Enter a count above 0, up to 1,000,000.
-                                  },
-                                  Padding: 8,5,8,5,
-                                  IsVisible: false,
-                                  ZIndex: 21,
-                                  Name: CountError
                                 },
                                 {
                                   Type: Canvas,
@@ -611,33 +465,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -705,7 +550,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -748,22 +592,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -899,164 +727,121 @@
                                         Name: HeaderBar
                                       },
                                       {
-                                        Type: Border,
-                                        Child: {
-                                          Type: Grid,
-                                          ColumnSpacing: 12.0,
-                                          Name: TileHost,
-                                          Children: [
-                                            {
-                                              Type: Border,
-                                              Background: {
+                                        Type: Grid,
+                                        ColumnSpacing: 12.0,
+                                        Row: 1,
+                                        Name: TileHost,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            Background: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 32,
+                                                G: 40,
+                                                B: 46
+                                              }
+                                            },
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
+                                              }
+                                            },
+                                            BorderThickness: 1,
+                                            Child: {
+                                              Type: PathIcon,
+                                              Data: {
+                                                Type: StreamGeometry
+                                              },
+                                              Foreground: {
                                                 Type: SolidColorBrush,
                                                 Color: {
                                                   A: 255,
-                                                  R: 32,
-                                                  G: 40,
-                                                  B: 46
+                                                  R: 211,
+                                                  G: 221,
+                                                  B: 228
                                                 }
                                               },
-                                              BorderBrush: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 71,
-                                                  G: 84,
-                                                  B: 94
-                                                }
+                                              Width: 84.0,
+                                              Height: 84.0,
+                                              Name: SlotIcon
+                                            },
+                                            Focusable: true,
+                                            Cursor: {},
+                                            Width: 96.0,
+                                            Height: 96.0,
+                                            Margin: 12,0,0,0,
+                                            Name: MachineSlot
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Margin: 0,6,12,6,
+                                            VerticalAlignment: Center,
+                                            Children: [
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 16.0,
+                                                FontWeight: DemiBold,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 239,
+                                                    G: 238,
+                                                    B: 231
+                                                  }
+                                                },
+                                                LineHeight: 18.0,
+                                                MaxLines: 2,
+                                                Text: Smelt iron,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: RecipeName
                                               },
-                                              BorderThickness: 1,
-                                              Child: {
-                                                Type: Grid,
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 11.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 186,
+                                                    G: 195,
+                                                    B: 201
+                                                  }
+                                                },
+                                                MaxLines: 2,
+                                                Text: ,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: MachineSubtitle
+                                              },
+                                              {
+                                                Type: StackPanel,
+                                                Spacing: 2.0,
+                                                Orientation: Horizontal,
+                                                Margin: 0,4,0,0,
+                                                Name: ProductPreview,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
+                                                    Type: RecipeItemIcon,
                                                     Data: {
                                                       Type: StreamGeometry
                                                     },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 84.0,
-                                                    Height: 84.0,
-                                                    IsVisible: true,
-                                                    Name: MachineIcon
-                                                  },
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 48.0,
-                                                    Height: 48.0,
-                                                    IsVisible: false,
-                                                    Name: RecipeIcon
-                                                  },
-                                                  {
-                                                    Type: Border,
-                                                    BorderBrush: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 207,
-                                                        G: 227,
-                                                        B: 241
-                                                      }
-                                                    },
-                                                    BorderThickness: 2,
-                                                    CornerRadius: 2,2,2,2,
-                                                    IsHitTestVisible: false,
-                                                    Margin: 3
+                                                    Width: 24.0,
+                                                    Height: 24.0
                                                   }
                                                 ]
-                                              },
-                                              Focusable: true,
-                                              Cursor: {},
-                                              Width: 96.0,
-                                              Height: 96.0,
-                                              Margin: 12,0,0,0,
-                                              Name: MachineSlot
-                                            },
-                                            {
-                                              Type: StackPanel,
-                                              Spacing: 3.0,
-                                              Margin: 0,6,12,6,
-                                              VerticalAlignment: Center,
-                                              Children: [
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 16.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
-                                                  LineHeight: 18.0,
-                                                  MaxLines: 2,
-                                                  Text: Smelt iron,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: RecipeName
-                                                },
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 11.0,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 186,
-                                                      G: 195,
-                                                      B: 201
-                                                    }
-                                                  },
-                                                  MaxLines: 2,
-                                                  Text: ,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: MachineSubtitle
-                                                },
-                                                {
-                                                  Type: StackPanel,
-                                                  Spacing: 2.0,
-                                                  Orientation: Horizontal,
-                                                  Margin: 0,4,0,0,
-                                                  Name: ProductPreview,
-                                                  Children: [
-                                                    {
-                                                      Type: RecipeItemIcon,
-                                                      Data: {
-                                                        Type: StreamGeometry
-                                                      },
-                                                      Width: 24.0,
-                                                      Height: 24.0
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
+                                              }
+                                            ]
+                                          }
+                                        ]
                                       },
                                       {
                                         Type: Border,
@@ -1092,60 +877,8 @@
                                               Name: MachineCountPanel,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  IsVisible: false,
-                                                  Name: AuthoredCountField,
-                                                  Children: [
-                                                    {
-                                                      Type: TextBox,
-                                                      Text: 1.5,
-                                                      IsVisible: false,
-                                                      Name: CountBox
-                                                    },
-                                                    {
-                                                      Type: Border,
-                                                      Background: {
-                                                        Type: SolidColorBrush,
-                                                        Color: {
-                                                          A: 255,
-                                                          R: 226,
-                                                          G: 188,
-                                                          B: 119
-                                                        }
-                                                      },
-                                                      CornerRadius: 2,2,2,2,
-                                                      IsHitTestVisible: false,
-                                                      Width: 4.0,
-                                                      Height: 4.0,
-                                                      Margin: 0,3,3,0,
-                                                      HorizontalAlignment: Right,
-                                                      VerticalAlignment: Top,
-                                                      IsVisible: false,
-                                                      Name: ManualCountIndicator
-                                                    }
-                                                  ]
-                                                },
-                                                {
                                                   Type: TextBlock,
-                                                  Padding: 8,0,8,0,
-                                                  FontSize: 18.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
                                                   Text: 0,
-                                                  TextTrimming: {},
-                                                  Focusable: true,
-                                                  Height: 28.0,
-                                                  MinWidth: 60.0,
-                                                  MaxWidth: 130.0,
-                                                  VerticalAlignment: Center,
                                                   IsVisible: true,
                                                   Name: ComputedCountText
                                                 },
@@ -1198,57 +931,6 @@
                                   Height: 200.0,
                                   ZIndex: 1,
                                   Name: NodeCard
-                                },
-                                {
-                                  Type: Rectangle,
-                                  RadiusX: 3.0,
-                                  RadiusY: 3.0,
-                                  Width: 225.0,
-                                  Height: 200.0,
-                                  IsVisible: false,
-                                  ZIndex: 2,
-                                  Name: CardOutline
-                                },
-                                {
-                                  Type: Border,
-                                  Background: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 24,
-                                      G: 33,
-                                      B: 39
-                                    }
-                                  },
-                                  BorderBrush: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 255,
-                                      G: 192,
-                                      B: 172
-                                    }
-                                  },
-                                  BorderThickness: 1,
-                                  CornerRadius: 2,2,2,2,
-                                  Child: {
-                                    Type: TextBlock,
-                                    FontSize: 11.0,
-                                    Foreground: {
-                                      Type: SolidColorBrush,
-                                      Color: {
-                                        A: 255,
-                                        R: 239,
-                                        G: 238,
-                                        B: 231
-                                      }
-                                    },
-                                    Text: Enter a count above 0, up to 1,000,000.
-                                  },
-                                  Padding: 8,5,8,5,
-                                  IsVisible: false,
-                                  ZIndex: 21,
-                                  Name: CountError
                                 },
                                 {
                                   Type: Canvas,
@@ -1305,33 +987,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -1399,7 +1072,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -1442,22 +1114,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -1523,33 +1179,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -1617,7 +1264,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -1660,22 +1306,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -1811,164 +1441,121 @@
                                         Name: HeaderBar
                                       },
                                       {
-                                        Type: Border,
-                                        Child: {
-                                          Type: Grid,
-                                          ColumnSpacing: 12.0,
-                                          Name: TileHost,
-                                          Children: [
-                                            {
-                                              Type: Border,
-                                              Background: {
+                                        Type: Grid,
+                                        ColumnSpacing: 12.0,
+                                        Row: 1,
+                                        Name: TileHost,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            Background: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 32,
+                                                G: 40,
+                                                B: 46
+                                              }
+                                            },
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
+                                              }
+                                            },
+                                            BorderThickness: 1,
+                                            Child: {
+                                              Type: PathIcon,
+                                              Data: {
+                                                Type: StreamGeometry
+                                              },
+                                              Foreground: {
                                                 Type: SolidColorBrush,
                                                 Color: {
                                                   A: 255,
-                                                  R: 32,
-                                                  G: 40,
-                                                  B: 46
+                                                  R: 211,
+                                                  G: 221,
+                                                  B: 228
                                                 }
                                               },
-                                              BorderBrush: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 71,
-                                                  G: 84,
-                                                  B: 94
-                                                }
+                                              Width: 84.0,
+                                              Height: 84.0,
+                                              Name: SlotIcon
+                                            },
+                                            Focusable: true,
+                                            Cursor: {},
+                                            Width: 96.0,
+                                            Height: 96.0,
+                                            Margin: 12,0,0,0,
+                                            Name: MachineSlot
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Margin: 0,6,12,6,
+                                            VerticalAlignment: Center,
+                                            Children: [
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 16.0,
+                                                FontWeight: DemiBold,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 239,
+                                                    G: 238,
+                                                    B: 231
+                                                  }
+                                                },
+                                                LineHeight: 18.0,
+                                                MaxLines: 2,
+                                                Text: Press gear,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: RecipeName
                                               },
-                                              BorderThickness: 1,
-                                              Child: {
-                                                Type: Grid,
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 11.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 186,
+                                                    G: 195,
+                                                    B: 201
+                                                  }
+                                                },
+                                                MaxLines: 2,
+                                                Text: ,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: MachineSubtitle
+                                              },
+                                              {
+                                                Type: StackPanel,
+                                                Spacing: 2.0,
+                                                Orientation: Horizontal,
+                                                Margin: 0,4,0,0,
+                                                Name: ProductPreview,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
+                                                    Type: RecipeItemIcon,
                                                     Data: {
                                                       Type: StreamGeometry
                                                     },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 84.0,
-                                                    Height: 84.0,
-                                                    IsVisible: true,
-                                                    Name: MachineIcon
-                                                  },
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 48.0,
-                                                    Height: 48.0,
-                                                    IsVisible: false,
-                                                    Name: RecipeIcon
-                                                  },
-                                                  {
-                                                    Type: Border,
-                                                    BorderBrush: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 207,
-                                                        G: 227,
-                                                        B: 241
-                                                      }
-                                                    },
-                                                    BorderThickness: 2,
-                                                    CornerRadius: 2,2,2,2,
-                                                    IsHitTestVisible: false,
-                                                    Margin: 3
+                                                    Width: 24.0,
+                                                    Height: 24.0
                                                   }
                                                 ]
-                                              },
-                                              Focusable: true,
-                                              Cursor: {},
-                                              Width: 96.0,
-                                              Height: 96.0,
-                                              Margin: 12,0,0,0,
-                                              Name: MachineSlot
-                                            },
-                                            {
-                                              Type: StackPanel,
-                                              Spacing: 3.0,
-                                              Margin: 0,6,12,6,
-                                              VerticalAlignment: Center,
-                                              Children: [
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 16.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
-                                                  LineHeight: 18.0,
-                                                  MaxLines: 2,
-                                                  Text: Press gear,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: RecipeName
-                                                },
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 11.0,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 186,
-                                                      G: 195,
-                                                      B: 201
-                                                    }
-                                                  },
-                                                  MaxLines: 2,
-                                                  Text: ,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: MachineSubtitle
-                                                },
-                                                {
-                                                  Type: StackPanel,
-                                                  Spacing: 2.0,
-                                                  Orientation: Horizontal,
-                                                  Margin: 0,4,0,0,
-                                                  Name: ProductPreview,
-                                                  Children: [
-                                                    {
-                                                      Type: RecipeItemIcon,
-                                                      Data: {
-                                                        Type: StreamGeometry
-                                                      },
-                                                      Width: 24.0,
-                                                      Height: 24.0
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
+                                              }
+                                            ]
+                                          }
+                                        ]
                                       },
                                       {
                                         Type: Border,
@@ -2004,60 +1591,8 @@
                                               Name: MachineCountPanel,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  IsVisible: false,
-                                                  Name: AuthoredCountField,
-                                                  Children: [
-                                                    {
-                                                      Type: TextBox,
-                                                      Text: 1,
-                                                      IsVisible: false,
-                                                      Name: CountBox
-                                                    },
-                                                    {
-                                                      Type: Border,
-                                                      Background: {
-                                                        Type: SolidColorBrush,
-                                                        Color: {
-                                                          A: 255,
-                                                          R: 226,
-                                                          G: 188,
-                                                          B: 119
-                                                        }
-                                                      },
-                                                      CornerRadius: 2,2,2,2,
-                                                      IsHitTestVisible: false,
-                                                      Width: 4.0,
-                                                      Height: 4.0,
-                                                      Margin: 0,3,3,0,
-                                                      HorizontalAlignment: Right,
-                                                      VerticalAlignment: Top,
-                                                      IsVisible: false,
-                                                      Name: ManualCountIndicator
-                                                    }
-                                                  ]
-                                                },
-                                                {
                                                   Type: TextBlock,
-                                                  Padding: 8,0,8,0,
-                                                  FontSize: 18.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
                                                   Text: 0,
-                                                  TextTrimming: {},
-                                                  Focusable: true,
-                                                  Height: 28.0,
-                                                  MinWidth: 60.0,
-                                                  MaxWidth: 130.0,
-                                                  VerticalAlignment: Center,
                                                   IsVisible: true,
                                                   Name: ComputedCountText
                                                 },
@@ -2110,57 +1645,6 @@
                                   Height: 200.0,
                                   ZIndex: 1,
                                   Name: NodeCard
-                                },
-                                {
-                                  Type: Rectangle,
-                                  RadiusX: 3.0,
-                                  RadiusY: 3.0,
-                                  Width: 225.0,
-                                  Height: 200.0,
-                                  IsVisible: false,
-                                  ZIndex: 2,
-                                  Name: CardOutline
-                                },
-                                {
-                                  Type: Border,
-                                  Background: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 24,
-                                      G: 33,
-                                      B: 39
-                                    }
-                                  },
-                                  BorderBrush: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 255,
-                                      G: 192,
-                                      B: 172
-                                    }
-                                  },
-                                  BorderThickness: 1,
-                                  CornerRadius: 2,2,2,2,
-                                  Child: {
-                                    Type: TextBlock,
-                                    FontSize: 11.0,
-                                    Foreground: {
-                                      Type: SolidColorBrush,
-                                      Color: {
-                                        A: 255,
-                                        R: 239,
-                                        G: 238,
-                                        B: 231
-                                      }
-                                    },
-                                    Text: Enter a count above 0, up to 1,000,000.
-                                  },
-                                  Padding: 8,5,8,5,
-                                  IsVisible: false,
-                                  ZIndex: 21,
-                                  Name: CountError
                                 },
                                 {
                                   Type: Canvas,
@@ -2217,33 +1701,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -2311,7 +1786,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -2354,22 +1828,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: true,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -2435,33 +1893,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -2529,7 +1978,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -2572,22 +2020,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -2723,164 +2155,121 @@
                                         Name: HeaderBar
                                       },
                                       {
-                                        Type: Border,
-                                        Child: {
-                                          Type: Grid,
-                                          ColumnSpacing: 12.0,
-                                          Name: TileHost,
-                                          Children: [
-                                            {
-                                              Type: Border,
-                                              Background: {
+                                        Type: Grid,
+                                        ColumnSpacing: 12.0,
+                                        Row: 1,
+                                        Name: TileHost,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            Background: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 32,
+                                                G: 40,
+                                                B: 46
+                                              }
+                                            },
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
+                                              }
+                                            },
+                                            BorderThickness: 1,
+                                            Child: {
+                                              Type: PathIcon,
+                                              Data: {
+                                                Type: StreamGeometry
+                                              },
+                                              Foreground: {
                                                 Type: SolidColorBrush,
                                                 Color: {
                                                   A: 255,
-                                                  R: 32,
-                                                  G: 40,
-                                                  B: 46
+                                                  R: 211,
+                                                  G: 221,
+                                                  B: 228
                                                 }
                                               },
-                                              BorderBrush: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 71,
-                                                  G: 84,
-                                                  B: 94
-                                                }
+                                              Width: 84.0,
+                                              Height: 84.0,
+                                              Name: SlotIcon
+                                            },
+                                            Focusable: true,
+                                            Cursor: {},
+                                            Width: 96.0,
+                                            Height: 96.0,
+                                            Margin: 12,0,0,0,
+                                            Name: MachineSlot
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Margin: 0,6,12,6,
+                                            VerticalAlignment: Center,
+                                            Children: [
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 16.0,
+                                                FontWeight: DemiBold,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 239,
+                                                    G: 238,
+                                                    B: 231
+                                                  }
+                                                },
+                                                LineHeight: 18.0,
+                                                MaxLines: 2,
+                                                Text: Assemble part,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: RecipeName
                                               },
-                                              BorderThickness: 1,
-                                              Child: {
-                                                Type: Grid,
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 11.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 186,
+                                                    G: 195,
+                                                    B: 201
+                                                  }
+                                                },
+                                                MaxLines: 2,
+                                                Text: ,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: MachineSubtitle
+                                              },
+                                              {
+                                                Type: StackPanel,
+                                                Spacing: 2.0,
+                                                Orientation: Horizontal,
+                                                Margin: 0,4,0,0,
+                                                Name: ProductPreview,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
+                                                    Type: RecipeItemIcon,
                                                     Data: {
                                                       Type: StreamGeometry
                                                     },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 84.0,
-                                                    Height: 84.0,
-                                                    IsVisible: true,
-                                                    Name: MachineIcon
-                                                  },
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 48.0,
-                                                    Height: 48.0,
-                                                    IsVisible: false,
-                                                    Name: RecipeIcon
-                                                  },
-                                                  {
-                                                    Type: Border,
-                                                    BorderBrush: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 207,
-                                                        G: 227,
-                                                        B: 241
-                                                      }
-                                                    },
-                                                    BorderThickness: 2,
-                                                    CornerRadius: 2,2,2,2,
-                                                    IsHitTestVisible: false,
-                                                    Margin: 3
+                                                    Width: 24.0,
+                                                    Height: 24.0
                                                   }
                                                 ]
-                                              },
-                                              Focusable: true,
-                                              Cursor: {},
-                                              Width: 96.0,
-                                              Height: 96.0,
-                                              Margin: 12,0,0,0,
-                                              Name: MachineSlot
-                                            },
-                                            {
-                                              Type: StackPanel,
-                                              Spacing: 3.0,
-                                              Margin: 0,6,12,6,
-                                              VerticalAlignment: Center,
-                                              Children: [
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 16.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
-                                                  LineHeight: 18.0,
-                                                  MaxLines: 2,
-                                                  Text: Assemble part,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: RecipeName
-                                                },
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 11.0,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 186,
-                                                      G: 195,
-                                                      B: 201
-                                                    }
-                                                  },
-                                                  MaxLines: 2,
-                                                  Text: ,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: MachineSubtitle
-                                                },
-                                                {
-                                                  Type: StackPanel,
-                                                  Spacing: 2.0,
-                                                  Orientation: Horizontal,
-                                                  Margin: 0,4,0,0,
-                                                  Name: ProductPreview,
-                                                  Children: [
-                                                    {
-                                                      Type: RecipeItemIcon,
-                                                      Data: {
-                                                        Type: StreamGeometry
-                                                      },
-                                                      Width: 24.0,
-                                                      Height: 24.0
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
+                                              }
+                                            ]
+                                          }
+                                        ]
                                       },
                                       {
                                         Type: Border,
@@ -2916,60 +2305,8 @@
                                               Name: MachineCountPanel,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  IsVisible: false,
-                                                  Name: AuthoredCountField,
-                                                  Children: [
-                                                    {
-                                                      Type: TextBox,
-                                                      Text: 1,
-                                                      IsVisible: false,
-                                                      Name: CountBox
-                                                    },
-                                                    {
-                                                      Type: Border,
-                                                      Background: {
-                                                        Type: SolidColorBrush,
-                                                        Color: {
-                                                          A: 255,
-                                                          R: 226,
-                                                          G: 188,
-                                                          B: 119
-                                                        }
-                                                      },
-                                                      CornerRadius: 2,2,2,2,
-                                                      IsHitTestVisible: false,
-                                                      Width: 4.0,
-                                                      Height: 4.0,
-                                                      Margin: 0,3,3,0,
-                                                      HorizontalAlignment: Right,
-                                                      VerticalAlignment: Top,
-                                                      IsVisible: false,
-                                                      Name: ManualCountIndicator
-                                                    }
-                                                  ]
-                                                },
-                                                {
                                                   Type: TextBlock,
-                                                  Padding: 8,0,8,0,
-                                                  FontSize: 18.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
                                                   Text: 0,
-                                                  TextTrimming: {},
-                                                  Focusable: true,
-                                                  Height: 28.0,
-                                                  MinWidth: 60.0,
-                                                  MaxWidth: 130.0,
-                                                  VerticalAlignment: Center,
                                                   IsVisible: true,
                                                   Name: ComputedCountText
                                                 },
@@ -3022,57 +2359,6 @@
                                   Height: 200.0,
                                   ZIndex: 1,
                                   Name: NodeCard
-                                },
-                                {
-                                  Type: Rectangle,
-                                  RadiusX: 3.0,
-                                  RadiusY: 3.0,
-                                  Width: 225.0,
-                                  Height: 200.0,
-                                  IsVisible: false,
-                                  ZIndex: 2,
-                                  Name: CardOutline
-                                },
-                                {
-                                  Type: Border,
-                                  Background: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 24,
-                                      G: 33,
-                                      B: 39
-                                    }
-                                  },
-                                  BorderBrush: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 255,
-                                      G: 192,
-                                      B: 172
-                                    }
-                                  },
-                                  BorderThickness: 1,
-                                  CornerRadius: 2,2,2,2,
-                                  Child: {
-                                    Type: TextBlock,
-                                    FontSize: 11.0,
-                                    Foreground: {
-                                      Type: SolidColorBrush,
-                                      Color: {
-                                        A: 255,
-                                        R: 239,
-                                        G: 238,
-                                        B: 231
-                                      }
-                                    },
-                                    Text: Enter a count above 0, up to 1,000,000.
-                                  },
-                                  Padding: 8,5,8,5,
-                                  IsVisible: false,
-                                  ZIndex: 21,
-                                  Name: CountError
                                 },
                                 {
                                   Type: Canvas,
@@ -3129,33 +2415,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -3223,7 +2500,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -3266,22 +2542,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -3338,33 +2598,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -3432,7 +2683,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -3475,22 +2725,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -3556,33 +2790,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -3650,7 +2875,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -3693,22 +2917,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -3844,164 +3052,121 @@
                                         Name: HeaderBar
                                       },
                                       {
-                                        Type: Border,
-                                        Child: {
-                                          Type: Grid,
-                                          ColumnSpacing: 12.0,
-                                          Name: TileHost,
-                                          Children: [
-                                            {
-                                              Type: Border,
-                                              Background: {
+                                        Type: Grid,
+                                        ColumnSpacing: 12.0,
+                                        Row: 1,
+                                        Name: TileHost,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            Background: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 32,
+                                                G: 40,
+                                                B: 46
+                                              }
+                                            },
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
+                                              }
+                                            },
+                                            BorderThickness: 1,
+                                            Child: {
+                                              Type: PathIcon,
+                                              Data: {
+                                                Type: StreamGeometry
+                                              },
+                                              Foreground: {
                                                 Type: SolidColorBrush,
                                                 Color: {
                                                   A: 255,
-                                                  R: 32,
-                                                  G: 40,
-                                                  B: 46
+                                                  R: 211,
+                                                  G: 221,
+                                                  B: 228
                                                 }
                                               },
-                                              BorderBrush: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 71,
-                                                  G: 84,
-                                                  B: 94
-                                                }
+                                              Width: 84.0,
+                                              Height: 84.0,
+                                              Name: SlotIcon
+                                            },
+                                            Focusable: true,
+                                            Cursor: {},
+                                            Width: 96.0,
+                                            Height: 96.0,
+                                            Margin: 12,0,0,0,
+                                            Name: MachineSlot
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Margin: 0,6,12,6,
+                                            VerticalAlignment: Center,
+                                            Children: [
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 16.0,
+                                                FontWeight: DemiBold,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 239,
+                                                    G: 238,
+                                                    B: 231
+                                                  }
+                                                },
+                                                LineHeight: 18.0,
+                                                MaxLines: 2,
+                                                Text: Store part,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: RecipeName
                                               },
-                                              BorderThickness: 1,
-                                              Child: {
-                                                Type: Grid,
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 11.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 186,
+                                                    G: 195,
+                                                    B: 201
+                                                  }
+                                                },
+                                                MaxLines: 2,
+                                                Text: ,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: MachineSubtitle
+                                              },
+                                              {
+                                                Type: StackPanel,
+                                                Spacing: 2.0,
+                                                Orientation: Horizontal,
+                                                Margin: 0,4,0,0,
+                                                Name: ProductPreview,
                                                 Children: [
                                                   {
-                                                    Type: PathIcon,
+                                                    Type: RecipeItemIcon,
                                                     Data: {
                                                       Type: StreamGeometry
                                                     },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 84.0,
-                                                    Height: 84.0,
-                                                    IsVisible: true,
-                                                    Name: MachineIcon
-                                                  },
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 48.0,
-                                                    Height: 48.0,
-                                                    IsVisible: false,
-                                                    Name: RecipeIcon
-                                                  },
-                                                  {
-                                                    Type: Border,
-                                                    BorderBrush: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 207,
-                                                        G: 227,
-                                                        B: 241
-                                                      }
-                                                    },
-                                                    BorderThickness: 2,
-                                                    CornerRadius: 2,2,2,2,
-                                                    IsHitTestVisible: false,
-                                                    Margin: 3
+                                                    Width: 24.0,
+                                                    Height: 24.0
                                                   }
                                                 ]
-                                              },
-                                              Focusable: true,
-                                              Cursor: {},
-                                              Width: 96.0,
-                                              Height: 96.0,
-                                              Margin: 12,0,0,0,
-                                              Name: MachineSlot
-                                            },
-                                            {
-                                              Type: StackPanel,
-                                              Spacing: 3.0,
-                                              Margin: 0,6,12,6,
-                                              VerticalAlignment: Center,
-                                              Children: [
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 16.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
-                                                  LineHeight: 18.0,
-                                                  MaxLines: 2,
-                                                  Text: Store part,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: RecipeName
-                                                },
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 11.0,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 186,
-                                                      G: 195,
-                                                      B: 201
-                                                    }
-                                                  },
-                                                  MaxLines: 2,
-                                                  Text: ,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: MachineSubtitle
-                                                },
-                                                {
-                                                  Type: StackPanel,
-                                                  Spacing: 2.0,
-                                                  Orientation: Horizontal,
-                                                  Margin: 0,4,0,0,
-                                                  Name: ProductPreview,
-                                                  Children: [
-                                                    {
-                                                      Type: RecipeItemIcon,
-                                                      Data: {
-                                                        Type: StreamGeometry
-                                                      },
-                                                      Width: 24.0,
-                                                      Height: 24.0
-                                                    }
-                                                  ]
-                                                }
-                                              ]
-                                            }
-                                          ]
-                                        }
+                                              }
+                                            ]
+                                          }
+                                        ]
                                       },
                                       {
                                         Type: Border,
@@ -4037,60 +3202,8 @@
                                               Name: MachineCountPanel,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  IsVisible: false,
-                                                  Name: AuthoredCountField,
-                                                  Children: [
-                                                    {
-                                                      Type: TextBox,
-                                                      Text: 1,
-                                                      IsVisible: false,
-                                                      Name: CountBox
-                                                    },
-                                                    {
-                                                      Type: Border,
-                                                      Background: {
-                                                        Type: SolidColorBrush,
-                                                        Color: {
-                                                          A: 255,
-                                                          R: 226,
-                                                          G: 188,
-                                                          B: 119
-                                                        }
-                                                      },
-                                                      CornerRadius: 2,2,2,2,
-                                                      IsHitTestVisible: false,
-                                                      Width: 4.0,
-                                                      Height: 4.0,
-                                                      Margin: 0,3,3,0,
-                                                      HorizontalAlignment: Right,
-                                                      VerticalAlignment: Top,
-                                                      IsVisible: false,
-                                                      Name: ManualCountIndicator
-                                                    }
-                                                  ]
-                                                },
-                                                {
                                                   Type: TextBlock,
-                                                  Padding: 8,0,8,0,
-                                                  FontSize: 18.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
                                                   Text: 0,
-                                                  TextTrimming: {},
-                                                  Focusable: true,
-                                                  Height: 28.0,
-                                                  MinWidth: 60.0,
-                                                  MaxWidth: 130.0,
-                                                  VerticalAlignment: Center,
                                                   IsVisible: true,
                                                   Name: ComputedCountText
                                                 },
@@ -4143,57 +3256,6 @@
                                   Height: 200.0,
                                   ZIndex: 1,
                                   Name: NodeCard
-                                },
-                                {
-                                  Type: Rectangle,
-                                  RadiusX: 3.0,
-                                  RadiusY: 3.0,
-                                  Width: 225.0,
-                                  Height: 200.0,
-                                  IsVisible: false,
-                                  ZIndex: 2,
-                                  Name: CardOutline
-                                },
-                                {
-                                  Type: Border,
-                                  Background: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 24,
-                                      G: 33,
-                                      B: 39
-                                    }
-                                  },
-                                  BorderBrush: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 255,
-                                      G: 192,
-                                      B: 172
-                                    }
-                                  },
-                                  BorderThickness: 1,
-                                  CornerRadius: 2,2,2,2,
-                                  Child: {
-                                    Type: TextBlock,
-                                    FontSize: 11.0,
-                                    Foreground: {
-                                      Type: SolidColorBrush,
-                                      Color: {
-                                        A: 255,
-                                        R: 239,
-                                        G: 238,
-                                        B: 231
-                                      }
-                                    },
-                                    Text: Enter a count above 0, up to 1,000,000.
-                                  },
-                                  Padding: 8,5,8,5,
-                                  IsVisible: false,
-                                  ZIndex: 21,
-                                  Name: CountError
                                 },
                                 {
                                   Type: Canvas,
@@ -4250,33 +3312,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -4344,7 +3397,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -4387,22 +3439,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -4468,33 +3504,24 @@
                                             Name: PortContent,
                                             Children: [
                                               {
-                                                Type: Grid,
+                                                Type: PathIcon,
+                                                Data: {
+                                                  Type: StreamGeometry
+                                                },
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 224,
+                                                    G: 232,
+                                                    B: 238
+                                                  }
+                                                },
                                                 Width: 24.0,
                                                 Height: 24.0,
                                                 HorizontalAlignment: Center,
                                                 VerticalAlignment: Center,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 224,
-                                                        G: 232,
-                                                        B: 238
-                                                      }
-                                                    },
-                                                    Width: 24.0,
-                                                    Height: 24.0,
-                                                    HorizontalAlignment: Center,
-                                                    VerticalAlignment: Center,
-                                                    Name: ProductIcon
-                                                  }
-                                                ]
+                                                Name: ProductIcon
                                               },
                                               {
                                                 Type: StackPanel,
@@ -4562,7 +3589,6 @@
                                                       }
                                                     },
                                                     Text: SAMPLE,
-                                                    IsVisible: true,
                                                     Name: SampleRateText
                                                   }
                                                 ]
@@ -4605,22 +3631,6 @@
                                             VerticalAlignment: Top,
                                             IsVisible: false,
                                             Name: DiagnosticMarker
-                                          },
-                                          {
-                                            Type: Border,
-                                            BorderBrush: {
-                                              Type: SolidColorBrush,
-                                              Color: {
-                                                A: 255,
-                                                R: 207,
-                                                G: 227,
-                                                B: 241
-                                              }
-                                            },
-                                            BorderThickness: 2,
-                                            CornerRadius: 3,3,3,3,
-                                            IsHitTestVisible: false,
-                                            Margin: -3
                                           }
                                         ]
                                       },
@@ -4782,154 +3792,111 @@
                                         Name: HeaderBar
                                       },
                                       {
-                                        Type: Border,
-                                        Child: {
-                                          Type: Grid,
-                                          ColumnSpacing: 12.0,
-                                          Name: TileHost,
-                                          Children: [
-                                            {
-                                              Type: Border,
-                                              Background: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 32,
-                                                  G: 40,
-                                                  B: 46
-                                                }
-                                              },
-                                              BorderBrush: {
-                                                Type: SolidColorBrush,
-                                                Color: {
-                                                  A: 255,
-                                                  R: 71,
-                                                  G: 84,
-                                                  B: 94
-                                                }
-                                              },
-                                              BorderThickness: 1,
-                                              Child: {
-                                                Type: Grid,
-                                                Children: [
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 84.0,
-                                                    Height: 84.0,
-                                                    IsVisible: false,
-                                                    Name: MachineIcon
-                                                  },
-                                                  {
-                                                    Type: PathIcon,
-                                                    Data: {
-                                                      Type: StreamGeometry
-                                                    },
-                                                    Foreground: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 211,
-                                                        G: 221,
-                                                        B: 228
-                                                      }
-                                                    },
-                                                    Width: 48.0,
-                                                    Height: 48.0,
-                                                    IsVisible: true,
-                                                    Name: RecipeIcon
-                                                  },
-                                                  {
-                                                    Type: Border,
-                                                    BorderBrush: {
-                                                      Type: SolidColorBrush,
-                                                      Color: {
-                                                        A: 255,
-                                                        R: 207,
-                                                        G: 227,
-                                                        B: 241
-                                                      }
-                                                    },
-                                                    BorderThickness: 2,
-                                                    CornerRadius: 2,2,2,2,
-                                                    IsHitTestVisible: false,
-                                                    Margin: 3
-                                                  }
-                                                ]
-                                              },
-                                              Focusable: true,
-                                              Cursor: {},
-                                              Width: 96.0,
-                                              Height: 96.0,
-                                              Margin: 12,0,0,0,
-                                              Name: MachineSlot
+                                        Type: Grid,
+                                        ColumnSpacing: 12.0,
+                                        Row: 1,
+                                        Name: TileHost,
+                                        Children: [
+                                          {
+                                            Type: Border,
+                                            Background: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 32,
+                                                G: 40,
+                                                B: 46
+                                              }
                                             },
-                                            {
-                                              Type: StackPanel,
-                                              Spacing: 3.0,
-                                              Margin: 0,6,12,6,
-                                              VerticalAlignment: Center,
-                                              Children: [
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 16.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
-                                                  LineHeight: 18.0,
-                                                  MaxLines: 2,
-                                                  Text: removed-recipe,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: RecipeName
-                                                },
-                                                {
-                                                  Type: TextBlock,
-                                                  FontSize: 11.0,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 186,
-                                                      G: 195,
-                                                      B: 201
-                                                    }
-                                                  },
-                                                  MaxLines: 2,
-                                                  Text: ,
-                                                  TextWrapping: Wrap,
-                                                  TextTrimming: {},
-                                                  Name: MachineSubtitle
-                                                },
-                                                {
-                                                  Type: StackPanel,
-                                                  Spacing: 2.0,
-                                                  Orientation: Horizontal,
-                                                  Margin: 0,4,0,0,
-                                                  Name: ProductPreview
+                                            BorderBrush: {
+                                              Type: SolidColorBrush,
+                                              Color: {
+                                                A: 255,
+                                                R: 71,
+                                                G: 84,
+                                                B: 94
+                                              }
+                                            },
+                                            BorderThickness: 1,
+                                            Child: {
+                                              Type: PathIcon,
+                                              Data: {
+                                                Type: StreamGeometry
+                                              },
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255,
+                                                  R: 211,
+                                                  G: 221,
+                                                  B: 228
                                                 }
-                                              ]
-                                            }
-                                          ]
-                                        }
+                                              },
+                                              Width: 48.0,
+                                              Height: 48.0,
+                                              Name: SlotIcon
+                                            },
+                                            Focusable: true,
+                                            Cursor: {},
+                                            Width: 96.0,
+                                            Height: 96.0,
+                                            Margin: 12,0,0,0,
+                                            Name: MachineSlot
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 3.0,
+                                            Margin: 0,6,12,6,
+                                            VerticalAlignment: Center,
+                                            Children: [
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 16.0,
+                                                FontWeight: DemiBold,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 239,
+                                                    G: 238,
+                                                    B: 231
+                                                  }
+                                                },
+                                                LineHeight: 18.0,
+                                                MaxLines: 2,
+                                                Text: removed-recipe,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: RecipeName
+                                              },
+                                              {
+                                                Type: TextBlock,
+                                                FontSize: 11.0,
+                                                Foreground: {
+                                                  Type: SolidColorBrush,
+                                                  Color: {
+                                                    A: 255,
+                                                    R: 186,
+                                                    G: 195,
+                                                    B: 201
+                                                  }
+                                                },
+                                                MaxLines: 2,
+                                                Text: ,
+                                                TextWrapping: Wrap,
+                                                TextTrimming: {},
+                                                Name: MachineSubtitle
+                                              },
+                                              {
+                                                Type: StackPanel,
+                                                Spacing: 2.0,
+                                                Orientation: Horizontal,
+                                                Margin: 0,4,0,0,
+                                                Name: ProductPreview
+                                              }
+                                            ]
+                                          }
+                                        ]
                                       },
                                       {
                                         Type: Border,
@@ -4965,60 +3932,8 @@
                                               Name: MachineCountPanel,
                                               Children: [
                                                 {
-                                                  Type: Grid,
-                                                  IsVisible: false,
-                                                  Name: AuthoredCountField,
-                                                  Children: [
-                                                    {
-                                                      Type: TextBox,
-                                                      Text: 1,
-                                                      IsVisible: false,
-                                                      Name: CountBox
-                                                    },
-                                                    {
-                                                      Type: Border,
-                                                      Background: {
-                                                        Type: SolidColorBrush,
-                                                        Color: {
-                                                          A: 255,
-                                                          R: 226,
-                                                          G: 188,
-                                                          B: 119
-                                                        }
-                                                      },
-                                                      CornerRadius: 2,2,2,2,
-                                                      IsHitTestVisible: false,
-                                                      Width: 4.0,
-                                                      Height: 4.0,
-                                                      Margin: 0,3,3,0,
-                                                      HorizontalAlignment: Right,
-                                                      VerticalAlignment: Top,
-                                                      IsVisible: false,
-                                                      Name: ManualCountIndicator
-                                                    }
-                                                  ]
-                                                },
-                                                {
                                                   Type: TextBlock,
-                                                  Padding: 8,0,8,0,
-                                                  FontSize: 18.0,
-                                                  FontWeight: DemiBold,
-                                                  Foreground: {
-                                                    Type: SolidColorBrush,
-                                                    Color: {
-                                                      A: 255,
-                                                      R: 239,
-                                                      G: 238,
-                                                      B: 231
-                                                    }
-                                                  },
                                                   Text: …,
-                                                  TextTrimming: {},
-                                                  Focusable: true,
-                                                  Height: 28.0,
-                                                  MinWidth: 60.0,
-                                                  MaxWidth: 130.0,
-                                                  VerticalAlignment: Center,
                                                   IsVisible: true,
                                                   Name: ComputedCountText
                                                 },
@@ -5071,57 +3986,6 @@
                                   Height: 200.0,
                                   ZIndex: 1,
                                   Name: NodeCard
-                                },
-                                {
-                                  Type: Rectangle,
-                                  RadiusX: 3.0,
-                                  RadiusY: 3.0,
-                                  Width: 225.0,
-                                  Height: 200.0,
-                                  IsVisible: false,
-                                  ZIndex: 2,
-                                  Name: CardOutline
-                                },
-                                {
-                                  Type: Border,
-                                  Background: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 24,
-                                      G: 33,
-                                      B: 39
-                                    }
-                                  },
-                                  BorderBrush: {
-                                    Type: SolidColorBrush,
-                                    Color: {
-                                      A: 255,
-                                      R: 255,
-                                      G: 192,
-                                      B: 172
-                                    }
-                                  },
-                                  BorderThickness: 1,
-                                  CornerRadius: 2,2,2,2,
-                                  Child: {
-                                    Type: TextBlock,
-                                    FontSize: 11.0,
-                                    Foreground: {
-                                      Type: SolidColorBrush,
-                                      Color: {
-                                        A: 255,
-                                        R: 239,
-                                        G: 238,
-                                        B: 231
-                                      }
-                                    },
-                                    Text: Enter a count above 0, up to 1,000,000.
-                                  },
-                                  Padding: 8,5,8,5,
-                                  IsVisible: false,
-                                  ZIndex: 21,
-                                  Name: CountError
                                 },
                                 {
                                   Type: Canvas,

@@ -23,9 +23,7 @@ public sealed class EditorUndoStateTests {
         var original = node.MachineCount;
         view.SetCalculation(PlanningMode.CapacityDriven, null, []);
         fixture.Flush();
-        var count = view.FindControl<TextBox>("CountBox")!;
-
-        count.Focus();
+        var count = view.BeginCountEdit();
         count.Text = "invalid";
         view.MachineSlot.Focus();
         fixture.Flush();
@@ -38,7 +36,7 @@ public sealed class EditorUndoStateTests {
         fixture.Flush();
         Assert.False(fixture.Editor.CanUndo);
 
-        count.Focus();
+        count = view.BeginCountEdit();
         count.Text = "2.1234567890123456789";
         view.MachineSlot.Focus();
         fixture.Flush();
@@ -47,12 +45,12 @@ public sealed class EditorUndoStateTests {
 
         Press(fixture, Key.Z, RawInputModifiers.Control, PhysicalKey.Z);
         Assert.Equal(original, node.MachineCount);
-        Assert.Equal(original.ToString(System.Globalization.CultureInfo.InvariantCulture), count.Text);
+        Assert.Equal(original.ToString(System.Globalization.CultureInfo.InvariantCulture), view.Find<TextBlock>("CountLabelText")!.Text);
         Assert.False(fixture.Editor.CanUndo);
 
         Press(fixture, Key.Y, RawInputModifiers.Control, PhysicalKey.Y);
         Assert.Equal(2.1234567890123456789m, node.MachineCount);
-        Assert.Equal("2.1234567890123456789", count.Text);
+        Assert.Equal("2.1234567890123456789", view.Find<TextBlock>("CountLabelText")!.Text);
     }
 
     [AvaloniaFact]

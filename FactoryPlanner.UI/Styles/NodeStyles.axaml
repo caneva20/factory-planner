@@ -89,11 +89,13 @@
     <Style Selector="Border.machine-slot:pointerover">
         <Setter Property="BorderBrush" Value="{DynamicResource NodeHoverBorderBrush}" />
     </Style>
-    <Style Selector="Border.hero-focus">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="Border.machine-slot:focus-visible Border.hero-focus">
-        <Setter Property="IsVisible" Value="True" />
+    <Style Selector="Border.machine-slot">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border Margin="3" BorderThickness="2" CornerRadius="2"
+                        BorderBrush="{DynamicResource NodeFocusBrush}" IsHitTestVisible="False" />
+            </Template>
+        </Setter>
     </Style>
     <Style Selector="Path.port-background">
         <Setter Property="Fill" Value="{DynamicResource NodeBackgroundBrush}" />
@@ -140,10 +142,12 @@
         <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
         <Setter Property="BorderBrush" Value="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}" />
     </Style>
-    <Style Selector="Border.port-focus">
-        <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="v|NodePortView:focus-visible Border.port-focus">
-        <Setter Property="IsVisible" Value="True" />
+    <Style Selector="v|NodePortView">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border Margin="-3" CornerRadius="3" BorderThickness="2"
+                        BorderBrush="{DynamicResource NodeFocusBrush}" IsHitTestVisible="False" />
+            </Template>
+        </Setter>
     </Style>
 </Styles>

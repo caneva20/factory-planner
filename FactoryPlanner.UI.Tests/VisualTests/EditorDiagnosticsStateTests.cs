@@ -378,7 +378,7 @@ public sealed class EditorDiagnosticsStateTests {
             Assert.DoesNotContain("calculation-warning", nodeView.NodeRoot.Classes);
             Assert.DoesNotContain("calculation-error", nodeView.NodeRoot.Classes);
             if (nodeView.Node is RecipeNode) {
-                var computed = nodeView.FindControl<TextBlock>("ComputedCountText")!;
+                var computed = nodeView.Find<TextBlock>("ComputedCountText")!;
                 Assert.True(computed.IsVisible);
                 Assert.Equal("1.5", computed.Text);
             }

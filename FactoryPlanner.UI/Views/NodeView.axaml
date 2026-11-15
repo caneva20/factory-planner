@@ -3,6 +3,33 @@
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              ClipToBounds="False"
              x:Class="FactoryPlanner.UI.Views.NodeView">
+    <UserControl.Resources>
+        <ControlTemplate x:Key="AuthoredCountFieldTemplate">
+            <Grid x:Name="AuthoredCountField">
+                <Border x:Name="CountLabel" Classes="node-count-label" Focusable="True"
+                        ToolTip.Tip="Manually set" AutomationProperties.Name="Machine count">
+                    <TextBlock x:Name="CountLabelText" Foreground="{DynamicResource NodeTextBrush}" />
+                </Border>
+                <Border x:Name="ManualCountIndicator" Width="4" Height="4" CornerRadius="2"
+                        Background="{DynamicResource NodeSelectedBorderBrush}"
+                        HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,3,0"
+                        IsHitTestVisible="False" />
+            </Grid>
+        </ControlTemplate>
+        <ControlTemplate x:Key="ComputedCountTemplate">
+            <TextBlock x:Name="ComputedCountText" Focusable="True" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
+                       Height="28" Padding="8,0" MinWidth="60" MaxWidth="130" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="Computed machine count" AutomationProperties.Name="Computed machine count"
+                       Foreground="{DynamicResource NodeTextBrush}" />
+        </ControlTemplate>
+        <ControlTemplate x:Key="CountErrorTemplate">
+            <Border x:Name="CountError" ZIndex="21" Padding="8,5" CornerRadius="2"
+                    Background="{DynamicResource NodeFieldBrush}" BorderBrush="{DynamicResource NodeCountErrorBrush}" BorderThickness="1">
+                <TextBlock Text="Enter a count above 0, up to 1,000,000." FontSize="11"
+                           Foreground="{DynamicResource NodeTextBrush}" />
+            </Border>
+        </ControlTemplate>
+    </UserControl.Resources>
     <Canvas x:Name="NodeRoot" Classes="node-root" ClipToBounds="False">
         <Border x:Name="NodeCard" Classes="node-card" ZIndex="1">
             <Grid Background="Transparent" RowDefinitions="25,*,50">
@@ -20,66 +47,39 @@
                         <controls:CalculationIssueBadge x:Name="NodeIssues" Grid.Column="2" ClickToOpen="True" />
                     </Grid>
                 </Border>
-                <Border Grid.Row="1">
-                    <Grid x:Name="TileHost" Classes="recipe-hero"
-                          ColumnDefinitions="108,*" ColumnSpacing="12">
-                        <Border x:Name="MachineSlot" Classes="machine-slot" Focusable="True" Cursor="Hand"
-                                Width="96" Height="96" Margin="12,0,0,0"
-                                Background="{DynamicResource NodeBayBrush}" BorderBrush="{DynamicResource NodeSeparatorBrush}"
-                                BorderThickness="1">
-                          <Grid>
-                            <PathIcon x:Name="SlotIcon" Classes="node-icon"
-                                      Foreground="{DynamicResource NodeIconForegroundBrush}" />
-                            <Border Classes="hero-focus" Margin="3" BorderThickness="2"
-                                    CornerRadius="2" BorderBrush="{DynamicResource NodeFocusBrush}"
-                                    IsHitTestVisible="False" />
-                          </Grid>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="0,6,12,6" Spacing="3" VerticalAlignment="Center">
-                            <TextBlock x:Name="RecipeName" FontSize="16" LineHeight="18" FontWeight="SemiBold"
-                                        Foreground="{DynamicResource NodeTextBrush}"
-                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="MachineSubtitle" Classes="recipe-subtitle" FontSize="11"
-                                       Foreground="{DynamicResource NodeMutedBrush}"
-                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                            <StackPanel x:Name="ProductPreview" Orientation="Horizontal" Spacing="2" Margin="0,4,0,0" />
-                        </StackPanel>
-                    </Grid>
-                </Border>
+                <Grid x:Name="TileHost" Grid.Row="1" Classes="recipe-hero"
+                      ColumnDefinitions="108,*" ColumnSpacing="12">
+                    <Border x:Name="MachineSlot" Classes="machine-slot" Focusable="True" Cursor="Hand"
+                            Width="96" Height="96" Margin="12,0,0,0"
+                            Background="{DynamicResource NodeBayBrush}" BorderBrush="{DynamicResource NodeSeparatorBrush}"
+                            BorderThickness="1">
+                        <PathIcon x:Name="SlotIcon" Classes="node-icon"
+                                  Foreground="{DynamicResource NodeIconForegroundBrush}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="0,6,12,6" Spacing="3" VerticalAlignment="Center">
+                        <TextBlock x:Name="RecipeName" FontSize="16" LineHeight="18" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource NodeTextBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="MachineSubtitle" Classes="recipe-subtitle" FontSize="11"
+                                   Foreground="{DynamicResource NodeMutedBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <StackPanel x:Name="ProductPreview" Orientation="Horizontal" Spacing="2" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
                 <Border x:Name="NodeFooter" Classes="node-footer" Grid.Row="2"
                         Background="{DynamicResource NodeBayBrush}" BorderBrush="{DynamicResource NodeSeparatorBrush}" BorderThickness="0,1,0,0">
-                  <Grid>
-                  <StackPanel x:Name="MachineCountPanel" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
-                    <Grid x:Name="AuthoredCountField">
-                        <Border x:Name="CountLabel" Classes="node-count-label" Focusable="True"
-                                ToolTip.Tip="Manually set" AutomationProperties.Name="Machine count">
-                            <TextBlock x:Name="CountLabelText" Foreground="{DynamicResource NodeTextBrush}" />
-                        </Border>
-                        <Border x:Name="ManualCountIndicator" Width="4" Height="4" CornerRadius="2"
-                                Background="{DynamicResource NodeSelectedBorderBrush}"
-                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,3,0"
-                                IsHitTestVisible="False" />
+                    <Grid>
+                        <StackPanel x:Name="MachineCountPanel" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                            <TextBlock Text="machines" FontSize="12" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource NodeMutedBrush}" />
+                        </StackPanel>
+                        <TextBlock x:Name="BoundaryRateText" IsVisible="False" FontSize="15"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource NodeTextBrush}" />
                     </Grid>
-                    <TextBlock x:Name="ComputedCountText" IsVisible="False" Focusable="True" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
-                               Height="28" Padding="8,0" MinWidth="60" MaxWidth="130" TextTrimming="CharacterEllipsis"
-                               ToolTip.Tip="Computed machine count" AutomationProperties.Name="Computed machine count"
-                                 Foreground="{DynamicResource NodeTextBrush}" />
-                    <TextBlock Text="machines" FontSize="12" VerticalAlignment="Center"
-                               Foreground="{DynamicResource NodeMutedBrush}" />
-                  </StackPanel>
-                  <TextBlock x:Name="BoundaryRateText" IsVisible="False" FontSize="15"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                             Foreground="{DynamicResource NodeTextBrush}" />
-                  </Grid>
                 </Border>
                 <Border Classes="node-edge" Grid.RowSpan="3" IsHitTestVisible="False" />
             </Grid>
-        </Border>
-        <Rectangle x:Name="CardOutline" Classes="card-outline" RadiusX="3" RadiusY="3" ZIndex="2" />
-        <Border x:Name="CountError" IsVisible="False" ZIndex="21" Padding="8,5" CornerRadius="2"
-                Background="{DynamicResource NodeFieldBrush}" BorderBrush="{DynamicResource NodeCountErrorBrush}" BorderThickness="1">
-            <TextBlock Text="Enter a count above 0, up to 1,000,000." FontSize="11"
-                       Foreground="{DynamicResource NodeTextBrush}" />
         </Border>
         <Canvas x:Name="InputPanel" ClipToBounds="False" />
         <Canvas x:Name="OutputPanel" ClipToBounds="False" />
