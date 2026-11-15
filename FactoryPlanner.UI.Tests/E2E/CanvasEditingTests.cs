@@ -209,8 +209,8 @@ public sealed class CanvasEditingTests {
             Objective = PlanningObjective.MaximizeTargetOutput
         });
         AddNodeAt(app, new Point(300, 300));
-        var count = NodeViews(app)[0].FindControl<TextBox>("CountBox")!;
-        app.Click(count);
+        app.Click(NodeViews(app)[0].Find<Border>("CountLabel")!);
+        var count = NodeViews(app)[0].Find<TextBox>("CountBox")!;
         count.Text = "2.5";
         app.Click(NodeViews(app)[0].FindControl<Control>("HeaderBar")!);
         Assert.Equal(2.5m, Assert.IsType<RecipeNode>(Plan(app).Nodes[0]).MachineCount);

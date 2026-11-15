@@ -415,6 +415,8 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         AddCanvasChild(view);
         _nodeViews.Add(node, view);
+        // Until a result arrives the view only needs the mode to show the right count control.
+        view.SetCalculation(_planSession.Plan.Settings.Mode, null, []);
 
         SetNodePosition(node, view, node.Position);
     }

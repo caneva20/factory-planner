@@ -1,5 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Templates;
+using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Markup.Xaml.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.VisualTree;
@@ -40,6 +44,10 @@ public partial class NodeView : UserControl {
     private IReadOnlyList<PlanDiagnostic> _calculationDiagnostics = [];
     private Node? _presentedNode;
     private TextBox? _countEditor;
+    private AuthoredCount? _authoredCount;
+    private TextBlock? _computedCountText;
+    private Border? _countError;
+    private Rectangle? _cardOutline;
     private bool _countInvalid;
     private bool _countDraftChanged;
     private bool _updatingCountText;
@@ -150,16 +158,6 @@ public partial class NodeView : UserControl {
     public NodeView() {
         InitializeComponent();
 
-        CountLabel.PointerPressed += (_, e) => {
-            if (!e.GetCurrentPoint(CountLabel).Properties.IsLeftButtonPressed) return;
-            BeginCountEdit();
-            e.Handled = true;
-        };
-        CountLabel.KeyDown += (_, e) => {
-            if (e.Key is not (Key.Enter or Key.Space)) return;
-            BeginCountEdit();
-            e.Handled = true;
-        };
         MachineSlot.KeyDown += (_, e) => {
             if (e.Key is Key.Enter or Key.Space) {
                 OnRecipeRequested?.Invoke();
@@ -203,7 +201,7 @@ public partial class NodeView : UserControl {
             NodeRoot.Classes.Set("calculation-warning", false);
             NodeRoot.Classes.Set("calculation-error", false);
             HeaderRibs.IsVisible = true;
-            ComputedCountText.Text = "…";
+            if (_computedCountText != null) _computedCountText.Text = ComputedCountDisplay();
             EndCountEdit(false);
             RestoreMachineCount();
         }
@@ -216,9 +214,7 @@ public partial class NodeView : UserControl {
 
         var body = NodeLayout.GetBodyBounds(node);
         PlaceBody(NodeCard, body);
-        PlaceBody(CardOutline, body);
-        Canvas.SetLeft(CountError, body.Left);
-        Canvas.SetTop(CountError, body.Bottom + 6);
+        PlaceCountError();
         ApplyMachine(node);
         ToolTip.SetTip(NodeCard, node.Error ?? node.Label);
         UpdateCountPresentation();
@@ -268,12 +264,8 @@ public partial class NodeView : UserControl {
             UpdateCountPresentation();
             // A null count arrives between results; keep the last computed value visible instead of
             // flickering to the pending marker. Only a never-computed node shows the marker.
-            if (count is { } value) {
-                _computedCount = value;
-                ComputedCountText.Text = value.ToString("0.###", CultureInfo.InvariantCulture);
-            } else if (_computedCount is null) {
-                ComputedCountText.Text = "…";
-            }
+            if (count is { } value) _computedCount = value;
+            if (_computedCountText != null) _computedCountText.Text = ComputedCountDisplay();
         }
         var nodeDiagnostics = Services.CalculationDiagnosticTargets.ForNode(diagnostics, Node.Id)
             .Where(diagnostic => diagnostic.Elements.Any(element => element.NodeId == Node.Id
@@ -482,7 +474,13 @@ public partial class NodeView : UserControl {
 
         NodeRoot.Classes.Set("empty", isVacant);
         NodeRoot.Classes.Set("errored", node.Error != null);
-        CardOutline.IsVisible = isVacant;
+        if (isVacant) {
+            var outline = _cardOutline ??= CreateCardOutline();
+            PlaceBody(outline, NodeLayout.GetBodyBounds(node));
+            outline.IsVisible = true;
+        } else if (_cardOutline != null) {
+            _cardOutline.IsVisible = false;
+        }
 
         var slotSize = machine != null ? MachineIconSize : RecipeIconSize;
         SlotIcon.Width = SlotIcon.Height = slotSize;
@@ -530,14 +528,100 @@ public partial class NodeView : UserControl {
         }
     }
 
+    private Rectangle CreateCardOutline() {
+        var outline = new Rectangle { RadiusX = 3, RadiusY = 3, ZIndex = 2 };
+        outline.Classes.Add("card-outline");
+        NodeRoot.Children.Insert(NodeRoot.Children.IndexOf(NodeCard) + 1, outline);
+
+        return outline;
+    }
+
+    private (T Root, INameScope Names) BuildFromTemplate<T>(string key) where T : Control {
+        var result = ((ControlTemplate)Resources[key]!).Build(this)!;
+
+        return ((T)result.Result, result.NameScope);
+    }
+
+    private string ComputedCountDisplay() =>
+        _computedCount is { } value ? value.ToString("0.###", CultureInfo.InvariantCulture) : "…";
+
+    private string CurrentCountText() => Node is RecipeNode recipe ? FormatMachineCount(recipe.MachineCount) : "";
+
+    private AuthoredCount EnsureAuthoredCount() {
+        if (_authoredCount != null) {
+            return _authoredCount;
+        }
+
+        var (field, names) = BuildFromTemplate<Grid>("AuthoredCountFieldTemplate");
+        var label = names.Find<Border>("CountLabel")!;
+        label.PointerPressed += (_, e) => {
+            if (!e.GetCurrentPoint(label).Properties.IsLeftButtonPressed) return;
+            BeginCountEdit();
+            e.Handled = true;
+        };
+        label.KeyDown += (_, e) => {
+            if (e.Key is not (Key.Enter or Key.Space)) return;
+            BeginCountEdit();
+            e.Handled = true;
+        };
+        var labelText = names.Find<TextBlock>("CountLabelText")!;
+        labelText.Text = CurrentCountText();
+        MachineCountPanel.Children.Insert(0, field);
+        _authoredCount = new AuthoredCount(field, label, labelText, names.Find<Border>("ManualCountIndicator")!);
+
+        return _authoredCount;
+    }
+
+    private TextBlock EnsureComputedCountText() {
+        if (_computedCountText != null) {
+            return _computedCountText;
+        }
+
+        var (text, _) = BuildFromTemplate<TextBlock>("ComputedCountTemplate");
+        text.Text = ComputedCountDisplay();
+        MachineCountPanel.Children.Insert(MachineCountPanel.Children.Count - 1, text);
+        _computedCountText = text;
+
+        return text;
+    }
+
+    private void SetCountError(bool visible) {
+        if (!visible) {
+            if (_countError != null) _countError.IsVisible = false;
+
+            return;
+        }
+
+        if (_countError == null) {
+            _countError = BuildFromTemplate<Border>("CountErrorTemplate").Root;
+            NodeRoot.Children.Add(_countError);
+            PlaceCountError();
+        }
+
+        _countError.IsVisible = true;
+    }
+
+    private void PlaceCountError() {
+        if (_countError == null) return;
+
+        var body = NodeLayout.GetBodyBounds(Node);
+        Canvas.SetLeft(_countError, body.Left);
+        Canvas.SetTop(_countError, body.Bottom + 6);
+    }
+
     /// <summary>Swaps the count label for a text box, which exists only while the count is being edited.</summary>
     internal TextBox BeginCountEdit() {
         if (_countEditor is { } existing) return existing;
 
+        var authored = EnsureAuthoredCount();
         var editor = new TextBox { Name = "CountBox" };
+        // Ancestor-level theme styles for focused text boxes outrank app-level styles, so the editor carries its own.
+        editor.Styles.Add(new StyleInclude(new Uri("avares://FactoryPlanner.UI/")) {
+            Source = new Uri("avares://FactoryPlanner.UI/Styles/NodeCountStyles.axaml")
+        });
         editor.Classes.Add("node-count");
         editor.Classes.Set("invalid", _countInvalid);
-        editor.Text = CountLabelText.Text;
+        editor.Text = authored.LabelText.Text;
         editor.LostFocus += (_, _) => {
             if (ReferenceEquals(_countEditor, editor) && CommitMachineCount(editor)) EndCountEdit(false);
         };
@@ -555,8 +639,8 @@ public partial class NodeView : UserControl {
         };
 
         _countEditor = editor;
-        CountLabel.IsVisible = false;
-        AuthoredCountField.Children.Insert(0, editor);
+        authored.Label.IsVisible = false;
+        authored.Field.Children.Insert(0, editor);
         UpdateCountHelpText();
         editor.ApplyTemplate();
         editor.Focus();
@@ -566,13 +650,13 @@ public partial class NodeView : UserControl {
     }
 
     private void EndCountEdit(bool focusLabel) {
-        if (_countEditor is not { } editor) return;
+        if (_countEditor is not { } editor || _authoredCount is not { } authored) return;
 
         _countEditor = null;
-        AuthoredCountField.Children.Remove(editor);
-        CountLabel.IsVisible = true;
+        authored.Field.Children.Remove(editor);
+        authored.Label.IsVisible = true;
         RestoreMachineCount();
-        if (focusLabel) CountLabel.Focus();
+        if (focusLabel) authored.Label.Focus();
     }
 
     /// <returns>False when the draft is invalid and must stay open for correction.</returns>
@@ -582,13 +666,13 @@ public partial class NodeView : UserControl {
             || count is <= 0 or > MaximumMachineCount) {
             _countInvalid = true;
             editor.Classes.Set("invalid", true);
-            CountError.IsVisible = true;
+            SetCountError(true);
             UpdateCountHelpText();
             return false;
         }
         _countDraftChanged = false;
         _countInvalid = false;
-        CountError.IsVisible = false;
+        SetCountError(false);
         if (count != node.MachineCount) {
             var previous = node.MachineCount;
             node.MachineCount = count;
@@ -600,8 +684,8 @@ public partial class NodeView : UserControl {
     }
 
     private void RestoreMachineCount() {
-        var text = Node is RecipeNode recipe ? FormatMachineCount(recipe.MachineCount) : "";
-        CountLabelText.Text = text;
+        var text = CurrentCountText();
+        if (_authoredCount != null) _authoredCount.LabelText.Text = text;
         if (_countEditor is { } editor) {
             _updatingCountText = true;
             try {
@@ -613,17 +697,27 @@ public partial class NodeView : UserControl {
         }
         _countDraftChanged = false;
         _countInvalid = false;
-        CountError.IsVisible = false;
+        SetCountError(false);
         UpdateCountHelpText();
     }
 
     private void UpdateCountPresentation() {
-        var authored = Node is RecipeNode && _calculationMode != PlanningMode.TargetDriven;
+        // The mode is unknown until the first calculation result; building nothing then avoids
+        // creating the controls of the mode that turns out to be unused.
+        if (_calculationMode is not { } mode) return;
+
+        var isRecipe = Node is RecipeNode;
+        var authored = isRecipe && mode != PlanningMode.TargetDriven;
+        var computed = isRecipe && mode == PlanningMode.TargetDriven;
         if (!authored) EndCountEdit(false);
-        AuthoredCountField.IsVisible = authored;
-        ManualCountIndicator.IsVisible = authored;
-        CountError.IsVisible = authored && _countInvalid;
-        ComputedCountText.IsVisible = Node is RecipeNode && _calculationMode == PlanningMode.TargetDriven;
+        if (authored) EnsureAuthoredCount();
+        if (_authoredCount != null) {
+            _authoredCount.Field.IsVisible = authored;
+            _authoredCount.Indicator.IsVisible = authored;
+        }
+        SetCountError(authored && _countInvalid);
+        if (computed) EnsureComputedCountText();
+        if (_computedCountText != null) _computedCountText.IsVisible = computed;
         UpdateCountHelpText();
     }
 
@@ -631,9 +725,11 @@ public partial class NodeView : UserControl {
         var help = _countInvalid
             ? "Manually set. Enter a count above 0, up to 1,000,000."
             : "Manually set. Enter or blur to commit. Escape to revert.";
-        Avalonia.Automation.AutomationProperties.SetHelpText(CountLabel, help);
+        if (_authoredCount != null) Avalonia.Automation.AutomationProperties.SetHelpText(_authoredCount.Label, help);
         if (_countEditor is { } editor) Avalonia.Automation.AutomationProperties.SetHelpText(editor, help);
     }
+
+    private sealed record AuthoredCount(Grid Field, Border Label, TextBlock LabelText, Border Indicator);
 
     private static string FormatMachineCount(decimal count) => count.ToString("0.############################", CultureInfo.InvariantCulture);
 }
