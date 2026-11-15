@@ -57,7 +57,8 @@ public partial class PlanEditor {
     // their path come back; structural changes still take a full pass. A moving node reports where
     // this batch first saw it (movedFrom) so the per-tick sweep covers its old spot too.
     private void ScheduleConnectionRouting(Node? moved = null, Position? movedFrom = null) {
-        if (_disposed) return;
+        // A staged load routes once, when the last batch lands.
+        if (_disposed || _isStagedLoading) return;
         if (moved != null) {
             if (_movedNodes.Add(moved) && movedFrom is { } start) _dragFromPositions[moved] = start;
             RecordDragVisit(moved, movedFrom);
