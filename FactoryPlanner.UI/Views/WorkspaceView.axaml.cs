@@ -285,7 +285,7 @@ public partial class WorkspaceView : UserControl {
         PlanEditor editor;
         using (LoadPerf.Begin("PlanEditor ctor",
                    $"{selectedPlan.Plan.Nodes.Count} nodes, {selectedPlan.Plan.Connections.Count} connections, {selectedPlan.Plan.Groups.Count} groups")) {
-            editor = new PlanEditor(selectedPlan, _workspace!.Recipes, SettingsService);
+            editor = new PlanEditor(selectedPlan, _workspace!.Recipes, SettingsService, stagedLoad: true);
         }
 
         selectedPlan.ContentReplaced += OnPlanContentReplaced;

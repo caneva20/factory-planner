@@ -69,7 +69,8 @@ public partial class PlanEditor : UserControl, IDisposable {
     public event Action? ContentChanged;
     public event Action<double, double, double>? ViewportChanged;
 
-    public PlanEditor(PlanSession planSession, RecipeCatalog recipes, SettingsService settingsService) {
+    /// <param name="stagedLoad">Builds the nodes and wires in background batches, nearest the view first, instead of before the constructor returns.</param>
+    public PlanEditor(PlanSession planSession, RecipeCatalog recipes, SettingsService settingsService, bool stagedLoad = false) {
         _planSession = planSession;
         _recipes = recipes;
         _settingsService = settingsService;
@@ -142,16 +143,20 @@ public partial class PlanEditor : UserControl, IDisposable {
         _nodeGroupService.GroupChanged += OnGroupChanged;
         _nodeGroupService.GroupRemoved += RemoveGroup;
 
-        foreach (var node in _nodeService.Nodes) {
-            AddNode(node);
-        }
+        if (stagedLoad) {
+            BeginStagedLoad();
+        } else {
+            foreach (var node in _nodeService.Nodes) {
+                AddNode(node);
+            }
 
-        foreach (var connection in _nodeConnectionService.Connections) {
-            AddConnectionPath(connection);
-        }
+            foreach (var connection in _nodeConnectionService.Connections) {
+                AddConnectionPath(connection);
+            }
 
-        foreach (var group in _nodeGroupService.Groups) {
-            AddGroup(group);
+            foreach (var group in _nodeGroupService.Groups) {
+                AddGroup(group);
+            }
         }
 
         _nodeService.OnNodeAdded += OnNodeAdded;
@@ -195,11 +200,11 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     public void FitToContent() {
-        if (_nodeViews.Count == 0) {
+        if (_nodeService.Nodes.Count == 0) {
             return;
         }
 
-        var bounds = _nodeViews.Keys
+        var bounds = _nodeService.Nodes
             .Select(node => new Rect(new Point(node.Position.X, node.Position.Y), NodeLayout.GetSize(node)))
             .Aggregate((union, rect) => union.Union(rect));
 
@@ -858,6 +863,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void RemoveNode(Node node) {
+        _pendingNodes.Remove(node);
         _selectionService.Forget(node);
         _nodeGroupService.RemoveFromGroups([node]);
 
@@ -1125,6 +1131,7 @@ public partial class PlanEditor : UserControl, IDisposable {
     }
 
     private void RemoveConnectionPath(NodeConnection connection) {
+        _pendingConnections.Remove(connection);
         if (_connectionIssues.Remove(connection, out var badge)) {
             badge.SetDiagnostics([]);
             NodeCanvas.Children.Remove(badge);

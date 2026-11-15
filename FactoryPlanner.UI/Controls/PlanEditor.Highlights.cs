@@ -22,6 +22,8 @@ public partial class PlanEditor {
     }
 
     private void RefreshHighlights() {
+        if (_isStagedLoading) return;
+
         var hovered = _isDrawingConnection ? null : _hoveredPort;
         var selectedNodes = _selectionService.SelectedNodes.ToHashSet();
         var highlighted = _paths.Keys
