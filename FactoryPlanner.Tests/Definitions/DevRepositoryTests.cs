@@ -20,7 +20,8 @@ public sealed class DevRepositoryTests : IDisposable {
         }
 
         using var http = new HttpClient();
-        var client = new DefinitionRepositoryClient(new ContentReader(http), new FileDefinitionCache(_cache));
+        var reader = new ContentReader(http);
+        var client = new DefinitionRepositoryClient(reader, new FileDefinitionCache(_cache), new IconService(reader));
         var index = await client.LoadIndexAsync(Path.Combine(directory.FullName, "dev-repository", "index.json"));
 
         foreach (var game in index.Document.Games) {

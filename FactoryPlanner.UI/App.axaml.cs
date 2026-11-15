@@ -7,7 +7,6 @@ using FactoryPlanner.UI.Views;
 using FactoryPlanner.UI.Services;
 using System;
 using System.IO;
-using System.Net.Http;
 
 namespace FactoryPlanner.UI;
 
@@ -23,13 +22,8 @@ public partial class App : Application {
     }
 
     private static RepositoryGameSource CreateDefinitionSource(SettingsService settingsService) {
-        var client = new DefinitionRepositoryClient(
-            new ContentReader(new HttpClient()),
-            new FileDefinitionCache(Path.Combine(settingsService.SettingsDirectory, "definitions"))
-        );
-
-        return new RepositoryGameSource(
-            client,
+        return DefinitionRepositoryFactory.CreateGameSource(
+            Path.Combine(settingsService.SettingsDirectory, "definitions"),
             () => settingsService.Repositories,
             typeof(App).Assembly.GetName().Version ?? new Version(0, 0)
         );
