@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add node: machine choice and defaults</title>
+<style>
+:root{
+  --accent:#E2BC77;--accent-hover:#EFCC8E;--bg:#191D21;--surface:#30383E;--raised:#39434B;--hover:#46535E;
+  --recess:#20282E;--field:#182127;--border:#67737B;--sep:#47545E;--edge:#141D23;--sel:#514B3E;--sel-inline:#504735;
+  --sel-text:#FFE0A5;--fg:#EFEEE7;--muted:#BAC3C9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.35 "Inter","Segoe UI",sans-serif;padding:24px}
+h1{font-size:16px;font-weight:600;margin:0 0 4px}
+.note{color:var(--muted);margin:0 0 16px;max-width:760px}
+.tabs{display:flex;margin-bottom:20px}
+.tab{height:28px;padding:0 14px;background:var(--surface);color:var(--fg);border:1px solid var(--edge);border-top-color:#FFFFFF1C;cursor:pointer;font:inherit}
+.tab+.tab{border-left:0}
+.tab:hover{background:var(--hover)}
+.tab.on{background:var(--sel-inline);color:var(--sel-text)}
+.stage{display:none;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.stage.on{display:flex}
+.cap{color:var(--muted);font-size:12px;max-width:600px;margin-top:8px}
+
+.dlg{width:600px;background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:16px;position:relative}
+.dlg h2{margin:0 0 12px;font-size:16px;font-weight:600}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.field{height:36px;background:var(--field);border:1px solid #111B21;border-bottom-color:var(--border);border-radius:2px;padding:0 10px;color:var(--muted);display:flex;align-items:center}
+.grow{flex:1}
+.grid{background:var(--recess);border:1px solid var(--sep);height:170px;overflow:hidden;padding:6px;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;align-content:start}
+.tile{position:relative;height:76px;border:1px solid transparent;border-radius:2px;text-align:center;padding:8px 4px;cursor:pointer;font-size:12px}
+.tile:hover{background:var(--hover)}
+.tile.on{background:var(--sel);border-color:var(--accent);color:var(--sel-text)}
+.ic{width:28px;height:28px;margin:0 auto 6px;background:#5B6E7A;border-radius:2px}
+.badge{position:absolute;top:4px;right:4px;background:var(--field);border:1px solid var(--border);color:var(--muted);font-size:11px;padding:0 4px;border-radius:2px}
+.detail{background:var(--recess);border:1px solid var(--sep);margin-top:8px;padding:10px}
+.dh{display:flex;align-items:center;gap:8px;height:28px;margin-bottom:6px}
+.dh b{font-size:13px}.dh span{color:var(--muted);font-size:12px}
+.dh .push{margin-left:auto}
+.lbl{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.io{display:grid;grid-template-columns:1fr 20px 1fr;gap:8px;font-size:12px}
+.io .r{padding:1px 0;display:flex;justify-content:space-between;gap:12px}
+.io .r em{font-style:normal;color:var(--muted)}
+.io .fuel{color:var(--sel-text)}
+.foot{display:flex;align-items:center;gap:8px;margin-top:12px}
+.foot .sp{flex:1}
+.btn{height:36px;padding:0 16px;background:var(--surface);color:var(--fg);border:1px solid var(--edge);border-top-color:#FFFFFF1C;border-radius:2px;font:inherit;cursor:pointer}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);color:#252A2D;font-weight:600}
+.btn.pri:hover{background:var(--accent-hover)}
+.btn.cmp{height:28px;padding:0 10px;font-size:12px}
+.dd{position:relative;display:inline-block}
+.dd>.btn{display:flex;align-items:center;gap:8px;min-width:210px;justify-content:space-between;background:var(--field);border-color:#111B21;border-bottom-color:var(--border)}
+.dd>.btn.cmp{min-width:190px}
+.dd>.btn small{color:var(--muted)}
+.dd .pl{color:var(--muted);font-size:12px}
+.list{position:absolute;left:0;width:320px;background:var(--surface);border:1px solid var(--border);border-radius:2px;z-index:3;display:none}
+.list.open{display:block}
+.list.up{bottom:100%;margin-bottom:4px}
+.list.down{top:100%;margin-top:4px}
+.mic{width:20px;height:20px;border-radius:2px;flex:none}
+.nm{display:flex;align-items:center;gap:8px}
+.opt{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:6px 10px;cursor:pointer}
+.opt:hover{background:var(--hover)}
+.opt.on{background:var(--sel-inline);color:var(--sel-text)}
+.opt small{color:var(--muted);font-size:12px}
+.opt.on small{color:var(--sel-text)}
+.opt .def{font-size:11px;color:var(--muted);border:1px solid var(--sep);padding:0 4px;border-radius:2px;margin-left:6px}
+.opt.on .def{color:var(--sel-text);border-color:var(--accent)}
+.opt .st{text-align:right;color:var(--muted);font-size:12px}
+.opt.on .st{color:var(--sel-text)}
+
+.panel{width:460px;background:var(--surface);border:1px solid var(--border);border-radius:3px}
+.ph{background:var(--raised);padding:8px 12px;font-weight:600;border-bottom:1px solid var(--sep)}
+.pb{padding:12px}
+.tr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--sep)}
+.tr:last-child{border-bottom:0}
+.tr small{display:block;color:var(--muted);font-size:12px}
+.node{width:260px;background:var(--surface);border:1px solid var(--border);border-radius:3px;position:relative}
+.nh{background:var(--raised);padding:6px 10px;font-weight:600;border-bottom:1px solid var(--sep)}
+.nb{padding:12px 10px;text-align:center}
+.nf{border-top:1px solid var(--sep);padding:6px 10px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.chip{height:22px;padding:0 8px;background:var(--field);border:1px solid var(--border);border-radius:2px;color:var(--fg);font:inherit;font-size:12px;cursor:pointer}
+.chip:hover{background:var(--hover)}
+.mact{padding:6px 10px;border-top:1px solid var(--sep);color:var(--accent);cursor:pointer}
+.mact:hover{background:var(--hover)}
+</style>
+</head>
+<body>
+<h1>Add node: machine choice and defaults</h1>
+<p class="note">Static study. A machine category (Furnace) holds machines that run the same recipes with different speed and fuel or power. The recipe's inputs follow the chosen machine. Sample data only.</p>
+
+<div class="tabs">
+  <button class="tab on" data-t="a">A. Picker</button>
+  <button class="tab" data-t="c">B. Defaults and node override</button>
+</div>
+
+<div class="stage on" id="a">
+  <div>
+    <div class="dlg" data-dlg data-pos="footer">
+      <h2>Add node</h2>
+      <div class="row"><div class="field grow">Search recipes or machines</div><div class="field" style="width:180px">All machines</div></div>
+      <div class="grid" data-grid></div>
+      <div class="detail">
+        <div class="dh"><b>Iron Plate</b><span data-sub></span></div>
+        <div data-io></div>
+      </div>
+      <div class="foot">
+        <div class="dd" data-dd></div>
+        <div class="sp"></div>
+        <button class="btn">Cancel</button><button class="btn pri">Add recipe</button>
+      </div>
+    </div>
+    <div class="cap">The machine dropdown sits in the footer beside the actions, so the dialog keeps its height. Changing it updates time and the inputs above, including fuel or power. The default carries a "Default" tag.</div>
+  </div>
+</div>
+
+<div class="stage" id="c">
+  <div>
+    <div class="panel">
+      <div class="ph">Plan settings · Default machines</div>
+      <div class="pb" id="defaults"></div>
+    </div>
+    <div class="cap">One row per machine category. A category with a single machine is read-only. New nodes use these defaults. Changing one asks whether to apply it to existing nodes of that category.</div>
+  </div>
+  <div>
+    <div class="node">
+      <div class="nh">Iron Plate</div>
+      <div class="nb">24 / min</div>
+      <div class="nf"><span>Furnace</span><div class="dd" data-node></div></div>
+    </div>
+    <div class="cap" style="margin-top:56px">The footer chip names the node's machine. Its menu changes this node only, and the last row applies the choice to every node in the category.</div>
+  </div>
+</div>
+
+<script>
+const cats={
+  Furnace:{recipe:{name:"Iron Plate",base:3.2,inputs:[["1×","Iron Ore"]],out:"1× Iron Plate"},machines:[
+    {c:"#8A7F73",n:"Stone furnace",speed:1,fuel:"Coal · 90 kW"},
+    {c:"#7C8C99",n:"Steel furnace",speed:2,fuel:"Coal · 90 kW"},
+    {c:"#6E9AB5",n:"Electric furnace",speed:2,fuel:"Power · 180 kW",power:true}]},
+  Assembler:{machines:[{c:"#7A8A72",n:"Assembling machine 1",speed:.5,fuel:"Power · 75 kW",power:true},{c:"#6F93A8",n:"Assembling machine 2",speed:.75,fuel:"Power · 150 kW",power:true},{c:"#B59A6A",n:"Assembling machine 3",speed:1.25,fuel:"Power · 375 kW",power:true}]},
+  Chemical:{machines:[{c:"#7E7AA8",n:"Chemical plant",speed:1,fuel:"Power · 210 kW",power:true}]}
+};
+const state={Furnace:1,Assembler:1,Chemical:0};
+const products=[["Iron Plate",1],["Copper Plate",1],["Steel Plate",1],["Iron Gear",1],["Copper Wire",2],["Circuit Board",1],["Engine Unit",2],["Pipe",1],["Plastic Bar",1],["Sulfur",1]];
+const fmt=s=>(s%1?s.toFixed(2).replace(/0$/,""):s)+" s";
+const cur=()=>cats.Furnace.machines[state.Furnace];
+
+function renderDetail(root){
+  const c=cats.Furnace,m=cur();
+  const sub=root.querySelector("[data-sub]");
+  if(sub)sub.textContent=`Furnace · ${fmt(c.recipe.base/m.speed)} per craft`;
+  root.querySelector("[data-io]").innerHTML=`<div class="io"><div><div class="lbl">Inputs</div>
+    ${c.recipe.inputs.map(i=>`<div class="r"><span>${i[0]} ${i[1]}</span></div>`).join("")}
+    <div class="r fuel"><span>${m.fuel.split(" · ")[0]}</span><em>${m.fuel.split(" · ")[1]}</em></div></div>
+    <div>→</div><div><div class="lbl">Outputs</div><div class="r"><span>${c.recipe.out}</span></div></div></div>`;
+}
+function makeDropdown(el,cat,dir,compact,withApply){
+  const render=()=>{
+    const ms=cats[cat].machines,m=ms[state[cat]];
+    el.innerHTML=`<button class="btn ${compact?"cmp":""}"><span class="nm"><span class="mic" style="background:${m.c}"></span>${m.n}</span><small>${m.speed}× ▾</small></button>
+    <div class="list ${dir}">${ms.map((x,i)=>`<div class="opt ${i==state[cat]?"on":""}" data-i="${i}">
+      <span class="nm"><span class="mic" style="background:${x.c}"></span>${x.n}${i==1&&cat=="Furnace"?'<span class="def">Default</span>':""}</span><span class="st">${x.speed}×</span><small>${x.fuel}</small><span></span></div>`).join("")}
+      ${withApply?`<div class="mact">Apply to all ${cat} nodes</div>`:""}</div>`;
+    el.querySelector("button").onclick=e=>{e.stopPropagation();document.querySelectorAll(".list").forEach(l=>l!=el.querySelector(".list")&&l.classList.remove("open"));el.querySelector(".list").classList.toggle("open")};
+    el.querySelectorAll(".opt").forEach(o=>o.onclick=e=>{e.stopPropagation();state[cat]=+o.dataset.i;refresh()});
+  };
+  el._r=render;render();
+}
+function refresh(){
+  document.querySelectorAll("[data-dd],[data-node]").forEach(e=>e._r());
+  document.querySelectorAll("[data-dlg]").forEach(renderDetail);
+  renderDefaults();
+}
+function renderDefaults(){
+  const box=document.getElementById("defaults");box.innerHTML="";
+  Object.entries(cats).forEach(([cat,c])=>{
+    const row=document.createElement("div");row.className="tr";
+    row.innerHTML=`<div>${cat}<small>${c.machines.length>1?c.machines.length+" machines":"Single machine"}</small></div><div class="dd"></div>`;
+    box.appendChild(row);
+    const dd=row.querySelector(".dd");
+    if(c.machines.length==1){dd.innerHTML=`<button class="btn cmp" disabled style="opacity:.6;cursor:default"><span class="nm"><span class="mic" style="background:${c.machines[0].c}"></span>${c.machines[0].n}</span></button>`;return}
+    makeDropdown(dd,cat,"down",true,false);
+  });
+}
+document.querySelectorAll("[data-dd]").forEach(e=>makeDropdown(e,"Furnace",e.closest("[data-dlg]").dataset.pos=="footer"?"up":"down",e.closest("[data-dlg]").dataset.pos!="footer",false));
+document.querySelectorAll("[data-node]").forEach(e=>makeDropdown(e,"Furnace","down",true,true));
+
+document.querySelectorAll("[data-grid]").forEach(g=>{
+  products.forEach((p,i)=>{
+    const t=document.createElement("div");t.className="tile"+(i==0?" on":"");
+    t.innerHTML=`<div class="ic"></div>${p[0]}${p[1]>1?`<span class="badge">×${p[1]}</span>`:""}`;
+    t.onclick=()=>{g.querySelectorAll(".tile").forEach(x=>x.classList.remove("on"));t.classList.add("on")};
+    g.appendChild(t);
+  });
+});
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==t));
+  document.querySelectorAll(".stage").forEach(s=>s.classList.toggle("on",s.id==t.dataset.t));
+});
+document.addEventListener("click",()=>document.querySelectorAll(".list").forEach(l=>l.classList.remove("open")));
+refresh();
+</script>
+</body>
+</html>
