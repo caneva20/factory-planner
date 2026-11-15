@@ -68,7 +68,7 @@
                         <ListBox x:Name="ChoiceList" ItemsSource="{Binding Matches}" IsVisible="{Binding !IsEmpty}"
                                  SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" DoubleTapped="OnChoose"
                                  ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Recipes">
-                            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                            <ListBox.ItemsPanel><ItemsPanelTemplate><controls:VirtualizingTilePanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="definitions:RecipeChoice">
                                     <StackPanel Width="88" Height="56" Spacing="4" ToolTip.Tip="{Binding MachineName}"

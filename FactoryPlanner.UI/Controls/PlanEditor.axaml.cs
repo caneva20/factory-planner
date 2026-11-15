@@ -760,7 +760,8 @@ public partial class PlanEditor : UserControl, IDisposable {
         base.OnKeyDown(e);
 
         if (_recipePicker != null) {
-            e.Handled = true;
+            // Marking a TextBox key press handled stops Avalonia from raising the text input for it.
+            if (e.Source is not TextBox) e.Handled = true;
             return;
         }
 
