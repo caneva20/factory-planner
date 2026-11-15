@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="home.css">
+  <script src="home.js" defer></script>
+</head>
+<body>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>Home · Proposal</span>
+  </header>
+  <main class="home-study">
+    <h1>Home with recent factories</h1>
+    <p>Header, Continue card and recents. Preview only. No files are opened.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="variant">Layout</label>
+        <select id="variant">
+          <option value="a">A · Refined</option>
+          <option value="b">B · One list</option>
+          <option value="c">C · Side column</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+    </div>
+
+    <svg width="0" height="0" hidden>
+      <symbol id="h-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+      <symbol id="h-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+      <symbol id="h-new" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3zM12 11v6M9 14h6"/></symbol>
+      <symbol id="h-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+      <symbol id="h-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="h-warn" viewBox="0 0 24 24"><path d="M12 4 2 20h20zM12 10v5M12 17.5v.5"/></symbol>
+      <symbol id="h-graph" viewBox="0 0 24 24"><path d="M3 7h5v4H3zM16 3h5v4h-5zM16 15h5v4h-5zM8 9h3c3 0 2-4 5-4M8 9h3c3 0 2 8 5 8"/></symbol>
+    </svg>
+
+    <section class="window" id="window" data-variant="a" aria-label="Home preview">
+      <div class="home-head">
+        <div class="brand"><svg class="icon"><use href="#h-graph"/></svg><span>Factory Planner</span></div>
+        <div class="head-actions">
+          <button class="button secondary compact" type="button"><svg class="icon"><use href="#h-folder"/></svg>Open folder…</button>
+          <button class="button primary compact" type="button"><svg class="icon"><use href="#h-new"/></svg>New factory…</button>
+        </div>
+      </div>
+
+      <div class="home-body">
+        <article class="continue" aria-label="Continue">
+          <div class="preview" aria-hidden="true">
+            <svg viewBox="0 0 300 210"><g class="wire"><path d="M60 105h40c30 0 20-45 50-45M60 105h40c30 0 20 45 50 45M190 60c30 0 20 45 50 45M190 150c30 0 20-45 50-45"/></g><g class="node"><rect x="10" y="90" width="50" height="30" rx="5"/><rect x="150" y="45" width="40" height="30" rx="5"/><rect x="150" y="135" width="40" height="30" rx="5"/><rect x="240" y="90" width="50" height="30" rx="5"/></g></svg>
+          </div>
+          <div class="continue-body">
+            <span class="caption">Last opened 2 hours ago</span>
+            <h2>Mega Base</h2>
+            <p class="meta"><span class="dot"></span>Sample Game 1.0 Standard · 6 plans</p>
+            <p class="plans">Plan 1<span>,</span> Plan 2<span>,</span> Plan 3 <em>+3 more</em></p>
+            <p class="path">/home/user/factories/mega-base</p>
+            <div class="continue-actions">
+              <button class="button primary" type="button"><svg class="icon"><use href="#h-play"/></svg>Continue</button>
+              <button class="button secondary" type="button" title="Show in folder" aria-label="Show in folder"><svg class="icon"><use href="#h-external"/></svg><span class="label">Show in folder</span></button>
+            </div>
+          </div>
+        </article>
+
+        <section class="recents" aria-label="Recent factories">
+          <div class="recents-head">
+            <h3>Recent factories <span class="count" id="count">4</span></h3>
+            <input id="filter" placeholder="Filter" autocomplete="off" spellcheck="false" aria-label="Filter recent factories">
+          </div>
+          <ul id="recent-list">
+            <li class="row" data-name="Early Game Starter">
+              <span class="dot"></span>
+              <div class="row-main"><strong>Early Game Starter</strong><span>Sample Game 2.0 Standard · 3 plans</span></div>
+              <span class="time">Yesterday</span>
+              <span class="row-actions">
+                <button class="button icon-button compact text" type="button" aria-label="Show in folder"><svg class="icon"><use href="#h-external"/></svg></button>
+                <button class="button icon-button compact text" type="button" aria-label="Forget"><svg class="icon"><use href="#h-close"/></svg></button>
+              </span>
+            </li>
+            <li class="row" data-name="Deep Mining Co-op">
+              <span class="dot"></span>
+              <div class="row-main"><strong>Deep Mining Co-op</strong><span>Sample Game 1.0 Experimental · 4 plans</span></div>
+              <span class="time">3 days ago</span>
+              <span class="row-actions">
+                <button class="button icon-button compact text" type="button" aria-label="Show in folder"><svg class="icon"><use href="#h-external"/></svg></button>
+                <button class="button icon-button compact text" type="button" aria-label="Forget"><svg class="icon"><use href="#h-close"/></svg></button>
+              </span>
+            </li>
+            <li class="row" data-name="Orbital Test Bench">
+              <span class="dot"></span>
+              <div class="row-main"><strong>Orbital Test Bench</strong><span>Sample Game 1.0 Standard · 1 plan</span></div>
+              <span class="time">Last week</span>
+              <span class="row-actions">
+                <button class="button icon-button compact text" type="button" aria-label="Show in folder"><svg class="icon"><use href="#h-external"/></svg></button>
+                <button class="button icon-button compact text" type="button" aria-label="Forget"><svg class="icon"><use href="#h-close"/></svg></button>
+              </span>
+            </li>
+            <li class="row missing" data-name="Old Save Archive">
+              <span class="dot"></span>
+              <div class="row-main"><strong>Old Save Archive</strong><span class="error"><svg class="icon"><use href="#h-warn"/></svg>The factory folder is missing.</span></div>
+              <span class="row-actions always">
+                <button class="button icon-button compact text" type="button" aria-label="Forget"><svg class="icon"><use href="#h-close"/></svg></button>
+              </span>
+            </li>
+          </ul>
+          <p class="empty" id="empty" hidden>No factories match the filter.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
