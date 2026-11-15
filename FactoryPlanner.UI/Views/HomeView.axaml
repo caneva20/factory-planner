@@ -4,7 +4,10 @@
              xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
              x:Class="FactoryPlanner.UI.Views.HomeView"
              x:DataType="viewModels:HomeViewModel"
-             Background="{DynamicResource AppBackgroundBrush}">
+             Background="{DynamicResource GraphiteCanvasBrush}">
+    <UserControl.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </UserControl.Styles>
     <Grid DragDrop.AllowDrop="True"
           DragDrop.DragEnter="OnDragEnter"
           DragDrop.DragLeave="OnDragLeave"
@@ -23,7 +26,7 @@
                         <controls:AppIcon Width="20"
                                           Height="20"
                                           Icon="Brand"
-                                          Foreground="{DynamicResource AppAccentBrush}" />
+                                          Foreground="{DynamicResource GraphiteAmberBrush}" />
                         <controls:AppText Role="Heading"
                                           Text="Factory Planner"
                                           VerticalAlignment="Center" />
@@ -74,93 +77,78 @@
                 <ContentControl Content="{Binding Continue}">
                     <ContentControl.DataTemplates>
                         <DataTemplate x:DataType="viewModels:RecentFactoryItemViewModel">
-                            <Border Background="{DynamicResource AppSurfaceBrush}"
-                                    BorderBrush="{DynamicResource AppBorderBrush}"
+                            <Border Background="{DynamicResource GraphiteHousingBrush}"
+                                    BorderBrush="{DynamicResource GraphiteRuleBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="6"
-                                    ClipToBounds="True">
-                                <Grid ColumnDefinitions="Auto,*">
-                                    <Border Width="300"
-                                            MinHeight="210"
+                                    CornerRadius="6">
+                                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto"
+                                      RowDefinitions="*,*">
+                                    <Border Grid.RowSpan="2"
+                                            Width="120"
+                                            MinHeight="84"
+                                            CornerRadius="5,0,0,5"
+                                            ClipToBounds="True"
                                             Background="{DynamicResource EditorBackgroundBrush}"
-                                            BorderBrush="{DynamicResource AppBorderBrush}"
+                                            BorderBrush="{DynamicResource GraphiteRuleBrush}"
                                             BorderThickness="0,0,1,0"
                                             IsVisible="{Binding HasPreview}">
                                         <controls:PlanPreviewControl Preview="{Binding Preview}"
+                                                                     IsCompact="True"
                                                                      NodeBrush="{DynamicResource NodeBackgroundBrush}"
                                                                      NodeBorderBrush="{DynamicResource NodeBorderBrush}"
                                                                      WireBrush="{DynamicResource EditorConnectionBrush}"
                                                                      GridBrush="{DynamicResource EditorGridBrush}"
                                                                      LabelBrush="{DynamicResource AppStrongForegroundBrush}" />
                                     </Border>
-                                    <StackPanel Grid.Column="1"
-                                                Margin="20,16"
-                                                Spacing="8"
+                                    <controls:AppText Grid.Column="1"
+                                                      Grid.ColumnSpan="3"
+                                                      Margin="20,0,0,4"
+                                                      VerticalAlignment="Bottom"
+                                                      Role="Caption"
+                                                      Tone="Muted"
+                                                      Text="{Binding LastOpened, StringFormat='Last opened {0}'}" />
+                                    <controls:AppText Grid.Column="1"
+                                                      Grid.Row="1"
+                                                      Margin="20,0,0,0"
+                                                      VerticalAlignment="Top"
+                                                      Role="Title"
+                                                      Text="{Binding Name}"
+                                                      MaxWidth="320"
+                                                      TextTrimming="CharacterEllipsis" />
+                                    <Border Grid.Column="2"
+                                            Grid.Row="1"
+                                            Width="10"
+                                            Height="10"
+                                            Margin="16,6,8,0"
+                                            CornerRadius="2"
+                                            VerticalAlignment="Top"
+                                            Background="{Binding GameBrush}" />
+                                    <controls:AppText Grid.Column="3"
+                                                      Grid.Row="1"
+                                                      Tone="Muted"
+                                                      Margin="0,3,0,0"
+                                                      VerticalAlignment="Top"
+                                                      Text="{Binding Summary}"
+                                                      TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Grid.Column="4"
+                                                Grid.RowSpan="2"
+                                                Orientation="Horizontal"
+                                                Spacing="6"
+                                                Margin="20,0"
                                                 VerticalAlignment="Center">
-                                        <controls:AppText Role="Caption"
-                                                          Tone="Muted"
-                                                          Text="{Binding LastOpened, StringFormat='Last opened {0}'}" />
-                                        <controls:AppText Role="Title"
-                                                          Text="{Binding Name}"
-                                                          TextTrimming="CharacterEllipsis" />
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <Border Width="10"
-                                                    Height="10"
-                                                    CornerRadius="2"
-                                                    VerticalAlignment="Center"
-                                                    Background="{Binding GameBrush}" />
-                                            <controls:AppText Tone="Muted" Text="{Binding Summary}" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal"
-                                                    Spacing="14"
-                                                    IsVisible="{Binding HasPlanNames}">
-                                            <ItemsControl ItemsSource="{Binding VisiblePlanNames}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <StackPanel Orientation="Horizontal" Spacing="14" />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="x:String">
-                                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                                            <Border Width="7"
-                                                                    Height="7"
-                                                                    VerticalAlignment="Center"
-                                                                    BorderBrush="{DynamicResource AppMutedForegroundBrush}"
-                                                                    BorderThickness="1" />
-                                                            <controls:AppText Text="{Binding}"
-                                                                              MaxWidth="120"
-                                                                              TextTrimming="CharacterEllipsis" />
-                                                        </StackPanel>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                            <controls:AppText Tone="Muted"
-                                                              Text="{Binding MorePlansText}"
-                                                              IsVisible="{Binding HasMorePlans}" />
-                                        </StackPanel>
-                                        <controls:AppText Role="Caption"
-                                                          Tone="Muted"
-                                                          Text="{Binding Path}"
-                                                          TextTrimming="CharacterEllipsis" />
-                                        <StackPanel Orientation="Horizontal"
-                                                    Spacing="6"
-                                                    Margin="0,6,0,0">
-                                            <controls:AppButton Variant="Primary"
-                                                                Command="{Binding OpenCommand}">
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <controls:AppIcon Width="12" Height="12" Icon="Play" />
-                                                    <TextBlock Text="Continue" />
-                                                </StackPanel>
-                                            </controls:AppButton>
-                                            <controls:AppButton Variant="Secondary"
-                                                                Command="{Binding ShowInFolderCommand}">
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <controls:AppIcon Width="12" Height="12" Icon="External" />
-                                                    <TextBlock Text="Show in folder" />
-                                                </StackPanel>
-                                            </controls:AppButton>
-                                        </StackPanel>
+                                        <controls:AppButton Variant="Primary"
+                                                            Command="{Binding OpenCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <controls:AppIcon Width="12" Height="12" Icon="Play" />
+                                                <TextBlock Text="Continue" />
+                                            </StackPanel>
+                                        </controls:AppButton>
+                                        <controls:AppButton Variant="Secondary"
+                                                            Command="{Binding ShowInFolderCommand}"
+                                                            AutomationProperties.Name="Show in folder"
+                                                            ToolTip.Tip="Show in folder">
+                                            <controls:AppIcon Width="12" Height="12" Icon="External" />
+                                        </controls:AppButton>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -185,7 +173,7 @@
                                  Text="{Binding FilterText}" />
                     </Grid>
 
-                    <Border BorderBrush="{DynamicResource AppBorderBrush}"
+                    <Border BorderBrush="{DynamicResource GraphiteRuleBrush}"
                             BorderThickness="0,1,0,0">
                         <ItemsControl ItemsSource="{Binding Recents}">
                             <ItemsControl.ItemTemplate>
@@ -202,10 +190,6 @@
                                       IsVisible="{Binding HasNoMatches}" />
                 </StackPanel>
 
-                <controls:AppText Role="Caption"
-                                  Tone="Muted"
-                                  Text="Drop a factory folder anywhere to open it"
-                                  IsVisible="{Binding !HasNoRecents}" />
             </StackPanel>
         </ScrollViewer>
 
@@ -248,14 +232,14 @@
 
         <Border x:Name="OpeningOverlay"
                 IsVisible="{Binding IsOpening, FallbackValue=False}"
-                Background="{DynamicResource AppBackgroundBrush}">
+                Background="{DynamicResource GraphiteCanvasBrush}">
             <StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Spacing="8">
                 <controls:AppIcon Width="24"
                                   Height="24"
                                   Icon="Play"
-                                  Foreground="{DynamicResource AppAccentBrush}"
+                                  Foreground="{DynamicResource GraphiteAmberBrush}"
                                   HorizontalAlignment="Center" />
                 <controls:AppText Role="Heading"
                                   Text="Opening factory…"
@@ -273,8 +257,8 @@
                 IsHitTestVisible="False"
                 Margin="12"
                 CornerRadius="6"
-                Background="{DynamicResource AppAccentSoftBrush}"
-                BorderBrush="{DynamicResource AppAccentBrush}"
+                Background="{DynamicResource GraphiteSelectedBrush}"
+                BorderBrush="{DynamicResource GraphiteAmberBrush}"
                 BorderThickness="1">
             <StackPanel HorizontalAlignment="Center"
                         VerticalAlignment="Center"
@@ -282,7 +266,7 @@
                 <controls:AppIcon Width="28"
                                   Height="28"
                                   Icon="OpenFolder"
-                                  Foreground="{DynamicResource AppAccentBrush}" />
+                                  Foreground="{DynamicResource GraphiteAmberBrush}" />
                 <controls:AppText Role="Heading"
                                   Text="Drop to open factory"
                                   HorizontalAlignment="Center" />

@@ -6,15 +6,6 @@
   Icon: {},
   Content: {
     Type: Grid,
-    Background: {
-      Type: SolidColorBrush,
-      Color: {
-        A: 255,
-        R: 246,
-        G: 247,
-        B: 249
-      }
-    },
     Children: [
       {
         Type: WindowTitleBar,
@@ -461,9 +452,9 @@
                                   Type: SolidColorBrush,
                                   Color: {
                                     A: 255,
-                                    R: 8,
-                                    G: 123,
-                                    B: 255
+                                    R: 154,
+                                    G: 107,
+                                    B: 35
                                   }
                                 },
                                 Width: 20.0,
@@ -690,6 +681,15 @@
                                       Children: [
                                         {
                                           Type: AppIcon,
+                                          Foreground: {
+                                            Type: SolidColorBrush,
+                                            Color: {
+                                              A: 255,
+                                              R: 104,
+                                              G: 113,
+                                              B: 128
+                                            }
+                                          },
                                           Width: 14.0,
                                           Height: 14.0,
                                           Margin: 0,0,8,0,
@@ -899,11 +899,6 @@
                             IsVisible: false
                           }
                         ]
-                      },
-                      {
-                        Type: AppText,
-                        Text: Drop a factory folder anywhere to open it,
-                        IsVisible: true
                       }
                     ]
                   },
@@ -986,9 +981,9 @@
                           Type: SolidColorBrush,
                           Color: {
                             A: 255,
-                            R: 8,
-                            G: 123,
-                            B: 255
+                            R: 154,
+                            G: 107,
+                            B: 35
                           }
                         },
                         Width: 24.0,
@@ -1017,18 +1012,18 @@
                     Type: SolidColorBrush,
                     Color: {
                       A: 255,
-                      R: 226,
-                      G: 240,
-                      B: 255
+                      R: 242,
+                      G: 230,
+                      B: 207
                     }
                   },
                   BorderBrush: {
                     Type: SolidColorBrush,
                     Color: {
                       A: 255,
-                      R: 8,
-                      G: 123,
-                      B: 255
+                      R: 154,
+                      G: 107,
+                      B: 35
                     }
                   },
                   BorderThickness: 1,
@@ -1048,9 +1043,9 @@
                           Type: SolidColorBrush,
                           Color: {
                             A: 255,
-                            R: 8,
-                            G: 123,
-                            B: 255
+                            R: 154,
+                            G: 107,
+                            B: 35
                           }
                         },
                         Width: 28.0,
