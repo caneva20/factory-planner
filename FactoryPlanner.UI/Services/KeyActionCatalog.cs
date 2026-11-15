@@ -23,6 +23,8 @@ public static class KeyActionCatalog {
         new(KeyAction.Undo, "Undo", KeyActionScope.Editor),
         new(KeyAction.Redo, "Redo", KeyActionScope.Editor),
         new(KeyAction.RotateNodes, "Rotate selected nodes", KeyActionScope.Editor),
+        new(KeyAction.FlipNodes, "Flip selected nodes", KeyActionScope.Editor),
+        new(KeyAction.MirrorNodes, "Mirror selected nodes", KeyActionScope.Editor),
         new(KeyAction.DeleteNodes, "Delete selected nodes", KeyActionScope.Editor),
         new(KeyAction.GroupNodes, "Group selected nodes", KeyActionScope.Editor),
         new(KeyAction.FitToContent, "Fit view to content", KeyActionScope.Editor)

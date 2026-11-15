@@ -45,7 +45,8 @@ internal static class NodeLayout {
         var pitch = GridSpacing * (vertical ? 4 : 3);
         var breadth = vertical ? VerticalPortWidth : HorizontalPortHeight;
         var centeredStart = ((vertical ? body.Width : body.Height) - (count - 1) * pitch - breadth) / 2;
-        var along = Math.Round(centeredStart / GridSpacing) * GridSpacing + index * pitch;
+        var stackIndex = node.Mirrored ? count - 1 - index : index;
+        var along = Math.Round(centeredStart / GridSpacing) * GridSpacing + stackIndex * pitch;
         return side switch {
             PortSide.Left => new Rect(0, body.Y + along, HorizontalPortWidth, HorizontalPortHeight),
             PortSide.Right => new Rect(size.Width - HorizontalPortWidth, body.Y + along, HorizontalPortWidth, HorizontalPortHeight),

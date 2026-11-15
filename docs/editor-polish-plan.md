@@ -55,7 +55,9 @@ Mockup: `nodes-ports.html` (horizontal, vertical, mixed). Direction: flat and si
 - A footer holds two editable values: machine count (`×1.5`, decimals allowed) and group output (`60/min`, count x per-machine rate).
 - Ports are round dots on the node edge, tinted by direction. An unconnected port is hollow.
 - Wires are 2.5px, colored by item, with a small direction arrow. No rate chips.
-- Orientation is per node: horizontal has inputs left and outputs right, vertical has inputs on top and outputs at the bottom. Rotate with `R` or a context menu entry.
+- Orientation is per node: horizontal has inputs left and outputs right, vertical has inputs on top and outputs at the bottom. Rotate with `R`, flip 180° with `Shift+R`, or use the context menu entries.
+- Mirroring is per node and reverses the port order along each side. Toggle it with `M`.
+- New nodes take their orientation and mirroring from Application settings, Canvas page.
 - In vertical nodes the input slots sit against the top edge and the output slots against the bottom edge. The name, machine tile and footer form a middle block between them.
 - Sizes: about 140x102 horizontal and 104x170 vertical.
 - Machine and item icons in the mockups are placeholders.

@@ -205,4 +205,34 @@ public sealed class NodeLayoutTests {
             window.Close();
         }
     }
+
+    [Fact]
+    public void MirroringReversesPortOrderAlongTheSide() {
+        var node = new RecipeNode("machine", "recipe", default);
+        node.InputPorts.Add(new InputPort("Ore"));
+        node.InputPorts.Add(new InputPort("Coal"));
+        node.InputPorts.Add(new InputPort("Water"));
+
+        var first = NodeLayout.GetPortBounds(node, node.InputPorts[0]);
+        var last = NodeLayout.GetPortBounds(node, node.InputPorts[2]);
+        Assert.True(last.Top > first.Top);
+
+        node.Mirrored = true;
+
+        Assert.Equal(last.Top, NodeLayout.GetPortBounds(node, node.InputPorts[0]).Top);
+        Assert.Equal(first.Top, NodeLayout.GetPortBounds(node, node.InputPorts[2]).Top);
+    }
+
+    [Fact]
+    public void MirroringLeavesTheNodeSizeAndPortEndsUnchanged() {
+        var node = new RecipeNode("machine", "recipe", default) { Orientation = NodeOrientation.Vertical };
+        node.InputPorts.Add(new InputPort("Ore"));
+        var normal = NodeLayout.GetSize(node);
+        var port = NodeLayout.GetPortAnchorOffset(node, node.InputPorts[0]);
+
+        node.Mirrored = true;
+
+        Assert.Equal(normal, NodeLayout.GetSize(node));
+        Assert.Equal(port, NodeLayout.GetPortAnchorOffset(node, node.InputPorts[0]));
+    }
 }

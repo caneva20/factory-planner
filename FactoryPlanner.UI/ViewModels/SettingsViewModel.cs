@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Services;
 using System;
@@ -45,6 +46,10 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         new(ConnectionBundling.Spread, "Side by side"),
         new(ConnectionBundling.Merge, "Shared trunk"),
         new(ConnectionBundling.None, "Independent")
+    ];
+    public IReadOnlyList<SettingsOption> NodeOrientationOptions { get; } = [
+        new(NodeOrientation.Horizontal, "Left to right"),
+        new(NodeOrientation.Vertical, "Top to bottom")
     ];
 
     public string SettingsDirectory => _settings.SettingsDirectory;
@@ -153,6 +158,16 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
     {
         get => _settings.ShowCells;
         set => _settings.ShowCells = value;
+    }
+    public NodeOrientation DefaultNodeOrientation
+    {
+        get => _settings.DefaultNodeOrientation;
+        set => _settings.DefaultNodeOrientation = value;
+    }
+    public bool DefaultNodeMirror
+    {
+        get => _settings.DefaultNodeMirror;
+        set => _settings.DefaultNodeMirror = value;
     }
 
     public void Dispose() {

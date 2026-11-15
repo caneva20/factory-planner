@@ -31,6 +31,7 @@ public abstract record NodeDocument {
     public required Guid Id { get; init; }
     public required PositionDocument Position { get; init; }
     public NodeOrientation Orientation { get; init; }
+    public bool Mirrored { get; init; }
     public IReadOnlyList<PortDocument> InputPorts { get; init; } = [];
     public IReadOnlyList<PortDocument> OutputPorts { get; init; } = [];
 }

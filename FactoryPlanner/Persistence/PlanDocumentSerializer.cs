@@ -70,6 +70,7 @@ public static class PlanDocumentSerializer {
             var document = CreateNodeDocument(node);
             return document with {
                 Orientation = node.Orientation,
+                Mirrored = node.Mirrored,
                 InputPorts = inputDocuments,
                 OutputPorts = outputDocuments
             };
@@ -190,6 +191,7 @@ public static class PlanDocumentSerializer {
 
             var node = CreateNode(nodeDocument);
             node.Orientation = nodeDocument.Orientation;
+            node.Mirrored = nodeDocument.Mirrored;
             node.InputPorts.AddRange(nodeDocument.InputPorts.Select(portDocument => {
                     RegisterId(editorIds, portDocument.Id, "port");
 
