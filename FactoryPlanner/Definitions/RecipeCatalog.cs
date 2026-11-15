@@ -8,6 +8,7 @@ public sealed record RecipeChoice(
     string MachineId,
     string MachineName,
     string? MachineIcon,
+    double MachineSpeed,
     string RecipeId,
     string RecipeName,
     string? RecipeIcon,
@@ -20,7 +21,10 @@ public sealed class RecipeCatalog {
     private readonly Dictionary<string, DefinitionMachineDocument> _machines;
     private readonly Dictionary<string, DefinitionRecipeDocument> _recipes;
 
+    private readonly Dictionary<string, MachineCategory> _categories;
+
     public IReadOnlyList<RecipeChoice> Choices { get; }
+    public IReadOnlyList<MachineCategory> MachineCategories { get; }
     public IReadOnlyList<DefinitionItemDocument> Items { get; }
     public IReadOnlyCollection<DefinitionRecipeDocument> Recipes => _recipes.Values;
     public IReadOnlyCollection<DefinitionMachineDocument> Machines => _machines.Values;
@@ -33,7 +37,7 @@ public sealed class RecipeCatalog {
             return new RecipeIngredient(item.Name, item.Icon, stack.Amount);
         }
 
-        return new RecipePreview(recipe.Duration, recipe.Inputs.Select(Ingredient).ToArray(),
+        return new RecipePreview(recipe.Duration / choice.MachineSpeed, recipe.Inputs.Select(Ingredient).ToArray(),
             recipe.Outputs.Select(Ingredient).ToArray());
     }
 
@@ -43,6 +47,9 @@ public sealed class RecipeCatalog {
         _items = definition.Items.ToDictionary(item => item.Id);
         _machines = definition.Machines.ToDictionary(machine => machine.Id);
         _recipes = definition.Recipes.ToDictionary(recipe => recipe.Id);
+        MachineCategories = MachineCategory.Derive(definition.Machines, definition.Recipes);
+        _categories = MachineCategories.SelectMany(group => group.Machines.Select(machine => (machine.Id, group)))
+            .ToDictionary(entry => entry.Id, entry => entry.group);
 
         Choices = definition.Recipes
             .SelectMany(recipe => recipe.MachineIds.Select(machineId => {
@@ -52,6 +59,7 @@ public sealed class RecipeCatalog {
                     machine.Id,
                     machine.Name,
                     machine.Icon,
+                    machine.Speed,
                     recipe.Id,
                     recipe.Name,
                     recipe.Icon,
@@ -60,6 +68,31 @@ public sealed class RecipeCatalog {
                 );
             }))
             .ToArray();
+    }
+
+    public MachineCategory CategoryOf(string machineId) => _categories[machineId];
+
+    public bool CanChangeMachine(RecipeNode node) =>
+        _categories.ContainsKey(node.MachineId) && _recipes.TryGetValue(node.RecipeId, out var recipe) && recipe.MachineIds.Count > 1;
+
+    /// <summary>Whether a node of the recipe running on <paramref name="currentMachineId"/> can switch to <paramref name="machineId"/>
+    /// without leaving its category or the machines the recipe lists.</summary>
+    public bool CanSwitchMachine(string recipeId, string currentMachineId, string machineId) =>
+        _categories.TryGetValue(currentMachineId, out var current) && _categories.TryGetValue(machineId, out var target)
+        && current.Id == target.Id && _recipes.TryGetValue(recipeId, out var recipe) && recipe.MachineIds.Contains(machineId);
+
+    /// <summary>The machine a new node of the recipe starts with: the category's default when the recipe lists it,
+    /// else the listed machine closest to it in speed. Without a default, the slowest listed machine.</summary>
+    /// <param name="machineDefaults">Default machine id by category id.</param>
+    public string DefaultMachineId(string recipeId, IReadOnlyDictionary<string, string> machineDefaults) {
+        var listed = _recipes[recipeId].MachineIds.Select(id => _machines[id]).OrderBy(machine => machine.Speed).ToArray();
+        if (!machineDefaults.TryGetValue(_categories[listed[0].Id].Id, out var defaultId)
+            || !_machines.TryGetValue(defaultId, out var preferred)) {
+            return listed[0].Id;
+        }
+
+        return (listed.FirstOrDefault(machine => machine.Id == preferred.Id)
+            ?? listed.MinBy(machine => Math.Abs(machine.Speed - preferred.Speed))!).Id;
     }
 
     public RecipeNode CreateNode(RecipeChoice choice, Position position) {

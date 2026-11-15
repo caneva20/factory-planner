@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.UI.Controls;
 using System.Collections.Generic;
@@ -9,6 +10,19 @@ namespace FactoryPlanner.UI.ViewModels;
 public sealed record PlanningModeChoice(PlanningMode Value, string Label, string Description, AppIconName Icon);
 public sealed record PlanningObjectiveChoice(PlanningObjective Value, string Label, string Description, AppIconName Icon);
 public sealed record PlanSettingsEdit(string Name, PlanSettings Settings);
+public sealed record MachineOption(string Id, string Name, string? Icon, double Speed);
+
+public sealed partial class MachineDefaultRow(string categoryId, string label, IReadOnlyList<MachineOption> machines,
+    MachineOption selected) : ViewModelBase {
+    public string CategoryId { get; } = categoryId;
+    public string Label { get; } = label;
+    public IReadOnlyList<MachineOption> Machines { get; } = machines;
+
+    [ObservableProperty]
+    public partial MachineOption Selected { get; set; } = selected;
+
+    public bool IsImplicit => Selected == Machines[0];
+}
 
 public sealed partial class PlanSettingsEditorViewModel : ViewModelBase {
     public static IReadOnlyList<PlanningModeChoice> Modes { get; } = [
@@ -49,6 +63,8 @@ public sealed partial class PlanSettingsEditorViewModel : ViewModelBase {
         set { if (value && IsTargetDriven) SelectedObjective = SurplusObjective; }
     }
     public bool HasNameError => Error is not null;
+    public IReadOnlyList<MachineDefaultRow> MachineDefaults { get; }
+    public bool HasMachineDefaults => MachineDefaults.Count > 0;
     public IReadOnlyList<PlanningObjectiveChoice> Objectives => SelectedMode.Value == PlanningMode.TargetDriven
         ? TargetObjectives : CapacityObjectives;
 
@@ -57,10 +73,20 @@ public sealed partial class PlanSettingsEditorViewModel : ViewModelBase {
     [ObservableProperty] private PlanningObjectiveChoice _selectedObjective;
     [ObservableProperty] private string? _error;
 
-    public PlanSettingsEditorViewModel(bool isCreating, PlanSettings? settings = null) {
+    private readonly PlanSettings _initial;
+
+    /// <param name="catalog">The plan's game. When given, the dialog offers a default machine for each category of interchangeable machines.</param>
+    public PlanSettingsEditorViewModel(bool isCreating, PlanSettings? settings = null, RecipeCatalog? catalog = null) {
         IsCreating = isCreating;
-        var initial = settings ?? new PlanSettings();
+        _initial = settings ?? new PlanSettings();
+        var initial = _initial;
         initial.Validate();
+        MachineDefaults = (catalog?.MachineCategories ?? []).Where(group => group.Machines.Count > 1).Select(group => {
+            var machines = group.Machines.Select(machine => new MachineOption(machine.Id, machine.Name, machine.Icon, machine.Speed)).ToArray();
+            var chosen = initial.MachineDefaults.TryGetValue(group.Id, out var id) ? machines.FirstOrDefault(machine => machine.Id == id) : null;
+
+            return new MachineDefaultRow(group.Id, group.Name, machines, chosen ?? machines[0]);
+        }).ToArray();
         _selectedMode = Modes.Single(mode => mode.Value == initial.Mode);
         _selectedObjective = Objectives.Single(objective => objective.Value == initial.Objective);
     }
@@ -86,7 +112,12 @@ public sealed partial class PlanSettingsEditorViewModel : ViewModelBase {
             return null;
         }
 
-        var settings = new PlanSettings { Mode = SelectedMode.Value, Objective = SelectedObjective.Value };
+        var machineDefaults = _initial.MachineDefaults.Where(entry => MachineDefaults.All(row => row.CategoryId != entry.Key))
+            .Concat(MachineDefaults.Where(row => !row.IsImplicit).Select(row => KeyValuePair.Create(row.CategoryId, row.Selected.Id)))
+            .ToDictionary();
+        var settings = new PlanSettings {
+            Mode = SelectedMode.Value, Objective = SelectedObjective.Value, MachineDefaults = machineDefaults
+        };
         settings.Validate();
         return new PlanSettingsEdit(Name.Trim(), settings);
     }

@@ -27,7 +27,8 @@ public partial class PlanEditor {
 
         _pickerPreviousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
         _pickerAnchor = anchor;
-        var model = new RecipePickerViewModel(_recipes, choices, title, context, boundaries);
+        var model = new RecipePickerViewModel(_recipes, choices, title, context, boundaries,
+            _planSession.Plan.Settings.MachineDefaults);
         var picker = new RecipePicker(model);
         if (boundaryRequested != null) picker.BoundaryRequested += boundaryRequested;
         var completion = new TaskCompletionSource<RecipeChoice?>();

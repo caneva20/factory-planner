@@ -28,7 +28,8 @@ public sealed class EditorPickerStateTests {
 
         var picker = OpenedPicker(fixture);
         Assert.Equal("Add node", picker.Model.Title);
-        Assert.Equal(fixture.Session!.Recipes.Choices.Count, picker.Model.Matches.Count);
+        Assert.Equal(fixture.Session!.Recipes.Choices.Select(choice => choice.RecipeId).Distinct().Count(),
+            picker.Model.Matches.Count);
         Assert.Equal(["External supply", "Production goal"],
             picker.Model.BoundaryMatches.Select(boundary => boundary.Name));
         Assert.Equal("Add recipe", picker.Model.SelectLabel);
@@ -52,8 +53,8 @@ public sealed class EditorPickerStateTests {
         var card = picker.GetVisualDescendants().OfType<Grid>().Single(grid => grid.Name == "RecipeCard");
         Assert.True(card.IsVisible);
         Assert.NotNull(picker.Model.Preview);
-        Assert.Equal(picker.Model.Matches[0], picker.Model.SelectedChoice);
-        Assert.StartsWith(picker.Model.SelectedChoice!.MachineName, picker.Model.PreviewSummary);
+        Assert.Equal(picker.Model.Matches[0], picker.Model.SelectedOption);
+        Assert.Equal(picker.Model.SelectedOption!.Choices[0], picker.Model.SelectedChoice);
         Assert.EndsWith("s per craft", picker.Model.PreviewSummary);
         Assert.True(Canvas.GetLeft(picker) + picker.Width < anchor.X);
         Assert.InRange(Canvas.GetLeft(picker), 8, fixture.Editor.Bounds.Width - 8 - picker.Width);
@@ -75,8 +76,9 @@ public sealed class EditorPickerStateTests {
         fixture.Flush();
 
         Assert.InRange(picker.Model.Matches.Count, 1, all - 1);
-        Assert.All(picker.Model.Matches, choice =>
-            Assert.Equal(picker.Model.SelectedMachine.MachineId, choice.MachineId));
+        Assert.All(picker.Model.Matches, option =>
+            Assert.Contains(option.Choices, choice => choice.MachineId == picker.Model.SelectedMachine.MachineId));
+        Assert.Equal(picker.Model.SelectedMachine.MachineId, picker.Model.SelectedChoice!.MachineId);
         Assert.NotNull(picker.Model.SelectedChoice);
     }
 
@@ -114,7 +116,8 @@ public sealed class EditorPickerStateTests {
         var picker = OpenedPicker(fixture);
         Assert.Equal("Change recipe", picker.Model.Title);
         Assert.Equal($"Current: {MinerLabel}", picker.Model.Context);
-        Assert.Equal(fixture.Session!.Recipes.Choices.Count, picker.Model.Matches.Count);
+        Assert.Equal(fixture.Session!.Recipes.Choices.Select(choice => choice.RecipeId).Distinct().Count(),
+            picker.Model.Matches.Count);
         Assert.Equal("Mine iron", picker.Model.SelectedChoice!.RecipeName);
         Assert.Equal(560, picker.Width);
     }

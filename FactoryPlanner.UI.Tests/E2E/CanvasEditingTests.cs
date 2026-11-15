@@ -48,7 +48,7 @@ public sealed class CanvasEditingTests {
         app.Find<TextBox>("SearchInput").Text = "pre";
         AppHarness.Settle();
 
-        var choice = Assert.Single(app.Find<ListBox>("ChoiceList").Items.OfType<RecipeChoice>());
+        var choice = Assert.Single(app.Find<ListBox>("ChoiceList").Items.OfType<RecipeOption>());
         Assert.Equal("Press", choice.RecipeName);
     }
 
@@ -98,7 +98,7 @@ public sealed class CanvasEditingTests {
 
         app.Drag(CenterOf(app, input), CanvasPoint(app, new Point(250, 250)));
 
-        var choice = Assert.Single(app.Find<ListBox>("ChoiceList").Items.OfType<RecipeChoice>());
+        var choice = Assert.Single(app.Find<ListBox>("ChoiceList").Items.OfType<RecipeOption>());
         Assert.Equal("Smelt", choice.RecipeName);
 
         app.Click(app.Find<AppButton>("SelectButton"));
@@ -345,7 +345,7 @@ public sealed class CanvasEditingTests {
         Assert.Equal(0, list.SelectedIndex);
         app.Press(Key.Down);
         Assert.Equal(1, list.SelectedIndex);
-        var selected = Assert.IsType<RecipeChoice>(list.SelectedItem);
+        var selected = Assert.IsType<RecipeOption>(list.SelectedItem);
         app.Press(Key.Enter);
         Assert.Equal(selected.RecipeId, Assert.IsType<RecipeNode>(Assert.Single(Plan(app).Nodes)).RecipeId);
         Assert.Empty(app.Window.GetVisualDescendants().OfType<RecipePicker>());
@@ -685,7 +685,7 @@ public sealed class CanvasEditingTests {
 
     private static void PickRecipe(AppHarness app, string recipe) {
         var list = app.Find<ListBox>("ChoiceList");
-        list.SelectedItem = list.Items.OfType<RecipeChoice>().Single(choice => choice.RecipeName == recipe);
+        list.SelectedItem = list.Items.OfType<RecipeOption>().Single(choice => choice.RecipeName == recipe);
         app.Click(app.Find<AppButton>("SelectButton"));
     }
 

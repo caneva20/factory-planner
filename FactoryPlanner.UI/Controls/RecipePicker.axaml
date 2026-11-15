@@ -66,13 +66,12 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <ListBox x:Name="ChoiceList" ItemsSource="{Binding Matches}" IsVisible="{Binding !IsEmpty}"
-                                 SelectedItem="{Binding SelectedChoice, Mode=TwoWay}" DoubleTapped="OnChoose"
+                                 SelectedItem="{Binding SelectedOption, Mode=TwoWay}" DoubleTapped="OnChoose"
                                  ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Recipes">
                             <ListBox.ItemsPanel><ItemsPanelTemplate><controls:VirtualizingTilePanel /></ItemsPanelTemplate></ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="definitions:RecipeChoice">
-                                    <StackPanel Width="88" Height="56" Spacing="4" ToolTip.Tip="{Binding MachineName}"
-                                                AutomationProperties.Name="{Binding RecipeName}">
+                                <DataTemplate x:DataType="vm:RecipeOption">
+                                    <StackPanel Width="88" Height="56" Spacing="4" AutomationProperties.Name="{Binding RecipeName}">
                                         <controls:RecipeItemIcon IconId="{Binding RecipeIcon}" Width="28" Height="28" Foreground="{DynamicResource GraphiteTextBrush}" />
                                         <controls:AppText Role="Caption" Text="{Binding RecipeName}" TextAlignment="Center"
                                                           TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
@@ -110,11 +109,30 @@
                     </ScrollViewer>
                 </Grid>
             </Border>
-            <controls:DialogActions Grid.Row="4">
-                <controls:AppButton Variant="Secondary" Content="Cancel" Click="OnClose" />
-                <controls:AppButton x:Name="SelectButton" Content="{Binding SelectLabel}"
-                                    IsEnabled="{Binding CanSelect}" Click="OnSelect" Variant="Primary" />
-            </controls:DialogActions>
+            <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto">
+                <ComboBox x:Name="MachineChoiceList" Width="240" IsVisible="{Binding HasRecipeSelection}"
+                          IsEnabled="{Binding CanChooseMachine}" ItemsSource="{Binding MachineChoices}"
+                          SelectedItem="{Binding SelectedChoice, Mode=OneWay}" SelectionChanged="OnMachineChosen"
+                          AutomationProperties.Name="Machine for recipe">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="definitions:RecipeChoice">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <controls:RecipeItemIcon IconId="{Binding MachineIcon}" Width="20" Height="20"
+                                                         Foreground="{DynamicResource GraphiteTextBrush}" />
+                                <controls:AppText Role="Body" Text="{Binding MachineName}" TextTrimming="CharacterEllipsis"
+                                                  VerticalAlignment="Center" />
+                                <controls:AppText Role="Caption" Tone="Muted" VerticalAlignment="Center"
+                                                  Text="{Binding MachineSpeed, StringFormat={}{0:0.##}×}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <controls:DialogActions Grid.Column="2">
+                    <controls:AppButton Variant="Secondary" Content="Cancel" Click="OnClose" />
+                    <controls:AppButton x:Name="SelectButton" Content="{Binding SelectLabel}"
+                                        IsEnabled="{Binding CanSelect}" Click="OnSelect" Variant="Primary" />
+                </controls:DialogActions>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>

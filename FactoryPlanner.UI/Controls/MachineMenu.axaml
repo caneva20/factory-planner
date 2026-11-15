@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:definitions="clr-namespace:FactoryPlanner.Definitions;assembly=FactoryPlanner"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             x:Class="FactoryPlanner.UI.Controls.MachineMenu"
+             Foreground="{DynamicResource GraphiteTextBrush}">
+    <UserControl.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </UserControl.Styles>
+    <StackPanel Spacing="6" Width="280">
+        <ListBox x:Name="MachineList" AutomationProperties.Name="Machine">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="definitions:RecipeChoice">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <controls:RecipeItemIcon IconId="{Binding MachineIcon}" Width="20" Height="20"
+                                                 Foreground="{DynamicResource GraphiteTextBrush}" />
+                        <controls:AppText Role="Body" Text="{Binding MachineName}" TextTrimming="CharacterEllipsis"
+                                          VerticalAlignment="Center" />
+                        <controls:AppText Role="Caption" Tone="Muted" VerticalAlignment="Center"
+                                          Text="{Binding MachineSpeed, StringFormat={}{0:0.##}×}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <controls:AppButton x:Name="ApplyToAllButton" Variant="Secondary" IsVisible="False" Click="OnApplyToAll" />
+    </StackPanel>
+</UserControl>

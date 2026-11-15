@@ -274,6 +274,43 @@
         ]
       },
       {
+        Type: FormField,
+        Content: {
+          Type: StackPanel,
+          Spacing: 8.0,
+          Children: [
+            {
+              Type: AppText,
+              Text: Default machines
+            },
+            {
+              Type: ContentPresenter,
+              Content: {
+                Type: ScrollViewer,
+                HorizontalScrollBarVisibility: Disabled,
+                Content: {
+                  Type: ItemsControl,
+                  ItemTemplate: {
+                    DataType: MachineDefaultRow,
+                    Content: {}
+                  }
+                },
+                MaxHeight: 220.0
+              },
+              HorizontalContentAlignment: Stretch
+            },
+            {
+              Type: ValidationMessage,
+              Text: ,
+              TextWrapping: Wrap,
+              IsVisible: false
+            }
+          ]
+        },
+        IsVisible: false,
+        Name: MachineDefaultsField
+      },
+      {
         Type: DialogActions,
         Spacing: 8.0,
         Orientation: Horizontal,
@@ -343,6 +380,7 @@
     UsesLessExternalSupply: true,
     MakesLessSurplus: false,
     HasNameError: false,
+    HasMachineDefaults: false,
     Objectives: [
       {
         Label: Use less from outside,

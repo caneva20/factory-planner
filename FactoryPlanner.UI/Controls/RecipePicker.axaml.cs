@@ -17,8 +17,8 @@ public partial class RecipePicker : UserControl {
         InitializeComponent();
         DataContext = model;
         model.PropertyChanged += (_, e) => {
-            if (e.PropertyName == nameof(model.SelectedChoice) && model.SelectedChoice is { } choice)
-                ChoiceList.ScrollIntoView(choice);
+            if (e.PropertyName == nameof(model.SelectedOption) && model.SelectedOption is { } option)
+                ChoiceList.ScrollIntoView(option);
             if (e.PropertyName == nameof(model.SelectedBoundary) && model.SelectedBoundary is { } boundary)
                 BoundaryList.ScrollIntoView(boundary);
         };
@@ -49,6 +49,10 @@ public partial class RecipePicker : UserControl {
             BoundaryRequested?.Invoke(boundary);
             Completed?.Invoke(null);
         } else if (Model.SelectedChoice is { } choice) Completed?.Invoke(choice);
+    }
+
+    private void OnMachineChosen(object? sender, SelectionChangedEventArgs e) {
+        if (e.AddedItems.Count == 1 && e.AddedItems[0] is RecipeChoice choice) Model.SelectedChoice = choice;
     }
 
     private void OnSelect(object? sender, RoutedEventArgs e) => Select();

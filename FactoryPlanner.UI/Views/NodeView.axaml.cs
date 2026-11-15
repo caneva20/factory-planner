@@ -159,6 +159,7 @@ public partial class NodeView : UserControl {
     public NodeView() {
         InitializeComponent();
 
+        MachineChip.PointerPressed += OnMachineChipPressed;
         MachineSlot.KeyDown += (_, e) => {
             if (e.Key is Key.Enter or Key.Space) {
                 OnRecipeRequested?.Invoke();
@@ -168,6 +169,22 @@ public partial class NodeView : UserControl {
     }
 
     public Action? OnRecipeRequested { get; set; }
+    public Action? OnMachineRequested { get; set; }
+
+    /// <summary>Whether the machine chip opens the machine menu. A recipe with a single machine leaves it inert.</summary>
+    public bool CanChangeMachine {
+        get => MachineChevron.IsVisible;
+        set {
+            MachineChevron.IsVisible = value;
+            MachineChip.Cursor = value ? new Cursor(StandardCursorType.Hand) : null;
+        }
+    }
+
+    private void OnMachineChipPressed(object? sender, PointerPressedEventArgs e) {
+        if (!CanChangeMachine || !e.GetCurrentPoint(MachineChip).Properties.IsLeftButtonPressed) return;
+        e.Handled = true;
+        OnMachineRequested?.Invoke();
+    }
 
     public static readonly StyledProperty<FactoryPlanner.Definitions.RateUnit> RateUnitProperty =
         AvaloniaProperty.Register<NodeView, FactoryPlanner.Definitions.RateUnit>(nameof(RateUnit));

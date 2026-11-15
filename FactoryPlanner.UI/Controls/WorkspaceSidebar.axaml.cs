@@ -200,7 +200,7 @@ public partial class WorkspaceSidebar : UserControl {
         var session = Workspace.PlanEntries.OfType<AvailablePlanEntry>()
             .Single(entry => entry.PlanId == planId).Session;
         var result = await DialogService.Show<PlanSettingsEdit?>(this,
-            new PlanSettingsDialog(new PlanSettingsEditorViewModel(false, session.Plan.Settings)));
+            new PlanSettingsDialog(new PlanSettingsEditorViewModel(false, session.Plan.Settings, Workspace.Recipes)));
         if (result != null) {
             await RunOperation("Unable to Update Plan Settings", () => Workspace.UpdatePlanSettings(planId, result.Settings));
         }
