@@ -54,6 +54,15 @@
                   Height: 14.0
                 },
                 CornerRadius: 0,0,0,0,
+                Foreground: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 104,
+                    G: 113,
+                    B: 128
+                  }
+                },
                 Width: 28.0,
                 Height: 30.0
               },
@@ -1434,6 +1443,7 @@
                                   Data: {
                                     Type: StreamGeometry
                                   },
+                                  Foreground: Black,
                                   Width: 10.0,
                                   Height: 10.0
                                 }
@@ -1666,6 +1676,12 @@
                                       Data: {
                                         Type: StreamGeometry
                                       },
+                                      Foreground: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255
+                                        }
+                                      },
                                       Width: 12.0,
                                       Height: 12.0
                                     },
@@ -1680,6 +1696,12 @@
                                       Type: AppIcon,
                                       Data: {
                                         Type: StreamGeometry
+                                      },
+                                      Foreground: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255
+                                        }
                                       },
                                       Width: 14.0,
                                       Height: 14.0
@@ -2030,6 +2052,12 @@
                                               Data: {
                                                 Type: StreamGeometry
                                               },
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255
+                                                }
+                                              },
                                               Width: 12.0,
                                               Height: 12.0
                                             },
@@ -2264,6 +2292,12 @@
                                                   Type: AppIcon,
                                                   Data: {
                                                     Type: StreamGeometry
+                                                  },
+                                                  Foreground: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255
+                                                    }
                                                   },
                                                   Width: 12.0,
                                                   Height: 12.0
