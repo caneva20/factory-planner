@@ -17,7 +17,6 @@ namespace FactoryPlanner.UI.Views;
 public partial class NodePortView : UserControl {
     private PortSide _side;
     private IDisposable? _diagnosticBrushBinding;
-    private TextBlock? _sampleRateText;
     internal IReadOnlyList<PlanDiagnostic> Diagnostics { get; private set; } = [];
     internal event Action? DiagnosticsChanged;
     internal Control DiagnosticAnchor => DiagnosticMarker;
@@ -51,14 +50,6 @@ public partial class NodePortView : UserControl {
 
     public static readonly StyledProperty<string?> ValueLabelProperty =
         AvaloniaProperty.Register<NodePortView, string?>(nameof(ValueLabel));
-
-    public static readonly StyledProperty<bool> IsSampleRateProperty =
-        AvaloniaProperty.Register<NodePortView, bool>(nameof(IsSampleRate));
-
-    public bool IsSampleRate {
-        get => GetValue(IsSampleRateProperty);
-        set => SetValue(IsSampleRateProperty, value);
-    }
 
     public string? ValueLabel
     {
@@ -158,26 +149,6 @@ public partial class NodePortView : UserControl {
     public NodePortView() {
         InitializeComponent();
         IsConnected = false;
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
-        base.OnPropertyChanged(change);
-        if (change.Property == IsSampleRateProperty) ShowSampleRateMarker(IsSampleRate);
-    }
-
-    private void ShowSampleRateMarker(bool shown) {
-        if (!shown) {
-            if (_sampleRateText != null) PortCopy.Children.Remove(_sampleRateText);
-            _sampleRateText = null;
-
-            return;
-        }
-
-        if (_sampleRateText != null) return;
-
-        _sampleRateText = new TextBlock { Name = "SampleRateText", Text = "SAMPLE", FontSize = 8 };
-        _sampleRateText.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("NodeMutedBrush"));
-        PortCopy.Children.Add(_sampleRateText);
     }
 
     internal void SetDiagnostics(IReadOnlyList<PlanDiagnostic> diagnostics) {

@@ -27,12 +27,16 @@ public sealed record PlanCalculationLine(
     IReadOnlyList<SolveDiagnostic> Diagnostics,
     IReadOnlyList<Guid> NodeIds);
 
+public sealed record PlanPortReference(Guid PortId, Guid NodeId, string ItemId, bool IsOutput);
+
 /// <param name="Lines">The independently solved lines of the plan.</param>
 /// <param name="Diagnostics">The diagnostics that apply to the whole plan. An error here blocks every line.</param>
+/// <param name="Ports">The ports of every valid node, used to report the rate through each port.</param>
 public sealed record PlanCalculationSnapshot(
     IReadOnlyList<PlanCalculationLine> Lines,
     IReadOnlyDictionary<GraphElementReference, PlanElementReference> Elements,
-    IReadOnlyList<SolveDiagnostic> Diagnostics);
+    IReadOnlyList<SolveDiagnostic> Diagnostics,
+    IReadOnlyList<PlanPortReference> Ports);
 
 /// <param name="Solve">The merged result of the whole plan.</param>
 /// <param name="Lines">The result of each line on its own.</param>
@@ -40,6 +44,7 @@ public sealed record PlanCalculationResult(
     SolveResult Solve,
     IReadOnlyList<PlanLineResult> Lines,
     IReadOnlyDictionary<GraphElementReference, PlanElementReference> Elements,
-    IReadOnlyList<ComputedSurplusOutlet> Overflow);
+    IReadOnlyList<ComputedSurplusOutlet> Overflow,
+    IReadOnlyList<PlanPortReference> Ports);
 
 public sealed record PlanLineResult(SolveResult Solve, IReadOnlyList<Guid> NodeIds);
