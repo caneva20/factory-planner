@@ -83,6 +83,7 @@ jobs:
 
       - name: Build AppImage
         run: |
+          sudo apt-get install -y --no-install-recommends imagemagick
           appdir=FactoryPlanner.AppDir
           mkdir -p $appdir/usr/bin
           cp publish/FactoryPlanner.UI $appdir/usr/bin/factory-planner
