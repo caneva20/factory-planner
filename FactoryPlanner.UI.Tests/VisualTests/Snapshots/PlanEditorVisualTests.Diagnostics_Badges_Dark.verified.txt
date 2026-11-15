@@ -5318,14 +5318,7 @@
                           Children: [
                             {
                               Type: AppButton,
-                              Content: {
-                                Type: AppIcon,
-                                Data: {
-                                  Type: StreamGeometry
-                                },
-                                Width: 14.0,
-                                Height: 14.0
-                              },
+                              ContentTemplate: {},
                               Padding: 0,
                               IsEnabled: true,
                               Width: 28.0,
@@ -5340,14 +5333,7 @@
                             },
                             {
                               Type: AppButton,
-                              Content: {
-                                Type: AppIcon,
-                                Data: {
-                                  Type: StreamGeometry
-                                },
-                                Width: 14.0,
-                                Height: 14.0
-                              },
+                              ContentTemplate: {},
                               Padding: 0,
                               IsEnabled: true,
                               Width: 28.0,
@@ -5358,14 +5344,7 @@
                             },
                             {
                               Type: AppButton,
-                              Content: {
-                                Type: AppIcon,
-                                Data: {
-                                  Type: StreamGeometry
-                                },
-                                Width: 14.0,
-                                Height: 14.0
-                              },
+                              ContentTemplate: {},
                               Padding: 0,
                               Width: 28.0,
                               Name: FitButton
@@ -5543,6 +5522,7 @@
                           Data: {
                             Type: StreamGeometry
                           },
+                          Foreground: Black,
                           Width: 10.0,
                           Height: 10.0
                         }
@@ -5779,6 +5759,15 @@
                               Data: {
                                 Type: StreamGeometry
                               },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 255,
+                                  G: 255,
+                                  B: 255
+                                }
+                              },
                               Width: 12.0,
                               Height: 12.0
                             },
@@ -5793,6 +5782,15 @@
                               Type: AppIcon,
                               Data: {
                                 Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255,
+                                  R: 255,
+                                  G: 255,
+                                  B: 255
+                                }
                               },
                               Width: 14.0,
                               Height: 14.0
@@ -6242,6 +6240,15 @@
                                       Data: {
                                         Type: StreamGeometry
                                       },
+                                      Foreground: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 255,
+                                          G: 255,
+                                          B: 255
+                                        }
+                                      },
                                       Width: 12.0,
                                       Height: 12.0
                                     },
@@ -6476,6 +6483,15 @@
                                           Type: AppIcon,
                                           Data: {
                                             Type: StreamGeometry
+                                          },
+                                          Foreground: {
+                                            Type: SolidColorBrush,
+                                            Color: {
+                                              A: 255,
+                                              R: 255,
+                                              G: 255,
+                                              B: 255
+                                            }
                                           },
                                           Width: 12.0,
                                           Height: 12.0

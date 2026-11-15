@@ -58,13 +58,12 @@
                             <controls:AppText Text="{Binding Trash.Count}" FontSize="11" Tone="Muted" IsVisible="{Binding IsTrashActive}" />
                         </StackPanel>
                         <controls:IconButton Grid.Column="1" Width="28" Height="28" Label="New plan (Ctrl+N)"
-                                            IsVisible="{Binding IsPlansActive}" Click="OnCreatePlanClick">
-                            <controls:AppIcon Width="12" Height="12" Icon="Add" />
-                        </controls:IconButton>
+                                            IsVisible="{Binding IsPlansActive}" Click="OnCreatePlanClick"
+                                            Icon="Add"
+                                            IconSize="12" />
                         <controls:IconButton x:Name="CollapseSidebarButton" Grid.Column="2" Width="28" Height="28" Label="Collapse sidebar"
-                                            Command="{Binding TogglePanelCommand}">
-                            <controls:AppIcon Width="14" Height="14" Icon="CollapseSidebar" />
-                        </controls:IconButton>
+                                            Command="{Binding TogglePanelCommand}"
+                                            Icon="CollapseSidebar" />
                     </Grid>
                 </Border>
                 <Grid Grid.Row="1">
@@ -135,9 +134,9 @@
                                 <controls:AppText Grid.Column="1" Text="{Binding FactorySettings.DisplayName}" VerticalAlignment="Center"
                                                   TextTrimming="CharacterEllipsis" />
                                 <controls:IconButton Grid.Column="2" Width="28" Height="28" Label="Rename factory"
-                                                     Command="{Binding FactorySettings.RenameCommand}">
-                                    <controls:AppIcon Width="12" Height="12" Icon="Edit" />
-                                </controls:IconButton>
+                                                     Command="{Binding FactorySettings.RenameCommand}"
+                                                     Icon="Edit"
+                                                     IconSize="12" />
                             </Grid>
                             <Grid ColumnDefinitions="56,*" ColumnSpacing="8" MinHeight="32">
                                 <controls:AppText Role="Caption" Tone="Muted" Text="Game" VerticalAlignment="Center" />
@@ -181,9 +180,9 @@
                                     <controls:AppText Grid.Column="1" Text="{Binding PlanSettings.DisplayName}" VerticalAlignment="Center"
                                                       TextTrimming="CharacterEllipsis" />
                                     <controls:IconButton Grid.Column="2" Width="28" Height="28" Label="Rename plan"
-                                                         Command="{Binding PlanSettings.RenameCommand}">
-                                        <controls:AppIcon Width="12" Height="12" Icon="Edit" />
-                                    </controls:IconButton>
+                                                         Command="{Binding PlanSettings.RenameCommand}"
+                                                         Icon="Edit"
+                                                         IconSize="12" />
                                 </Grid>
                                 <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="8" MinHeight="32">
                                     <controls:AppText Role="Caption" Tone="Muted" Text="Settings" VerticalAlignment="Center" />

@@ -120,9 +120,10 @@
                     <TextBlock Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center"
                                FontSize="13" FontWeight="SemiBold" Text="Settings" />
                     <controls:IconButton Grid.Column="2" Width="28" Height="28" CornerRadius="2"
-                                         Label="Close settings" Click="OnCloseClick">
-                        <controls:AppIcon Width="9" Height="9" Icon="Close" Foreground="{DynamicResource GraphiteMutedBrush}" />
-                    </controls:IconButton>
+                                         Label="Close settings" Click="OnCloseClick"
+                                         Icon="Close"
+                                         IconSize="9"
+                                         Foreground="{DynamicResource GraphiteMutedBrush}" />
                 </Grid>
             </Border>
             <Grid Grid.Row="1" ColumnDefinitions="156,*" Margin="0,3,0,0">
@@ -360,9 +361,10 @@
                                                             <controls:AppButton Variant="Secondary" Size="Compact" Content="{Binding ChangeLabel}"
                                                                                 Command="{Binding ChangeCommand}" AutomationProperties.Name="{Binding ChangeAutomationName}" />
                                                             <controls:IconButton Classes="kb-icon" Label="Clear" IsEnabled="{Binding !IsUnbound}" Command="{Binding ClearCommand}"
-                                                                                 AutomationProperties.Name="{Binding ClearAutomationName}">
-                                                                <controls:AppIcon Width="9" Height="9" Icon="Close" Foreground="{DynamicResource GraphiteMutedBrush}" />
-                                                            </controls:IconButton>
+                                                                                 AutomationProperties.Name="{Binding ClearAutomationName}"
+                                                                                 Icon="Close"
+                                                                                 IconSize="9"
+                                                                                 Foreground="{DynamicResource GraphiteMutedBrush}" />
                                                             <controls:IconButton Classes="kb-icon" Label="{Binding ResetTip}" IsEnabled="{Binding IsCustomized}" Command="{Binding ResetCommand}"
                                                                                  AutomationProperties.Name="{Binding ResetAutomationName}">
                                                                 <TextBlock Text="↺" FontSize="13" />

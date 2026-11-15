@@ -24,9 +24,9 @@
                                 Width="28" Padding="0"
                                 AutomationProperties.Name="Zoom out"
                                 ToolTip.Tip="Zoom out"
-                                Click="OnZoomOutClick">
-                <controls:AppIcon Width="14" Height="14" Icon="Minus" />
-            </controls:AppButton>
+                                Click="OnZoomOutClick"
+                                Icon="Minus"
+                                IconSize="14" />
             <controls:AppButton x:Name="ZoomLevelButton" Variant="Neutral" Size="Compact"
                                 Width="48" Padding="4,0"
                                 Content="100%"
@@ -37,17 +37,17 @@
                                 Width="28" Padding="0"
                                 AutomationProperties.Name="Zoom in"
                                 ToolTip.Tip="Zoom in"
-                                Click="OnZoomInClick">
-                <controls:AppIcon Width="14" Height="14" Icon="Add" />
-            </controls:AppButton>
+                                Click="OnZoomInClick"
+                                Icon="Add"
+                                IconSize="14" />
             <Border Classes="strip-hairline" />
             <controls:AppButton x:Name="FitButton" Variant="Neutral" Size="Compact"
                                 Width="28" Padding="0"
                                 AutomationProperties.Name="Fit to content"
                                 ToolTip.Tip="Fit to content (Ctrl+0)"
-                                Click="OnFitClick">
-                <controls:AppIcon Width="14" Height="14" Icon="Fit" />
-            </controls:AppButton>
+                                Click="OnFitClick"
+                                Icon="Fit"
+                                IconSize="14" />
             <controls:AppButton x:Name="GridButton" Variant="Neutral" Size="Compact"
                                 Width="28" Padding="0"
                                 AutomationProperties.Name="Canvas options"

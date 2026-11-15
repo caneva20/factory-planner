@@ -10,14 +10,15 @@
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteRuleBrush}" />
             <Setter Property="CornerRadius" Value="0" />
         </Style>
         <Style Selector="Button.recent-row /template/ ContentPresenter#PART_ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="controls|RecentFactoryRow:pointerover Button.recent-row /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource AppSurfaceHoverBrush}" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
         </Style>
         <Style Selector="controls|RecentFactoryRow:pointerover TextBlock.recent-time">
             <Setter Property="Opacity" Value="0" />
@@ -41,82 +42,72 @@
         </Style>
     </UserControl.Styles>
 
-    <Border BorderBrush="{DynamicResource AppBorderBrush}"
-            BorderThickness="0,0,0,1">
-        <Grid>
-            <Button Classes="recent-row"
-                    IsEnabled="{Binding IsAvailable}"
-                    Command="{Binding OpenCommand}">
-                <Grid ColumnDefinitions="10,*,Auto"
-                      RowDefinitions="Auto,Auto"
-                      ColumnSpacing="12">
-                    <Border Grid.RowSpan="2"
-                            Width="10"
-                            Height="10"
-                            Margin="0,5,0,0"
-                            VerticalAlignment="Top"
-                            CornerRadius="2"
-                            Background="{Binding GameBrush}" />
-                    <controls:AppText Grid.Column="1"
-                                      Text="{Binding Name}"
-                                      FontSize="13"
-                                      FontWeight="SemiBold"
+    <Grid>
+        <Button Classes="recent-row"
+                IsEnabled="{Binding IsAvailable}"
+                Command="{Binding OpenCommand}">
+            <Grid ColumnDefinitions="10,*,Auto"
+                  RowDefinitions="Auto,Auto"
+                  ColumnSpacing="12">
+                <Border Grid.RowSpan="2"
+                        Width="10"
+                        Height="10"
+                        Margin="0,5,0,0"
+                        VerticalAlignment="Top"
+                        CornerRadius="2"
+                        Background="{Binding GameBrush}" />
+                <controls:AppText Grid.Column="1"
+                                  Text="{Binding Name}"
+                                  FontSize="13"
+                                  FontWeight="SemiBold"
+                                  TextTrimming="CharacterEllipsis" />
+                <controls:AppText Grid.Column="1"
+                                  Grid.Row="1"
+                                  Role="Caption"
+                                  Tone="Muted"
+                                  Text="{Binding Summary}"
+                                  IsVisible="{Binding IsAvailable}"
+                                  TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="1"
+                            Grid.Row="1"
+                            Orientation="Horizontal"
+                            Spacing="5"
+                            IsVisible="{Binding IsUnavailable}">
+                    <controls:AppIcon Width="12"
+                                      Height="12"
+                                      Icon="Alert"
+                                      Foreground="{DynamicResource AppDangerBrush}" />
+                    <controls:AppText Role="Caption"
+                                      Tone="Error"
+                                      Text="{Binding UnavailableReason}"
                                       TextTrimming="CharacterEllipsis" />
-                    <controls:AppText Grid.Column="1"
-                                      Grid.Row="1"
-                                      Role="Caption"
-                                      Tone="Muted"
-                                      Text="{Binding Summary}"
-                                      IsVisible="{Binding IsAvailable}"
-                                      TextTrimming="CharacterEllipsis" />
-                    <StackPanel Grid.Column="1"
-                                Grid.Row="1"
-                                Orientation="Horizontal"
-                                Spacing="5"
-                                IsVisible="{Binding IsUnavailable}">
-                        <controls:AppIcon Width="12"
-                                          Height="12"
-                                          Icon="Alert"
-                                          Foreground="{DynamicResource AppDangerBrush}" />
-                        <controls:AppText Role="Caption"
-                                          Tone="Error"
-                                          Text="{Binding UnavailableReason}"
-                                          TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                    <controls:AppText Grid.Column="2"
-                                      Grid.RowSpan="2"
-                                      Classes="recent-time"
-                                      Role="Caption"
-                                      Tone="Muted"
-                                      Text="{Binding LastOpened}"
-                                      IsVisible="{Binding IsAvailable}"
-                                      VerticalAlignment="Center" />
-                </Grid>
-            </Button>
-            <StackPanel Classes="recent-actions"
-                        Classes.hover-only="{Binding IsAvailable}"
-                        Orientation="Horizontal"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Margin="0,0,6,0">
-                <controls:IconButton Classes="recent-action"
-                                     Label="Show in folder"
-                                     IsVisible="{Binding IsAvailable}"
-                                     Command="{Binding ShowInFolderCommand}">
-                    <controls:AppIcon Width="14"
-                                      Height="14"
-                                      Icon="External"
-                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                </controls:IconButton>
-                <controls:IconButton Classes="recent-action"
-                                     Label="Forget recent factory"
-                                     Command="{Binding ForgetCommand}">
-                    <controls:AppIcon Width="10"
-                                      Height="10"
-                                      Icon="Close"
-                                      Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                </controls:IconButton>
-            </StackPanel>
-        </Grid>
-    </Border>
+                </StackPanel>
+                <controls:AppText Grid.Column="2"
+                                  Grid.RowSpan="2"
+                                  Classes="recent-time"
+                                  Role="Caption"
+                                  Tone="Muted"
+                                  Text="{Binding LastOpened}"
+                                  IsVisible="{Binding IsAvailable}"
+                                  VerticalAlignment="Center" />
+            </Grid>
+        </Button>
+        <StackPanel Classes="recent-actions"
+                    Classes.hover-only="{Binding IsAvailable}"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Margin="0,0,6,0">
+            <controls:IconButton Classes="recent-action"
+                                         Icon="External"
+                                         Label="Show in folder"
+                                         IsVisible="{Binding IsAvailable}"
+                                         Command="{Binding ShowInFolderCommand}" />
+            <controls:IconButton Classes="recent-action"
+                                         Icon="Close"
+                                         IconSize="10"
+                                         Label="Forget recent factory"
+                                         Command="{Binding ForgetCommand}" />
+        </StackPanel>
+    </Grid>
 </UserControl>

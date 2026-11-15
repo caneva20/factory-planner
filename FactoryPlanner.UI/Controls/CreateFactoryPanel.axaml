@@ -9,13 +9,13 @@
             <Border Width="42"
                     Height="42"
                     CornerRadius="10"
-                    Background="{DynamicResource AppAccentSoftBrush}"
+                    Background="{DynamicResource GraphiteSelectedBrush}"
                     BorderBrush="{DynamicResource AppAccentBorderBrush}"
                     BorderThickness="1">
                 <controls:AppIcon Width="21"
                                   Height="21"
                                   Icon="CreateFolder"
-                                  Foreground="{DynamicResource AppAccentBrush}" />
+                                  Foreground="{DynamicResource GraphiteAmberBrush}" />
             </Border>
             <controls:AppText Grid.Column="1"
                               Role="Title"
@@ -28,8 +28,8 @@
         <Border Grid.Row="1"
                 Padding="24"
                 CornerRadius="10"
-                Background="{DynamicResource AppSurfaceBrush}"
-                BorderBrush="{DynamicResource AppBorderBrush}"
+                Background="{DynamicResource GraphiteHousingBrush}"
+                BorderBrush="{DynamicResource GraphiteRuleBrush}"
                 BorderThickness="1">
             <StackPanel Spacing="18">
                 <controls:FormField Label="Factory folder">
@@ -38,7 +38,7 @@
                                 Padding="12,8"
                                 CornerRadius="6"
                                 Background="{DynamicResource AppFieldBackgroundBrush}"
-                                BorderBrush="{DynamicResource AppBorderBrush}"
+                                BorderBrush="{DynamicResource GraphiteRuleBrush}"
                                 BorderThickness="1">
                             <controls:AppText Text="{Binding FolderPath}"
                                               Tone="Muted"
@@ -113,15 +113,10 @@
                                         Size="Large"
                                         MinWidth="132"
                                         IsDefault="True"
-                                        Command="{Binding CreateCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                            <controls:AppIcon Width="15"
-                                              Height="15"
-                                              Icon="CreateFolder"
-                                              Foreground="White" />
-                            <TextBlock Text="Create Factory" />
-                        </StackPanel>
-                    </controls:AppButton>
+                                        Command="{Binding CreateCommand}"
+                                        Icon="CreateFolder"
+                                        IconSize="15"
+                                        Content="Create Factory" />
                 </StackPanel>
             </StackPanel>
         </Border>

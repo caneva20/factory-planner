@@ -116,9 +116,9 @@
                              Command="{Binding ChangeIconCommand}" Background="Transparent" BorderThickness="0" />
         <controls:IconButton Classes="row-settings" Width="24" Height="28" Margin="0,0,6,0" HorizontalAlignment="Right"
                              IsVisible="{Binding IsAvailable}" Label="Plan settings"
-                             Command="{Binding SettingsCommand}">
-            <controls:AppIcon Icon="FactorySettings" Width="12" Height="12" />
-        </controls:IconButton>
+                             Command="{Binding SettingsCommand}"
+                             Icon="FactorySettings"
+                             IconSize="12" />
 
         <Border IsVisible="{Binding IsUnavailable}"
                 Padding="9"
