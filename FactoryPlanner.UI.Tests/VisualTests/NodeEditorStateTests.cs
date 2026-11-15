@@ -169,6 +169,7 @@ public sealed class NodeEditorStateTests {
             .Single(candidate => candidate.Node.Label == "Smelt iron");
         view.Node = new RecipeNode("assembler-2", "advanced-circuit", default) {
             Label = "Advanced circuit",
+            IconId = "assembler.png",
             Machine = new NodeMachine("assembler-2", "Assembling machine 2") { IconId = "assembler.png" },
             InputPorts = [new InputPort("Electronic circuit"), new InputPort("Plastic bar"), new InputPort("Copper cable")],
             OutputPorts = [new OutputPort("Advanced circuit")]
