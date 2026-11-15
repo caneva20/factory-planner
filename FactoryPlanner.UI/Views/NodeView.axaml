@@ -32,19 +32,17 @@
     </UserControl.Resources>
     <Canvas x:Name="NodeRoot" Classes="node-root" ClipToBounds="False">
         <Border x:Name="NodeCard" Classes="node-card" ZIndex="1">
-            <Grid Background="Transparent" RowDefinitions="25,*,50">
+            <Grid Background="Transparent" RowDefinitions="Auto,*,50">
                 <Border x:Name="HeaderBar" Classes="node-header"
-                        BorderBrush="{DynamicResource NodeSeparatorBrush}" BorderThickness="0,0,0,1" Padding="8,0">
-                    <Grid ColumnDefinitions="16,*,24" ColumnSpacing="6">
-                        <PathIcon x:Name="HeaderIcon" Classes="node-icon" Width="16" Height="16"
-                                  Foreground="{DynamicResource NodeIconForegroundBrush}" />
-                        <TextBlock x:Name="MachineName" Grid.Column="1" MaxWidth="165" FontSize="12" FontWeight="SemiBold"
-                                Foreground="{DynamicResource NodeTextBrush}"
-                                TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                        <Path x:Name="HeaderRibs" Grid.Column="2" Height="11" Width="13" HorizontalAlignment="Left"
+                        BorderBrush="{DynamicResource NodeSeparatorBrush}" BorderThickness="0,0,0,1" Padding="8,4" MinHeight="25">
+                    <Grid ColumnDefinitions="*,24" ColumnSpacing="6">
+                        <TextBlock x:Name="RecipeName" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource NodeTextBrush}"
+                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <Path x:Name="HeaderRibs" Grid.Column="1" Height="11" Width="13" HorizontalAlignment="Left"
                               Stroke="{DynamicResource NodeBorderBrush}"
                               Data="M0,0 V11 M3,0 V11 M6,0 V11 M9,0 V11 M12,0 V11" />
-                        <controls:CalculationIssueBadge x:Name="NodeIssues" Grid.Column="2" ClickToOpen="True" />
+                        <controls:CalculationIssueBadge x:Name="NodeIssues" Grid.Column="1" ClickToOpen="True" />
                     </Grid>
                 </Border>
                 <Grid x:Name="TileHost" Grid.Row="1" Classes="recipe-hero"
@@ -57,21 +55,29 @@
                                   Foreground="{DynamicResource NodeIconForegroundBrush}" />
                     </Border>
                     <StackPanel Grid.Column="1" Margin="0,6,12,6" Spacing="3" VerticalAlignment="Center">
-                        <TextBlock x:Name="RecipeName" FontSize="16" LineHeight="18" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource NodeTextBrush}"
-                                   TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="RateText" IsVisible="False" Foreground="{DynamicResource NodeTextBrush}">
+                            <Run x:Name="RateValue" FontSize="24" FontWeight="SemiBold" />
+                            <Run x:Name="RateSuffix" FontSize="12" Foreground="{DynamicResource NodeMutedBrush}" />
+                        </TextBlock>
+                        <TextBlock x:Name="RateEquation" IsVisible="False" FontSize="11"
+                                   Foreground="{DynamicResource NodeMutedBrush}" TextTrimming="CharacterEllipsis" />
                         <TextBlock x:Name="MachineSubtitle" Classes="recipe-subtitle" FontSize="11"
                                    Foreground="{DynamicResource NodeMutedBrush}"
                                    TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                        <StackPanel x:Name="ProductPreview" Orientation="Horizontal" Spacing="2" Margin="0,4,0,0" />
                     </StackPanel>
                 </Grid>
                 <Border x:Name="NodeFooter" Classes="node-footer" Grid.Row="2"
                         Background="{DynamicResource NodeBayBrush}" BorderBrush="{DynamicResource NodeSeparatorBrush}" BorderThickness="0,1,0,0">
                     <Grid>
-                        <StackPanel x:Name="MachineCountPanel" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
-                            <TextBlock Text="machines" FontSize="12" VerticalAlignment="Center"
+                        <StackPanel x:Name="MachineCountPanel" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Margin="12,0" Spacing="6">
+                            <TextBlock Text="×" FontSize="14" VerticalAlignment="Center"
                                        Foreground="{DynamicResource NodeMutedBrush}" />
+                            <PathIcon x:Name="MachineIcon" Classes="node-icon" Width="32" Height="32"
+                                      Foreground="{DynamicResource NodeIconForegroundBrush}" />
+                            <TextBlock x:Name="MachineName" MaxWidth="76" FontSize="11" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource NodeTextBrush}"
+                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <TextBlock x:Name="BoundaryRateText" IsVisible="False" FontSize="15"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"

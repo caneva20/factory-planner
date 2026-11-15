@@ -176,13 +176,12 @@ public sealed class NodeEditorStateTests {
         view.SetCalculation(PlanningMode.TargetDriven, 5.333333333m, []);
         fixture.Flush();
 
-        var header = view.FindControl<TextBlock>("MachineName")!;
+        var machine = view.FindControl<TextBlock>("MachineName")!;
         var recipe = view.FindControl<TextBlock>("RecipeName")!;
-        Assert.Equal("Assembling machine 2", header.Text);
+        Assert.Equal("Assembling machine 2", machine.Text);
         Assert.Equal("Advanced circuit", recipe.Text);
-        Assert.True(view.FindControl<Border>("HeaderBar")!.IsVisualAncestorOf(header));
-        Assert.True(view.TileHost.IsVisualAncestorOf(recipe));
-        Assert.Equal(16, recipe.FontSize);
+        Assert.True(view.FindControl<Border>("HeaderBar")!.IsVisualAncestorOf(recipe));
+        Assert.True(view.FindControl<Border>("NodeFooter")!.IsVisualAncestorOf(machine));
         Assert.Equal("", view.FindControl<TextBlock>("MachineSubtitle")!.Text);
         Assert.Null(view.FindControl<TextBlock>("RecipeAction"));
         Assert.Equal("Change recipe", ToolTip.GetTip(view.MachineSlot));
@@ -190,7 +189,7 @@ public sealed class NodeEditorStateTests {
         var slot = view.FindControl<Border>("MachineSlot")!;
         Assert.Equal(new Size(96, 96), slot.Bounds.Size);
         Assert.IsType<ImageBrush>(view.FindControl<PathIcon>("SlotIcon")!.Background);
-        Assert.IsType<ImageBrush>(view.FindControl<PathIcon>("HeaderIcon")!.Background);
+        Assert.IsType<ImageBrush>(view.FindControl<PathIcon>("MachineIcon")!.Background);
         var recipeBounds = recipe.Bounds;
         var anchors = view.GetVisualDescendants().OfType<NodePortView>().Select(port => port.AnchorOffset).ToArray();
         view.IsSelected = true;
@@ -217,11 +216,6 @@ public sealed class NodeEditorStateTests {
         Assert.Contains("errored", view.NodeRoot.Classes);
         Assert.DoesNotContain("empty", view.NodeRoot.Classes);
         Assert.Equal("Unresolved machine", view.FindControl<TextBlock>("MachineName")!.Text);
-        var products = view.FindControl<StackPanel>("ProductPreview")!;
-        Assert.Equal(4, products.Children.Count);
-        var overflow = Assert.IsType<TextBlock>(products.Children[3]);
-        Assert.Equal("+1", overflow.Text);
-        Assert.Equal("Water", ToolTip.GetTip(overflow));
         Assert.Equal(4, view.GetVisualDescendants().OfType<NodePortView>().Count());
 
         var requests = 0;
@@ -235,8 +229,7 @@ public sealed class NodeEditorStateTests {
         fixture.Flush();
         Assert.Contains("empty", view.NodeRoot.Classes);
         Assert.DoesNotContain("errored", view.NodeRoot.Classes);
-        Assert.Equal("Choose recipe", view.FindControl<TextBlock>("MachineName")!.Text);
-        Assert.Empty(products.Children);
+        Assert.Equal("Choose recipe", view.FindControl<TextBlock>("RecipeName")!.Text);
     }
 
     [AvaloniaFact]
@@ -286,7 +279,6 @@ public sealed class NodeEditorStateTests {
         Assert.Equal("Smelt iron", view.FindControl<TextBlock>("RecipeName")!.Text);
         Assert.Equal(((FactoryPlanner.Models.RecipeNode)view.Node).Machine!.Name,
             view.FindControl<TextBlock>("MachineName")!.Text);
-        Assert.NotEmpty(view.FindControl<StackPanel>("ProductPreview")!.Children);
         var computed = view.Find<TextBlock>("ComputedCountText")!;
         Assert.True(computed.IsVisible);
         Assert.Equal("0", computed.Text);

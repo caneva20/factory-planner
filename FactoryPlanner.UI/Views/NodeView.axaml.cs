@@ -203,6 +203,7 @@ public partial class NodeView : UserControl {
             NodeRoot.Classes.Set("calculation-error", false);
             HeaderRibs.IsVisible = true;
             if (_computedCountText != null) _computedCountText.Text = ComputedCountDisplay();
+            UpdateRatePresentation();
             EndCountEdit(false);
             RestoreMachineCount();
         }
@@ -322,6 +323,7 @@ public partial class NodeView : UserControl {
         }
         if (change.Property == RateUnitProperty) {
             foreach (var (port, view) in _portViews) view.ValueLabel = GetPortRateLabel(port);
+            UpdateRatePresentation();
         }
     }
 
@@ -464,6 +466,7 @@ public partial class NodeView : UserControl {
     internal void SetPortRates(IReadOnlyDictionary<Guid, double> rates) {
         _portRates = rates;
         foreach (var (port, view) in _portViews) view.ValueLabel = GetPortRateLabel(port);
+        UpdateRatePresentation();
     }
 
     private static void PlaceBody(Control control, Rect bounds) {
@@ -487,49 +490,44 @@ public partial class NodeView : UserControl {
             _cardOutline.IsVisible = false;
         }
 
-        var slotSize = machine != null ? MachineIconSize : RecipeIconSize;
+        var slotSize = isVacant || node is not RecipeNode ? RecipeIconSize : MachineIconSize;
         SlotIcon.Width = SlotIcon.Height = slotSize;
-        EditorIcon.Apply(SlotIcon, machine != null ? machine.IconId ?? "machine" : isVacant ? EditorIconRegistry.PlusKey : node.IconId);
-        EditorIcon.Apply(HeaderIcon, machine?.IconId ?? node.IconId);
-        MachineName.Text = node switch {
+        EditorIcon.Apply(SlotIcon, isVacant ? EditorIconRegistry.PlusKey : node.IconId);
+        EditorIcon.Apply(MachineIcon, machine?.IconId ?? node.IconId);
+        MachineName.Text = node is RecipeNode ? machine?.Name ?? (isVacant ? "" : "Unresolved machine") : "";
+        RecipeName.Text = isVacant ? "Choose recipe" : node.Label;
+        ToolTip.SetTip(MachineName, MachineName.Text);
+        ToolTip.SetTip(RecipeName, RecipeName.Text);
+        MachineSubtitle.Text = node switch {
             SupplyNode => "External supply",
             TargetNode => "Production goal",
-            _ => machine?.Name ?? (isVacant ? "Choose recipe" : "Unresolved machine")
-        };
-        RecipeName.Text = node.Label;
-        ToolTip.SetTip(MachineName, MachineName.Text);
-        ToolTip.SetTip(RecipeName, node.Label);
-        MachineSubtitle.Text = node switch {
-            SupplyNode => "Available input",
-            TargetNode => "Required output",
             _ => isVacant ? "Add a machine and recipe" : ""
         };
         var action = node is RecipeNode ? isVacant ? "Choose recipe" : "Change recipe" : "Edit product and rate";
         ToolTip.SetTip(MachineSlot, action);
         Avalonia.Automation.AutomationProperties.SetName(MachineSlot, $"{action}: {node.Label}");
-        ApplyProductPreview(node);
+        UpdateRatePresentation();
     }
 
-    private void ApplyProductPreview(Node node) {
-        ProductPreview.Children.Clear();
-        if (node is not RecipeNode) return;
-        var outputs = node.OutputPorts;
-        var visible = Math.Min(3, outputs.Count);
-        foreach (var port in outputs.Take(visible)) {
-            var icon = new RecipeItemIcon { IconId = port.IconId, Width = 24, Height = 24 };
-            icon.Classes.Add("node-icon");
-            ToolTip.SetTip(icon, port.Name);
-            Avalonia.Automation.AutomationProperties.SetName(icon, port.Name);
-            ProductPreview.Children.Add(icon);
+    private void UpdateRatePresentation() {
+        var (multiplier, suffix) = GetRateScale();
+        var rate = Node is RecipeNode { OutputPorts: [NodePort { Id: var id }, ..] } && _portRates.TryGetValue(id, out var value)
+            ? value * multiplier
+            : (double?)null;
+        var isVacant = NodeRoot.Classes.Contains("empty");
+        RateText.IsVisible = rate != null && !isVacant;
+        if (rate is not { } total || isVacant) {
+            RateEquation.IsVisible = false;
+            return;
         }
-        if (visible < outputs.Count) {
-            var more = new TextBlock {
-                Text = $"+{outputs.Count - visible}", FontSize = 11,
-                VerticalAlignment = VerticalAlignment.Center
-            };
-            more.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("NodeMutedBrush"));
-            ToolTip.SetTip(more, string.Join(Environment.NewLine, outputs.Skip(visible).Select(port => port.Name)));
-            ProductPreview.Children.Add(more);
+        RateValue.Text = $"{total:0.###}";
+        RateSuffix.Text = suffix;
+        var count = Node is RecipeNode recipe
+            ? _calculationMode == PlanningMode.TargetDriven ? _computedCount : recipe.MachineCount
+            : null;
+        RateEquation.IsVisible = count is > 0;
+        if (count is > 0 and var machines) {
+            RateEquation.Text = $"= {FormatMachineCount(machines)} × {total / (double)machines:0.###}{suffix}";
         }
     }
 
@@ -584,7 +582,7 @@ public partial class NodeView : UserControl {
 
         var (text, _) = BuildFromTemplate<TextBlock>("ComputedCountTemplate");
         text.Text = ComputedCountDisplay();
-        MachineCountPanel.Children.Insert(MachineCountPanel.Children.Count - 1, text);
+        MachineCountPanel.Children.Insert(0, text);
         _computedCountText = text;
 
         return text;
