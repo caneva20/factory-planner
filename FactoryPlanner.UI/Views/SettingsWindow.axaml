@@ -267,6 +267,23 @@
                                     <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShowCells}" AutomationProperties.Name="Show cells" />
                                 </Grid>
                             </Border>
+                            <TextBlock Classes="section" Text="New nodes" />
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <TextBlock Classes="label" Text="Orientation" />
+                                    <ListBox x:Name="NodeOrientationSelect" Grid.Column="1" Classes="segments" ItemsSource="{Binding NodeOrientationOptions}"
+                                             SelectedValueBinding="{Binding Value}" SelectedValue="{Binding DefaultNodeOrientation}" AutomationProperties.Name="New node orientation">
+                                        <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
+                                        <ListBox.ItemTemplate><DataTemplate x:DataType="viewModels:SettingsOption"><TextBlock Text="{Binding Label}" /></DataTemplate></ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Mirror ports" />
+                                    <ToggleSwitch x:Name="DefaultNodeMirrorToggle" Grid.Column="1" IsChecked="{Binding DefaultNodeMirror}" AutomationProperties.Name="Mirror new node ports" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
 
                         <StackPanel IsVisible="{Binding IsDefinitionsPage}">

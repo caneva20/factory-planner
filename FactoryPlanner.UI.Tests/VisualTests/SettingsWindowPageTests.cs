@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.Tests.Support;
 using FactoryPlanner.UI.Services;
@@ -104,6 +105,30 @@ public sealed class SettingsWindowPageTests {
                 window.FindControl<ComboBox>("ConnectionBundlingSelect")!.SelectedValue);
             Assert.Equal(ConnectionColorMode.Palette,
                 window.FindControl<ComboBox>("ConnectionColorModeSelect")!.SelectedValue);
+            Assert.Equal(NodeOrientation.Horizontal, viewModel.DefaultNodeOrientation);
+            Assert.False(viewModel.DefaultNodeMirror);
+            Assert.Equal(NodeOrientation.Horizontal,
+                window.FindControl<ListBox>("NodeOrientationSelect")!.SelectedValue);
+            Assert.False(window.FindControl<ToggleSwitch>("DefaultNodeMirrorToggle")!.IsChecked);
+        } finally {
+            await Close(window);
+            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task CanvasPageAppliesNewNodeDefaults() {
+        var (window, viewModel, directory) = await Open(1);
+        try {
+            viewModel.DefaultNodeOrientation = NodeOrientation.Vertical;
+            viewModel.DefaultNodeMirror = true;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(NodeOrientation.Vertical,
+                window.FindControl<ListBox>("NodeOrientationSelect")!.SelectedValue);
+            Assert.True(window.FindControl<ToggleSwitch>("DefaultNodeMirrorToggle")!.IsChecked);
+            var reloaded = new SettingsService(directory);
+            Assert.Equal(NodeOrientation.Vertical, reloaded.DefaultNodeOrientation);
+            Assert.True(reloaded.DefaultNodeMirror);
         } finally {
             await Close(window);
             if (Directory.Exists(directory)) Directory.Delete(directory, true);

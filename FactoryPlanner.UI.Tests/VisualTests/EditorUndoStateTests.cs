@@ -74,6 +74,50 @@ public sealed class EditorUndoStateTests {
     }
 
     [AvaloniaFact]
+    public void FlipUndoesAndRedoesInOneStep() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var node = fixture.Session.SelectedPlan!.Plan.Nodes[1];
+        var before = node.Orientation;
+        var flipped = before switch {
+            NodeOrientation.Horizontal => NodeOrientation.Left,
+            NodeOrientation.Vertical => NodeOrientation.Up,
+            NodeOrientation.Left => NodeOrientation.Horizontal,
+            _ => NodeOrientation.Vertical
+        };
+
+        Select(fixture, node);
+        fixture.Window.KeyPress(Key.R, RawInputModifiers.Shift, PhysicalKey.R, null);
+        fixture.Flush();
+        Assert.Equal(flipped, node.Orientation);
+
+        Press(fixture, Key.Z, RawInputModifiers.Control, PhysicalKey.Z);
+        Assert.Equal(before, node.Orientation);
+        Assert.False(fixture.Editor.CanUndo);
+
+        Press(fixture, Key.Y, RawInputModifiers.Control, PhysicalKey.Y);
+        Assert.Equal(flipped, node.Orientation);
+    }
+
+    [AvaloniaFact]
+    public void MirrorUndoesAndRedoes() {
+        using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
+        var node = fixture.Session.SelectedPlan!.Plan.Nodes[1];
+        Assert.False(node.Mirrored);
+
+        Select(fixture, node);
+        fixture.Window.KeyPress(Key.M, RawInputModifiers.None, PhysicalKey.M, null);
+        fixture.Flush();
+        Assert.True(node.Mirrored);
+
+        Press(fixture, Key.Z, RawInputModifiers.Control, PhysicalKey.Z);
+        Assert.False(node.Mirrored);
+        Assert.False(fixture.Editor.CanUndo);
+
+        Press(fixture, Key.Y, RawInputModifiers.Control, PhysicalKey.Y);
+        Assert.True(node.Mirrored);
+    }
+
+    [AvaloniaFact]
     public void DeleteUndoRestoresNodeAndConnections() {
         using var fixture = PlanEditorStateFixture.Open(1100, 720, ThemeVariant.Dark);
         var plan = fixture.Session.SelectedPlan!.Plan;

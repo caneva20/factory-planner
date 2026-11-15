@@ -14,6 +14,8 @@ public enum KeyAction {
     Undo,
     Redo,
     RotateNodes,
+    FlipNodes,
+    MirrorNodes,
     DeleteNodes,
     GroupNodes,
     FitToContent
@@ -31,6 +33,8 @@ public sealed class KeybindingService {
         [KeyAction.Undo] = new(Key.Z, KeyModifiers.Control),
         [KeyAction.Redo] = new(Key.Y, KeyModifiers.Control),
         [KeyAction.RotateNodes] = new(Key.R),
+        [KeyAction.FlipNodes] = new(Key.R, KeyModifiers.Shift),
+        [KeyAction.MirrorNodes] = new(Key.M),
         [KeyAction.DeleteNodes] = new(Key.Delete),
         [KeyAction.GroupNodes] = new(Key.G, KeyModifiers.Control),
         [KeyAction.FitToContent] = new(Key.D0, KeyModifiers.Control)

@@ -100,6 +100,23 @@ public sealed class PlanDocumentSerializerTests {
     }
 
     [Fact]
+    public void MirroringRoundTripsWithoutMovingNodes() {
+        var plan = CreatePlan();
+        var node = plan.Nodes[0];
+        node.Mirrored = true;
+        var json = PlanDocumentSerializer.Serialize(plan);
+        Assert.True(JsonNode.Parse(json)!["nodes"]![0]!["mirrored"]!.GetValue<bool>());
+        var restored = PlanDocumentSerializer.Deserialize(json).Nodes[0];
+        Assert.True(restored.Mirrored);
+        Assert.Equal(node.Position, restored.Position);
+    }
+    [Fact]
+    public void ExistingDocumentsWithoutMirroringUseTheDefault() {
+        var json = JsonNode.Parse(PlanDocumentSerializer.Serialize(CreatePlan()))!;
+        json["nodes"]![0]!.AsObject().Remove("mirrored");
+        Assert.False(PlanDocumentSerializer.Deserialize(json.ToJsonString()).Nodes[0].Mirrored);
+    }
+    [Fact]
     public void CompleteEditorGraphRoundTrips() {
         var original = CreatePlan();
 

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using FactoryPlanner.Definitions;
+using FactoryPlanner.Models;
 using FactoryPlanner.Serialization;
 using FactoryPlanner.Sessions;
 
@@ -152,6 +153,30 @@ public sealed class SettingsService {
         }
     }
 
+    /// <summary>The orientation given to nodes created in the editor. Only the two natural
+    /// orientations are offerable; the rotated ones stay reachable through rotation.</summary>
+    public NodeOrientation DefaultNodeOrientation
+    {
+        get => _settings.DefaultNodeOrientation;
+        set
+        {
+            if (value is not (NodeOrientation.Horizontal or NodeOrientation.Vertical)) {
+                throw new ArgumentOutOfRangeException(nameof(value), value, null);
+            }
+            if (_settings.DefaultNodeOrientation == value) return;
+            UpdatePreference(_settings with { DefaultNodeOrientation = value });
+        }
+    }
+    public bool DefaultNodeMirror
+    {
+        get => _settings.DefaultNodeMirror;
+        set
+        {
+            if (_settings.DefaultNodeMirror == value) return;
+            UpdatePreference(_settings with { DefaultNodeMirror = value });
+        }
+    }
+
     public bool AutosaveEnabled
     {
         get => _settings.AutosaveEnabled;
@@ -277,6 +302,7 @@ public sealed class SettingsService {
                 || !Enum.IsDefined(settings.ConnectionStyle)
                 || !Enum.IsDefined(settings.ConnectionColorMode)
                 || !Enum.IsDefined(settings.ConnectionBundling)
+                || settings.DefaultNodeOrientation is not (NodeOrientation.Horizontal or NodeOrientation.Vertical)
                 || !double.IsFinite(settings.GridStrength)
                 || settings.GridStrength < 0 || settings.GridStrength > 1
                 || settings.AutosaveIntervalMinutes <= 0
@@ -350,6 +376,8 @@ public sealed class SettingsService {
         public bool SnapToGrid { get; init; } = true;
         public bool ShowPosition { get; init; } = true;
         public bool ShowCells { get; init; } = true;
+        public NodeOrientation DefaultNodeOrientation { get; init; } = NodeOrientation.Horizontal;
+        public bool DefaultNodeMirror { get; init; }
         public bool AutosaveEnabled { get; init; } = true;
         public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
         public bool CheckDefinitionUpdatesOnOpen { get; init; }
