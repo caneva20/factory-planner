@@ -17,6 +17,8 @@ namespace FactoryPlanner.UI.Views;
 
 public partial class NodeView : UserControl {
     private const decimal MaximumMachineCount = 1_000_000m;
+    private const double MachineIconSize = 84;
+    private const double RecipeIconSize = 48;
 
     private const double DragThreshold = 3;
 
@@ -482,11 +484,10 @@ public partial class NodeView : UserControl {
         NodeRoot.Classes.Set("errored", node.Error != null);
         CardOutline.IsVisible = isVacant;
 
-        EditorIcon.Apply(RecipeIcon, isVacant ? EditorIconRegistry.PlusKey : node.IconId);
-        EditorIcon.Apply(MachineIcon, machine?.IconId ?? "machine");
+        var slotSize = machine != null ? MachineIconSize : RecipeIconSize;
+        SlotIcon.Width = SlotIcon.Height = slotSize;
+        EditorIcon.Apply(SlotIcon, machine != null ? machine.IconId ?? "machine" : isVacant ? EditorIconRegistry.PlusKey : node.IconId);
         EditorIcon.Apply(HeaderIcon, machine?.IconId ?? node.IconId);
-        MachineIcon.IsVisible = machine != null;
-        RecipeIcon.IsVisible = machine == null;
         MachineName.Text = node switch {
             SupplyNode => "External supply",
             TargetNode => "Production goal",
