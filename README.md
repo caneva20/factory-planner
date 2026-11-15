@@ -8,7 +8,7 @@ Plan your factory by drawing it. Add recipes, connect them, and it works out the
 
 Early development: expect missing features and breaking changes to file formats.
 
-Built with [Avalonia](https://avaloniaui.net/) on .NET 10. Runs on Windows, Linux and macOS.
+Built with [Avalonia](https://avaloniaui.net/) on .NET 10. Runs on Windows, Linux and macOS. Calculations are based on [factory-graph](https://github.com/caneva20/factory-graph).
 
 ## Build and run
 
