@@ -479,25 +479,8 @@
                                   IsCancellationRequested: false,
                                   IsRunning: false
                                 },
-                                Content: {
-                                  Type: StackPanel,
-                                  Spacing: 6.0,
-                                  Orientation: Horizontal,
-                                  Children: [
-                                    {
-                                      Type: AppIcon,
-                                      Data: {
-                                        Type: StreamGeometry
-                                      },
-                                      Width: 13.0,
-                                      Height: 13.0
-                                    },
-                                    {
-                                      Type: TextBlock,
-                                      Text: Open folder…
-                                    }
-                                  ]
-                                }
+                                Content: Open folder…,
+                                ContentTemplate: {}
                               },
                               {
                                 Type: AppButton,
@@ -506,25 +489,8 @@
                                   IsCancellationRequested: false,
                                   IsRunning: false
                                 },
-                                Content: {
-                                  Type: StackPanel,
-                                  Spacing: 6.0,
-                                  Orientation: Horizontal,
-                                  Children: [
-                                    {
-                                      Type: AppIcon,
-                                      Data: {
-                                        Type: StreamGeometry
-                                      },
-                                      Width: 13.0,
-                                      Height: 13.0
-                                    },
-                                    {
-                                      Type: TextBlock,
-                                      Text: New factory…
-                                    }
-                                  ]
-                                }
+                                Content: New factory…,
+                                ContentTemplate: {}
                               }
                             ]
                           }
