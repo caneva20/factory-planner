@@ -9,15 +9,15 @@
               Fill="{Binding ItemBrush, RelativeSource={RelativeSource AncestorType=v:NodePortView}}"
               IsHitTestVisible="False" />
         <Path x:Name="Outline" Classes="port-outline" />
-        <StackPanel x:Name="PortContent" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="7">
-            <PathIcon x:Name="ProductIcon" Classes="node-icon" Width="24" Height="24"
-                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                      Foreground="{DynamicResource NodePortIconForegroundBrush}" />
-            <StackPanel x:Name="PortCopy" Spacing="1" VerticalAlignment="Center">
-                <TextBlock x:Name="ProductText" FontSize="11" TextTrimming="CharacterEllipsis"
-                           Foreground="{DynamicResource NodeMutedBrush}" />
-                <TextBlock x:Name="ValueText" FontSize="13" FontWeight="SemiBold"
-                             Foreground="{DynamicResource NodeTextBrush}" />
+        <StackPanel x:Name="PortContent" VerticalAlignment="Center" Spacing="2">
+            <TextBlock x:Name="ProductText" FontSize="11" TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource NodeMutedBrush}" />
+            <StackPanel x:Name="PortMeta" Orientation="Horizontal" Spacing="6">
+                <PathIcon x:Name="ProductIcon" Classes="node-icon" Width="28" Height="28"
+                          VerticalAlignment="Center"
+                          Foreground="{DynamicResource NodePortIconForegroundBrush}" />
+                <TextBlock x:Name="ValueText" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"
+                           Foreground="{DynamicResource NodeTextBrush}" />
             </StackPanel>
         </StackPanel>
         <Border x:Name="Socket" Classes="socket" Width="10" Height="20"

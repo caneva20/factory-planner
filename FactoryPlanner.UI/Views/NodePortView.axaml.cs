@@ -217,15 +217,13 @@ public partial class NodePortView : UserControl {
         Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
         Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
         Outline.Data = CreateOutline(side);
-        PortContent.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
-        PortContent.Spacing = vertical ? 2 : 5;
-        PortCopy.Width = vertical ? Width - 8 : 61;
-        ProductText.TextAlignment = ValueText.TextAlignment = vertical ? TextAlignment.Center : TextAlignment.Left;
+        PortMeta.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        ProductText.TextAlignment = vertical ? TextAlignment.Center : TextAlignment.Left;
         PortContent.Margin = side switch {
-            PortSide.Left => new Thickness(5, 0, 25, 0),
-            PortSide.Right => new Thickness(25, 0, 5, 0),
-            PortSide.Top => new Thickness(0, 0, 0, 25),
-            _ => new Thickness(0, 25, 0, 0)
+            PortSide.Left => new Thickness(8, 0, 28, 0),
+            PortSide.Right => new Thickness(28, 0, 8, 0),
+            PortSide.Top => new Thickness(8, 0, 8, 25),
+            _ => new Thickness(8, 25, 8, 0)
         };
         Socket.Width = vertical ? 20 : 10;
         Socket.Height = vertical ? 10 : 20;
