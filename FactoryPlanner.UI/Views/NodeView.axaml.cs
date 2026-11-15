@@ -513,6 +513,7 @@ public partial class NodeView : UserControl {
         var visible = Math.Min(3, outputs.Count);
         foreach (var port in outputs.Take(visible)) {
             var icon = new RecipeItemIcon { IconId = port.IconId, Width = 24, Height = 24 };
+            icon.Classes.Add("node-icon");
             ToolTip.SetTip(icon, port.Name);
             Avalonia.Automation.AutomationProperties.SetName(icon, port.Name);
             ProductPreview.Children.Add(icon);

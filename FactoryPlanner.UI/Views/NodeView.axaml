@@ -9,7 +9,7 @@
                 <Border x:Name="HeaderBar" Classes="node-header"
                         BorderBrush="{DynamicResource NodeSeparatorBrush}" BorderThickness="0,0,0,1" Padding="8,0">
                     <Grid ColumnDefinitions="16,*,24" ColumnSpacing="6">
-                        <PathIcon x:Name="HeaderIcon" Width="16" Height="16"
+                        <PathIcon x:Name="HeaderIcon" Classes="node-icon" Width="16" Height="16"
                                   Foreground="{DynamicResource NodeIconForegroundBrush}" />
                         <TextBlock x:Name="MachineName" Grid.Column="1" MaxWidth="165" FontSize="12" FontWeight="SemiBold"
                                 Foreground="{DynamicResource NodeTextBrush}"
@@ -28,9 +28,9 @@
                                 Background="{DynamicResource NodeBayBrush}" BorderBrush="{DynamicResource NodeSeparatorBrush}"
                                 BorderThickness="1">
                           <Grid>
-                            <PathIcon x:Name="MachineIcon" Width="84" Height="84"
+                            <PathIcon x:Name="MachineIcon" Classes="node-icon" Width="84" Height="84"
                                       Foreground="{DynamicResource NodeIconForegroundBrush}" />
-                            <PathIcon x:Name="RecipeIcon" Width="48" Height="48"
+                            <PathIcon x:Name="RecipeIcon" Classes="node-icon" Width="48" Height="48"
                                        Foreground="{DynamicResource NodeIconForegroundBrush}" />
                             <Border Classes="hero-focus" Margin="3" BorderThickness="2"
                                     CornerRadius="2" BorderBrush="{DynamicResource NodeFocusBrush}"
