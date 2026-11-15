@@ -42,8 +42,11 @@ public sealed class DefinitionRepositoryClientTests : IDisposable {
         return Write("index.json", Encoding.UTF8.GetBytes(IndexJson(bytes)));
     }
 
-    private DefinitionRepositoryClient Client(IContentReader? reader = null) =>
-        new(reader ?? new ContentReader(new HttpClient()), new FileDefinitionCache(_cacheDirectory));
+    private DefinitionRepositoryClient Client(IContentReader? reader = null) {
+        var contentReader = reader ?? new ContentReader(new HttpClient());
+
+        return new(contentReader, new FileDefinitionCache(_cacheDirectory), new IconService(contentReader));
+    }
 
     private async Task<DefinitionBundle> LoadAsync(DefinitionRepositoryClient client, string indexPath) {
         var index = await client.LoadIndexAsync(indexPath);

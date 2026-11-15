@@ -32,9 +32,11 @@ public sealed class RepositoryGameSourceTests : IDisposable {
     }
 
     private RepositoryGameSource Source(params string[] locations) {
+        var reader = new ContentReader(new HttpClient());
         var client = new DefinitionRepositoryClient(
-            new ContentReader(new HttpClient()),
-            new FileDefinitionCache(Path.Combine(_root, "cache"))
+            reader,
+            new FileDefinitionCache(Path.Combine(_root, "cache")),
+            new IconService(reader)
         );
 
         return new RepositoryGameSource(client, () => locations, new Version(1, 0));
@@ -80,7 +82,12 @@ public sealed class RepositoryGameSourceTests : IDisposable {
     public async Task ReadsTheLocationsAtCallTime() {
         var first = WriteRepository("first", "First");
         var locations = new List<string>();
-        var client = new DefinitionRepositoryClient(new ContentReader(new HttpClient()), new FileDefinitionCache(Path.Combine(_root, "cache")));
+        var reader = new ContentReader(new HttpClient());
+        var client = new DefinitionRepositoryClient(
+            reader,
+            new FileDefinitionCache(Path.Combine(_root, "cache")),
+            new IconService(reader)
+        );
         var source = new RepositoryGameSource(client, () => locations.ToArray(), new Version(1, 0));
 
         Assert.Empty((await source.ListGamesAsync()).Repositories);
