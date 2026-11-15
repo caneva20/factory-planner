@@ -46,6 +46,10 @@ For UI snapshot tests, see [docs/visual-regression-testing.md](docs/visual-regre
 
 Read [DESIGN.md](DESIGN.md) and [docs/ui-components.md](docs/ui-components.md) before changing the UI.
 
+## License
+
+[MIT](LICENSE)
+
 ## Credits
 
 Factorio data in `dev-repository` comes from [FactorioLab](https://github.com/factoriolab/factoriolab). Factorio and its icons belong to Wube Software.
