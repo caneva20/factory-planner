@@ -44,9 +44,7 @@
                         <Grid Width="340" RowDefinitions="Auto,*,Auto" RowSpacing="12">
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Text="Plan diagnostics" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <controls:IconButton Grid.Column="1" Label="Close plan diagnostics" Click="OnClosePlanNotices">
-                                    <controls:AppIcon Icon="Close" Width="10" Height="10" />
-                                </controls:IconButton>
+                                <controls:IconButton Grid.Column="1" Label="Close plan diagnostics" Click="OnClosePlanNotices" Icon="Close" IconSize="10" />
                             </Grid>
                             <ScrollViewer Grid.Row="1" MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Spacing="12">

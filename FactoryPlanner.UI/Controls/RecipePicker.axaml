@@ -31,9 +31,9 @@
                                       TextTrimming="CharacterEllipsis" />
                 </StackPanel>
                 <controls:AppButton Grid.Column="1" x:Name="CloseButton" Variant="Ghost" Click="OnClose"
-                                    AutomationProperties.Name="Close picker">
-                    <controls:AppIcon Icon="Close" Width="14" Height="14" />
-                </controls:AppButton>
+                                    AutomationProperties.Name="Close picker"
+                                    Icon="Close"
+                                    IconSize="14" />
             </Grid>
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
                 <TextBox x:Name="SearchInput" Text="{Binding Search, Mode=TwoWay}"

@@ -6,15 +6,6 @@
   Icon: {},
   Content: {
     Type: Grid,
-    Background: {
-      Type: SolidColorBrush,
-      Color: {
-        A: 255,
-        R: 27,
-        G: 28,
-        B: 31
-      }
-    },
     Children: [
       {
         Type: WindowTitleBar,
@@ -63,6 +54,15 @@
                   Height: 14.0
                 },
                 CornerRadius: 0,0,0,0,
+                Foreground: {
+                  Type: SolidColorBrush,
+                  Color: {
+                    A: 255,
+                    R: 186,
+                    G: 195,
+                    B: 201
+                  }
+                },
                 Width: 28.0,
                 Height: 30.0
               },
@@ -461,9 +461,9 @@
                                   Type: SolidColorBrush,
                                   Color: {
                                     A: 255,
-                                    R: 8,
-                                    G: 123,
-                                    B: 255
+                                    R: 226,
+                                    G: 188,
+                                    B: 119
                                   }
                                 },
                                 Width: 20.0,
@@ -488,25 +488,8 @@
                                   IsCancellationRequested: false,
                                   IsRunning: false
                                 },
-                                Content: {
-                                  Type: StackPanel,
-                                  Spacing: 6.0,
-                                  Orientation: Horizontal,
-                                  Children: [
-                                    {
-                                      Type: AppIcon,
-                                      Data: {
-                                        Type: StreamGeometry
-                                      },
-                                      Width: 13.0,
-                                      Height: 13.0
-                                    },
-                                    {
-                                      Type: TextBlock,
-                                      Text: Open folder…
-                                    }
-                                  ]
-                                }
+                                Content: Open folder…,
+                                ContentTemplate: {}
                               },
                               {
                                 Type: AppButton,
@@ -515,25 +498,8 @@
                                   IsCancellationRequested: false,
                                   IsRunning: false
                                 },
-                                Content: {
-                                  Type: StackPanel,
-                                  Spacing: 6.0,
-                                  Orientation: Horizontal,
-                                  Children: [
-                                    {
-                                      Type: AppIcon,
-                                      Data: {
-                                        Type: StreamGeometry
-                                      },
-                                      Width: 13.0,
-                                      Height: 13.0
-                                    },
-                                    {
-                                      Type: TextBlock,
-                                      Text: New factory…
-                                    }
-                                  ]
-                                }
+                                Content: New factory…,
+                                ContentTemplate: {}
                               }
                             ]
                           }
@@ -607,6 +573,15 @@
                                       Children: [
                                         {
                                           Type: AppIcon,
+                                          Foreground: {
+                                            Type: SolidColorBrush,
+                                            Color: {
+                                              A: 255,
+                                              R: 186,
+                                              G: 195,
+                                              B: 201
+                                            }
+                                          },
                                           Width: 14.0,
                                           Height: 14.0,
                                           Margin: 0,0,8,0,
@@ -649,9 +624,9 @@
                               Type: SolidColorBrush,
                               Color: {
                                 A: 255,
-                                R: 50,
-                                G: 52,
-                                B: 58
+                                R: 71,
+                                G: 84,
+                                B: 94
                               }
                             },
                             BorderThickness: 0,1,0,0,
@@ -670,11 +645,6 @@
                             IsVisible: false
                           }
                         ]
-                      },
-                      {
-                        Type: AppText,
-                        Text: Drop a factory folder anywhere to open it,
-                        IsVisible: false
                       }
                     ]
                   },
@@ -737,9 +707,9 @@
                     Type: SolidColorBrush,
                     Color: {
                       A: 255,
-                      R: 27,
-                      G: 28,
-                      B: 31
+                      R: 25,
+                      G: 29,
+                      B: 33
                     }
                   },
                   Child: {
@@ -757,9 +727,9 @@
                           Type: SolidColorBrush,
                           Color: {
                             A: 255,
-                            R: 8,
-                            G: 123,
-                            B: 255
+                            R: 226,
+                            G: 188,
+                            B: 119
                           }
                         },
                         Width: 24.0,
@@ -788,18 +758,18 @@
                     Type: SolidColorBrush,
                     Color: {
                       A: 255,
-                      R: 23,
-                      G: 45,
-                      B: 71
+                      R: 80,
+                      G: 71,
+                      B: 53
                     }
                   },
                   BorderBrush: {
                     Type: SolidColorBrush,
                     Color: {
                       A: 255,
-                      R: 8,
-                      G: 123,
-                      B: 255
+                      R: 226,
+                      G: 188,
+                      B: 119
                     }
                   },
                   BorderThickness: 1,
@@ -819,9 +789,9 @@
                           Type: SolidColorBrush,
                           Color: {
                             A: 255,
-                            R: 8,
-                            G: 123,
-                            B: 255
+                            R: 226,
+                            G: 188,
+                            B: 119
                           }
                         },
                         Width: 28.0,
@@ -850,9 +820,9 @@
               Type: SolidColorBrush,
               Color: {
                 A: 255,
-                R: 27,
-                G: 28,
-                B: 31
+                R: 25,
+                G: 29,
+                B: 33
               }
             },
             DataContext: {
@@ -1015,6 +985,7 @@
                                   Data: {
                                     Type: StreamGeometry
                                   },
+                                  Foreground: Black,
                                   Width: 10.0,
                                   Height: 10.0
                                 }
@@ -1247,6 +1218,15 @@
                                       Data: {
                                         Type: StreamGeometry
                                       },
+                                      Foreground: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 255,
+                                          G: 255,
+                                          B: 255
+                                        }
+                                      },
                                       Width: 12.0,
                                       Height: 12.0
                                     },
@@ -1261,6 +1241,15 @@
                                       Type: AppIcon,
                                       Data: {
                                         Type: StreamGeometry
+                                      },
+                                      Foreground: {
+                                        Type: SolidColorBrush,
+                                        Color: {
+                                          A: 255,
+                                          R: 255,
+                                          G: 255,
+                                          B: 255
+                                        }
                                       },
                                       Width: 14.0,
                                       Height: 14.0
@@ -1611,6 +1600,15 @@
                                               Data: {
                                                 Type: StreamGeometry
                                               },
+                                              Foreground: {
+                                                Type: SolidColorBrush,
+                                                Color: {
+                                                  A: 255,
+                                                  R: 255,
+                                                  G: 255,
+                                                  B: 255
+                                                }
+                                              },
                                               Width: 12.0,
                                               Height: 12.0
                                             },
@@ -1845,6 +1843,15 @@
                                                   Type: AppIcon,
                                                   Data: {
                                                     Type: StreamGeometry
+                                                  },
+                                                  Foreground: {
+                                                    Type: SolidColorBrush,
+                                                    Color: {
+                                                      A: 255,
+                                                      R: 255,
+                                                      G: 255,
+                                                      B: 255
+                                                    }
                                                   },
                                                   Width: 12.0,
                                                   Height: 12.0
