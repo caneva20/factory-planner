@@ -21,14 +21,14 @@ public partial class PlanEditor {
 
     private Task<RecipeChoice?> PickRecipe(IReadOnlyList<RecipeChoice> choices, Point anchor,
         string title = "Add node", string context = "", IReadOnlyList<BoundaryChoice>? boundaries = null,
-        Action<BoundaryChoice>? boundaryRequested = null) {
+        Action<BoundaryChoice>? boundaryRequested = null, RecipeChoice? current = null) {
         CompleteRecipePicker(null);
         if (_disposed) return Task.FromResult<RecipeChoice?>(null);
 
         _pickerPreviousFocus = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
         _pickerAnchor = anchor;
         var model = new RecipePickerViewModel(_recipes, choices, title, context, boundaries,
-            _planSession.Plan.Settings.MachineDefaults);
+            _planSession.Plan.Settings.MachineDefaults, current);
         var picker = new RecipePicker(model);
         if (boundaryRequested != null) picker.BoundaryRequested += boundaryRequested;
         var completion = new TaskCompletionSource<RecipeChoice?>();

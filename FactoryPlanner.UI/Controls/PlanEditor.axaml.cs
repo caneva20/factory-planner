@@ -487,7 +487,18 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         var tile = view.MachineSlot;
         var anchor = tile.TranslatePoint(new Point(tile.Bounds.Width, tile.Bounds.Height / 2), this) ?? default;
-        if (await PickRecipe(_recipes.Choices, anchor, "Change recipe", $"Current: {node.Label}") is not { } choice
+        var connections = _nodeConnectionService.Connections;
+        var connectedInputs = connections.Where(connection => connection.InputNode == node)
+            .Select(connection => ((NodePort)connection.InputPort).ItemId).ToList();
+        var connectedOutputs = connections.Where(connection => connection.OutputNode == node)
+            .Select(connection => ((NodePort)connection.OutputPort).ItemId).ToList();
+        var choices = _recipes.Choices
+            .Where(choice => connectedInputs.All(choice.InputItemIds.Contains)
+                && connectedOutputs.All(choice.OutputItemIds.Contains))
+            .ToList();
+        var current = choices.FirstOrDefault(choice =>
+            choice.RecipeId == recipeNode.RecipeId && choice.MachineId == recipeNode.MachineId);
+        if (await PickRecipe(choices, anchor, "Change recipe", $"Current: {node.Label}", current: current) is not { } choice
             || _disposed || !_nodeViews.ContainsKey(node)) {
             return;
         }

@@ -29,7 +29,10 @@ public partial class PlanEditor {
         var isSupply = node is SupplyNode;
         var itemId = node is SupplyNode supply ? supply.ItemId : ((TargetNode)node).ItemId;
         var rate = node is SupplyNode supplyNode ? supplyNode.MaximumRate : ((TargetNode)node).Rate;
-        var model = new BoundaryEditorViewModel(_recipes, isSupply, itemId, rate, _settingsService.ShowItemNames);
+        var isConnected = _nodeConnectionService.Connections
+            .Any(connection => connection.InputNode == node || connection.OutputNode == node);
+        var model = new BoundaryEditorViewModel(_recipes, isSupply, itemId, rate, _settingsService.ShowItemNames,
+            lockItem: isConnected);
         var edit = await DialogService.Show<BoundaryEdit?>(this,
             new BoundaryEditorDialog(isSupply ? "Edit external supply" : "Edit production goal", model));
         if (edit == null || _disposed || !ReferenceEquals(ownerWindow, TopLevel.GetTopLevel(this))

@@ -27,7 +27,7 @@ public sealed partial class RecipePickerViewModel : ViewModelBase {
 
     public RecipePickerViewModel(RecipeCatalog catalog, IReadOnlyList<RecipeChoice> choices,
         string title, string context, IReadOnlyList<BoundaryChoice>? boundaries = null,
-        IReadOnlyDictionary<string, string>? machineDefaults = null) {
+        IReadOnlyDictionary<string, string>? machineDefaults = null, RecipeChoice? current = null) {
         _catalog = catalog;
         _machineDefaults = machineDefaults ?? new Dictionary<string, string>();
         _options = choices.GroupBy(choice => choice.RecipeId)
@@ -41,6 +41,11 @@ public sealed partial class RecipePickerViewModel : ViewModelBase {
             .DistinctBy(choice => choice.MachineId)
             .Select(choice => new MachineFilter(choice.MachineName, choice.MachineId))];
         Filter();
+        if (current != null && Matches.FirstOrDefault(option => option.RecipeId == current.RecipeId) is { } currentOption) {
+            SelectedOption = currentOption;
+            SelectedChoice = currentOption.Choices.FirstOrDefault(choice => choice.MachineId == current.MachineId)
+                ?? SelectedChoice;
+        }
     }
 
     public string Title { get; }
