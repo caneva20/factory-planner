@@ -23,12 +23,9 @@
                                  Height="30"
                                  CornerRadius="0"
                                  Label="Home"
-                                 Click="OnHomeClick">
-                <controls:AppIcon Width="14"
-                                  Height="14"
-                                  Icon="Home"
-                                   Foreground="{DynamicResource GraphiteMutedBrush}" />
-            </controls:IconButton>
+                                 Click="OnHomeClick"
+                                 Icon="Home"
+                                 Foreground="{DynamicResource GraphiteMutedBrush}" />
 
             <controls:ApplicationMenu x:Name="MainMenu"
                                       Grid.Column="1"
