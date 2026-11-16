@@ -8,7 +8,7 @@ namespace FactoryPlanner.IconPacks;
 
 public sealed class FileIconPackStore(string directory) {
     private const int MaxSnapshotBytes = 48 * 1024 * 1024;
-    private const int MaxSelectionBytes = 4096;
+    private const int MaxMetadataBytes = 64 * 1024;
 
     public string Store(IconPackBundle bundle) {
         Validate(bundle);
@@ -56,41 +56,104 @@ public sealed class FileIconPackStore(string directory) {
         }
     }
 
-    public void Select(DefinitionSource source, string snapshotId) {
+    public void Select(Guid factoryId, DefinitionSource source, string snapshotId) {
+        var path = SelectionPath(factoryId);
         var pack = TryLoad(snapshotId)
             ?? throw new InvalidDataException("The icon pack snapshot is missing or invalid.");
         if (!new IconPackResolver(pack, source).IsCompatible) {
             throw new InvalidDataException("The icon pack has no mapping for this definition source.");
         }
 
-        WriteAtomic(SelectionPath(source), Encoding.UTF8.GetBytes(snapshotId));
+        WriteMetadata(path, new IconPackSource { Location = pack.Location, SnapshotId = snapshotId });
     }
 
-    public void ClearSelection(DefinitionSource source) {
+    public void ClearSelection(Guid factoryId) {
         try {
-            File.Delete(SelectionPath(source));
+            File.Delete(SelectionPath(factoryId));
         } catch (DirectoryNotFoundException) {
             // A store without a selections directory has no selection to clear.
         }
     }
 
-    public IconPackBundle? TryLoadSelected(DefinitionSource source) {
+    public IconPackBundle? TryLoadSelected(Guid factoryId, DefinitionSource source) {
+        var selection = TryReadSource(SelectionPath(factoryId));
+        var pack = selection is null ? null : TryLoad(selection.SnapshotId);
+        return pack is not null && pack.Location == selection?.Location
+            && new IconPackResolver(pack, source).IsCompatible ? pack : null;
+    }
+
+    public IconPackSourceListing ListSources() {
+        var sources = new List<IconPackSource>();
+        var warnings = new List<string>();
+        foreach (var path in MetadataFiles("sources")) {
+            var source = TryReadSource(path);
+            if (source is null || SourcePath(source.Location) != path) {
+                warnings.Add($"The icon pack source '{Path.GetFileName(path)}' is unreadable or invalid.");
+            } else {
+                sources.Add(source);
+            }
+        }
+        return new IconPackSourceListing(sources.OrderBy(source => source.Location, StringComparer.Ordinal).ToArray(), warnings);
+    }
+
+    public IconPackSource RegisterSource(string snapshotId) {
+        var pack = TryLoad(snapshotId)
+            ?? throw new InvalidDataException("The icon pack snapshot is missing or invalid.");
+        var source = new IconPackSource { Location = pack.Location, SnapshotId = snapshotId };
+        WriteMetadata(SourcePath(source.Location), source);
+        return source;
+    }
+
+    public void RemoveSource(string location) {
+        var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
+        foreach (var path in MetadataFiles("selections")) {
+            if (TryReadSource(path)?.Location == canonical) File.Delete(path);
+        }
         try {
-            var id = Encoding.UTF8.GetString(ReadLimited(SelectionPath(source), MaxSelectionBytes));
-            var pack = TryLoad(id);
-            return pack is not null && new IconPackResolver(pack, source).IsCompatible ? pack : null;
-        } catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or InvalidDataException
-        ) {
-            return null;
+            File.Delete(SourcePath(canonical));
+        } catch (DirectoryNotFoundException) {
+            // Removing an unregistered source is a no-op.
         }
     }
 
     private string SnapshotPath(string id) => Path.Combine(directory, "packs", $"{id}.json");
 
-    private string SelectionPath(DefinitionSource source) {
-        var key = IconPackTargets.Key(IconPackTargets.For(source));
-        return Path.Combine(directory, "selections", $"{Hash(Encoding.UTF8.GetBytes(key))}.txt");
+    private string SelectionPath(Guid factoryId) {
+        if (factoryId == Guid.Empty) throw new ArgumentException("A factory identity is required.", nameof(factoryId));
+        return Path.Combine(directory, "selections", $"{factoryId:N}.json");
+    }
+
+    private string SourcePath(string location) =>
+        Path.Combine(directory, "sources", $"{Hash(Encoding.UTF8.GetBytes(location))}.json");
+
+    private string[] MetadataFiles(string name) {
+        var path = Path.Combine(directory, name);
+        try {
+            return Directory.GetFiles(path, "*.json");
+        } catch (DirectoryNotFoundException) {
+            return [];
+        }
+    }
+
+    private static IconPackSource? TryReadSource(string path) {
+        try {
+            var source = JsonSerialization.Deserialize<IconPackSource>(
+                Encoding.UTF8.GetString(ReadLimited(path, MaxMetadataBytes))
+            );
+            DefinitionRules.RequireSha256(source.SnapshotId, "Icon pack snapshot");
+            if (IconPackLocations.Manifest(source.Location).AbsoluteUri != source.Location) return null;
+            return source;
+        } catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or ArgumentException
+        ) {
+            return null;
+        }
+    }
+
+    private static void WriteMetadata(string path, IconPackSource source) {
+        var bytes = Encoding.UTF8.GetBytes(JsonSerialization.Serialize(source));
+        if (bytes.Length > MaxMetadataBytes) throw new InvalidDataException("The icon pack metadata is too large.");
+        WriteAtomic(path, bytes);
     }
 
     private static string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));

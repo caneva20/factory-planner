@@ -11,6 +11,7 @@ public sealed class IconPackTests : IDisposable {
     private static readonly DefinitionIcon Fallback = new(IconFormat.Svg, Encoding.UTF8.GetBytes("<svg/>"));
     private readonly string _root = Path.Combine(Path.GetTempPath(), "icon-packs", Guid.NewGuid().ToString("N"));
     private readonly HttpClient _http = new();
+    private readonly Guid _factoryId = Guid.NewGuid();
 
     public IconPackTests() => Directory.CreateDirectory(_root);
 
@@ -52,10 +53,10 @@ public sealed class IconPackTests : IDisposable {
 
     [Fact]
     public void ClearingSelectionOnFreshStoreIsANoOp() {
-        Store.ClearSelection(Definition.Source);
-        Store.ClearSelection(Definition.Source);
+        Store.ClearSelection(_factoryId);
+        Store.ClearSelection(_factoryId);
 
-        Assert.Null(Store.TryLoadSelected(Definition.Source));
+        Assert.Null(Store.TryLoadSelected(_factoryId, Definition.Source));
         Assert.False(Directory.Exists(Path.Combine(_root, "cache")));
     }
 
@@ -195,16 +196,16 @@ public sealed class IconPackTests : IDisposable {
         var image = Path.Combine(_root, "plate.png");
         File.WriteAllBytes(image, Png);
         var id = Store.Store(await Client.LoadAsync(manifest));
-        Store.Select(Definition.Source, id);
+        Store.Select(_factoryId, Definition.Source, id);
         File.Delete(manifest);
         File.Delete(image);
 
-        var selected = Assert.IsType<IconPackBundle>(Store.TryLoadSelected(Definition.Source));
+        var selected = Assert.IsType<IconPackBundle>(Store.TryLoadSelected(_factoryId, Definition.Source));
         Assert.Equal(Png, selected.Icons["metal"].Content);
-        Assert.Null(Store.TryLoadSelected(Definition.Source with { RepositoryUrl = "https://other.example/index.json" }));
+        Assert.Null(Store.TryLoadSelected(_factoryId, Definition.Source with { RepositoryUrl = "https://other.example/index.json" }));
 
-        Store.ClearSelection(Definition.Source);
-        Assert.Null(Store.TryLoadSelected(Definition.Source));
+        Store.ClearSelection(_factoryId);
+        Assert.Null(Store.TryLoadSelected(_factoryId, Definition.Source));
         Assert.NotNull(Store.TryLoad(id));
     }
 
@@ -213,27 +214,30 @@ public sealed class IconPackTests : IDisposable {
         File.WriteAllBytes(Path.Combine(_root, "plate.png"), Png);
         var manifest = WriteManifest(Document());
         var id = Store.Store(await Client.LoadAsync(manifest));
-        Store.Select(Definition.Source, id);
+        Store.Select(_factoryId, Definition.Source, id);
         var incompatible = Definition.Source with { RepositoryUrl = "https://other.example/index.json" };
-        Assert.Throws<InvalidDataException>(() => Store.Select(incompatible, id));
+        Assert.Throws<InvalidDataException>(() => Store.Select(_factoryId, incompatible, id));
         File.WriteAllText(manifest, "invalid JSON");
 
         await Assert.ThrowsAsync<InvalidDataException>(() => Client.LoadAsync(manifest));
-        Assert.NotNull(Store.TryLoadSelected(Definition.Source));
+        Assert.NotNull(Store.TryLoadSelected(_factoryId, Definition.Source));
     }
 
     [Fact]
-    public async Task SelectionReplacesOnePackWithoutAffectingOtherDefinitionTargets() {
+    public async Task SelectionReplacesOnePackWithoutAffectingOtherFactories() {
         File.WriteAllBytes(Path.Combine(_root, "plate.png"), Png);
         var first = Store.Store(await Client.LoadAsync(WriteManifest(Document())));
-        Store.Select(Definition.Source, first);
+        var otherFactoryId = Guid.NewGuid();
+        Store.Select(_factoryId, Definition.Source, first);
+        Store.Select(otherFactoryId, Definition.Source, first);
         var second = Store.Store(await Client.LoadAsync(WriteManifest(Document() with { Name = "Replacement" })));
-        Store.Select(Definition.Source, second);
+        Store.Select(_factoryId, Definition.Source, second);
 
-        Assert.Equal("Replacement", Store.TryLoadSelected(Definition.Source)?.Document.Name);
+        Assert.Equal("Replacement", Store.TryLoadSelected(_factoryId, Definition.Source)?.Document.Name);
+        Assert.Equal("Sample Icons", Store.TryLoadSelected(otherFactoryId, Definition.Source)?.Document.Name);
         Assert.Equal("Sample Icons", Store.TryLoad(first)?.Document.Name);
-        Assert.Null(Store.TryLoadSelected(TestDefinitions.For(TestDefinitions.Experimental).Source));
-        Assert.Null(Store.TryLoadSelected(TestDefinitions.For(TestDefinitions.NextVersion).Source));
+        Assert.Null(Store.TryLoadSelected(_factoryId, TestDefinitions.For(TestDefinitions.Experimental).Source));
+        Assert.Null(Store.TryLoadSelected(_factoryId, TestDefinitions.For(TestDefinitions.NextVersion).Source));
     }
 
     [Fact]
@@ -258,9 +262,9 @@ public sealed class IconPackTests : IDisposable {
         File.WriteAllBytes(Path.Combine(_root, "plate.png"), Png);
         var manifest = WriteManifest(Document());
         var id = Store.Store(await Client.LoadAsync(manifest));
-        Store.Select(Definition.Source, id);
+        Store.Select(_factoryId, Definition.Source, id);
         File.WriteAllText(Path.Combine(_root, "cache", "packs", $"{id}.json"), "{}");
-        Assert.Null(Store.TryLoadSelected(Definition.Source));
+        Assert.Null(Store.TryLoadSelected(_factoryId, Definition.Source));
 
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();

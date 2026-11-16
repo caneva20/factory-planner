@@ -49,9 +49,9 @@ definition revisions, or hashes. Relative source locations are not supported.
 There are no wildcards or automatic name matching. Duplicate targets and
 references to unknown pack keys are invalid.
 
-Definition revisions within a target share a selection. New or unmapped IDs fall
-back individually; generators must update mappings when a definition changes the
-meaning of an existing ID.
+Compatibility is checked against the factory's current definition source.
+New or unmapped IDs fall back individually; generators must update mappings when
+a definition changes the meaning of an existing ID.
 
 ## Locations and limits
 
@@ -75,28 +75,41 @@ Cancellation propagates to the caller.
 ```csharp
 var client = new IconPackClient(contentReader);
 var store = new FileIconPackStore(localIconPackDirectory);
+var library = new IconPackLibrary(client, store);
 
-var pack = await client.LoadAsync(manifestLocation, cancellationToken);
-var snapshotId = store.Store(pack);
-store.Select(definition.Source, snapshotId);
+var source = await library.AddAsync(manifestLocation, cancellationToken);
+var listing = library.ListSources();
 
-var selected = store.TryLoadSelected(definition.Source);
-if (selected is not null) {
-    var resolver = new IconPackResolver(selected, definition.Source);
-    var icon = resolver.Resolve(IconEntityKind.Item, itemId, existingDefinitionIcon);
-    var coverage = resolver.Coverage(definition.Bundle.Definition);
+using var icons = new FactoryIconService(factorySession, library);
+icons.Select(source);
+var icon = icons.Resolve(IconEntityKind.Item, itemId);
+
+var pack = library.TryLoad(source);
+if (pack is not null) {
+    var resolver = new IconPackResolver(pack, factorySession.Definition);
+    var coverage = resolver.Coverage(definitionDocument);
 }
 
-store.ClearSelection(definition.Source);
+icons.ClearSelection();
 ```
 
-`Select` requires a compatible cached pack. There is one selection per repository
-location/game/version/variant. Coverage counts definition entities whose mapped
-pack images loaded successfully.
+`Select` requires a compatible cached pack from a currently registered source.
+There is one local selection per factory ID, independent of other factories using
+the same definitions. Moving a factory retains its selection on that machine;
+opening a copy with the same factory ID shares the selection. New factory IDs
+start without a selection. Selections are not stored inside the factory folder.
+Coverage counts definition entities whose mapped pack images loaded successfully.
+
+`FactoryIconService` resolves icons for entities in the factory's current catalog.
+It loads the selected snapshot once and raises `Changed` after library operations
+or definition changes, so rendering consumers can invalidate their image caches.
+Dispose it when closing the factory. Unknown entity IDs resolve to `null`, even
+when a pack contains mappings for them.
 
 Resolution returns the mapped pack image, then the caller-provided definition
 image, then `null`. The caller retains its existing fallback when the result is
-`null`.
+`null`. `FactoryIconService` loads embedded definition images for that fallback;
+the lower-level `IconPackResolver` accepts a fallback image from its caller.
 
 Snapshots contain the manifest and loaded image bytes. They are content-addressed,
 verified on read, and written atomically. Reading a selection never fetches the
@@ -104,12 +117,29 @@ original manifest or images. Missing or corrupt snapshots return no selection.
 Clearing a selection retains the cached snapshot.
 
 Keep the store in application-local data, outside workspace folders and definition
-repositories. It is not wired into workspace persistence, sharing, or UI rendering.
+repositories. Definition files, factory manifests, and shared workspace contents
+are unchanged. UI rendering is not wired up yet.
 
-Updates are explicit: load, store, then select a new snapshot. Failures before
-selection leave the previous selection intact. A partially loaded pack can be
-selected; callers should present its skipped icons and coverage before replacing
-an existing selection.
+## Source management
+
+`IconPackLibrary.AddAsync` imports and registers a local or HTTPS manifest.
+Locations are normalized before duplicate detection. `ListSources` reads local
+registrations without contacting their hosts; unreadable registrations appear as
+warnings. `TryLoad` returns the registered snapshot, or `null` when it is missing
+or corrupt. Sources with missing snapshots remain listed and can be refreshed.
+
+`RefreshAsync` explicitly loads a registered source and replaces its registration
+with the new snapshot. Failed or cancelled loads leave registrations and factory
+selections intact. Refresh does not change factory selections: they remain pinned
+until the user selects the refreshed snapshot. Selecting a stale source entry is
+rejected so callers must reload their source list.
+
+`Remove` unregisters a source and clears its selections across factories,
+including selections pinned to older snapshots from that location. Cached
+snapshots remain on disk. `Changed` notifies consumers to reload their local state.
+
+A partially loaded pack can be registered and selected; callers should present
+its skipped icons and coverage before replacing an existing selection.
 
 ## Generator boundary
 
