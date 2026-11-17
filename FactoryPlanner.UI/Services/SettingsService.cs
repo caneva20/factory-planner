@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text.Json;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.IconPacks;
+using FactoryPlanner.Sources;
 using FactoryPlanner.Models;
 using FactoryPlanner.Serialization;
 using FactoryPlanner.Sessions;
@@ -221,34 +222,6 @@ public sealed class SettingsService {
 
     public IReadOnlyList<RecentFactory> RecentFactories => _settings.RecentFactories;
 
-    public IReadOnlyList<string> Repositories => _settings.Repositories;
-
-    /// <exception cref="InvalidDataException">The location is not a valid URL or path.</exception>
-    /// <returns>False when the repository is already configured.</returns>
-    public bool AddRepository(string location) {
-        location = location.Trim();
-        var resolved = LocationResolver.FromUserInput(location);
-
-        if (_settings.Repositories.Any(existing => existing == location || TryResolve(existing) == resolved)) {
-            return false;
-        }
-
-        _settings = _settings with { Repositories = [.. _settings.Repositories, location] };
-        Save();
-
-        return true;
-    }
-
-    public void RemoveRepository(string location) {
-        _settings = _settings with { Repositories = _settings.Repositories.Where(existing => existing != location).ToArray() };
-        Save();
-    }
-
-    public void ResetRepositories() {
-        _settings = _settings with { Repositories = SettingsData.DefaultRepositories };
-        Save();
-    }
-
     public SettingsService() : this(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "FactoryPlanner"
@@ -258,15 +231,25 @@ public sealed class SettingsService {
         SettingsDirectory = settingsDirectory;
         _settings = Load();
         Keybindings = new KeybindingService(_settings.Keybindings, SaveKeybindings);
-        IconPacks = new IconPackLibrary(
-            new IconPackClient(new ContentReader(IconPackHttpClient)),
-            new FileIconPackStore(Path.Combine(SettingsDirectory, "icon-packs"))
+        Sources = new SourceLibrary(
+            new ContentReader(SourceHttpClient),
+            new FileSourceStore(Path.Combine(SettingsDirectory, "sources.json")),
+            new FileIconPackStore(Path.Combine(SettingsDirectory, "icon-packs")),
+            [DefaultRepository.IndexLocation]
         );
     }
 
     public KeybindingService Keybindings { get; }
-    public IconPackLibrary IconPacks { get; }
-    private static readonly System.Net.Http.HttpClient IconPackHttpClient = new();
+    public SourceLibrary Sources { get; }
+    public IconPackLibrary IconPacks => Sources.IconPacks;
+    private static readonly System.Net.Http.HttpClient SourceHttpClient = CreateSourceHttpClient();
+
+    private static System.Net.Http.HttpClient CreateSourceHttpClient() {
+        var client = new System.Net.Http.HttpClient();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            $"FactoryPlanner/{typeof(SettingsService).Assembly.GetName().Version} (+https://github.com/caneva20/factory-planner)");
+        return client;
+    }
 
     private void SaveKeybindings(IReadOnlyDictionary<string, string> overrides) {
         _settings = _settings with { Keybindings = overrides };
@@ -318,8 +301,7 @@ public sealed class SettingsService {
             }
 
             return settings with {
-                RecentFactories = RecentFactoryHistory.Normalize(settings.RecentFactories),
-                Repositories = NormalizeRepositories(settings.Repositories)
+                RecentFactories = RecentFactoryHistory.Normalize(settings.RecentFactories)
             };
         } catch (Exception exception) when (exception is IOException
                                                 or UnauthorizedAccessException
@@ -329,23 +311,6 @@ public sealed class SettingsService {
 
             return new SettingsData();
         }
-    }
-
-    private static Uri? TryResolve(string location) {
-        try {
-            return LocationResolver.FromUserInput(location);
-        } catch (InvalidDataException) {
-            return null;
-        }
-    }
-
-    private static IReadOnlyList<string> NormalizeRepositories(IReadOnlyList<string>? repositories) {
-        return repositories?
-                   .Where(location => !string.IsNullOrWhiteSpace(location))
-                   .Select(location => location.Trim())
-                   .Distinct()
-                   .ToArray()
-               ?? SettingsData.DefaultRepositories;
     }
 
     private void UpdatePreference(SettingsData updated) {
@@ -389,9 +354,7 @@ public sealed class SettingsService {
         public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
         public bool CheckDefinitionUpdatesOnOpen { get; init; }
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];
-        public IReadOnlyList<string> Repositories { get; init; } = DefaultRepositories;
         public IReadOnlyDictionary<string, string> Keybindings { get; init; } = new Dictionary<string, string>();
 
-        public static IReadOnlyList<string> DefaultRepositories { get; } = [DefaultRepository.IndexLocation];
     }
 }

@@ -8,6 +8,7 @@ using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FactoryPlanner.IconPacks;
+using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
 using FactoryPlanner.Serialization;
@@ -41,8 +42,12 @@ public sealed class IconPackUiTests {
                 }
             ]
         };
+        File.WriteAllText(Path.Combine(directory, "pack.json"), JsonSerialization.Serialize(document));
         var path = Path.Combine(directory, "index.json");
-        File.WriteAllText(path, JsonSerialization.Serialize(document));
+        File.WriteAllText(path, JsonSerialization.Serialize(new RepositoryIndexDocument {
+            SchemaVersion = 1, Id = "test-icons-source", Name = name,
+            IconPacks = [new IndexIconPackDocument { Url = "pack.json" }]
+        }));
         return path;
     }
 
@@ -52,6 +57,7 @@ public sealed class IconPackUiTests {
     public async Task SourcesPageAddsRefreshesAndRemovesMountedPackRows(string theme) {
         var root = Path.Combine("/tmp/opencode", "icon-pack-ui-" + Guid.NewGuid());
         var settings = new SettingsService(Path.Combine(root, "settings"));
+        await settings.Sources.RemoveAsync(DefaultRepository.IndexLocation);
         var viewModel = new SettingsViewModel(new WorkspaceApplication(TestDefinitions.Source), settings) { SelectedPage = 2 };
         var application = Application.Current;
         Assert.NotNull(application);
@@ -62,41 +68,42 @@ public sealed class IconPackUiTests {
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var path = WritePack(Path.Combine(root, "pack"));
-            var field = Assert.IsType<ActionInputField>(window.FindControl<Control>("IconPackLocation"));
+            var field = Assert.IsType<ActionInputField>(window.FindControl<Control>("SourceLocation"));
             field.Text = path;
-            await viewModel.IconPacks.AddCommand.ExecuteAsync(null);
+            await viewModel.Sources.AddCommand.ExecuteAsync(null);
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
 
             Assert.Equal("Sources", window.GetVisualDescendants().OfType<TextBlock>()
                 .Single(text => text.Classes.Contains("page-title") && text.IsEffectivelyVisible).Text);
             Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
-            var rows = window.FindControl<ItemsControl>("IconPackSources");
+            var rows = window.FindControl<ItemsControl>("SourceList");
             Assert.NotNull(rows);
             Assert.Single(rows.Items);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Test icons");
-            Assert.Empty(viewModel.IconPacks.Error);
+            Assert.Empty(viewModel.Sources.Error);
+            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "0 definitions · 1 icon pack");
             rows.BringIntoView();
             Dispatcher.UIThread.RunJobs();
             window.UpdateLayout();
             Capture(window, $"icon-pack-sources-{theme}");
 
-            viewModel.IconPacks.NewLocation = path;
-            await viewModel.IconPacks.AddCommand.ExecuteAsync(null);
-            Assert.NotEmpty(viewModel.IconPacks.Error);
-            Assert.Single(viewModel.IconPacks.Sources);
+            viewModel.Sources.NewLocation = path;
+            await viewModel.Sources.AddCommand.ExecuteAsync(null);
+            Assert.NotEmpty(viewModel.Sources.Error);
+            Assert.Single(viewModel.Sources.Sources);
 
             WritePack(Path.Combine(root, "pack"), "Updated icons");
-            await viewModel.IconPacks.Sources[0].RefreshCommand.ExecuteAsync(null);
+            await viewModel.Sources.Sources[0].RefreshCommand.ExecuteAsync(null);
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal("Updated icons", viewModel.IconPacks.Sources[0].Name);
+            Assert.Equal("Updated icons", viewModel.Sources.Sources[0].Name);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Updated icons");
 
-            viewModel.IconPacks.Sources[0].RemoveCommand.Execute(null);
+            await viewModel.Sources.Sources[0].RemoveCommand.ExecuteAsync(null);
             Dispatcher.UIThread.RunJobs();
             Assert.Empty(rows.Items);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),
-                text => text.Text == "No icon packs." && text.IsVisible);
+                text => text.Text == "No sources." && text.IsVisible);
         } finally {
             window.Close();
             application.RequestedThemeVariant = previousTheme;
@@ -118,7 +125,8 @@ public sealed class IconPackUiTests {
             var sidebarModel = Assert.IsType<WorkspaceSidebarViewModel>(sidebar.DataContext);
             sidebarModel.ActiveActivity = WorkspaceSidebarActivity.WorkspaceSettings;
             var selection = Assert.IsType<FactoryIconPackViewModel>(sidebarModel.IconPacks);
-            var source = await fixture.Settings.IconPacks.AddAsync(path);
+            await fixture.Settings.Sources.AddAsync(path);
+            var source = Assert.Single(fixture.Settings.IconPacks.ListSources().Sources);
             fixture.Flush();
             var combo = Assert.IsType<ComboBox>(sidebar.FindControl<Control>("FactoryIconPackSelect"));
             Assert.True(combo.IsEffectivelyVisible);
@@ -175,7 +183,9 @@ public sealed class IconPackUiTests {
         var root = Path.Combine("/tmp/opencode", "icon-pack-pinned-" + Guid.NewGuid());
         try {
             var library = fixture.Settings.IconPacks;
-            var original = await library.AddAsync(WritePack(root));
+            var index = WritePack(root);
+            await fixture.Settings.Sources.AddAsync(index);
+            var original = Assert.Single(library.ListSources().Sources);
             fixture.Flush();
             var sidebar = fixture.View.GetVisualDescendants().OfType<WorkspaceSidebar>().Single();
             var sidebarModel = Assert.IsType<WorkspaceSidebarViewModel>(sidebar.DataContext);
@@ -183,7 +193,8 @@ public sealed class IconPackUiTests {
             var combo = Assert.IsType<ComboBox>(sidebar.FindControl<Control>("FactoryIconPackSelect"));
             combo.SelectedItem = selection.Options.Single(option => option.Source == original);
             fixture.Flush();
-            var updated = await library.RefreshAsync(WritePack(root, "Updated icons"));
+            await fixture.Settings.Sources.RefreshAsync(WritePack(root, "Updated icons"));
+            var updated = Assert.Single(library.ListSources().Sources);
             fixture.Flush();
 
             Assert.True(selection.SelectedOption?.IsPinned);
@@ -193,7 +204,7 @@ public sealed class IconPackUiTests {
             Assert.False(selection.SelectedOption?.IsPinned);
             Assert.Equal("Updated icons", selection.SelectedOption?.Name);
 
-            library.Remove(updated.Location);
+            await fixture.Settings.Sources.RemoveAsync(index);
             fixture.Flush();
             Assert.Equal("Definition icons", selection.SelectedOption?.Name);
             Assert.Single(selection.Options);

@@ -1,8 +1,9 @@
 # Icon packs
 
 Icon packs replace item, machine, and recipe icons without modifying definitions.
-The core API supports local manifests and HTTPS manifests. Settings manages pack
-sources; workspace settings selects a pack for the factory. The standalone game
+The core API supports local manifests and HTTPS manifests. Settings manages
+[source indexes](sources.md) that reference packs; workspace settings selects a
+pack for the factory. Direct pack manifests cannot be added as sources. The standalone game
 extractor is not implemented.
 
 ## Manifest
@@ -74,11 +75,12 @@ Cancellation propagates to the caller.
 ## Core API
 
 ```csharp
-var client = new IconPackClient(contentReader);
 var store = new FileIconPackStore(localIconPackDirectory);
-var library = new IconPackLibrary(client, store);
-
-var source = await library.AddAsync(manifestLocation, cancellationToken);
+var sources = new SourceLibrary(
+    contentReader, new FileSourceStore(sourceRegistryPath), store, []);
+await sources.AddAsync(indexLocation, cancellationToken);
+var library = sources.IconPacks;
+var source = library.ListSources().Sources.Single();
 var listing = library.ListSources();
 
 using var icons = new FactoryIconService(factorySession, library);
@@ -123,31 +125,33 @@ are unchanged.
 
 ## Source management
 
-`IconPackLibrary.AddAsync` imports and registers a local or HTTPS manifest.
-Locations are normalized before duplicate detection. `ListSources` reads local
-registrations without contacting their hosts; unreadable registrations appear as
-warnings. `TryLoad` returns the registered snapshot, or `null` when it is missing
-or corrupt. Sources with missing snapshots remain listed and can be refreshed.
+`SourceLibrary.AddAsync` imports a local or HTTPS index and all its referenced
+pack manifests. Locations are normalized before duplicate detection. Its
+`IconPacks.ListSources` returns the packs offered by registered indexes without
+contacting their hosts. `TryLoad` returns a cached pack, or `null` when its
+snapshot is missing or corrupt. Refresh the containing source to restore it.
 
-`RefreshAsync` explicitly loads a registered source and replaces its registration
-with the new snapshot. Failed or cancelled loads leave registrations and factory
+`SourceLibrary.RefreshAsync` loads the index and all referenced manifests before
+publishing the new source. Failed or cancelled loads leave registrations and factory
 selections intact. Refresh does not change factory selections: they remain pinned
 until the user selects the refreshed snapshot. Selecting a stale source entry is
 rejected so callers must reload their source list.
 
-`Remove` unregisters a source and clears its selections across factories,
-including selections pinned to older snapshots from that location. Cached
-snapshots remain on disk. `Changed` notifies consumers to reload their local state.
+`SourceLibrary.RemoveAsync` unregisters a source. Packs no longer offered by any
+source are removed from the selector and their selections are cleared across
+factories, including pinned older snapshots. Shared packs remain available until
+their last source is removed. Cached snapshots remain on disk. The icon library's
+`Changed` event notifies consumers to reload their local state.
 
 A partially loaded pack can be registered and selected; callers should present
 its skipped icons and coverage before replacing an existing selection.
 
 ## Planner UI
 
-Settings → Sources contains separate sections for definition repositories and
-icon packs. Add a pack by entering an HTTPS manifest URL or a local path, or use
-Browse to select a local manifest. Refresh explicitly imports the source again.
-Rows show loaded and unavailable icon counts; errors leave existing sources intact.
+Settings → Sources contains one list. Enter an HTTPS index URL or a local
+`index.json` path, or use Browse. Each row shows definition and pack counts and
+offers Refresh and Remove. Refresh explicitly imports the source again. Errors
+leave existing sources intact.
 
 Workspace settings → Icon pack lists compatible cached packs and a Definition
 icons option that clears the factory selection. Coverage describes the selected
@@ -165,7 +169,7 @@ or built-in glyph.
 
 ## Generator boundary
 
-The future standalone generator writes a local manifest, images, and explicit
-mappings for supported definition sources. It does not need to run inside the
+The future standalone generator writes a source index referencing its local pack
+manifest, images, and explicit mappings for supported definition sources. It does not need to run inside the
 planner. The pack format contains no executable code or extraction instructions.
 Each game integration remains responsible for permissions and extraction behavior.

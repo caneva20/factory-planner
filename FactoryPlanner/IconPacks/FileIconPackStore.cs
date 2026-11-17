@@ -84,37 +84,10 @@ public sealed class FileIconPackStore(string directory) {
 
     public IconPackSource? TryGetSelection(Guid factoryId) => TryReadSource(SelectionPath(factoryId));
 
-    public IconPackSourceListing ListSources() {
-        var sources = new List<IconPackSource>();
-        var warnings = new List<string>();
-        foreach (var path in MetadataFiles("sources")) {
-            var source = TryReadSource(path);
-            if (source is null || SourcePath(source.Location) != path) {
-                warnings.Add($"The icon pack source '{Path.GetFileName(path)}' is unreadable or invalid.");
-            } else {
-                sources.Add(source);
-            }
-        }
-        return new IconPackSourceListing(sources.OrderBy(source => source.Location, StringComparer.Ordinal).ToArray(), warnings);
-    }
-
-    public IconPackSource RegisterSource(string snapshotId) {
-        var pack = TryLoad(snapshotId)
-            ?? throw new InvalidDataException("The icon pack snapshot is missing or invalid.");
-        var source = new IconPackSource { Location = pack.Location, SnapshotId = snapshotId };
-        WriteMetadata(SourcePath(source.Location), source);
-        return source;
-    }
-
-    public void RemoveSource(string location) {
+    public void ClearSelections(string location) {
         var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
         foreach (var path in MetadataFiles("selections")) {
             if (TryReadSource(path)?.Location == canonical) File.Delete(path);
-        }
-        try {
-            File.Delete(SourcePath(canonical));
-        } catch (DirectoryNotFoundException) {
-            // Removing an unregistered source is a no-op.
         }
     }
 
@@ -125,8 +98,6 @@ public sealed class FileIconPackStore(string directory) {
         return Path.Combine(directory, "selections", $"{factoryId:N}.json");
     }
 
-    private string SourcePath(string location) =>
-        Path.Combine(directory, "sources", $"{Hash(Encoding.UTF8.GetBytes(location))}.json");
 
     private string[] MetadataFiles(string name) {
         var path = Path.Combine(directory, name);

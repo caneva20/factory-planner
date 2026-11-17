@@ -30,12 +30,11 @@ public partial class SettingsWindow : DialogWindow {
         DataContext = viewModel;
     }
 
-    protected override async void OnOpened(EventArgs e) {
+    protected override void OnOpened(EventArgs e) {
         base.OnOpened(e);
 
         if (DataContext is SettingsViewModel viewModel) {
-            viewModel.IconPacks.Load();
-            await viewModel.Repositories.Refresh();
+            viewModel.Sources.Load();
         }
     }
 
@@ -67,19 +66,19 @@ public partial class SettingsWindow : DialogWindow {
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
 
-    private async void OnBrowseIconPack(object? sender, RoutedEventArgs e) {
+    private async void OnBrowseSource(object? sender, RoutedEventArgs e) {
         if (DataContext is not SettingsViewModel viewModel) return;
         try {
             var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions {
-                Title = "Open icon pack",
+                Title = "Open source index",
                 AllowMultiple = false,
-                FileTypeFilter = [new FilePickerFileType("Icon pack manifest") { Patterns = ["*.json"] }]
+                FileTypeFilter = [new FilePickerFileType("Source index") { Patterns = ["index.json"] }]
             });
             if (files.Count > 0 && files[0].TryGetLocalPath() is { } path) {
-                viewModel.IconPacks.NewLocation = path;
+                viewModel.Sources.NewLocation = path;
             }
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await WorkspaceOperationErrors.Show(this, "Unable to Browse Icon Packs", exception.Message);
+            await WorkspaceOperationErrors.Show(this, "Unable to Browse Sources", exception.Message);
         }
     }
 

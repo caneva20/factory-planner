@@ -7,7 +7,8 @@ public static class DefinitionRepositoryFactory {
     public static RepositoryGameSource CreateGameSource(
         string cacheDirectory,
         Func<IReadOnlyList<string>> repositories,
-        Version appVersion
+        Version appVersion,
+        Func<string, CancellationToken, Task<RepositoryIndex>>? loadIndex = null
     ) {
         var reader = new ContentReader(CreateHttpClient(appVersion));
 
@@ -18,7 +19,8 @@ public static class DefinitionRepositoryFactory {
                 new IconService(reader)
             ),
             repositories,
-            appVersion
+            appVersion,
+            loadIndex
         );
     }
 

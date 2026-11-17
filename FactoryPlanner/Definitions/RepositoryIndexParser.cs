@@ -67,6 +67,16 @@ public static class RepositoryIndexParser {
         DefinitionRules.RequireFeatures(document.RequiredFeatures, subject);
         DefinitionRules.RequireSlug(document.Id, "Repository id");
         DefinitionRules.RequireText(document.Name, "Repository name");
+        if (document.IconPacks.Any(pack => pack is null)) {
+            throw new InvalidDataException("An icon pack reference cannot be null.");
+        }
+        DefinitionRules.RequireUnique(document.IconPacks.Select(pack => pack.Url), "icon pack URL");
+        foreach (var pack in document.IconPacks) {
+            DefinitionRules.RequireText(pack.Url, "Icon pack URL");
+        }
+        if (document.Games.Count == 0 && document.IconPacks.Count == 0) {
+            throw new InvalidDataException("A source index must provide definitions or icon packs.");
+        }
         DefinitionRules.RequireUnique(document.Games.Select(game => game.Id), "game");
 
         foreach (var game in document.Games) {

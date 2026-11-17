@@ -288,39 +288,37 @@
 
                         <StackPanel IsVisible="{Binding IsDefinitionsPage}">
                           <TextBlock Classes="page-title" Text="Sources" />
-                          <StackPanel DataContext="{Binding Repositories}" x:DataType="viewModels:RepositorySettingsViewModel">
-                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                                <TextBlock Classes="section" Margin="0" VerticalAlignment="Center" Text="Definition repositories" />
-                                <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" Content="Restore default" Command="{Binding ResetCommand}" />
-                            </Grid>
-                            <Border Padding="6" Background="{DynamicResource GraphiteRecessBrush}" BorderBrush="#111B21" BorderThickness="1">
-                                <StackPanel>
-                                    <ItemsControl ItemsSource="{Binding Repositories}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="viewModels:RepositoryRowViewModel">
-                                                <Border Padding="10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource GraphiteRuleBrush}">
-                                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                                                        <StackPanel Spacing="6">
-                                                            <TextBlock FontSize="12" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
-                                                            <TextBlock Classes="muted" Text="{Binding Location}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}" />
-                                                            <TextBlock FontSize="11" Foreground="{DynamicResource GraphiteSuccessBrush}" Text="{Binding Summary}" TextWrapping="Wrap" IsVisible="{Binding IsReachable}" />
-                                                            <TextBlock FontSize="11" Foreground="{DynamicResource GraphiteErrorBrush}" TextWrapping="Wrap" Text="{Binding Error}" IsVisible="{Binding HasError}" />
-                                                        </StackPanel>
-                                                        <controls:AppButton Grid.Column="1" VerticalAlignment="Top" Variant="Secondary" Size="Compact" Content="Remove" Command="{Binding RemoveCommand}" />
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                    <TextBlock Classes="muted" Padding="10,16" TextWrapping="Wrap" FontSize="12"
-                                               Text="No repositories configured. Add a URL or a local path below." IsVisible="{Binding HasNoRepositories}" />
-                                    <TextBlock Classes="muted" Padding="10,16" Text="Checking repositories…" IsVisible="{Binding IsLoading}" />
-                                    <TextBlock FontSize="11" Foreground="{DynamicResource GraphiteErrorBrush}" TextWrapping="Wrap" Text="{Binding Warnings}" IsVisible="{Binding HasWarnings}" />
-                                </StackPanel>
-                            </Border>
-                            <controls:ActionInputField Classes="graphite" Margin="0,20,0,0" Label="Add repository"
-                                                       Placeholder="https://example.com/index.json or /path/to/index.json"
-                                                       Text="{Binding NewLocation, Mode=TwoWay}" ActionText="Add" Command="{Binding AddCommand}" ValidationMessage="{Binding LocationError}" />
+                          <StackPanel DataContext="{Binding Sources}" x:DataType="viewModels:SourcesSettingsViewModel">
+                            <StackPanel IsEnabled="{Binding !IsBusy}">
+                              <ItemsControl x:Name="SourceList" ItemsSource="{Binding Sources}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="viewModels:SourceRowViewModel">
+                                    <Border Classes="row">
+                                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                        <StackPanel Spacing="4">
+                                          <TextBlock Classes="label" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                          <TextBlock Classes="muted" Text="{Binding Location}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}" />
+                                          <TextBlock Classes="muted" Text="{Binding Summary}" />
+                                        </StackPanel>
+                                        <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
+                                                            Content="Refresh" Command="{Binding RefreshCommand}" />
+                                        <controls:AppButton Grid.Column="2" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
+                                                            Content="Remove" Command="{Binding RemoveCommand}"
+                                                            ToolTip.Tip="Factories using packs from this source may revert to definition icons." />
+                                      </Grid>
+                                    </Border>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <TextBlock Classes="muted" Text="No sources." IsVisible="{Binding HasNoSources}" />
+                              <controls:ActionInputField x:Name="SourceLocation" Classes="graphite" Margin="0,10,0,0" Label="Add source"
+                                                        Placeholder="HTTPS URL or local index.json"
+                                                        Text="{Binding NewLocation, Mode=TwoWay}" ActionText="Add" Command="{Binding AddCommand}" />
+                              <controls:AppButton Margin="0,6,0,0" HorizontalAlignment="Left" Variant="Secondary" Size="Compact"
+                                                  Content="Browse…" Click="OnBrowseSource" />
+                            </StackPanel>
+                            <TextBlock Classes="muted" Text="Loading source…" IsVisible="{Binding IsBusy}" />
+                            <controls:InlineNotice Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                           </StackPanel>
                           <TextBlock Classes="section" Margin="0,20,0,10" Text="Updates" />
                           <Border Classes="row">
@@ -329,39 +327,6 @@
                                   <ToggleSwitch x:Name="CheckDefinitionUpdatesToggle" Grid.Column="1" IsChecked="{Binding CheckDefinitionUpdatesOnOpen}" AutomationProperties.Name="Check for definition updates when a factory opens" />
                               </Grid>
                           </Border>
-                          <StackPanel DataContext="{Binding IconPacks}" x:DataType="viewModels:IconPackSettingsViewModel" Margin="0,20,0,0">
-                            <TextBlock Classes="section" Text="Icon packs" />
-                            <StackPanel IsEnabled="{Binding !IsBusy}">
-                              <ItemsControl x:Name="IconPackSources" ItemsSource="{Binding Sources}">
-                                <ItemsControl.ItemTemplate>
-                                  <DataTemplate x:DataType="viewModels:IconPackSourceRowViewModel">
-                                    <Border Classes="row">
-                                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                                        <StackPanel Spacing="4">
-                                          <TextBlock Classes="label" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                          <TextBlock Classes="muted" Text="{Binding Location}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}" />
-                                          <TextBlock Classes="muted" Text="{Binding Status}" />
-                                        </StackPanel>
-                                        <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
-                                                            Content="Refresh" Command="{Binding RefreshCommand}" />
-                                        <controls:AppButton Grid.Column="2" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
-                                                            Content="Remove" Command="{Binding RemoveCommand}"
-                                                            ToolTip.Tip="Factories using this pack will revert to definition icons." />
-                                      </Grid>
-                                    </Border>
-                                  </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                              </ItemsControl>
-                              <TextBlock Classes="muted" Text="No icon packs." IsVisible="{Binding HasNoSources}" />
-                              <controls:ActionInputField x:Name="IconPackLocation" Classes="graphite" Margin="0,10,0,0" Label="Add icon pack"
-                                                        Placeholder="HTTPS URL or local index.json"
-                                                        Text="{Binding NewLocation, Mode=TwoWay}" ActionText="Add" Command="{Binding AddCommand}" />
-                              <controls:AppButton Margin="0,6,0,0" HorizontalAlignment="Left" Variant="Secondary" Size="Compact"
-                                                  Content="Browse…" Click="OnBrowseIconPack" />
-                            </StackPanel>
-                            <TextBlock Classes="muted" Text="Loading pack…" IsVisible="{Binding IsBusy}" />
-                            <controls:InlineNotice Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                          </StackPanel>
                         </StackPanel>
 
                         <StackPanel x:Name="KeybindingsPage" IsVisible="{Binding IsKeybindingsPage}">

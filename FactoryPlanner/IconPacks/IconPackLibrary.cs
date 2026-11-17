@@ -2,35 +2,22 @@ using FactoryPlanner.Definitions;
 
 namespace FactoryPlanner.IconPacks;
 
-public sealed class IconPackLibrary(IconPackClient client, FileIconPackStore store) {
+public sealed class IconPackLibrary(
+    FileIconPackStore store,
+    Func<IReadOnlyList<IconPackSource>> availablePacks
+) {
     public event Action? Changed;
 
-    public IconPackSourceListing ListSources() => store.ListSources();
+    public IconPackSourceListing ListSources() => new(availablePacks(), []);
+
+    internal void SourcesChanged(IEnumerable<string> removedLocations) {
+        foreach (var location in removedLocations) store.ClearSelections(location);
+        Changed?.Invoke();
+    }
 
     public IconPackBundle? TryLoad(IconPackSource source) {
         var pack = store.TryLoad(source.SnapshotId);
         return pack?.Location == source.Location ? pack : null;
-    }
-
-    public Task<IconPackSource> AddAsync(string location, CancellationToken cancellationToken = default) {
-        var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
-        if (ListSources().Sources.Any(source => source.Location == canonical)) {
-            throw new InvalidOperationException("That icon pack source is already registered.");
-        }
-        return ImportAsync(canonical, cancellationToken);
-    }
-
-    public Task<IconPackSource> RefreshAsync(string location, CancellationToken cancellationToken = default) {
-        var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
-        if (!ListSources().Sources.Any(source => source.Location == canonical)) {
-            throw new InvalidOperationException("The icon pack source is not registered.");
-        }
-        return ImportAsync(canonical, cancellationToken);
-    }
-
-    public void Remove(string location) {
-        store.RemoveSource(location);
-        Changed?.Invoke();
     }
 
     public void Select(Guid factoryId, DefinitionSource definition, IconPackSource source) {
@@ -45,17 +32,12 @@ public sealed class IconPackLibrary(IconPackClient client, FileIconPackStore sto
         Changed?.Invoke();
     }
 
-    public IconPackBundle? TryLoadSelected(Guid factoryId, DefinitionSource definition) =>
-        store.TryLoadSelected(factoryId, definition);
+    public IconPackBundle? TryLoadSelected(Guid factoryId, DefinitionSource definition) {
+        var selection = store.TryGetSelection(factoryId);
+        return selection is not null && ListSources().Sources.Any(pack => pack.Location == selection.Location)
+            ? store.TryLoadSelected(factoryId, definition) : null;
+    }
 
     public IconPackSource? TryGetSelection(Guid factoryId) => store.TryGetSelection(factoryId);
 
-    private async Task<IconPackSource> ImportAsync(string location, CancellationToken cancellationToken) {
-        var pack = await client.LoadAsync(location, cancellationToken);
-        cancellationToken.ThrowIfCancellationRequested();
-        var id = store.Store(pack);
-        var source = store.RegisterSource(id);
-        Changed?.Invoke();
-        return source;
-    }
 }

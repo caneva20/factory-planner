@@ -141,9 +141,9 @@ public sealed class SettingsWindowPageTests {
         try {
             Assert.True(viewModel.IsDefinitionsPage);
             Assert.Equal(2, window.FindControl<ListBox>("PageNav")!.SelectedIndex);
-            Assert.False(viewModel.Repositories.IsLoading);
-            Assert.False(viewModel.Repositories.HasNoRepositories);
-            var row = Assert.Single(viewModel.Repositories.Repositories);
+            Assert.False(viewModel.Sources.IsBusy);
+            Assert.False(viewModel.Sources.HasNoSources);
+            var row = Assert.Single(viewModel.Sources.Sources);
             Assert.False(string.IsNullOrWhiteSpace(row.Location));
         } finally {
             await Close(window);
@@ -270,7 +270,7 @@ public sealed class SettingsWindowPageTests {
         ) {
             SelectedPage = page
         };
-        await viewModel.Repositories.Refresh();
+        viewModel.Sources.Load();
         var window = new SettingsWindow(viewModel);
         window.Show();
         Dispatcher.UIThread.RunJobs();

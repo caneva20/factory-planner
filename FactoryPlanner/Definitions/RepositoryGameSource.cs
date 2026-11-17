@@ -5,7 +5,8 @@ namespace FactoryPlanner.Definitions;
 public sealed class RepositoryGameSource(
     DefinitionRepositoryClient client,
     Func<IReadOnlyList<string>> repositoryLocations,
-    Version appVersion
+    Version appVersion,
+    Func<string, CancellationToken, Task<RepositoryIndex>>? loadIndex = null
 ) : IGameDefinitionSource {
     public async Task<GameListing> ListGamesAsync(CancellationToken cancellationToken = default) {
         var listings = await Task.WhenAll(
@@ -20,7 +21,7 @@ public sealed class RepositoryGameSource(
         GameReference game,
         CancellationToken cancellationToken = default
     ) {
-        var index = await client.LoadIndexAsync(repositoryLocation, cancellationToken);
+        var index = await LoadIndex(repositoryLocation, cancellationToken);
         var entry = Entries(index).FirstOrDefault(candidate => candidate.Metadata.Game == game)
                     ?? throw new NotSupportedException($"Game {game.ToDisplayString()} is not available in the repository.");
 
@@ -38,7 +39,7 @@ public sealed class RepositoryGameSource(
 
     private async Task<RepositoryListing> ListRepositoryAsync(string location, CancellationToken cancellationToken) {
         try {
-            var index = await client.LoadIndexAsync(location, cancellationToken);
+            var index = await LoadIndex(location, cancellationToken);
             var document = index.Document;
 
             return new RepositoryListing {
@@ -53,6 +54,9 @@ public sealed class RepositoryGameSource(
             return new RepositoryListing { Location = location, Error = exception.Message };
         }
     }
+
+    private Task<RepositoryIndex> LoadIndex(string location, CancellationToken cancellationToken) =>
+        loadIndex is null ? client.LoadIndexAsync(location, cancellationToken) : loadIndex(location, cancellationToken);
 
     private IEnumerable<Entry> Entries(RepositoryIndex index) {
         foreach (var game in index.Document.Games) {

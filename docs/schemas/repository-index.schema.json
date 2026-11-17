@@ -1,14 +1,29 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/caneva20/factory-planner/master/docs/schemas/repository-index.schema.json",
-  "title": "Factory Planner repository index",
+  "title": "Factory Planner source index",
   "type": "object",
-  "required": ["schemaVersion", "id", "name", "games"],
+  "required": ["schemaVersion", "id", "name"],
+  "anyOf": [
+    { "required": ["games"], "properties": { "games": { "minItems": 1 } } },
+    { "required": ["iconPacks"], "properties": { "iconPacks": { "minItems": 1 } } }
+  ],
   "properties": {
     "schemaVersion": { "const": 1 },
     "id": { "$ref": "#/$defs/slug" },
     "name": { "type": "string", "minLength": 1 },
     "requiredFeatures": { "$ref": "#/$defs/features" },
+    "iconPacks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["url"],
+        "properties": {
+          "url": { "$ref": "#/$defs/location" }
+        }
+      }
+    },
     "games": {
       "type": "array",
       "items": {

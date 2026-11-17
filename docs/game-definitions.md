@@ -9,7 +9,9 @@ Schemas cover structure only. The rules under "Semantic rules" need code checks,
 
 ## Repository index
 
-An index is a JSON file at a URL or a local path. It lists games and points to definition files. It holds no recipes.
+An index is a JSON file at an HTTPS URL or a local path. It can list definitions,
+icon packs, or both. The [source contract](sources.md) defines registration,
+refresh, and pack references. An index holds no recipes.
 
 ```json
 {
@@ -48,6 +50,8 @@ An index is a JSON file at a URL or a local path. It lists games and points to d
 - `definition.revision` and `sha256` must match the definition file. The app rejects a download whose hash differs.
 - `minAppVersion` is optional. The app hides entries that need a newer version.
 - `requiredFeatures` is optional. The app ignores an index that lists a feature it does not know.
+- `games` and `iconPacks` default to empty. At least one must contain an entry.
+- `iconPacks` lists objects with a `url` pointing to an [icon-pack manifest](icon-packs.md).
 
 ## Game definition
 

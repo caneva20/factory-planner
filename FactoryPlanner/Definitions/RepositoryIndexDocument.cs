@@ -7,7 +7,12 @@ public sealed record RepositoryIndexDocument {
     public required string Id { get; init; }
     public required string Name { get; init; }
     public IReadOnlyList<string> RequiredFeatures { get; init; } = [];
-    public required IReadOnlyList<IndexGameDocument> Games { get; init; }
+    public IReadOnlyList<IndexGameDocument> Games { get; init; } = [];
+    public IReadOnlyList<IndexIconPackDocument> IconPacks { get; init; } = [];
+}
+
+public sealed record IndexIconPackDocument {
+    public required string Url { get; init; }
 }
 
 public sealed record IndexGameDocument {

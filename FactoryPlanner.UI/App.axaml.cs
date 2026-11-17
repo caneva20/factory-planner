@@ -24,8 +24,9 @@ public partial class App : Application {
     private static RepositoryGameSource CreateDefinitionSource(SettingsService settingsService) {
         return DefinitionRepositoryFactory.CreateGameSource(
             Path.Combine(settingsService.SettingsDirectory, "definitions"),
-            () => settingsService.Repositories,
-            typeof(App).Assembly.GetName().Version ?? new Version(0, 0)
+            () => settingsService.Sources.Locations,
+            typeof(App).Assembly.GetName().Version ?? new Version(0, 0),
+            settingsService.Sources.LoadIndexAsync
         );
     }
 
