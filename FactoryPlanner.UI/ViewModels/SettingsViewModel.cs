@@ -15,11 +15,13 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
     public SettingsViewModel(WorkspaceApplication workspaceApplication, SettingsService settings) {
         _settings = settings;
         Repositories = new RepositorySettingsViewModel(workspaceApplication, settings);
+        IconPacks = new IconPackSettingsViewModel(settings.IconPacks);
         Shortcuts = new KeybindingSettingsViewModel(settings.Keybindings);
         _settings.PreferencesChanged += OnPreferencesChanged;
     }
 
     public RepositorySettingsViewModel Repositories { get; }
+    public IconPackSettingsViewModel IconPacks { get; }
 
     public KeybindingSettingsViewModel Shortcuts { get; }
 
@@ -173,6 +175,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
     public void Dispose() {
         _settings.PreferencesChanged -= OnPreferencesChanged;
         Shortcuts.Dispose();
+        IconPacks.Dispose();
     }
 
     partial void OnSelectedPageChanged(int value) => Shortcuts.CancelCapture();

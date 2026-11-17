@@ -1,8 +1,9 @@
 # Icon packs
 
 Icon packs replace item, machine, and recipe icons without modifying definitions.
-The core API supports local manifests and HTTPS manifests. Selection UI and the
-standalone game extractor are not implemented.
+The core API supports local manifests and HTTPS manifests. Settings manages pack
+sources; workspace settings selects a pack for the factory. The standalone game
+extractor is not implemented.
 
 ## Manifest
 
@@ -118,7 +119,7 @@ Clearing a selection retains the cached snapshot.
 
 Keep the store in application-local data, outside workspace folders and definition
 repositories. Definition files, factory manifests, and shared workspace contents
-are unchanged. UI rendering is not wired up yet.
+are unchanged.
 
 ## Source management
 
@@ -140,6 +141,27 @@ snapshots remain on disk. `Changed` notifies consumers to reload their local sta
 
 A partially loaded pack can be registered and selected; callers should present
 its skipped icons and coverage before replacing an existing selection.
+
+## Planner UI
+
+Settings → Sources contains separate sections for definition repositories and
+icon packs. Add a pack by entering an HTTPS manifest URL or a local path, or use
+Browse to select a local manifest. Refresh explicitly imports the source again.
+Rows show loaded and unavailable icon counts; errors leave existing sources intact.
+
+Workspace settings → Icon pack lists compatible cached packs and a Definition
+icons option that clears the factory selection. Coverage describes the selected
+snapshot. When a source is refreshed, an older selected snapshot is labeled
+Previous version until the user selects the updated pack. Manage packs opens
+Settings → Sources.
+
+Editor nodes, ports, pickers, plan icons, and icon-derived connection colors use
+entity-specific presentation keys. These distinguish entities that share the same
+original image location and work when definitions provide no icon. The keys are
+not written into definitions or plans. Selecting or removing a pack replaces the
+presentation cache and refreshes mounted controls without changing plan state or
+the viewport. An image that cannot be decoded falls back to the definition image
+or built-in glyph.
 
 ## Generator boundary
 

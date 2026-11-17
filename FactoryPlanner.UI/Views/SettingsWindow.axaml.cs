@@ -34,6 +34,7 @@ public partial class SettingsWindow : DialogWindow {
         base.OnOpened(e);
 
         if (DataContext is SettingsViewModel viewModel) {
+            viewModel.IconPacks.Load();
             await viewModel.Repositories.Refresh();
         }
     }
@@ -65,6 +66,22 @@ public partial class SettingsWindow : DialogWindow {
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
+
+    private async void OnBrowseIconPack(object? sender, RoutedEventArgs e) {
+        if (DataContext is not SettingsViewModel viewModel) return;
+        try {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions {
+                Title = "Open icon pack",
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType("Icon pack manifest") { Patterns = ["*.json"] }]
+            });
+            if (files.Count > 0 && files[0].TryGetLocalPath() is { } path) {
+                viewModel.IconPacks.NewLocation = path;
+            }
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            await WorkspaceOperationErrors.Show(this, "Unable to Browse Icon Packs", exception.Message);
+        }
+    }
 
     private void OnGridStrengthPresetClick(object? sender, RoutedEventArgs e) {
         if (sender is Button { Tag: string preset } && DataContext is SettingsViewModel viewModel) {

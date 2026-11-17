@@ -80,6 +80,8 @@ public partial class WorkspaceSidebar : UserControl {
         _viewModel.SetDefinition(Workspace.Definition.Revision, check);
     }
 
+    public void SetIconPacks(FactoryIconPackViewModel? iconPacks) => _viewModel.IconPacks = iconPacks;
+
     private static Task Raise(Action? handler) {
         handler?.Invoke();
 
@@ -152,7 +154,7 @@ public partial class WorkspaceSidebar : UserControl {
                 () => ExportPlan(entry.PlanId),
                 () => EditPlanSettings(entry.PlanId),
                 () => ChangePlanIcon(available.Session.Plan),
-                PlanIconPickerViewModel.ResolveIcon(Workspace.Recipes, Workspace.Workspace.Game.GameId, available.Session.Plan.Icon)
+                PlanIconPickerViewModel.ResolvePresentationIcon(Workspace.Recipes, Workspace.Workspace.Game.GameId, available.Session.Plan.Icon)
             );
         }
 

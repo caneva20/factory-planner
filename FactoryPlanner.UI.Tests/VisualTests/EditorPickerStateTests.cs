@@ -116,8 +116,7 @@ public sealed class EditorPickerStateTests {
         var picker = OpenedPicker(fixture);
         Assert.Equal("Change recipe", picker.Model.Title);
         Assert.Equal($"Current: {MinerLabel}", picker.Model.Context);
-        Assert.Equal(fixture.Session!.Recipes.Choices.Select(choice => choice.RecipeId).Distinct().Count(),
-            picker.Model.Matches.Count);
+        Assert.Equal(["mine-iron"], picker.Model.Matches.Select(option => option.RecipeId));
         Assert.Equal("Mine iron", picker.Model.SelectedChoice!.RecipeName);
         Assert.Equal(560, picker.Width);
     }

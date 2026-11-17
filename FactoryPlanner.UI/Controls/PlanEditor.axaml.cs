@@ -237,6 +237,11 @@ public partial class PlanEditor : UserControl, IDisposable {
         RedrawConnections();
     }
 
+    public void RefreshIcons() {
+        foreach (var view in _nodeViews.Values) view.Rebuild();
+        RedrawConnections();
+    }
+
     public void SetViewport(FactoryPlanner.Persistence.PlanViewportState viewport) {
         NodeViewport.SetViewport(viewport.PanX, viewport.PanY, viewport.Zoom);
     }

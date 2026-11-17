@@ -171,6 +171,22 @@
                                                     Content="{Binding DefinitionActionText}" IsVisible="{Binding IsUpdateAvailable}"
                                                     Command="{Binding RunDefinitionActionCommand}" />
                             </Grid>
+                            <StackPanel DataContext="{Binding IconPacks}" x:DataType="viewModels:FactoryIconPackViewModel" Margin="0,12,0,0" Spacing="6">
+                                <controls:AppText Role="Caption" Tone="Muted" Text="Icon pack" />
+                                <ComboBox x:Name="FactoryIconPackSelect" HorizontalAlignment="Stretch" ItemsSource="{Binding Options}"
+                                          SelectedItem="{Binding SelectedOption, Mode=TwoWay}" AutomationProperties.Name="Factory icon pack">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="viewModels:FactoryIconPackOption">
+                                            <controls:AppText Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <controls:AppText Role="Caption" Tone="Muted" Text="{Binding Coverage}"
+                                                  IsVisible="{Binding Coverage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <controls:AppButton HorizontalAlignment="Left" Variant="Neutral" Size="Compact" Content="Manage packs…"
+                                                    Command="{Binding ManageCommand}" />
+                                <controls:InlineNotice Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </StackPanel>
                             <controls:SectionHeader Margin="0,12,0,0" Title="Current plan" Icon="PlanSettings" IsCompact="True" />
                             <controls:EmptyState Classes="compact" Margin="0,6,0,0" Title="Select an available plan to view its settings."
                                                 IsVisible="{Binding HasNoSelectedPlan}" />

@@ -48,6 +48,8 @@ public sealed class IconPackLibrary(IconPackClient client, FileIconPackStore sto
     public IconPackBundle? TryLoadSelected(Guid factoryId, DefinitionSource definition) =>
         store.TryLoadSelected(factoryId, definition);
 
+    public IconPackSource? TryGetSelection(Guid factoryId) => store.TryGetSelection(factoryId);
+
     private async Task<IconPackSource> ImportAsync(string location, CancellationToken cancellationToken) {
         var pack = await client.LoadAsync(location, cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();

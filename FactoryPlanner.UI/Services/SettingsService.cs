@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using FactoryPlanner.Definitions;
+using FactoryPlanner.IconPacks;
 using FactoryPlanner.Models;
 using FactoryPlanner.Serialization;
 using FactoryPlanner.Sessions;
@@ -257,9 +258,15 @@ public sealed class SettingsService {
         SettingsDirectory = settingsDirectory;
         _settings = Load();
         Keybindings = new KeybindingService(_settings.Keybindings, SaveKeybindings);
+        IconPacks = new IconPackLibrary(
+            new IconPackClient(new ContentReader(IconPackHttpClient)),
+            new FileIconPackStore(Path.Combine(SettingsDirectory, "icon-packs"))
+        );
     }
 
     public KeybindingService Keybindings { get; }
+    public IconPackLibrary IconPacks { get; }
+    private static readonly System.Net.Http.HttpClient IconPackHttpClient = new();
 
     private void SaveKeybindings(IReadOnlyDictionary<string, string> overrides) {
         _settings = _settings with { Keybindings = overrides };

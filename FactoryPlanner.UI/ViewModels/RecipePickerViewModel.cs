@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using FactoryPlanner.Definitions;
+using FactoryPlanner.IconPacks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -92,7 +93,20 @@ public sealed partial class RecipePickerViewModel : ViewModelBase {
     public bool CanSelect => SelectedChoice != null || SelectedBoundary != null;
     public string SelectLabel => SelectedBoundary is { } boundary
         ? $"Add {boundary.Name.ToLowerInvariant()}" : Title == "Add node" ? "Add recipe" : Title;
-    public RecipePreview? Preview => SelectedChoice is { } choice ? _catalog.GetPreview(choice) : null;
+    public RecipePreview? Preview {
+        get {
+            if (SelectedChoice is not { } choice) return null;
+            var preview = _catalog.GetPreview(choice);
+            var recipe = _catalog.Recipes.Single(recipe => recipe.Id == choice.RecipeId);
+            return preview with {
+                Inputs = preview.Inputs.Zip(recipe.Inputs, Present).ToArray(),
+                Outputs = preview.Outputs.Zip(recipe.Outputs, Present).ToArray()
+            };
+        }
+    }
+
+    private static RecipeIngredient Present(RecipeIngredient ingredient, DefinitionStackDocument stack) =>
+        ingredient with { Icon = EditorIconLibrary.ForEntity(IconEntityKind.Item, stack.ItemId, ingredient.Icon) };
 
     public string PreviewSummary => SelectedChoice is { } choice && Preview is { } preview
         ? $"{preview.DurationSeconds:0.###} s per craft" : string.Empty;

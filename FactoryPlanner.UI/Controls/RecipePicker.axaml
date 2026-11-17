@@ -72,7 +72,7 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="vm:RecipeOption">
                                     <StackPanel Width="88" Height="56" Spacing="4" AutomationProperties.Name="{Binding RecipeName}">
-                                        <controls:RecipeItemIcon IconId="{Binding RecipeIcon}" Width="28" Height="28" Foreground="{DynamicResource GraphiteTextBrush}" />
+                                        <controls:RecipeItemIcon IconId="{Binding RecipeIcon}" EntityId="{Binding RecipeId}" EntityKind="Recipe" Width="28" Height="28" Foreground="{DynamicResource GraphiteTextBrush}" />
                                         <controls:AppText Role="Caption" Text="{Binding RecipeName}" TextAlignment="Center"
                                                           TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
@@ -117,7 +117,7 @@
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="definitions:RecipeChoice">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <controls:RecipeItemIcon IconId="{Binding MachineIcon}" Width="20" Height="20"
+                                <controls:RecipeItemIcon IconId="{Binding MachineIcon}" EntityId="{Binding MachineId}" EntityKind="Machine" Width="20" Height="20"
                                                          Foreground="{DynamicResource GraphiteTextBrush}" />
                                 <controls:AppText Role="Body" Text="{Binding MachineName}" TextTrimming="CharacterEllipsis"
                                                   VerticalAlignment="Center" />

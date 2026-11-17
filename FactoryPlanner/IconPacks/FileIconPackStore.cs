@@ -76,11 +76,13 @@ public sealed class FileIconPackStore(string directory) {
     }
 
     public IconPackBundle? TryLoadSelected(Guid factoryId, DefinitionSource source) {
-        var selection = TryReadSource(SelectionPath(factoryId));
+        var selection = TryGetSelection(factoryId);
         var pack = selection is null ? null : TryLoad(selection.SnapshotId);
         return pack is not null && pack.Location == selection?.Location
             && new IconPackResolver(pack, source).IsCompatible ? pack : null;
     }
+
+    public IconPackSource? TryGetSelection(Guid factoryId) => TryReadSource(SelectionPath(factoryId));
 
     public IconPackSourceListing ListSources() {
         var sources = new List<IconPackSource>();

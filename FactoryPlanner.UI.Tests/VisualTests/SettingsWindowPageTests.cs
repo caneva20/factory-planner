@@ -45,7 +45,7 @@ public sealed class SettingsWindowPageTests {
             window.Show();
             var navigation = window.FindControl<ListBox>("PageNav")!;
             var scroll = window.FindControl<ScrollViewer>("SettingsScrollViewer")!;
-            var titles = new[] { "General", "Canvas", "Definitions", "Keybindings", "Advanced" };
+            var titles = new[] { "General", "Canvas", "Sources", "Keybindings", "Advanced" };
             for (var page = 0; page < titles.Length; page++) {
                 navigation.SelectedIndex = page;
                 Dispatcher.UIThread.RunJobs();

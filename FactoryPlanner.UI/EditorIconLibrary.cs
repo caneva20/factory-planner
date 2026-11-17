@@ -1,6 +1,7 @@
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using FactoryPlanner.Definitions;
+using FactoryPlanner.IconPacks;
 using SkiaSharp;
 using Svg.Skia;
 using System;
@@ -21,7 +22,7 @@ internal abstract record EditorIconContent {
 }
 
 /// <summary>Resolves the icon a definition names to an embedded image, falling back to a built-in glyph.</summary>
-internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader) {
+internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader, FactoryIconService? factoryIcons = null) {
     private const int SvgRasterSize = 128;
 
     private readonly Dictionary<string, EditorIconContent> _cache = [];
@@ -29,7 +30,19 @@ internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader) {
     public static EditorIconLibrary Empty { get; } = new(_ => null);
 
     /// <summary>The icons of the open factory; replaced whenever a factory is opened or closed.</summary>
-    public static EditorIconLibrary Current { get; set; } = Empty;
+    private static EditorIconLibrary _current = Empty;
+    public static event Action? CurrentChanged;
+    public static EditorIconLibrary Current {
+        get => _current;
+        set {
+            _current = value;
+            CurrentChanged?.Invoke();
+        }
+    }
+
+    public static string? ForEntity(IconEntityKind kind, string? entityId, string? fallback = null) =>
+        entityId is null ? fallback
+            : $"factory-icon:{kind}:{Uri.EscapeDataString(entityId)}:{Uri.EscapeDataString(fallback ?? string.Empty)}";
 
     public EditorIconContent Resolve(string? iconId) {
         if (iconId is null) {
@@ -37,7 +50,7 @@ internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader) {
         }
 
         if (!_cache.TryGetValue(iconId, out var content)) {
-            content = LoadPicture(iconId) ?? Glyph(iconId);
+            content = ResolveContent(iconId);
             _cache[iconId] = content;
         }
 
@@ -49,11 +62,23 @@ internal sealed class EditorIconLibrary(Func<string, DefinitionIcon?> loader) {
 
     private static EditorIconContent Glyph(string? iconId) => new EditorIconContent.Glyph(EditorIconRegistry.Resolve(iconId));
 
-    private EditorIconContent? LoadPicture(string location) {
-        if (loader(location) is not { } icon) {
-            return null;
+    private EditorIconContent ResolveContent(string iconId) {
+        if (iconId.StartsWith("factory-icon:", StringComparison.Ordinal)) {
+            var parts = iconId.Split(':', 4);
+            if (parts.Length == 4 && Enum.TryParse<IconEntityKind>(parts[1], out var kind) && Enum.IsDefined(kind)) {
+                var entityId = Uri.UnescapeDataString(parts[2]);
+                var fallback = parts[3].Length == 0 ? null : Uri.UnescapeDataString(parts[3]);
+                var image = factoryIcons?.Resolve(kind, entityId);
+                return LoadPicture(image)
+                    ?? (fallback is null ? null : LoadPicture(loader(fallback)))
+                    ?? Glyph(fallback);
+            }
         }
+        return LoadPicture(loader(iconId)) ?? Glyph(iconId);
+    }
 
+    private static EditorIconContent? LoadPicture(DefinitionIcon? icon) {
+        if (icon is null) return null;
         try {
             var encoded = icon.Format == IconFormat.Svg ? RasterizeSvg(icon.Content) : icon.Content;
             using var stream = new MemoryStream(encoded);

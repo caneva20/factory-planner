@@ -8,6 +8,7 @@ using FactoryPlanner.Diagnostics;
 using FactoryPlanner.Persistence;
 using FactoryPlanner.Services;
 using FactoryPlanner.Sessions;
+using FactoryPlanner.IconPacks;
 using FactoryPlanner.UI.Controls;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
@@ -38,6 +39,8 @@ public partial class WorkspaceView : UserControl {
     private int _planNoticeIndex;
     private SidebarViewportAnchor? _sidebarViewportAnchor;
     private Flyout PlanNoticesFlyout => (Flyout)PlanNotices.Flyout!;
+    private FactoryIconService? _factoryIcons;
+    private FactoryIconPackViewModel? _iconPackSettings;
 
     private sealed record SidebarViewportAnchor(
         WorkspaceSession Workspace, PlanSession Plan, PlanEditor Editor, Point Origin);
@@ -47,6 +50,7 @@ public partial class WorkspaceView : UserControl {
     public event Action? RetargetFactoryRequested;
     public event Action? CheckDefinitionRequested;
     public event Action? UpdateDefinitionRequested;
+    public event Action? ManageIconPacksRequested;
 
     public void SetDefinitionCheck(DefinitionCheck check) => Sidebar.SetDefinitionCheck(check);
 
@@ -71,14 +75,22 @@ public partial class WorkspaceView : UserControl {
     public void LoadWorkspace(WorkspaceSession workspace, bool deferEditorBinding = false) {
         using var total = LoadPerf.Begin("WorkspaceView.LoadWorkspace total");
         ReleasePlanEditor();
+        ReleaseFactoryIcons();
         if (_workspace != null) _workspace.DefinitionChanged -= OnDefinitionChanged;
         _workspace = workspace;
-        _workspace.DefinitionChanged += OnDefinitionChanged;
         _boundPlanSession = null;
-        EditorIconLibrary.Current = new EditorIconLibrary(workspace.LoadIcon);
+        if (_settingsService is { } settings) {
+            _factoryIcons = new FactoryIconService(workspace, settings.IconPacks);
+            _iconPackSettings = new FactoryIconPackViewModel(workspace, settings.IconPacks, _factoryIcons,
+                () => ManageIconPacksRequested?.Invoke());
+            _factoryIcons.Changed += OnFactoryIconsChanged;
+        }
+        _workspace.DefinitionChanged += OnDefinitionChanged;
+        EditorIconLibrary.Current = new EditorIconLibrary(workspace.LoadIcon, _factoryIcons);
 
         using (LoadPerf.Begin("Sidebar.LoadWorkspace")) {
             Sidebar.LoadWorkspace(workspace);
+            Sidebar.SetIconPacks(_iconPackSettings);
         }
 
         RestartAutosave();
@@ -101,6 +113,7 @@ public partial class WorkspaceView : UserControl {
     public void UnloadWorkspace() {
         _autosaveTimer.Stop();
         ReleasePlanEditor();
+        ReleaseFactoryIcons();
         if (_workspace != null) _workspace.DefinitionChanged -= OnDefinitionChanged;
         _workspace = null;
         _boundPlanSession = null;
@@ -186,8 +199,26 @@ public partial class WorkspaceView : UserControl {
 
     private void OnDefinitionChanged() {
         if (_workspace == null) return;
-        EditorIconLibrary.Current = new EditorIconLibrary(_workspace.LoadIcon);
+        if (_factoryIcons is null) EditorIconLibrary.Current = new EditorIconLibrary(_workspace.LoadIcon);
         Refresh();
+    }
+
+    private void OnFactoryIconsChanged() {
+        if (_workspace is null) return;
+        EditorIconLibrary.Current = new EditorIconLibrary(_workspace.LoadIcon, _factoryIcons);
+        _planEditor?.RefreshIcons();
+        Sidebar.Refresh();
+    }
+
+    private void ReleaseFactoryIcons() {
+        _iconPackSettings?.Dispose();
+        _iconPackSettings = null;
+        if (_factoryIcons is { } icons) {
+            icons.Changed -= OnFactoryIconsChanged;
+            icons.Dispose();
+        }
+        _factoryIcons = null;
+        Sidebar.SetIconPacks(null);
     }
 
     private void OnSidebarWorkspaceChanged() {

@@ -59,6 +59,7 @@ public partial class MainWindow : Window {
         WorkspaceScreen.RetargetFactoryRequested += OnRetargetFactoryRequested;
         WorkspaceScreen.CheckDefinitionRequested += OnCheckDefinitionRequested;
         WorkspaceScreen.UpdateDefinitionRequested += OnUpdateDefinitionRequested;
+        WorkspaceScreen.ManageIconPacksRequested += OnManageIconPacksRequested;
     }
 
     private void ConfigureMenu() {
@@ -203,12 +204,19 @@ public partial class MainWindow : Window {
         }
     }
 
-    private async void OnSettingsRequested() {
-        if (OwnedWindows.OfType<SettingsWindow>().Any()) {
+    private async void OnSettingsRequested() => await ShowSettings();
+
+    private async void OnManageIconPacksRequested() => await ShowSettings(2);
+
+    private async Task ShowSettings(int? page = null) {
+        if (OwnedWindows.OfType<SettingsWindow>().FirstOrDefault() is { } existing) {
+            if (page is { } selected && existing.DataContext is SettingsViewModel settings) settings.SelectedPage = selected;
+            existing.Activate();
             return;
         }
 
         var viewModel = new SettingsViewModel(_workspaceApplication, _settingsService);
+        if (page is { } selectedPage) viewModel.SelectedPage = selectedPage;
         await DialogService.Show<object?>(this, new SettingsWindow(viewModel));
     }
 

@@ -28,7 +28,7 @@
                 <DataTemplate x:DataType="vm:PlanIconChoice">
                     <Grid Width="48" Height="48" ToolTip.Tip="{Binding Name}"
                           AutomationProperties.Name="{Binding Name}">
-                        <controls:RecipeItemIcon IconId="{Binding IconId}" Width="36" Height="36" IsVisible="{Binding HasIcon}"
+                            <controls:RecipeItemIcon IconId="{Binding PresentationIconId}" Width="36" Height="36" IsVisible="{Binding HasIcon}"
                                                  Foreground="{DynamicResource GraphiteTextBrush}" />
                         <controls:AppIcon Icon="Plan" Width="32" Height="32" IsVisible="{Binding !HasIcon}"
                                           Foreground="{DynamicResource GraphiteTextBrush}" />

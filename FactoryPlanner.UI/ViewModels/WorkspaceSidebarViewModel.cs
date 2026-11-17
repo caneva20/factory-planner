@@ -48,6 +48,9 @@ public sealed partial class WorkspaceSidebarViewModel : ViewModelBase {
     public WorkspaceMetadataSummaryViewModel PlanSettings { get; }
 
     [ObservableProperty]
+    public partial FactoryIconPackViewModel? IconPacks { get; set; }
+
+    [ObservableProperty]
     public partial string FactorySubtitle { get; set; } = string.Empty;
 
     [ObservableProperty]

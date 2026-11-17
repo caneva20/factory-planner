@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
+using FactoryPlanner.IconPacks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +9,14 @@ using System.Linq;
 namespace FactoryPlanner.UI.ViewModels;
 
 public sealed record PlanIconChoice(PlanIcon Icon, string Name, string Category, string? IconId) {
-    public bool HasIcon => IconId is not null;
+    public string? PresentationIconId => Icon is GameEntityPlanIcon entity
+        ? EditorIconLibrary.ForEntity(entity.EntityKind switch {
+            PlanIconEntityKind.Item => IconEntityKind.Item,
+            PlanIconEntityKind.Machine => IconEntityKind.Machine,
+            PlanIconEntityKind.Recipe => IconEntityKind.Recipe,
+            _ => throw new ArgumentOutOfRangeException(nameof(Icon))
+        }, entity.EntityId, IconId) : IconId;
+    public bool HasIcon => PresentationIconId is not null;
 }
 
 public sealed record PlanIconKindFilter(string Label, string? Category);
@@ -70,5 +78,16 @@ public sealed partial class PlanIconPickerViewModel : ViewModelBase {
             PlanIconEntityKind.Machine => catalog.Machines.FirstOrDefault(machine => machine.Id == entity.EntityId)?.Icon,
             _ => null
         };
+    }
+
+    public static string? ResolvePresentationIcon(RecipeCatalog catalog, string gameId, PlanIcon icon) {
+        if (icon is not GameEntityPlanIcon entity || entity.GameId != gameId) return null;
+        var exists = entity.EntityKind switch {
+            PlanIconEntityKind.Item => catalog.Items.Any(item => item.Id == entity.EntityId),
+            PlanIconEntityKind.Machine => catalog.Machines.Any(machine => machine.Id == entity.EntityId),
+            PlanIconEntityKind.Recipe => catalog.Recipes.Any(recipe => recipe.Id == entity.EntityId),
+            _ => false
+        };
+        return exists ? new PlanIconChoice(icon, "", "", ResolveIcon(catalog, gameId, icon)).PresentationIconId : null;
     }
 }

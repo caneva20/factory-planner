@@ -94,7 +94,7 @@
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate x:DataType="vm:MachineOption">
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <controls:RecipeItemIcon IconId="{Binding Icon}" Width="20" Height="20"
+                                                    <controls:RecipeItemIcon IconId="{Binding Icon}" EntityId="{Binding Id}" EntityKind="Machine" Width="20" Height="20"
                                                                              Foreground="{DynamicResource GraphiteTextBrush}" />
                                                     <controls:AppText Role="Body" Text="{Binding Name}" TextTrimming="CharacterEllipsis"
                                                                       VerticalAlignment="Center" />

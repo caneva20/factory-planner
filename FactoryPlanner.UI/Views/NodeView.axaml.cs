@@ -444,7 +444,7 @@ public partial class NodeView : UserControl {
             var portView = new NodePortView {
                 ProductName = port.Name,
                 ItemBrush = CreatePortBrush(port),
-                IconId = port.IconId,
+                IconId = EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Item, (port as NodePort)?.ItemId, port.IconId),
                 ValueLabel = GetPortRateLabel(port),
                 IsInput = isInput,
                 IsConnected = _connectedPorts.Contains(port),
@@ -509,8 +509,14 @@ public partial class NodeView : UserControl {
 
         var slotSize = isVacant || node is not RecipeNode ? RecipeIconSize : MachineIconSize;
         SlotIcon.Width = SlotIcon.Height = slotSize;
-        EditorIcon.Apply(SlotIcon, isVacant ? EditorIconRegistry.PlusKey : node.IconId);
-        EditorIcon.Apply(MachineIcon, machine?.IconId ?? node.IconId);
+        var recipeIcon = node is RecipeNode recipe
+            ? EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Recipe, recipe.RecipeId, node.IconId)
+            : EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Item,
+                node.InputPorts.OfType<NodePort>().Concat(node.OutputPorts.OfType<NodePort>()).FirstOrDefault()?.ItemId, node.IconId);
+        EditorIcon.Apply(SlotIcon, isVacant ? EditorIconRegistry.PlusKey : recipeIcon);
+        EditorIcon.Apply(MachineIcon, node is RecipeNode recipeNode
+            ? EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Machine, recipeNode.MachineId, machine?.IconId)
+            : recipeIcon);
         MachineName.Text = node is RecipeNode ? machine?.Name ?? (isVacant ? "" : "Unresolved machine") : "";
         RecipeName.Text = isVacant ? "Choose recipe" : node.Label;
         ToolTip.SetTip(MachineName, MachineName.Text);
