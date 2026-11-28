@@ -1,0 +1,81 @@
+# Game extractors plan
+
+Detailed source for the game extractors epic. Child issues state their objective,
+dependencies, and observable boundary, and reference this plan.
+
+## Goal
+
+Users run an extractor for their game and open Factory Planner. The extracted
+definitions are available with no Add source step. Extractors are open source,
+and anyone can write one by following the same conventions.
+
+## Extractor contract
+
+An extractor is any game mod or tool that writes a valid source folder: a
+[source index](sources.md), its [game definitions](game-definitions.md), and their
+icons. Game mods are preferred where the game supports them, because they read the
+game as loaded, including other mods. The user runs the extractor in the game and
+chooses the variant name there.
+
+- Output layout: `<extracted-root>/<source-id>/index.json`, with definitions and
+  icons below that folder.
+- Write order: definitions and icons first, `index.json` last. A load during an
+  export then fails the hash check and keeps the previous version.
+- Icons go in the definition whenever the extractor can read them. They are not
+  a user option.
+- IDs stay stable once published. `revision` increases when content changes.
+- Re-running an extractor replaces its folder.
+
+The contract and schemas live in this repository and version with the app.
+
+## App behavior
+
+- **Drop folder:** `<settings directory>/extracted/`, next to `sources.json`.
+- **Game integrations:** built-in, data-only entries listing a game's extractor
+  folders per OS, including Proton prefix paths for Windows games on Linux. They
+  cover games whose mods cannot write to the drop folder. Integrations run no
+  game-specific code.
+- **Scan:** on startup the app scans the drop folder and every integration folder,
+  and registers each `<source-id>/index.json` it finds.
+- **Reload:** Sources has a Reload action that rescans and refreshes discovered
+  sources.
+- **Discovered sources:** listed in Sources with a loaded-at timestamp. They
+  cannot be removed or hidden; deleting the files removes them on the next scan.
+  A failed load keeps the previous registration and reports the error on the row.
+- Factories keep their embedded definitions when a discovered source changes or
+  disappears.
+
+## Repositories
+
+- **This repository:** the extractor contract and the app behavior above.
+- **Base repository:** a template repository for new extractors and AI skills for
+  writing one. It links to the contract here rather than copying it.
+- **One repository per game extractor.** Each owns its build, release, and mod
+  portal publishing.
+
+## Delivery order
+
+1. Document the extractor contract.
+2. Discover extracted sources in the drop folder on startup.
+3. Reload discovered sources from Sources.
+4. Scan game integration folders.
+5. Create the base repository with the template and skills.
+6. Build the FOUNDRY extractor mod and its integration entry.
+
+FOUNDRY is the first game. Its mod supersedes `fp-extractor-foundry`, whose mapping
+rules carry over. The mod includes icons. Whether FOUNDRY needs an integration
+entry depends on where its mod can write; this is settled in that slice.
+
+## Verification
+
+- App slices: core tests for scanning, registration, failed loads, and write-order
+  safety; headless state assertions for the Sources rows and Reload.
+- FOUNDRY: the mod's output loads through the drop folder or its integration, and
+  validates against both schemas.
+
+## Deferred
+
+- File watcher for live reload.
+- Hide or remove for discovered sources.
+- Validator CLI, conformance fixtures, and shared writer libraries.
+- Further games, including Factorio.
