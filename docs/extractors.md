@@ -6,8 +6,8 @@ and their icons. Factory Planner registers these folders without an Add source
 step. Prefer a game mod where the game supports one: it reads the game as loaded,
 including other mods.
 
-Automatic discovery is not implemented yet; it is tracked in issues #80 and #82. Until
-then, add the extractor's `index.json` in Settings → Sources.
+The app discovers the drop folder on startup. Integration folders and Reload are
+not implemented yet; they are tracked in issues #81 and #82.
 
 ## Locations
 
@@ -15,8 +15,8 @@ Extractors write to the drop folder, inside the app's settings directory:
 
 | OS | Drop folder |
 |---|---|
-| Linux | `$XDG_CONFIG_HOME/FactoryPlanner/extracted/`, by default `~/.config/FactoryPlanner/extracted/` |
-| Windows | `%APPDATA%\FactoryPlanner\extracted\` |
+| Linux | `$XDG_CONFIG_HOME/FactoryPlanner/local-sources/`, by default `~/.config/FactoryPlanner/local-sources/` |
+| Windows | `%APPDATA%\FactoryPlanner\local-sources\` |
 
 Some games cannot write there: their mod API restricts file access, or the game
 runs under Proton or Wine and sees a different file system. The app lists
@@ -26,16 +26,19 @@ app scans integration folders the same way as the drop folder and runs no
 game-specific code. No integrations exist yet.
 
 On startup, the app registers each `<source-id>/index.json` directly inside a
-scanned folder.
+scanned folder. Discovered sources show when they were loaded and cannot be
+removed. A source that fails to load keeps its previous registration and shows the
+error. Deleting the folder removes the source on the next startup. A source added
+by hand at the same location stays a manual registration and is not rescanned.
 
 ## Layout
 
 Each extractor owns one folder, named after its index `id`:
 
 ```
-extracted/<source-id>/index.json
-extracted/<source-id>/<game>/<version>/<variant>.json
-extracted/<source-id>/<game>/<version>/icons/<kind>/<id>.png
+local-sources/<source-id>/index.json
+local-sources/<source-id>/<game>/<version>/<variant>.json
+local-sources/<source-id>/<game>/<version>/icons/<kind>/<id>.png
 ```
 
 Only `index.json` has a fixed location. The other paths are a convention.
@@ -43,8 +46,7 @@ Relative locations must stay inside the folder and cannot traverse symbolic
 links.
 
 Choose a source ID that no other extractor is likely to use, such as the
-extractor's repository name. The app warns when two sources declare the same
-`id`.
+extractor's repository name.
 
 ## Exports
 

@@ -299,11 +299,15 @@
                                           <TextBlock Classes="label" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                                           <TextBlock Classes="muted" Text="{Binding Location}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}" />
                                           <TextBlock Classes="muted" Text="{Binding Summary}" />
+                                          <TextBlock Classes="muted" Text="{Binding LoadedAt}"
+                                                     IsVisible="{Binding LoadedAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                          <controls:InlineNotice Message="{Binding DiscoveryError}"
+                                                                 IsVisible="{Binding DiscoveryError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                         </StackPanel>
                                         <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
                                                             Content="Refresh" Command="{Binding RefreshCommand}" />
                                         <controls:AppButton Grid.Column="2" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
-                                                            Content="Remove" Command="{Binding RemoveCommand}"
+                                                            Content="Remove" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
                                                             ToolTip.Tip="Factories using packs from this source may revert to definition icons." />
                                       </Grid>
                                     </Border>

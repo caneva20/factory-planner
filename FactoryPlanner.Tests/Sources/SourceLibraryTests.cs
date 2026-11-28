@@ -174,6 +174,101 @@ public sealed class SourceLibraryTests : IDisposable {
         await Assert.ThrowsAsync<InvalidOperationException>(() => library.AddAsync(new Uri(path).AbsoluteUri));
     }
 
+    private string LocalSources => Path.Combine(_root, "local-sources");
+
+    private string WriteLocalIndex(string folder) {
+        Directory.CreateDirectory(Path.Combine(LocalSources, folder));
+        var path = WriteIndex(Path.Combine("local-sources", folder, "index.json"), [], definitions: true);
+        return path;
+    }
+
+    [Fact]
+    public async Task DiscoveryRegistersIndexesAndKeepsThemAfterRestart() {
+        var path = WriteLocalIndex("foundry");
+        var library = CreateLibrary();
+        await library.DiscoverAsync([LocalSources]);
+
+        var source = Assert.Single(library.ListSources());
+        Assert.True(source.Discovered);
+        Assert.NotNull(source.LoadedAt);
+        Assert.Equal(new Uri(path).AbsoluteUri, source.Location);
+        Assert.Equal(source.LoadedAt, Assert.Single(CreateLibrary().ListSources()).LoadedAt);
+    }
+
+    [Fact]
+    public async Task DiscoveryIgnoresMissingFoldersAndFilesWithoutAnIndex() {
+        Directory.CreateDirectory(Path.Combine(LocalSources, "empty"));
+        var library = CreateLibrary();
+        await library.DiscoverAsync([LocalSources, Path.Combine(_root, "absent")]);
+        Assert.Empty(library.ListSources());
+    }
+
+    [Fact]
+    public async Task FailedDiscoveryKeepsThePreviousRegistrationAndReportsTheError() {
+        var path = WriteLocalIndex("foundry");
+        var library = CreateLibrary();
+        await library.DiscoverAsync([LocalSources]);
+        var loaded = Assert.Single(library.ListSources());
+        File.WriteAllText(path, "not json");
+
+        await library.DiscoverAsync([LocalSources]);
+
+        var source = Assert.Single(library.ListSources());
+        Assert.Equal(loaded, source);
+        Assert.Contains(source.Location, library.DiscoveryErrors.Keys);
+    }
+
+    [Fact]
+    public async Task InvalidIndexWithoutPreviousRegistrationIsListedWithAnError() {
+        var path = WriteLocalIndex("foundry");
+        File.WriteAllText(path, "not json");
+        var library = CreateLibrary();
+
+        await library.DiscoverAsync([LocalSources]);
+
+        var source = Assert.Single(library.ListSources());
+        Assert.Null(source.Index);
+        Assert.True(source.Discovered);
+        Assert.Contains(source.Location, library.DiscoveryErrors.Keys);
+    }
+
+    [Fact]
+    public async Task DeletedFolderStopsBeingOfferedOnTheNextDiscovery() {
+        WriteLocalIndex("foundry");
+        var library = CreateLibrary();
+        await library.DiscoverAsync([LocalSources]);
+        Directory.Delete(Path.Combine(LocalSources, "foundry"), true);
+
+        await library.DiscoverAsync([LocalSources]);
+
+        Assert.Empty(library.ListSources());
+    }
+
+    [Fact]
+    public async Task ManualRegistrationStaysManualWhenItsFolderIsDiscovered() {
+        var path = WriteLocalIndex("foundry");
+        var library = CreateLibrary();
+        await library.AddAsync(path);
+
+        await library.DiscoverAsync([LocalSources]);
+
+        var source = Assert.Single(library.ListSources());
+        Assert.False(source.Discovered);
+        Assert.Null(source.LoadedAt);
+        await library.RemoveAsync(path);
+        Assert.Empty(library.ListSources());
+    }
+
+    [Fact]
+    public async Task DiscoveredSourcesCannotBeRemoved() {
+        var path = WriteLocalIndex("foundry");
+        var library = CreateLibrary();
+        await library.DiscoverAsync([LocalSources]);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => library.RemoveAsync(path));
+        Assert.Single(library.ListSources());
+    }
+
     public void Dispose() {
         _http.Dispose();
         Directory.Delete(_root, true);

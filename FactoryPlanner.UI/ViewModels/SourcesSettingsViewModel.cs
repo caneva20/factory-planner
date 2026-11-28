@@ -15,16 +15,22 @@ public sealed partial class SourceRowViewModel : ViewModelBase {
     public string Location { get; }
     public string Name { get; }
     public string Summary { get; }
+    public bool CanRemove { get; }
+    public string LoadedAt { get; }
+    public string DiscoveryError { get; }
 
     public SourceRowViewModel(SourceRegistration source, SourcesSettingsViewModel owner) {
         _owner = owner;
         Location = source.Location;
+        CanRemove = !source.Discovered;
+        LoadedAt = source.LoadedAt is { } loadedAt ? $"Loaded {loadedAt.ToLocalTime():g}" : string.Empty;
+        DiscoveryError = owner.Library.DiscoveryErrors.GetValueOrDefault(source.Location, string.Empty);
         Name = source.Index?.Name ?? source.Location;
         var definitions = source.Index?.Games.Sum(game => game.Versions.Sum(version => version.Variants.Count)) ?? 0;
         var packs = source.IconPacks.Select(owner.Library.IconPacks.TryLoad).ToArray();
         var unavailable = packs.Sum(pack => pack?.SkippedIcons.Count ?? 0);
         var missing = packs.Count(pack => pack is null);
-        Summary = source.Index is null ? "Not refreshed"
+        Summary = source.Index is null ? (source.Discovered ? "Not loaded" : "Not refreshed")
             : $"{definitions} {(definitions == 1 ? "definition" : "definitions")} · "
                 + $"{source.IconPacks.Count} {(source.IconPacks.Count == 1 ? "icon pack" : "icon packs")}"
                 + (missing > 0 ? $" · {missing} packs unavailable" : string.Empty)

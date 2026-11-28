@@ -33,6 +33,7 @@ public sealed class SourceLibrary {
 
     public IconPackLibrary IconPacks { get; }
     public string? LoadError { get; }
+    public IReadOnlyDictionary<string, string> DiscoveryErrors { get; private set; } = new Dictionary<string, string>();
     public IReadOnlyList<SourceRegistration> ListSources() => _sources;
     public IReadOnlyList<string> Locations => _sources.Select(source => source.Location).ToArray();
 
@@ -47,6 +48,9 @@ public sealed class SourceLibrary {
         var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
         await _mutation.WaitAsync(cancellationToken);
         try {
+            if (_sources.Any(source => source.Location == canonical && source.Discovered)) {
+                throw new InvalidOperationException("Discovered sources cannot be removed.");
+            }
             Publish(_sources.Where(source => source.Location != canonical).ToArray());
         } finally {
             _mutation.Release();
@@ -74,32 +78,92 @@ public sealed class SourceLibrary {
             if (refresh != existing) {
                 throw new InvalidOperationException(existing ? "That source is already registered." : "The source is not registered.");
             }
-            var bytes = await _reader.ReadAsync(uri, 8 * 1024 * 1024, cancellationToken);
-            RepositoryIndexDocument index;
-            try {
-                index = RepositoryIndexParser.Parse(Encoding.UTF8.GetString(bytes));
-            } catch (JsonException exception) {
-                throw new InvalidDataException("The source index is invalid.", exception);
-            }
-            var references = index.IconPacks.Select(pack => IconPackLocations.Icon(uri, pack.Url)).ToArray();
-            DefinitionRules.RequireUnique(references.Select(reference => reference.AbsoluteUri), "icon pack location");
-            var packs = new List<IconPackSource>();
-            foreach (var reference in references) {
-                var bundle = await _client.LoadAsync(reference.AbsoluteUri, cancellationToken);
-                packs.Add(new IconPackSource { Location = bundle.Location, SnapshotId = _packs.Store(bundle) });
-            }
-            cancellationToken.ThrowIfCancellationRequested();
-            var registration = new SourceRegistration { Location = uri.AbsoluteUri, Index = index, IconPacks = packs };
+            var loaded = await LoadRegistrationAsync(uri, cancellationToken);
+            var registration = existing
+                ? Stamp(loaded, _sources.Single(source => source.Location == uri.AbsoluteUri))
+                : loaded;
             IReadOnlyList<SourceRegistration> updated = refresh
                 ? _sources.Select(source => source.Location == uri.AbsoluteUri ? registration : source).ToArray()
                 : [.. _sources, registration];
-            var replacements = packs.ToDictionary(pack => pack.Location, StringComparer.Ordinal);
-            Publish(updated.Select(source => source with {
-                IconPacks = source.IconPacks.Select(pack => replacements.GetValueOrDefault(pack.Location, pack)).ToArray()
-            }).ToArray());
+            Publish(WithReplacedPacks(updated, registration.IconPacks));
         } finally {
             _mutation.Release();
         }
+    }
+
+    public async Task DiscoverAsync(IReadOnlyList<string> folders, CancellationToken cancellationToken = default) {
+        RequireReadableRegistry();
+        var found = FindIndexes(folders);
+        await _mutation.WaitAsync(cancellationToken);
+        try {
+            var sources = _sources.ToList();
+            var errors = new Dictionary<string, string>(StringComparer.Ordinal);
+            var packs = new List<IconPackSource>();
+            foreach (var uri in found) {
+                var location = uri.AbsoluteUri;
+                var position = sources.FindIndex(source => source.Location == location);
+                if (position >= 0 && !sources[position].Discovered) continue;
+                try {
+                    var loaded = await LoadRegistrationAsync(uri, cancellationToken);
+                    packs.AddRange(loaded.IconPacks);
+                    var registration = loaded with { Discovered = true, LoadedAt = DateTimeOffset.UtcNow };
+                    if (position >= 0) sources[position] = registration;
+                    else sources.Add(registration);
+                } catch (Exception exception) when (
+                    exception is IOException or UnauthorizedAccessException or InvalidDataException or JsonException
+                ) {
+                    errors[location] = exception.Message;
+                    if (position < 0) sources.Add(new SourceRegistration { Location = location, Discovered = true });
+                }
+            }
+            var present = found.Select(uri => uri.AbsoluteUri).ToHashSet(StringComparer.Ordinal);
+            sources.RemoveAll(source => source.Discovered && !present.Contains(source.Location));
+            Publish(WithReplacedPacks(sources, packs));
+            DiscoveryErrors = errors;
+        } finally {
+            _mutation.Release();
+        }
+    }
+
+    private static Uri[] FindIndexes(IReadOnlyList<string> folders) => folders
+        .Where(Directory.Exists)
+        .SelectMany(Directory.EnumerateDirectories)
+        .Select(directory => Path.Combine(directory, "index.json"))
+        .Where(File.Exists)
+        .Select(IconPackLocations.Manifest)
+        .DistinctBy(uri => uri.AbsoluteUri)
+        .ToArray();
+
+    private async Task<SourceRegistration> LoadRegistrationAsync(Uri uri, CancellationToken cancellationToken) {
+        var bytes = await _reader.ReadAsync(uri, 8 * 1024 * 1024, cancellationToken);
+        RepositoryIndexDocument index;
+        try {
+            index = RepositoryIndexParser.Parse(Encoding.UTF8.GetString(bytes));
+        } catch (JsonException exception) {
+            throw new InvalidDataException("The source index is invalid.", exception);
+        }
+        var references = index.IconPacks.Select(pack => IconPackLocations.Icon(uri, pack.Url)).ToArray();
+        DefinitionRules.RequireUnique(references.Select(reference => reference.AbsoluteUri), "icon pack location");
+        var packs = new List<IconPackSource>();
+        foreach (var reference in references) {
+            var bundle = await _client.LoadAsync(reference.AbsoluteUri, cancellationToken);
+            packs.Add(new IconPackSource { Location = bundle.Location, SnapshotId = _packs.Store(bundle) });
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        return new SourceRegistration { Location = uri.AbsoluteUri, Index = index, IconPacks = packs };
+    }
+
+    private static SourceRegistration Stamp(SourceRegistration loaded, SourceRegistration previous) =>
+        previous.Discovered ? loaded with { Discovered = true, LoadedAt = DateTimeOffset.UtcNow } : loaded;
+
+    private static IReadOnlyList<SourceRegistration> WithReplacedPacks(
+        IReadOnlyList<SourceRegistration> sources, IReadOnlyList<IconPackSource> packs
+    ) {
+        var replacements = new Dictionary<string, IconPackSource>(StringComparer.Ordinal);
+        foreach (var pack in packs) replacements[pack.Location] = pack;
+        return sources.Select(source => source with {
+            IconPacks = source.IconPacks.Select(pack => replacements.GetValueOrDefault(pack.Location, pack)).ToArray()
+        }).ToArray();
     }
 
     private IReadOnlyList<IconPackSource> AvailablePacks() => _sources

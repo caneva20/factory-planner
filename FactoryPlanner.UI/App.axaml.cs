@@ -44,6 +44,8 @@ public partial class App : Application {
             PerfOverlay.Attach(desktop.MainWindow);
         }
 
+        _ = _settingsService.DiscoverSourcesAsync();
+
         base.OnFrameworkInitializationCompleted();
     }
 }

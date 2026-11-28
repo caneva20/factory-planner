@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.IconPacks;
 using FactoryPlanner.Sources;
@@ -241,6 +242,17 @@ public sealed class SettingsService {
 
     public KeybindingService Keybindings { get; }
     public SourceLibrary Sources { get; }
+    public string LocalSourcesDirectory => Path.Combine(SettingsDirectory, "local-sources");
+
+    public async Task DiscoverSourcesAsync() {
+        try {
+            await Sources.DiscoverAsync([LocalSourcesDirectory]);
+        } catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or InvalidDataException
+        ) {
+            // An unreadable registry is already reported in Sources; other failures leave the previous registrations.
+        }
+    }
     public IconPackLibrary IconPacks => Sources.IconPacks;
     private static readonly System.Net.Http.HttpClient SourceHttpClient = CreateSourceHttpClient();
 

@@ -17,7 +17,7 @@ icons. Game mods are preferred where the game supports them, because they read t
 game as loaded, including other mods. The user runs the extractor in the game and
 chooses the variant name there.
 
-- Output layout: `<extracted-root>/<source-id>/index.json`, with definitions and
+- Output layout: `<drop-folder>/<source-id>/index.json`, with definitions and
   icons below that folder.
 - Write order: definitions and icons first, `index.json` last. A load during an
   export then fails the hash check and keeps the previous version.
@@ -33,7 +33,7 @@ contract is documented in [extractors.md](extractors.md).
 
 ## App behavior
 
-- **Drop folder:** `<settings directory>/extracted/`, next to `sources.json`.
+- **Drop folder:** `<settings directory>/local-sources/`, next to `sources.json`.
 - **Game integrations:** built-in, data-only entries listing a game's extractor
   folders per OS, including Proton prefix paths for Windows games on Linux. They
   cover games whose mods cannot write to the drop folder. Integrations run no
