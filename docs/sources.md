@@ -3,6 +3,7 @@
 Add an HTTPS URL or local `index.json` in Settings → Sources. One index can offer
 definitions, icon packs, or both. The app stores registrations and cached indexes
 in application-local data, outside factory folders.
+[Extractors](extractors.md) covers sources written by game mods and tools.
 
 ```json
 {

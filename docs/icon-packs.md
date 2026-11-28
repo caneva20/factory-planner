@@ -3,8 +3,7 @@
 Icon packs replace item, machine, and recipe icons without modifying definitions.
 The core API supports local manifests and HTTPS manifests. Settings manages
 [source indexes](sources.md) that reference packs; workspace settings selects a
-pack for the factory. Direct pack manifests cannot be added as sources. The standalone game
-extractor is not implemented.
+pack for the factory. Direct pack manifests cannot be added as sources.
 
 ## Manifest
 
@@ -167,9 +166,9 @@ presentation cache and refreshes mounted controls without changing plan state or
 the viewport. An image that cannot be decoded falls back to the definition image
 or built-in glyph.
 
-## Generator boundary
+## Extractors
 
-The future standalone generator writes a source index referencing its local pack
-manifest, images, and explicit mappings for supported definition sources. It does not need to run inside the
-planner. The pack format contains no executable code or extraction instructions.
-Each game integration remains responsible for permissions and extraction behavior.
+[Extractors](extractors.md) write icons into the definitions they produce, not
+into packs. Pack mappings target an absolute index location, which differs per
+machine for extracted sources. Packs distribute replacement art. The pack format
+contains no executable code or extraction instructions.

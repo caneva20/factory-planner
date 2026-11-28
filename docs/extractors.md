@@ -1,0 +1,80 @@
+# Extractors
+
+An extractor is a game mod or tool that reads a game's data and writes a
+[source](sources.md) folder: an index, its [game definitions](game-definitions.md),
+and their icons. Factory Planner registers these folders without an Add source
+step. Prefer a game mod where the game supports one: it reads the game as loaded,
+including other mods.
+
+Automatic discovery is not implemented yet; it is tracked in issues #80 and #82. Until
+then, add the extractor's `index.json` in Settings → Sources.
+
+## Locations
+
+Extractors write to the drop folder, inside the app's settings directory:
+
+| OS | Drop folder |
+|---|---|
+| Linux | `$XDG_CONFIG_HOME/FactoryPlanner/extracted/`, by default `~/.config/FactoryPlanner/extracted/` |
+| Windows | `%APPDATA%\FactoryPlanner\extracted\` |
+
+Some games cannot write there: their mod API restricts file access, or the game
+runs under Proton or Wine and sees a different file system. The app lists
+integration folders for those games, per game and OS, including Proton prefix
+paths. An extractor for such a game writes to its integration folder instead. The
+app scans integration folders the same way as the drop folder and runs no
+game-specific code. No integrations exist yet.
+
+On startup, the app registers each `<source-id>/index.json` directly inside a
+scanned folder.
+
+## Layout
+
+Each extractor owns one folder, named after its index `id`:
+
+```
+extracted/<source-id>/index.json
+extracted/<source-id>/<game>/<version>/<variant>.json
+extracted/<source-id>/<game>/<version>/icons/<kind>/<id>.png
+```
+
+Only `index.json` has a fixed location. The other paths are a convention.
+Relative locations must stay inside the folder and cannot traverse symbolic
+links.
+
+Choose a source ID that no other extractor is likely to use, such as the
+extractor's repository name. The app warns when two sources declare the same
+`id`.
+
+## Exports
+
+Factories record the index location of their definition source, and update
+checks match it. Keep the folder and `index.json` at the same path across
+exports.
+
+The index lists every version and variant the extractor has exported. Each
+export:
+
+1. Reads the existing `index.json`, if any.
+2. Writes the definition and icons for the exported game, version, and variant.
+3. Replaces only that entry in the index. Other versions and variants stay.
+4. Increases the entry's `revision` when the definition's SHA-256 changed, and
+   keeps it otherwise.
+5. Writes `index.json` last.
+
+Write each file to a temporary name in the same directory, then rename it over
+the target. An index read during an export then either matches the previous
+definitions or fails its hash check, and a failed load keeps the previous
+registration. Icons are not hashed, so a load during an export can pick up new
+icons with the previous definition.
+
+Let the user name the variant, so a modded game does not overwrite `vanilla`.
+
+## Content
+
+- Follow the [definition contract](game-definitions.md), including its
+  semantic rules and [ID stability](game-definitions.md#identity-and-stability).
+  IDs come from game identifiers and never change once published.
+- Include icons whenever the extractor can read them. Icons are SVG or PNG files
+  of at most 64 KiB.
+- Write data only. Sources contain no scripts or extraction instructions.

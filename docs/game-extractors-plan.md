@@ -24,9 +24,12 @@ chooses the variant name there.
 - Icons go in the definition whenever the extractor can read them. They are not
   a user option.
 - IDs stay stable once published. `revision` increases when content changes.
-- Re-running an extractor replaces its folder.
+- Each extractor owns one folder with one index listing every version and variant
+  it has exported. An export replaces only its own entry and files, so the index
+  location stays stable for factories that recorded it.
 
-The contract and schemas live in this repository and version with the app.
+The contract and schemas live in this repository and version with the app. The
+contract is documented in [extractors.md](extractors.md).
 
 ## App behavior
 
