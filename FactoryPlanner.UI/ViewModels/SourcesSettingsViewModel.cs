@@ -44,7 +44,7 @@ public sealed partial class SourceRowViewModel : ViewModelBase {
     private Task Remove() => _owner.RemoveSource(Location);
 }
 
-public sealed partial class SourcesSettingsViewModel(SourceLibrary library) : ViewModelBase, IDisposable {
+public sealed partial class SourcesSettingsViewModel(SourceLibrary library, IReadOnlyList<string> discoveryFolders) : ViewModelBase, IDisposable {
     private readonly CancellationTokenSource _lifetime = new();
     internal SourceLibrary Library => library;
 
@@ -53,6 +53,12 @@ public sealed partial class SourcesSettingsViewModel(SourceLibrary library) : Vi
     public partial IReadOnlyList<SourceRowViewModel> Sources { get; private set; } = [];
 
     public bool HasNoSources => Sources.Count == 0;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoDiscoveredSources))]
+    public partial IReadOnlyList<SourceRowViewModel> DiscoveredSources { get; private set; } = [];
+
+    public bool HasNoDiscoveredSources => DiscoveredSources.Count == 0;
 
     [ObservableProperty]
     public partial string NewLocation { get; set; } = string.Empty;
@@ -64,7 +70,9 @@ public sealed partial class SourcesSettingsViewModel(SourceLibrary library) : Vi
     public partial bool IsBusy { get; private set; }
 
     public void Load() {
-        Sources = library.ListSources().Select(source => new SourceRowViewModel(source, this)).ToArray();
+        var rows = library.ListSources().ToLookup(source => source.Discovered, source => new SourceRowViewModel(source, this));
+        Sources = rows[false].ToArray();
+        DiscoveredSources = rows[true].ToArray();
         if (library.LoadError is { } error) Error = error;
     }
 
@@ -73,6 +81,9 @@ public sealed partial class SourcesSettingsViewModel(SourceLibrary library) : Vi
         await library.AddAsync(NewLocation.Trim(), _lifetime.Token);
         NewLocation = string.Empty;
     });
+
+    [RelayCommand]
+    private Task Reload() => Run(() => library.DiscoverAsync(discoveryFolders, _lifetime.Token));
 
     internal Task RefreshSource(string location) => Run(() => library.RefreshAsync(location, _lifetime.Token));
     internal Task RemoveSource(string location) => Run(() => library.RemoveAsync(location, _lifetime.Token));

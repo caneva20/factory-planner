@@ -23,7 +23,7 @@ public sealed class SourcesSettingsTests : IDisposable {
     [Fact]
     public async Task AddReportsInvalidAndDuplicateLocationsAndPersistsSources() {
         var settings = CreateSettings();
-        using var viewModel = new SourcesSettingsViewModel(settings.Sources);
+        using var viewModel = new SourcesSettingsViewModel(settings.Sources, []);
         await viewModel.AddCommand.ExecuteAsync(null);
         Assert.NotEmpty(viewModel.Error);
 

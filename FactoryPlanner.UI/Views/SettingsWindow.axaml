@@ -289,31 +289,37 @@
                         <StackPanel IsVisible="{Binding IsDefinitionsPage}">
                           <TextBlock Classes="page-title" Text="Sources" />
                           <StackPanel DataContext="{Binding Sources}" x:DataType="viewModels:SourcesSettingsViewModel">
+                            <StackPanel.Resources>
+                              <DataTemplate x:Key="SourceRow" x:DataType="viewModels:SourceRowViewModel">
+                                <Border Classes="row">
+                                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <StackPanel Spacing="4">
+                                      <TextBlock Classes="label" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                      <TextBlock Classes="muted" Text="{Binding Location}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}" />
+                                      <TextBlock Classes="muted" Text="{Binding Summary}" />
+                                      <TextBlock Classes="muted" Text="{Binding LoadedAt}"
+                                                 IsVisible="{Binding LoadedAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                      <controls:InlineNotice Message="{Binding DiscoveryError}"
+                                                             IsVisible="{Binding DiscoveryError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </StackPanel>
+                                    <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
+                                                        Content="Refresh" Command="{Binding RefreshCommand}" />
+                                    <controls:AppButton Grid.Column="2" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
+                                                        Content="Remove" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
+                                                        ToolTip.Tip="Factories using packs from this source may revert to definition icons." />
+                                  </Grid>
+                                </Border>
+                              </DataTemplate>
+                            </StackPanel.Resources>
                             <StackPanel IsEnabled="{Binding !IsBusy}">
-                              <ItemsControl x:Name="SourceList" ItemsSource="{Binding Sources}">
-                                <ItemsControl.ItemTemplate>
-                                  <DataTemplate x:DataType="viewModels:SourceRowViewModel">
-                                    <Border Classes="row">
-                                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                                        <StackPanel Spacing="4">
-                                          <TextBlock Classes="label" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                          <TextBlock Classes="muted" Text="{Binding Location}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Location}" />
-                                          <TextBlock Classes="muted" Text="{Binding Summary}" />
-                                          <TextBlock Classes="muted" Text="{Binding LoadedAt}"
-                                                     IsVisible="{Binding LoadedAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                          <controls:InlineNotice Message="{Binding DiscoveryError}"
-                                                                 IsVisible="{Binding DiscoveryError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                        </StackPanel>
-                                        <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
-                                                            Content="Refresh" Command="{Binding RefreshCommand}" />
-                                        <controls:AppButton Grid.Column="2" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
-                                                            Content="Remove" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
-                                                            ToolTip.Tip="Factories using packs from this source may revert to definition icons." />
-                                      </Grid>
-                                    </Border>
-                                  </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                              </ItemsControl>
+                              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                <TextBlock Classes="section" VerticalAlignment="Center" Text="Auto-discovered" />
+                                <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" Content="Reload" Command="{Binding ReloadCommand}" />
+                              </Grid>
+                              <ItemsControl x:Name="DiscoveredSourceList" ItemsSource="{Binding DiscoveredSources}" ItemTemplate="{StaticResource SourceRow}" />
+                              <TextBlock Classes="muted" Text="Nothing found." IsVisible="{Binding HasNoDiscoveredSources}" />
+                              <TextBlock Classes="section" Margin="0,20,0,10" Text="Added by you" />
+                              <ItemsControl x:Name="SourceList" ItemsSource="{Binding Sources}" ItemTemplate="{StaticResource SourceRow}" />
                               <TextBlock Classes="muted" Text="No sources." IsVisible="{Binding HasNoSources}" />
                               <controls:ActionInputField x:Name="SourceLocation" Classes="graphite" Margin="0,10,0,0" Label="Add source"
                                                         Placeholder="HTTPS URL or local index.json"

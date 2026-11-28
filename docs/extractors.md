@@ -6,8 +6,10 @@ and their icons. Factory Planner registers these folders without an Add source
 step. Prefer a game mod where the game supports one: it reads the game as loaded,
 including other mods.
 
-The app discovers the drop folder on startup. Integration folders and Reload are
-not implemented yet; they are tracked in issues #81 and #82.
+The app discovers the drop folder on startup. Reload in Sources rescans it
+without a restart: new folders appear, deleted folders disappear, and
+timestamps update. Integration folders are not implemented yet; they are
+tracked in issue #82.
 
 ## Locations
 

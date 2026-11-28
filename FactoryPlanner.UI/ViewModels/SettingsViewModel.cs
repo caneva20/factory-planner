@@ -14,7 +14,7 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
 
     public SettingsViewModel(WorkspaceApplication workspaceApplication, SettingsService settings) {
         _settings = settings;
-        Sources = new SourcesSettingsViewModel(settings.Sources);
+        Sources = new SourcesSettingsViewModel(settings.Sources, [settings.LocalSourcesDirectory]);
         Shortcuts = new KeybindingSettingsViewModel(settings.Keybindings);
         _settings.PreferencesChanged += OnPreferencesChanged;
     }
