@@ -2,7 +2,8 @@
 
 An extractor is a game mod or tool that reads a game's data and writes a
 [source](sources.md) folder: an index, its [game definitions](game-definitions.md),
-and their icons. Factory Planner registers these folders without an Add source
+and their icons. The [extractor template](https://github.com/caneva20/factory-planner-extractor-template)
+has an example output and AI skills for building one. Factory Planner registers these folders without an Add source
 step. Prefer a game mod where the game supports one: it reads the game as loaded,
 including other mods.
 

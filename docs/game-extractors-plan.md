@@ -52,8 +52,10 @@ contract is documented in [extractors.md](extractors.md).
 ## Repositories
 
 - **This repository:** the extractor contract and the app behavior above.
-- **Base repository:** a template repository for new extractors and AI skills for
-  writing one. It links to the contract here rather than copying it.
+- **Base repository:** [`factory-planner-extractor-template`](https://github.com/caneva20/factory-planner-extractor-template),
+  a template repository with an example output and AI skills for writing an
+  extractor. It links to the contract here rather than copying it. Game
+  repositories are named `factory-planner-extractor-<game>`.
 - **One repository per game extractor.** Each owns its build, release, and mod
   portal publishing.
 
