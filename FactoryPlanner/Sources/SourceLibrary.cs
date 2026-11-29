@@ -35,7 +35,17 @@ public sealed class SourceLibrary {
     public string? LoadError { get; }
     public IReadOnlyDictionary<string, string> DiscoveryErrors { get; private set; } = new Dictionary<string, string>();
     public IReadOnlyList<SourceRegistration> ListSources() => _sources;
+    public bool IsRegistered(string location) =>
+        _sources.Any(source => source.Location == IconPackLocations.Manifest(location).AbsoluteUri);
     public IReadOnlyList<string> Locations => _sources.Select(source => source.Location).ToArray();
+
+    /// <summary>The extractor folders a registered source's index lists for the OS, or none if it is not loaded.</summary>
+    public IReadOnlyList<string> IntegrationFolders(string location, bool windows) {
+        var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
+        return _sources.SingleOrDefault(source => source.Location == canonical)?.Index?.Integrations
+            .SelectMany(integration => integration.FoldersFor(windows))
+            .ToArray() ?? [];
+    }
 
     public Task AddAsync(string location, CancellationToken cancellationToken = default) =>
         ImportAsync(location, false, cancellationToken);

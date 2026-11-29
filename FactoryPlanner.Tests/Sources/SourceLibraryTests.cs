@@ -196,6 +196,35 @@ public sealed class SourceLibraryTests : IDisposable {
     }
 
     [Fact]
+    public async Task IntegrationFoldersComeOnlyFromTheRequestedRegisteredSource() {
+        var trusted = Path.Combine(_root, "trusted.json");
+        var other = Path.Combine(_root, "other.json");
+        File.WriteAllText(trusted, """{"schemaVersion":1,"id":"trusted","name":"T","integrations":[{"gameId":"a","linuxFolders":["/opt/a"]}]}""");
+        File.WriteAllText(other, """{"schemaVersion":1,"id":"other","name":"O","integrations":[{"gameId":"b","linuxFolders":["/opt/b"]}]}""");
+        var library = CreateLibrary();
+
+        Assert.Empty(library.IntegrationFolders(trusted, windows: false));
+        await library.AddAsync(trusted);
+        await library.AddAsync(other);
+
+        Assert.Equal(["/opt/a"], library.IntegrationFolders(trusted, windows: false));
+        Assert.Empty(library.IntegrationFolders(trusted, windows: true));
+    }
+
+    [Fact]
+    public async Task DiscoveryScansEveryFolderLikeTheLocalSourcesFolder() {
+        WriteLocalIndex("foundry");
+        var integration = Path.Combine(_root, "game", "extractor");
+        Directory.CreateDirectory(Path.Combine(integration, "mod"));
+        WriteIndex(Path.Combine("game", "extractor", "mod", "index.json"), [], definitions: true);
+        var library = CreateLibrary();
+        await library.DiscoverAsync([LocalSources, integration, Path.Combine(_root, "absent")]);
+
+        Assert.Equal(2, library.ListSources().Count);
+        Assert.All(library.ListSources(), source => Assert.True(source.Discovered));
+    }
+
+    [Fact]
     public async Task DiscoveryIgnoresMissingFoldersAndFilesWithoutAnIndex() {
         Directory.CreateDirectory(Path.Combine(LocalSources, "empty"));
         var library = CreateLibrary();

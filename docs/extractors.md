@@ -6,10 +6,19 @@ and their icons. Factory Planner registers these folders without an Add source
 step. Prefer a game mod where the game supports one: it reads the game as loaded,
 including other mods.
 
-The app discovers the drop folder on startup. Reload in Sources rescans it
-without a restart: new folders appear, deleted folders disappear, and
-timestamps update. Integration folders are not implemented yet; they are
-tracked in issue #82.
+The app discovers the drop folder and every game integration folder on startup.
+Reload in Sources rescans them without a restart: new folders appear, deleted
+folders disappear, and timestamps update. An integration folder that does not
+exist is skipped. Sources found there behave like drop-folder sources.
+
+Integrations are the `integrations` entries of the default source's
+[index](sources.md#integrations): a game ID plus extractor folders per OS. They
+live in `default-source/index.json` in this repository, so adding a folder needs
+no app update. Linux entries can point into a Proton prefix. The app reads the
+cached index at startup, refreshes it in the background, and rescans when the
+refresh succeeds. Reload refreshes it first. If the refresh fails, the cached
+folders stay in use. No integration is listed yet; the FOUNDRY entry arrives with
+the FOUNDRY mod (#84).
 
 ## Locations
 

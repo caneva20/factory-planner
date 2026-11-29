@@ -5,8 +5,9 @@
   "type": "object",
   "required": ["schemaVersion", "id", "name"],
   "anyOf": [
-    { "required": ["games"], "properties": { "games": { "minItems": 1 } } },
-    { "required": ["iconPacks"], "properties": { "iconPacks": { "minItems": 1 } } }
+    { "required": ["games"] },
+    { "required": ["iconPacks"] },
+    { "required": ["integrations"] }
   ],
   "properties": {
     "schemaVersion": { "const": 1 },
@@ -21,6 +22,18 @@
         "required": ["url"],
         "properties": {
           "url": { "$ref": "#/$defs/location" }
+        }
+      }
+    },
+    "integrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gameId"],
+        "properties": {
+          "gameId": { "$ref": "#/$defs/slug" },
+          "windowsFolders": { "type": "array", "items": { "$ref": "#/$defs/localFolder" } },
+          "linuxFolders": { "type": "array", "items": { "$ref": "#/$defs/localFolder" } }
         }
       }
     },
@@ -73,6 +86,7 @@
   "$defs": {
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "versionId": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" },
+    "localFolder": { "type": "string", "pattern": "^(~(/|$)|%|/(?!/)|[A-Za-z]:[/\\\\])" },
     "location": { "type": "string", "minLength": 1 },
     "features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
   }

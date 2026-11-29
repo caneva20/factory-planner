@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.IconPacks;
@@ -244,13 +245,40 @@ public sealed class SettingsService {
     public SourceLibrary Sources { get; }
     public string LocalSourcesDirectory => Path.Combine(SettingsDirectory, "local-sources");
 
+    /// <summary>The drop folder plus the extractor folders listed by the default source; no other source can add folders.</summary>
+    public IReadOnlyList<string> DiscoveryFolders => [
+        LocalSourcesDirectory,
+        .. Sources.IntegrationFolders(DefaultRepository.IndexLocation, OperatingSystem.IsWindows())
+    ];
+
     public async Task DiscoverSourcesAsync() {
         try {
-            await Sources.DiscoverAsync([LocalSourcesDirectory]);
+            await Sources.DiscoverAsync(DiscoveryFolders);
+            if (await RefreshDefaultSourceAsync(CancellationToken.None) is null) {
+                await Sources.DiscoverAsync(DiscoveryFolders);
+            }
         } catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or InvalidDataException
         ) {
             // An unreadable registry is already reported in Sources; other failures leave the previous registrations.
+        }
+    }
+
+    /// <summary>Refreshes the default source, then rescans. Returns the refresh error, which leaves the cached folders in use.</summary>
+    public async Task<string?> ReloadSourcesAsync(CancellationToken cancellationToken) {
+        var refreshError = await RefreshDefaultSourceAsync(cancellationToken);
+        await Sources.DiscoverAsync(DiscoveryFolders, cancellationToken);
+        return refreshError;
+    }
+
+    private async Task<string?> RefreshDefaultSourceAsync(CancellationToken cancellationToken) {
+        var location = DefaultRepository.IndexLocation;
+        if (!Sources.IsRegistered(location)) return null;
+        try {
+            await Sources.RefreshAsync(location, cancellationToken);
+            return null;
+        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
+            return exception.Message;
         }
     }
     public IconPackLibrary IconPacks => Sources.IconPacks;

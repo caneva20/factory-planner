@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using FactoryPlanner.Serialization;
 
 namespace FactoryPlanner.Definitions;
@@ -8,6 +9,7 @@ public static class RepositoryIndexParser {
     public static RepositoryIndexDocument Parse(string json) {
         var document = JsonSerialization.Deserialize<RepositoryIndexDocument>(json);
 
+        RequireOffering(json);
         Validate(document);
 
         return document;
@@ -56,6 +58,17 @@ public static class RepositoryIndexParser {
         return definition;
     }
 
+    // An index must declare what it offers, which keeps other manifests (such as icon packs) from passing as indexes.
+    private static void RequireOffering(string json) {
+        using var root = JsonDocument.Parse(json);
+        var declared = root.RootElement.ValueKind == JsonValueKind.Object
+            && root.RootElement.EnumerateObject().Any(property =>
+                property.NameEquals("games") || property.NameEquals("iconPacks") || property.NameEquals("integrations"));
+        if (!declared) {
+            throw new InvalidDataException("A source index must declare games, iconPacks, or integrations.");
+        }
+    }
+
     private static void Validate(RepositoryIndexDocument document) {
         const string subject = "Repository index";
 
@@ -74,9 +87,7 @@ public static class RepositoryIndexParser {
         foreach (var pack in document.IconPacks) {
             DefinitionRules.RequireText(pack.Url, "Icon pack URL");
         }
-        if (document.Games.Count == 0 && document.IconPacks.Count == 0) {
-            throw new InvalidDataException("A source index must provide definitions or icon packs.");
-        }
+        ValidateIntegrations(document.Integrations);
         DefinitionRules.RequireUnique(document.Games.Select(game => game.Id), "game");
 
         foreach (var game in document.Games) {
@@ -88,6 +99,33 @@ public static class RepositoryIndexParser {
                 ValidateVersion(game, version);
             }
         }
+    }
+
+    private static void ValidateIntegrations(IReadOnlyList<IndexIntegrationDocument> integrations) {
+        DefinitionRules.RequireUnique(integrations.Select(integration => integration.GameId), "integration game");
+
+        foreach (var integration in integrations) {
+            DefinitionRules.RequireSlug(integration.GameId, "Integration game id");
+            foreach (var folder in integration.WindowsFolders.Concat(integration.LinuxFolders)) {
+                if (!IsLocalAbsolute(folder)) {
+                    throw new InvalidDataException(
+                        $"Integration '{integration.GameId}' folder '{folder}' must be an absolute local path."
+                    );
+                }
+            }
+        }
+    }
+
+    // Rooted at '~', an environment variable, '/', or a drive letter; network (UNC) paths are rejected.
+    private static bool IsLocalAbsolute(string folder) {
+        if (folder.StartsWith(@"\\", StringComparison.Ordinal) || folder.StartsWith("//", StringComparison.Ordinal)) {
+            return false;
+        }
+        return folder.StartsWith('%')
+            || folder == "~"
+            || folder.StartsWith("~/", StringComparison.Ordinal)
+            || folder.StartsWith('/')
+            || (folder.Length >= 3 && char.IsAsciiLetter(folder[0]) && folder[1] == ':' && folder[2] is '/' or '\\');
     }
 
     private static void ValidateVersion(

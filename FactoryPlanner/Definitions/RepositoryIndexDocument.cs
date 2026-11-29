@@ -9,6 +9,26 @@ public sealed record RepositoryIndexDocument {
     public IReadOnlyList<string> RequiredFeatures { get; init; } = [];
     public IReadOnlyList<IndexGameDocument> Games { get; init; } = [];
     public IReadOnlyList<IndexIconPackDocument> IconPacks { get; init; } = [];
+    public IReadOnlyList<IndexIntegrationDocument> Integrations { get; init; } = [];
+}
+
+/// <summary>
+/// A game's extractor folders per OS, for mods that cannot write to the local-sources folder.
+/// Folders may start with <c>~</c> or contain <c>%VARIABLE%</c> references.
+/// </summary>
+public sealed record IndexIntegrationDocument {
+    public required string GameId { get; init; }
+    public IReadOnlyList<string> WindowsFolders { get; init; } = [];
+    public IReadOnlyList<string> LinuxFolders { get; init; } = [];
+
+    public IEnumerable<string> FoldersFor(bool windows) =>
+        (windows ? WindowsFolders : LinuxFolders).Select(Expand);
+
+    private static string Expand(string folder) {
+        var expanded = Environment.ExpandEnvironmentVariables(folder);
+        if (expanded != "~" && !expanded.StartsWith("~/", StringComparison.Ordinal)) return expanded;
+        return Environment.GetFolderPath(Environment.SpecialFolder.UserProfile) + expanded[1..];
+    }
 }
 
 public sealed record IndexIconPackDocument {

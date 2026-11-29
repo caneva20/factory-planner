@@ -34,10 +34,11 @@ contract is documented in [extractors.md](extractors.md).
 ## App behavior
 
 - **Drop folder:** `<settings directory>/local-sources/`, next to `sources.json`.
-- **Game integrations:** built-in, data-only entries listing a game's extractor
-  folders per OS, including Proton prefix paths for Windows games on Linux. They
-  cover games whose mods cannot write to the drop folder. Integrations run no
-  game-specific code.
+- **Game integrations:** an `integrations` list in the default source's index
+  (`default-source/index.json`), with a game ID plus extractor folders per OS,
+  including Proton prefix paths for Windows games on Linux. They cover games whose
+  mods cannot write to the drop folder, and change without an app update. Only the
+  default source contributes folders. Integrations run no game-specific code.
 - **Scan:** on startup the app scans the drop folder and every integration folder,
   and registers each `<source-id>/index.json` it finds.
 - **Reload:** Sources has a Reload action that rescans and refreshes discovered

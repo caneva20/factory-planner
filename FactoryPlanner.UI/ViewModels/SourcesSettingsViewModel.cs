@@ -44,7 +44,7 @@ public sealed partial class SourceRowViewModel : ViewModelBase {
     private Task Remove() => _owner.RemoveSource(Location);
 }
 
-public sealed partial class SourcesSettingsViewModel(SourceLibrary library, IReadOnlyList<string> discoveryFolders) : ViewModelBase, IDisposable {
+public sealed partial class SourcesSettingsViewModel(SourceLibrary library, Func<CancellationToken, Task<string?>> reload) : ViewModelBase, IDisposable {
     private readonly CancellationTokenSource _lifetime = new();
     internal SourceLibrary Library => library;
 
@@ -83,7 +83,9 @@ public sealed partial class SourcesSettingsViewModel(SourceLibrary library, IRea
     });
 
     [RelayCommand]
-    private Task Reload() => Run(() => library.DiscoverAsync(discoveryFolders, _lifetime.Token));
+    private Task Reload() => Run(async () => {
+        if (await reload(_lifetime.Token) is { } refreshError) Error = refreshError;
+    });
 
     internal Task RefreshSource(string location) => Run(() => library.RefreshAsync(location, _lifetime.Token));
     internal Task RemoveSource(string location) => Run(() => library.RemoveAsync(location, _lifetime.Token));
