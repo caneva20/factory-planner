@@ -12,7 +12,7 @@ Players of factory and automation games. They return to the same few factories m
 
 ## Product Purpose
 
-Factory Planner is a desktop app (Avalonia, Windows/Linux/macOS) for planning production chains. A factory is a folder on disk holding several persistent plans, each edited on a visual node canvas. Success is a player reopening their factory and continuing a plan in one click.
+Factory Planner is a desktop app (Avalonia, Windows/Linux) for planning production chains. A factory is a folder on disk holding several persistent plans, each edited on a visual node canvas. Success is a player reopening their factory and continuing a plan in one click.
 
 ## Positioning
 

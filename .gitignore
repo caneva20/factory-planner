@@ -8,3 +8,4 @@ riderModule.iml
 *.received.*
 .impeccable/
 .opencode/
+.agents/
