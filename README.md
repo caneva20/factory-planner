@@ -16,7 +16,7 @@ Built with [Avalonia](https://avaloniaui.net/) on .NET 10. Runs on Windows and L
 
 Download a build from [Releases](https://github.com/caneva20/factory-planner/releases):
 
-- Windows: `.msi`
+- Windows: `.msi` or the portable `.exe`
 - Linux: `.AppImage` or `.tar.gz`
 
 ## Build and run

@@ -50,6 +50,7 @@ jobs:
             -d SourceExe=publish/FactoryPlanner.exe \
             -d IconFile=FactoryPlanner.UI/Assets/app-icon.ico \
             -o dist/FactoryPlanner-$VERSION-win-x64.msi
+          rm dist/*.wixpdb
 
       - uses: actions/upload-artifact@v4
         with:
