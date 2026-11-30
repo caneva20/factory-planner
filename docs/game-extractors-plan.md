@@ -66,18 +66,20 @@ contract is documented in [extractors.md](extractors.md).
 3. Reload discovered sources from Sources.
 4. Scan game integration folders.
 5. Create the base repository with the template and skills.
-6. Build the FOUNDRY extractor mod and its integration entry.
+6. Build the FOUNDRY extractor mod,
+   [`factory-planner-extractor-foundry`](https://github.com/caneva20/factory-planner-extractor-foundry).
 
 FOUNDRY is the first game. Its mod supersedes `fp-extractor-foundry`, whose mapping
-rules carry over. The mod includes icons. Whether FOUNDRY needs an integration
-entry depends on where its mod can write; this is settled in that slice.
+rules carry over. The mod includes icons. Under Wine or Proton it writes to the
+Linux drop folder through the `Z:` drive, so FOUNDRY needs no integration entry and
+the default source's `integrations` list stays empty.
 
 ## Verification
 
 - App slices: core tests for scanning, registration, failed loads, and write-order
   safety; headless state assertions for the Sources rows and Reload.
-- FOUNDRY: the mod's output loads through the drop folder or its integration, and
-  validates against both schemas.
+- FOUNDRY: the mod's output loads through the drop folder under Proton and validates
+  against both schemas.
 
 ## Deferred
 

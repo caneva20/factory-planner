@@ -50,10 +50,11 @@ Each extractor owns one folder, named after its index `id`:
 ```
 local-sources/<source-id>/index.json
 local-sources/<source-id>/<game>/<version>/<variant>.json
-local-sources/<source-id>/<game>/<version>/icons/<kind>/<id>.png
+local-sources/<source-id>/<game>/<version>/icons/<variant>/<kind>/<id>.png
 ```
 
-Only `index.json` has a fixed location. The other paths are a convention.
+Only `index.json` has a fixed location. The other paths are a convention. Keep icons
+under the variant so variants of one version do not overwrite each other's art.
 Relative locations must stay inside the folder and cannot traverse symbolic
 links.
 
