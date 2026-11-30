@@ -2,7 +2,7 @@
 
 All notable changes are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## 0.1.0 (unreleased)
+## 0.1.0 - 2026-11-30
 
 First public release. Expect missing features and breaking changes to file formats.
 
