@@ -6,9 +6,18 @@ Plan your factory by drawing it. Add recipes, connect them, and it works out the
 - **Node canvas.** Connect recipes instead of filling in a table.
 - **Local files.** Plans are saved in a folder on your disk. No account, works offline.
 
+![The node canvas with a smelting line](FactoryPlanner.UI.Tests/VisualTests/Snapshots/PlanEditorVisualTests.Nodes_Default_Dark.verified.png)
+
 Early development: expect missing features and breaking changes to file formats.
 
 Built with [Avalonia](https://avaloniaui.net/) on .NET 10. Runs on Windows and Linux. Calculations are based on [factory-graph](https://github.com/caneva20/factory-graph).
+
+## Install
+
+Download a build from [Releases](https://github.com/caneva20/factory-planner/releases):
+
+- Windows: `.msi`
+- Linux: `.AppImage` or `.tar.gz`
 
 ## Build and run
 
@@ -20,7 +29,7 @@ dotnet run --project FactoryPlanner.UI
 
 ## Game definitions
 
-A definition lists the items, recipes and machines for one game version and variant. In the app, add a repository by pointing it at an `index.json`, either a URL or a local path.
+A definition lists the items, recipes and machines for one game version and variant. In the app, add a source in Settings → Sources by pointing it at an `index.json`, either an HTTPS URL or a local path. See [docs/sources.md](docs/sources.md) for the index format and [docs/extractors.md](docs/extractors.md) for generating definitions from a game.
 
 `dev-repository/` holds definitions for development, including a small Factorio 2.1 slice. See [dev-repository/README.md](dev-repository/README.md) to regenerate them and [docs/game-definitions.md](docs/game-definitions.md) for the format.
 
@@ -52,4 +61,4 @@ Read [DESIGN.md](DESIGN.md) and [docs/ui-components.md](docs/ui-components.md) b
 
 ## Credits
 
-Factorio data in `dev-repository` comes from [FactorioLab](https://github.com/factoriolab/factoriolab). Factorio and its icons belong to Wube Software.
+Factorio data in `dev-repository` comes from [FactorioLab](https://github.com/factoriolab/factoriolab). Factorio belongs to Wube Software. This project is not affiliated with or endorsed by Wube.
