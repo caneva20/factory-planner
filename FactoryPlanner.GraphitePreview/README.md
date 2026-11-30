@@ -46,7 +46,5 @@ dotnet test FactoryPlanner.GraphitePreview.Tests/FactoryPlanner.GraphitePreview.
 Review captures in `/tmp/opencode/graphite-preview/`. These are inspection
 artifacts, not approved production snapshots.
 
-Node artwork in `Assets/Nodes/` is cropped from the locally installed Factorio
-base-game icons, copyright Wube Software. It is preview reference material, not
-application artwork. The embedded copies need no local game installation at run
-time. Review redistribution rights before publishing this preview or its assets.
+Node artwork in `Assets/Nodes/` is placeholder art for the preview, not
+application artwork.
