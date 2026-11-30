@@ -37,7 +37,7 @@ Factory Planner is a desktop app (Avalonia, Windows/Linux) for planning producti
 
 ## Brand Commitments
 
-All new UI and UI changes follow the graphite industrial standard in `DESIGN.md`. Use solid fills, steel framing, amber selection, and the approved shared control treatments. Factorio informs the layout and framing, not game-specific branding. The current circle logo remains a placeholder. The name "Factory Planner" is unchanged.
+All new UI and UI changes follow the graphite industrial standard in `DESIGN.md`. Use solid fills, steel framing, amber selection, and the approved shared control treatments. Factorio informs the layout and framing, not game-specific branding. The name "Factory Planner" is unchanged.
 
 ## Evidence on Hand
 

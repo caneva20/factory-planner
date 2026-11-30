@@ -8,7 +8,7 @@
         MinWidth="720"
         MinHeight="480"
         WindowDecorations="BorderOnly"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/app-icon.ico"
         Title="Factory Planner">
     <Grid RowDefinitions="40,*" Background="{DynamicResource GraphiteCanvasBrush}">
         <controls:WindowTitleBar x:Name="TitleBar" />
