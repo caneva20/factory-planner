@@ -36,7 +36,7 @@ public sealed class DevRepositoryTests : IDisposable {
                     }
 
                     Assert.NotEmpty(bundle.Icons);
-                    Assert.True(bundle.Icons.Values.Any(icon => icon.Format == IconFormat.Svg));
+                    Assert.Contains(bundle.Icons.Values, icon => icon.Format == IconFormat.Svg);
                     Assert.Equal(game.Id == "tiny-game" || variant.Id == "vanilla", bundle.Icons.Values.Any(icon => icon.Format == IconFormat.Png));
                 }
             }
