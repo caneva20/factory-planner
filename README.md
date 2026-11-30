@@ -53,7 +53,7 @@ For UI snapshot tests, see [docs/visual-regression-testing.md](docs/visual-regre
 
 ## Contributing
 
-Read [DESIGN.md](DESIGN.md) and [docs/ui-components.md](docs/ui-components.md) before changing the UI.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Read [DESIGN.md](DESIGN.md) and [docs/ui-components.md](docs/ui-components.md) before changing the UI.
 
 ## License
 
