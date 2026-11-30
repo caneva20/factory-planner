@@ -9,5 +9,5 @@ Local test definitions. Add `index.json` as a repository in the app (a local pat
 `factorio/2-1/vanilla.json` is a hand-maintained early-game slice: science packs 1 and 2, basic oil, and what they need. `generate.py` only indexes it.
 
 - Source: [FactorioLab](https://github.com/factoriolab/factoriolab) data for Factorio 2.1.20, converted once.
-- Icons: absolute URLs on [wiki.factorio.com](https://wiki.factorio.com). The app downloads them with the definition. They are not stored here.
-- Factorio and its icons belong to Wube Software.
+- Icons: none. The definition ships without icons.
+- Factorio belongs to Wube Software.

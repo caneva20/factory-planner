@@ -163,7 +163,7 @@ GAMES = [
     ("demo-game", "Demo game", "1-0", "1.0",
      [("vanilla", "Vanilla", DEMO_VANILLA, 3), ("simple", "Simple", DEMO_SIMPLE, 1)], DEMO_SVG, DEMO_PNG),
     ("tiny-game", "Tiny game", "1-0", "1.0", [("base", "Base", TINY, 2)], TINY_SVG, TINY_PNG),
-    # Content None: the committed file is kept as is and only indexed. Its icons are wiki.factorio.com URLs.
+    # Content None: the committed file is kept as is and only indexed. It has no icons.
     ("factorio", "Factorio", "2-1", "2.1", [("vanilla", "Vanilla", None, None)], {}, {}),
 ]
 

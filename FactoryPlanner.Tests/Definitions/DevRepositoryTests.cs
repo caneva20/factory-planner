@@ -30,8 +30,13 @@ public sealed class DevRepositoryTests : IDisposable {
                     var bundle = await client.LoadDefinitionAsync(index, game, version, variant);
 
                     Assert.Empty(bundle.SkippedIcons);
+                    if (game.Id == "factorio") {
+                        Assert.Empty(bundle.Icons);
+                        continue;
+                    }
+
                     Assert.NotEmpty(bundle.Icons);
-                    Assert.Equal(game.Id != "factorio", bundle.Icons.Values.Any(icon => icon.Format == IconFormat.Svg));
+                    Assert.True(bundle.Icons.Values.Any(icon => icon.Format == IconFormat.Svg));
                     Assert.Equal(game.Id == "tiny-game" || variant.Id == "vanilla", bundle.Icons.Values.Any(icon => icon.Format == IconFormat.Png));
                 }
             }
