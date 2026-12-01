@@ -63,9 +63,10 @@ public static class RepositoryIndexParser {
         using var root = JsonDocument.Parse(json);
         var declared = root.RootElement.ValueKind == JsonValueKind.Object
             && root.RootElement.EnumerateObject().Any(property =>
-                property.NameEquals("games") || property.NameEquals("iconPacks") || property.NameEquals("integrations"));
+                property.NameEquals("games") || property.NameEquals("iconPacks") || property.NameEquals("integrations")
+                || property.NameEquals("extractors"));
         if (!declared) {
-            throw new InvalidDataException("A source index must declare games, iconPacks, or integrations.");
+            throw new InvalidDataException("A source index must declare games, iconPacks, integrations, or extractors.");
         }
     }
 
@@ -88,6 +89,7 @@ public static class RepositoryIndexParser {
             DefinitionRules.RequireText(pack.Url, "Icon pack URL");
         }
         ValidateIntegrations(document.Integrations);
+        ValidateExtractors(document.Extractors);
         DefinitionRules.RequireUnique(document.Games.Select(game => game.Id), "game");
 
         foreach (var game in document.Games) {
@@ -113,6 +115,27 @@ public static class RepositoryIndexParser {
                     );
                 }
             }
+        }
+    }
+
+    private static void ValidateExtractors(IReadOnlyList<IndexExtractorDocument> extractors) {
+        DefinitionRules.RequireUnique(extractors.Select(extractor => extractor.GameId), "extractor game");
+
+        foreach (var extractor in extractors) {
+            var subject = $"Extractor '{extractor.GameId}'";
+
+            DefinitionRules.RequireSlug(extractor.GameId, "Extractor game id");
+            DefinitionRules.RequireText(extractor.Name, $"{subject} name");
+            DefinitionRules.RequireSlug(extractor.SourceId, $"{subject} source id");
+            DefinitionRules.RequireText(extractor.Version, $"{subject} version");
+            RequireHttpsUrl(extractor.Download, $"{subject} download");
+            RequireHttpsUrl(extractor.Guide, $"{subject} guide");
+        }
+    }
+
+    private static void RequireHttpsUrl(string value, string what) {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps) {
+            throw new InvalidDataException($"{what} must be an absolute HTTPS URL.");
         }
     }
 

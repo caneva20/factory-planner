@@ -10,6 +10,17 @@ public sealed record RepositoryIndexDocument {
     public IReadOnlyList<IndexGameDocument> Games { get; init; } = [];
     public IReadOnlyList<IndexIconPackDocument> IconPacks { get; init; } = [];
     public IReadOnlyList<IndexIntegrationDocument> Integrations { get; init; } = [];
+    public IReadOnlyList<IndexExtractorDocument> Extractors { get; init; } = [];
+}
+
+/// <summary>A game's extractor in the catalog: where to get the latest release and how to use it.</summary>
+public sealed record IndexExtractorDocument {
+    public required string GameId { get; init; }
+    public required string Name { get; init; }
+    public required string SourceId { get; init; }
+    public required string Version { get; init; }
+    public required string Download { get; init; }
+    public required string Guide { get; init; }
 }
 
 /// <summary>

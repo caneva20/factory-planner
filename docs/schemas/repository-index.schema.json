@@ -7,7 +7,8 @@
   "anyOf": [
     { "required": ["games"] },
     { "required": ["iconPacks"] },
-    { "required": ["integrations"] }
+    { "required": ["integrations"] },
+    { "required": ["extractors"] }
   ],
   "properties": {
     "schemaVersion": { "const": 1 },
@@ -34,6 +35,21 @@
           "gameId": { "$ref": "#/$defs/slug" },
           "windowsFolders": { "type": "array", "items": { "$ref": "#/$defs/localFolder" } },
           "linuxFolders": { "type": "array", "items": { "$ref": "#/$defs/localFolder" } }
+        }
+      }
+    },
+    "extractors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["gameId", "name", "sourceId", "version", "download", "guide"],
+        "properties": {
+          "gameId": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "sourceId": { "$ref": "#/$defs/slug" },
+          "version": { "type": "string", "minLength": 1 },
+          "download": { "$ref": "#/$defs/httpsUrl" },
+          "guide": { "$ref": "#/$defs/httpsUrl" }
         }
       }
     },
@@ -87,6 +103,7 @@
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "versionId": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" },
     "localFolder": { "type": "string", "pattern": "^(~(/|$)|%|/(?!/)|[A-Za-z]:[/\\\\])" },
+    "httpsUrl": { "type": "string", "pattern": "^https://\\S+$" },
     "location": { "type": "string", "minLength": 1 },
     "features": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
   }

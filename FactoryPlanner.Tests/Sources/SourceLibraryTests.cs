@@ -212,6 +212,22 @@ public sealed class SourceLibraryTests : IDisposable {
     }
 
     [Fact]
+    public async Task ExtractorsComeOnlyFromTheRequestedRegisteredSource() {
+        const string entry = """{"gameId":"a","name":"A","sourceId":"a-x","version":"1","download":"https://e.org/a.zip","guide":"https://e.org/a"}""";
+        var trusted = Path.Combine(_root, "trusted.json");
+        var other = Path.Combine(_root, "other.json");
+        File.WriteAllText(trusted, $$"""{"schemaVersion":1,"id":"trusted","name":"T","extractors":[{{entry}}]}""");
+        File.WriteAllText(other, $$"""{"schemaVersion":1,"id":"other","name":"O","extractors":[{{entry.Replace("\"a\"", "\"b\"")}}]}""");
+        var library = CreateLibrary();
+
+        Assert.Empty(library.Extractors(trusted));
+        await library.AddAsync(trusted);
+        await library.AddAsync(other);
+
+        Assert.Equal("a", Assert.Single(library.Extractors(trusted)).GameId);
+    }
+
+    [Fact]
     public async Task DiscoveryScansEveryFolderLikeTheLocalSourcesFolder() {
         WriteLocalIndex("foundry");
         var integration = Path.Combine(_root, "game", "extractor");

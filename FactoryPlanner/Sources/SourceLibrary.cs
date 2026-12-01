@@ -47,6 +47,12 @@ public sealed class SourceLibrary {
             .ToArray() ?? [];
     }
 
+    /// <summary>The extractor catalog of a registered source's index, or none if it is not loaded.</summary>
+    public IReadOnlyList<IndexExtractorDocument> Extractors(string location) {
+        var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
+        return _sources.SingleOrDefault(source => source.Location == canonical)?.Index?.Extractors ?? [];
+    }
+
     public Task AddAsync(string location, CancellationToken cancellationToken = default) =>
         ImportAsync(location, false, cancellationToken);
 

@@ -19,7 +19,7 @@ in application-local data, outside factory folders.
 
 Add the `games` array from the [definition contract](game-definitions.md) to offer
 definitions alongside packs. Both arrays default to empty, but an index must
-declare at least one of `games`, `iconPacks`, or `integrations`. Every pack reference has a `url` pointing to an
+declare at least one of `games`, `iconPacks`, `integrations`, or `extractors`. Every pack reference has a `url` pointing to an
 [icon-pack manifest](icon-packs.md). Pack manifests and game definitions remain
 separate files; indexes only advertise them.
 
@@ -48,6 +48,34 @@ Folders must be absolute local paths: rooted at `~`, a `%VARIABLE%`, `/`, or a
 drive letter. Network (UNC) paths are rejected. Only the app's default source
 contributes folders; integrations in sources you add are ignored. See
 [extractors](extractors.md) for how the folders are scanned.
+
+## Extractors
+
+An index can list `extractors`: the catalog of game extractors a user can
+download.
+
+```json
+"extractors": [
+  {
+    "gameId": "foundry",
+    "name": "FOUNDRY",
+    "sourceId": "factory-planner-extractor-foundry",
+    "version": "0.1.0",
+    "download": "https://example.org/releases/v0.1.0/FactoryPlannerExtractor.zip",
+    "guide": "https://example.org/foundry#readme"
+  }
+]
+```
+
+| Field | Use |
+|---|---|
+| `gameId`, `name` | The game. `gameId` is unique within the index. |
+| `sourceId` | Folder the extractor writes in the drop folder. |
+| `version` | Latest extractor version. |
+| `download`, `guide` | Absolute HTTPS URLs. |
+
+Only the app's default source contributes its catalog; extractors in sources you
+add are ignored. See the [catalog plan](game-catalog-plan.md).
 
 ## Lifecycle
 
