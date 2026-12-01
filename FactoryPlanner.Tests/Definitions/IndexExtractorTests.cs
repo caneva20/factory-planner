@@ -64,5 +64,13 @@ public sealed class IndexExtractorTests {
     public void RejectsLinksThatAreNotAbsoluteHttps(string url) {
         Assert.Throws<InvalidDataException>(() => RepositoryIndexParser.Parse(Index(Extractor(download: url))));
         Assert.Throws<InvalidDataException>(() => RepositoryIndexParser.Parse(Index(Extractor(guide: url))));
+        Assert.Throws<InvalidDataException>(() => RepositoryIndexParser.Parse(Index(Extractor(extra: $"\"art\":\"{url}\","))));
+    }
+
+    [Fact]
+    public void ArtIsOptional() {
+        Assert.Null(Assert.Single(RepositoryIndexParser.Parse(Index(Extractor())).Extractors).Art);
+        var withArt = RepositoryIndexParser.Parse(Index(Extractor(extra: "\"art\":\"https://example.org/art.png\",")));
+        Assert.Equal("https://example.org/art.png", Assert.Single(withArt.Extractors).Art);
     }
 }

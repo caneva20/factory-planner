@@ -21,6 +21,7 @@ public sealed record IndexExtractorDocument {
     public required string Version { get; init; }
     public required string Download { get; init; }
     public required string Guide { get; init; }
+    public string? Art { get; init; }
 }
 
 /// <summary>

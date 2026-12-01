@@ -1,0 +1,45 @@
+.window [data-show] { display: none; }
+.window[data-scene="first-run"] [data-show~="first-run"],
+.window[data-scene="games"] [data-show~="games"],
+.window[data-scene="home"] [data-show~="home"] { display: revert; }
+.window[data-scene="first-run"] .home-head[data-show~="first-run"],
+.window[data-scene="games"] .home-head[data-show~="games"],
+.window[data-scene="home"] .home-head[data-show~="home"] { display: flex; }
+.window[data-scene="first-run"] .game-list,
+.window[data-scene="games"] .game-list { display: grid; }
+
+.screen-title { display: flex; align-items: center; gap: 8px; }
+.screen-title h2 { margin: 0; font-size: 18px; }
+.first-run h2 { margin: 28px 0 12px; font-size: 20px; }
+
+.game-art { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 4px; border: 1px solid var(--edge);
+  background: hsl(var(--hue) 35% 30%); color: #fff; font-weight: 700; font-size: 15px; }
+/* Stands in for catalog art: a drawn landscape instead of a game image. */
+.game-art.has-art { background:
+  linear-gradient(transparent 62%, #2b2118 62%),
+  radial-gradient(circle at 72% 30%, #f2c36b 0 9%, transparent 10%),
+  linear-gradient(#6b4a2e, #a8673a); }
+.game-name { font-size: 13px; font-weight: 700; }
+.game-status { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.game-status.installed::before { content: ""; width: 7px; height: 7px; border-radius: 1px; background: #a9c24a; }
+.game-status.update { color: var(--accent); }
+.game-status.update::before { content: ""; width: 7px; height: 7px; border-radius: 1px; background: var(--accent); }
+.game-actions { display: flex; gap: 6px; }
+.game-actions .button.text.danger-text:hover { color: var(--error, #ff7a6b); }
+
+/* A · List: one row per game, actions always visible on the right. */
+.window[data-layout="list"] .game-list { grid-template-columns: 1fr; border-top: 1px solid var(--rule); }
+.window[data-layout="list"] .game { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid var(--rule); }
+.window[data-layout="list"] .game:hover { background: var(--hover, #ffffff0d); }
+.window[data-layout="list"] .game-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+
+/* B · Cards: a tile per game with art on top and actions at the bottom. */
+.window[data-layout="cards"] .game-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.window[data-layout="cards"] .game { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.window[data-layout="cards"] .game-art { width: auto; height: 96px; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; font-size: 28px; }
+.window[data-layout="cards"] .game-main { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 0; flex: 1; }
+.window[data-layout="cards"] .game-name { font-size: 15px; }
+.window[data-layout="cards"] .game-actions { padding: 12px 14px 14px; flex-wrap: wrap; }
+
+:root[data-theme="light"] .game-art { background: hsl(var(--hue) 35% 42%); }
+:root[data-theme="light"] .game-status.installed::before { background: #6f8f1e; }

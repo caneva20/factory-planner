@@ -130,6 +130,7 @@ public static class RepositoryIndexParser {
             DefinitionRules.RequireText(extractor.Version, $"{subject} version");
             RequireHttpsUrl(extractor.Download, $"{subject} download");
             RequireHttpsUrl(extractor.Guide, $"{subject} guide");
+            if (extractor.Art is { } art) RequireHttpsUrl(art, $"{subject} art");
         }
     }
 

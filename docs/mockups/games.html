@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Games · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="games.css">
+  <script src="games.js" defer></script>
+</head>
+<body>
+  <header class="study-header">
+    <a href="README.md">Graphite references</a>
+    <span>Games · Proposal</span>
+  </header>
+  <main class="home-study">
+    <h1>Games</h1>
+    <p>The extractor catalog on Home and on its own Games screen. Preview only. Nothing is downloaded or opened.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="scene">Scene</label>
+        <select id="scene">
+          <option value="first-run">Home · no games</option>
+          <option value="games">Games screen</option>
+          <option value="home">Home · with games</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="layout">Layout</label>
+        <select id="layout">
+          <option value="cards">B · Cards</option>
+          <option value="list">A · List</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="stage">Stage</label>
+        <select id="stage">
+          <option value="now">Download and Guide (#89)</option>
+          <option value="install">With Install (#91–#93)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+    </div>
+
+    <svg width="0" height="0" hidden>
+      <symbol id="h-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+      <symbol id="h-new" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3zM12 11v6M9 14h6"/></symbol>
+      <symbol id="h-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+      <symbol id="h-graph" viewBox="0 0 24 24"><path d="M3 7h5v4H3zM16 3h5v4h-5zM16 15h5v4h-5zM8 9h3c3 0 2-4 5-4M8 9h3c3 0 2 8 5 8"/></symbol>
+      <symbol id="h-games" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/></symbol>
+      <symbol id="h-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+      <symbol id="h-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+      <symbol id="h-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    </svg>
+
+    <section class="window" id="window" data-scene="first-run" data-layout="cards" data-stage="now" aria-label="Games preview">
+      <div class="home-head" data-show="first-run home">
+        <div class="brand"><svg class="icon"><use href="#h-graph"/></svg><span>Factory Planner</span></div>
+        <div class="head-actions">
+          <button class="button secondary compact" type="button" data-go="games"><svg class="icon"><use href="#h-games"/></svg>Games</button>
+          <button class="button secondary compact" type="button"><svg class="icon"><use href="#h-folder"/></svg>Open folder…</button>
+          <button class="button primary compact" type="button"><svg class="icon"><use href="#h-new"/></svg>New factory…</button>
+        </div>
+      </div>
+
+      <div class="home-head" data-show="games">
+        <div class="screen-title">
+          <button class="button icon-button compact text" type="button" aria-label="Back" data-go="back"><svg class="icon"><use href="#h-back"/></svg></button>
+          <h2>Games <span class="count" id="game-count"></span></h2>
+        </div>
+      </div>
+
+      <section class="first-run" data-show="first-run" aria-label="Add a game">
+        <h2>Add a game</h2>
+      </section>
+
+      <div class="game-list" id="game-list" data-show="first-run games"></div>
+
+      <section class="recents" data-show="home" aria-label="Recent factories">
+        <div class="recents-head"><h3>Recent factories <span class="count">2</span></h3></div>
+        <ul id="recent-list">
+          <li class="row"><span class="dot"></span><div class="row-main"><strong>Mega Base</strong><span>FOUNDRY 1.0 Standard · 6 plans</span></div><span class="time">2 hours ago</span></li>
+          <li class="row"><span class="dot"></span><div class="row-main"><strong>Early Game Starter</strong><span>FOUNDRY 1.0 Standard · 3 plans</span></div><span class="time">Yesterday</span></li>
+        </ul>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

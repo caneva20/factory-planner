@@ -10,7 +10,8 @@
       "sourceId": "factory-planner-extractor-foundry",
       "version": "0.1.0",
       "download": "https://github.com/caneva20/factory-planner-extractor-foundry/releases/download/v0.1.0/FactoryPlannerExtractor.zip",
-      "guide": "https://github.com/caneva20/factory-planner-extractor-foundry#readme"
+      "guide": "https://github.com/caneva20/factory-planner-extractor-foundry#readme",
+      "art": "https://raw.githubusercontent.com/caneva20/factory-planner-extractor-foundry/main/art/card.jpg"
     }
   ]
 }

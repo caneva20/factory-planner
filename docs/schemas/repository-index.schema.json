@@ -49,7 +49,8 @@
           "sourceId": { "$ref": "#/$defs/slug" },
           "version": { "type": "string", "minLength": 1 },
           "download": { "$ref": "#/$defs/httpsUrl" },
-          "guide": { "$ref": "#/$defs/httpsUrl" }
+          "guide": { "$ref": "#/$defs/httpsUrl" },
+          "art": { "$ref": "#/$defs/httpsUrl" }
         }
       }
     },

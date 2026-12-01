@@ -19,6 +19,7 @@ The default source's index (`default-source/index.json`) gains an `extractors` l
 | `version` | Latest extractor version. |
 | `download` | HTTPS URL of the latest archive. |
 | `guide` | HTTPS URL of the user guide. |
+| `art` | Optional HTTPS URL of the card image. |
 | `install` | Optional list of [install recipes](#install-recipes). |
 
 Adding a game or announcing an update edits the default index only. Update `version` and the recipe `sha256` together on each extractor release.
@@ -100,8 +101,11 @@ The app stores, per installed extractor, the game folder, the version and the li
 
 ## UI
 
-- **Games page** in Settings, with one row per catalog entry.
+- **Games screen** inside Home, opened from a `Games` button in Home's header. One card per catalog game: `art` on top, or the game's initial without it, then name, status and actions. Each card has one primary action.
 - **Home** shows the same list as its empty state while no game definitions are available. It returns to normal once a game is installed.
+- **New factory** opens the Games screen when no game definitions are available, instead of "Can't load game definitions". Its game picker ends with `Get more games…`, which opens the Games screen.
+
+The [games study](mockups/games.html), layout B, is the approved layout. Installed means the app found the extractor's export, so a mod that is installed but has not exported yet shows Not installed until install records exist.
 
 | Status | Actions |
 |---|---|
@@ -115,7 +119,7 @@ Layout and copy go to the user for approval before implementation. The page reus
 
 1. **Add the extractor catalog to the source index.** Schema, docs, the FOUNDRY entry, validation tests and the 0.1.0 compatibility check.
 2. **Detect extractor exports without a restart.** Folder watcher and per-source rescan.
-3. **Add the Games page and the Home onboarding state.** Rows with Download and Guide and their statuses.
+3. **Add the Games screen and the Home onboarding state.** Entries with Download and Guide and their statuses.
 4. **Record the extractor version and show updates.** The `extractor.version` contract field, the Update available status, and an issue in the FOUNDRY repository to write the field.
 5. **Run install actions through a reviewed action plan.** Recipe versions and selection, recipe to plan to review to execute, the three action classes, single-use approval and stop-on-change.
 6. **Install, update and remove extractors from the catalog.** Steam locator, folder-pick fallback, verified download and extract, install records, and the Start game button.
@@ -126,7 +130,7 @@ The Satisfactory extractor is a separate issue under #78. It needs only a catalo
 ## Verification
 
 - Non-UI tests: schema and catalog validation, recipe selection by `requires`, rejection of recipes with unknown steps, recipe validation (hash, path containment), Steam library parsing, action plans and approval, install records.
-- Headless state assertions for the Games page and the Home state. No new snapshot baselines.
+- Headless state assertions for the Games screen and the Home state. No new snapshot baselines.
 - Manual check of the FOUNDRY install on Linux (Proton) and Windows.
 
 ## Deferred

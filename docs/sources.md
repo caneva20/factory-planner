@@ -73,6 +73,7 @@ download.
 | `sourceId` | Folder the extractor writes in the drop folder. |
 | `version` | Latest extractor version. |
 | `download`, `guide` | Absolute HTTPS URLs. |
+| `art` | Optional HTTPS URL of the image on the game's card. Without it, the card shows the game's initial. |
 
 Only the app's default source contributes its catalog; extractors in sources you
 add are ignored. See the [catalog plan](game-catalog-plan.md).
