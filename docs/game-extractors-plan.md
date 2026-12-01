@@ -68,6 +68,8 @@ contract is documented in [extractors.md](extractors.md).
 5. Create the base repository with the template and skills.
 6. Build the FOUNDRY extractor mod,
    [`factory-planner-extractor-foundry`](https://github.com/caneva20/factory-planner-extractor-foundry).
+7. Build the Satisfactory extractor, `factory-planner-extractor-satisfactory`, and
+   add it to the [game catalog](game-catalog-plan.md).
 
 FOUNDRY is the first game. Its mod supersedes `fp-extractor-foundry`, whose mapping
 rules carry over. The mod includes icons. Under Wine or Proton it writes to the
