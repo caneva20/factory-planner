@@ -1,6 +1,6 @@
 # Game catalog and extractor install plan
 
-Status: shared planning source for the game catalog epic. Update it when decisions, boundaries, delivery order or verification change. Child issues state their objective, dependencies and observable boundary, and reference this plan.
+Status: shared planning source for epic #85. Update it when decisions, boundaries, delivery order or verification change. Child issues state their objective, dependencies and observable boundary, and reference this plan.
 
 ## Goal
 
