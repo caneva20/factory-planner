@@ -32,7 +32,7 @@ Check before publishing the new field to `master`: the app reads that index from
 
 ## Detection
 
-The app watches the drop folder and each integration folder. When a source's `index.json` is written, it rescans that source after a debounce of about 1 second. Extractors write `index.json` last, so the write marks a finished export. Reload in Sources stays as a manual fallback.
+The app watches the drop folder and each integration folder. When a source's `index.json` is written, it rescans the discovered sources after a debounce of about 1 second. The rescan covers every discovered source because a scan is cheap and keeps removals in step. Extractors write `index.json` last, so the write marks a finished export. Reload in Sources stays as a manual fallback.
 
 ## Install recipes
 

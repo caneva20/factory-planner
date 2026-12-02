@@ -270,6 +270,25 @@ public sealed class SettingsService {
         }
     }
 
+    /// <summary>Picks up extractor exports written while the app runs. Stops when the app exits.</summary>
+    public SourceFolderWatcher WatchDiscoveryFolders() {
+        Directory.CreateDirectory(LocalSourcesDirectory);
+        var watcher = new SourceFolderWatcher(() => DiscoveryFolders, RescanSourcesAsync, TimeSpan.FromSeconds(1));
+        Sources.Changed += watcher.Sync;
+        watcher.Sync();
+        return watcher;
+    }
+
+    private async Task RescanSourcesAsync() {
+        try {
+            await Sources.DiscoverAsync(DiscoveryFolders);
+        } catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or InvalidDataException
+        ) {
+            // The previous registrations stay; Reload in Sources reports the failure.
+        }
+    }
+
     /// <summary>Refreshes the default source, then rescans. Returns the refresh error, which leaves the cached folders in use.</summary>
     public async Task<string?> ReloadSourcesAsync(CancellationToken cancellationToken) {
         var refreshError = await RefreshDefaultSourceAsync(cancellationToken);

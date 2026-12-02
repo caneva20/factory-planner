@@ -14,6 +14,7 @@ public partial class App : Application {
     private readonly SettingsService _settingsService;
     private readonly AppearanceService _appearanceService;
     private readonly WorkspaceApplication _workspaceApplication;
+    private SourceFolderWatcher? _sourceWatcher;
 
     public App() {
         _settingsService = new SettingsService();
@@ -45,6 +46,7 @@ public partial class App : Application {
         }
 
         _ = _settingsService.DiscoverSourcesAsync();
+        _sourceWatcher = _settingsService.WatchDiscoveryFolders();
 
         base.OnFrameworkInitializationCompleted();
     }

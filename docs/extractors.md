@@ -7,10 +7,14 @@ has an example output and AI skills for building one. Factory Planner registers 
 step. Prefer a game mod where the game supports one: it reads the game as loaded,
 including other mods.
 
-The app discovers the drop folder and every game integration folder on startup.
-Reload in Sources rescans them without a restart: new folders appear, deleted
-folders disappear, and timestamps update. An integration folder that does not
-exist is skipped. Sources found there behave like drop-folder sources.
+The app discovers the drop folder and every game integration folder on startup,
+then watches the folders that exist. Writing a source's `index.json`, or
+removing a source folder, rescans about a second later, so exports appear
+without a restart. Extractors write `index.json` last. Reload in Sources
+rescans on demand: new folders appear, deleted folders disappear, and
+timestamps update. An integration folder that does not exist is skipped until
+it exists and the registrations change or you reload. Sources found there
+behave like drop-folder sources.
 
 Integrations are the `integrations` entries of the default source's
 [index](sources.md#integrations): a game ID plus extractor folders per OS. They
