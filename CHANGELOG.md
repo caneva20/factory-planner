@@ -2,6 +2,15 @@
 
 All notable changes are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.2.0 - 2026-12-02
+
+### Added
+
+- Games screen with a setup guide per game.
+- Install, update, reinstall and remove extractors, with a review before any change.
+- Extractors offered by sources you add.
+- Automatic reload when a game exports new data.
+
 ## 0.1.0 - 2026-11-30
 
 First public release. Expect missing features and breaking changes to file formats.
