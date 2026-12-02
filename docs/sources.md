@@ -90,8 +90,9 @@ add are ignored. See the [catalog plan](game-catalog-plan.md).
   advertised by any source are cleared; cached snapshots remain.
 
 Definition discovery and the pack selector use the same registrations. Cached
-indexes and packs can be listed offline after restart. The default definition
-source is registered initially and loaded on first use.
+indexes and packs can be listed offline after restart. The default source is
+always registered and cannot be removed. If the registry lacks it, the app adds
+it back on start.
 
 An unreadable or invalid local registry is reported in Sources. Source changes
 are blocked rather than overwriting that file.

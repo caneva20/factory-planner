@@ -12,6 +12,7 @@ public sealed class SourceLibrary {
     private readonly IconPackClient _client;
     private readonly SemaphoreSlim _mutation = new(1, 1);
     private IReadOnlyList<SourceRegistration> _sources;
+    private readonly IReadOnlySet<string> _defaults;
 
     public SourceLibrary(
         IContentReader reader, FileSourceStore store, FileIconPackStore packs, IReadOnlyList<string> defaults
@@ -20,8 +21,9 @@ public sealed class SourceLibrary {
         _store = store;
         _packs = packs;
         _client = new IconPackClient(reader);
+        _defaults = defaults.Select(location => IconPackLocations.Manifest(location).AbsoluteUri).ToHashSet(StringComparer.Ordinal);
         try {
-            _sources = store.Load(defaults);
+            _sources = WithDefaults(store.Load(defaults));
         } catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or InvalidDataException or JsonException
         ) {
@@ -47,6 +49,19 @@ public sealed class SourceLibrary {
             .ToArray() ?? [];
     }
 
+    /// <summary>Whether the location is a default source, which is always registered and cannot be removed.</summary>
+    public bool IsDefault(string location) => _defaults.Contains(IconPackLocations.Manifest(location).AbsoluteUri);
+
+    /// <summary>Raised after registrations change, on the thread that changed them.</summary>
+    public event Action? Changed;
+
+    /// <summary>Whether an extractor export with this source id has been discovered.</summary>
+    public bool HasDiscoveredSource(string sourceId) =>
+        _sources.Any(source => source.Discovered && source.Index?.Id == sourceId);
+
+    /// <summary>Whether any registered source's cached index lists a game definition.</summary>
+    public bool OffersGames => _sources.Any(source => source.Index?.Games.Count > 0);
+
     /// <summary>The extractor catalog of a registered source's index, or none if it is not loaded.</summary>
     public IReadOnlyList<IndexExtractorDocument> Extractors(string location) {
         var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
@@ -66,6 +81,9 @@ public sealed class SourceLibrary {
         try {
             if (_sources.Any(source => source.Location == canonical && source.Discovered)) {
                 throw new InvalidOperationException("Discovered sources cannot be removed.");
+            }
+            if (_defaults.Contains(canonical)) {
+                throw new InvalidOperationException("The default source cannot be removed.");
             }
             Publish(_sources.Where(source => source.Location != canonical).ToArray());
         } finally {
@@ -191,11 +209,20 @@ public sealed class SourceLibrary {
         if (LoadError is { } error) throw new InvalidDataException(error);
     }
 
+    // Restores a default source removed from the registry, such as by an earlier version that allowed it.
+    private IReadOnlyList<SourceRegistration> WithDefaults(IReadOnlyList<SourceRegistration> sources) => [
+        .. sources,
+        .. _defaults
+            .Where(location => sources.All(source => source.Location != location))
+            .Select(location => new SourceRegistration { Location = location })
+    ];
+
     private void Publish(IReadOnlyList<SourceRegistration> sources) {
         var previous = AvailablePacks();
         _store.Save(sources);
         _sources = sources;
         var retained = AvailablePacks().Select(pack => pack.Location).ToHashSet(StringComparer.Ordinal);
         IconPacks.SourcesChanged(previous.Where(pack => !retained.Contains(pack.Location)).Select(pack => pack.Location));
+        Changed?.Invoke();
     }
 }

@@ -57,7 +57,6 @@ public sealed class IconPackUiTests {
     public async Task SourcesPageAddsRefreshesAndRemovesMountedPackRows(string theme) {
         var root = Path.Combine("/tmp/opencode", "icon-pack-ui-" + Guid.NewGuid());
         var settings = new SettingsService(Path.Combine(root, "settings"));
-        await settings.Sources.RemoveAsync(DefaultRepository.IndexLocation);
         var viewModel = new SettingsViewModel(new WorkspaceApplication(TestDefinitions.Source), settings) { SelectedPage = 2 };
         var application = Application.Current;
         Assert.NotNull(application);
@@ -79,7 +78,7 @@ public sealed class IconPackUiTests {
             Assert.Equal(ThemeVariant.Dark, window.ActualThemeVariant);
             var rows = window.FindControl<ItemsControl>("SourceList");
             Assert.NotNull(rows);
-            Assert.Single(rows.Items);
+            Assert.Equal(2, rows.Items.Count);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Test icons");
             Assert.Empty(viewModel.Sources.Error);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "0 definitions · 1 icon pack");
@@ -91,19 +90,20 @@ public sealed class IconPackUiTests {
             viewModel.Sources.NewLocation = path;
             await viewModel.Sources.AddCommand.ExecuteAsync(null);
             Assert.NotEmpty(viewModel.Sources.Error);
-            Assert.Single(viewModel.Sources.Sources);
+            Assert.Equal(2, viewModel.Sources.Sources.Count);
+            var added = viewModel.Sources.Sources.Single(source => source.CanRemove);
 
             WritePack(Path.Combine(root, "pack"), "Updated icons");
-            await viewModel.Sources.Sources[0].RefreshCommand.ExecuteAsync(null);
+            await added.RefreshCommand.ExecuteAsync(null);
             Dispatcher.UIThread.RunJobs();
-            Assert.Equal("Updated icons", viewModel.Sources.Sources[0].Name);
+            added = viewModel.Sources.Sources.Single(source => source.CanRemove);
+            Assert.Equal("Updated icons", added.Name);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == "Updated icons");
 
-            await viewModel.Sources.Sources[0].RemoveCommand.ExecuteAsync(null);
+            await added.RemoveCommand.ExecuteAsync(null);
             Dispatcher.UIThread.RunJobs();
-            Assert.Empty(rows.Items);
-            Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(),
-                text => text.Text == "No sources." && text.IsVisible);
+            Assert.Equal(DefaultRepository.IndexLocation, Assert.Single(viewModel.Sources.Sources).Location);
+            Assert.False(viewModel.Sources.Sources[0].CanRemove);
         } finally {
             window.Close();
             application.RequestedThemeVariant = previousTheme;

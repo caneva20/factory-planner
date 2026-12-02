@@ -15,9 +15,18 @@ public sealed class SourcesSettingsTests : IDisposable {
     }
 
     [Fact]
-    public async Task RemovingEverySourceStaysEmptyAfterReload() {
-        await CreateSettings().Sources.RemoveAsync(DefaultRepository.IndexLocation, TestContext.Current.CancellationToken);
-        Assert.Empty(CreateSettings().Sources.Locations);
+    public async Task TheDefaultSourceCannotBeRemoved() {
+        var settings = CreateSettings();
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            settings.Sources.RemoveAsync(DefaultRepository.IndexLocation, TestContext.Current.CancellationToken));
+        Assert.Equal([DefaultRepository.IndexLocation], settings.Sources.Locations);
+    }
+
+    [Fact]
+    public void ARegistryWithoutTheDefaultSourceGetsItBack() {
+        Directory.CreateDirectory(Path.Combine(_root, "settings"));
+        File.WriteAllText(Path.Combine(_root, "settings", "sources.json"), "[]");
+        Assert.Equal([DefaultRepository.IndexLocation], CreateSettings().Sources.Locations);
     }
 
     [Fact]

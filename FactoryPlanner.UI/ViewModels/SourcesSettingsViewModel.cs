@@ -22,7 +22,7 @@ public sealed partial class SourceRowViewModel : ViewModelBase {
     public SourceRowViewModel(SourceRegistration source, SourcesSettingsViewModel owner) {
         _owner = owner;
         Location = source.Location;
-        CanRemove = !source.Discovered;
+        CanRemove = !source.Discovered && !owner.Library.IsDefault(source.Location);
         LoadedAt = source.LoadedAt is { } loadedAt ? $"Loaded {loadedAt.ToLocalTime():g}" : string.Empty;
         DiscoveryError = owner.Library.DiscoveryErrors.GetValueOrDefault(source.Location, string.Empty);
         Name = source.Index?.Name ?? source.Location;
