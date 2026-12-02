@@ -21,9 +21,13 @@ Download a build from [Releases](https://github.com/caneva20/factory-planner/rel
 
 ## Supported games
 
+Extractors export game data for Factory Planner. Listed in the app:
+
 | Game | Extractor | Guide |
 | --- | --- | --- |
 | FOUNDRY | [Download](https://github.com/caneva20/factory-planner-extractor-foundry/releases/latest) | [Guide](https://github.com/caneva20/factory-planner-extractor-foundry#readme) |
+
+Other extractors are on GitHub under the [`factory-planner-extractor`](https://github.com/topics/factory-planner-extractor) topic. Add one in Settings → Sources. To write your own, see [docs/extractors.md](docs/extractors.md).
 
 ## Get started
 
