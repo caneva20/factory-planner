@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.IconPacks;
+using FactoryPlanner.Installation;
 using FactoryPlanner.Sources;
 using FactoryPlanner.Models;
 using FactoryPlanner.Serialization;
@@ -264,8 +265,8 @@ public sealed class SettingsService {
     public IReadOnlyList<string> DiscoveryFolders => [
         LocalSourcesDirectory,
         .. ExtractorCatalog
-            .Where(extractor => IsInstallRecorded(extractor.GameId))
-            .SelectMany(extractor => extractor.Watch.FoldersFor(OperatingSystem.IsWindows()))
+            .Where(catalog => IsInstallRecorded(catalog.Extractor.GameId))
+            .SelectMany(catalog => catalog.Extractor.Watch.FoldersFor(OperatingSystem.IsWindows()))
     ];
 
     /// <summary>Records the extractor as installed so its watch folders are scanned.</summary>
@@ -273,6 +274,14 @@ public sealed class SettingsService {
         if (IsInstallRecorded(gameId)) return;
         await ChangeInstallsAsync([.. _installed, new InstallRecord { GameId = gameId }]);
     }
+
+    public InstallRecord? InstallRecordFor(string gameId) => _installed.FirstOrDefault(record => record.GameId == gameId);
+
+    /// <summary>Adds or replaces the install record of the record's game.</summary>
+    public Task SaveInstallAsync(InstallRecord record) =>
+        ChangeInstallsAsync([.. _installed.Where(existing => existing.GameId != record.GameId), record]);
+
+    public InstallExecutor CreateInstallExecutor() => new(new ContentReader(SourceHttpClient));
 
     /// <summary>Deletes the install record. Files the extractor wrote stay where they are.</summary>
     public async Task RemoveExtractorAsync(string gameId) {
@@ -287,8 +296,8 @@ public sealed class SettingsService {
         await RescanSourcesAsync();
     }
 
-    /// <summary>The extractor catalog of the default source; no other source contributes one.</summary>
-    public IReadOnlyList<IndexExtractorDocument> ExtractorCatalog => Sources.Extractors(DefaultRepository.IndexLocation);
+    /// <summary>Extractors offered by the default source and by sources the user approved when adding them.</summary>
+    public IReadOnlyList<CatalogExtractor> ExtractorCatalog => Sources.ExtractorCatalog();
 
     public Task<byte[]> ReadCatalogArtAsync(string url, CancellationToken cancellationToken) =>
         new ContentReader(SourceHttpClient).ReadAsync(new Uri(url), MaxCatalogArtBytes, cancellationToken);

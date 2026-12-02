@@ -36,7 +36,8 @@ public sealed class HomeInteractionTests : IDisposable {
                 return Task.CompletedTask;
             },
             _ => Task.CompletedTask,
-            _ => Task.CompletedTask
+            _ => Task.CompletedTask,
+            (_, _) => Task.FromResult(false)
         );
         WorkspaceSession? opened = null;
         viewModel.WorkspaceOpened += workspace => opened = workspace;
@@ -91,7 +92,8 @@ public sealed class HomeInteractionTests : IDisposable {
 
                 return Task.CompletedTask;
             },
-            _ => Task.CompletedTask
+            _ => Task.CompletedTask,
+            (_, _) => Task.FromResult(false)
         );
 
         foreach (var name in new[] { "Alpha", "Beta", "Gamma" }) {
@@ -134,7 +136,8 @@ public sealed class HomeInteractionTests : IDisposable {
             _ => Task.FromResult<string?>(null),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
-            _ => Task.CompletedTask
+            _ => Task.CompletedTask,
+            (_, _) => Task.FromResult(false)
         );
 
         Assert.Null(viewModel.Continue);
@@ -153,7 +156,8 @@ public sealed class HomeInteractionTests : IDisposable {
             _ => Task.FromResult<string?>(factoryPath),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
-            _ => Task.CompletedTask
+            _ => Task.CompletedTask,
+            (_, _) => Task.FromResult(false)
         );
 
         await viewModel.BeginCreateFactory();
@@ -180,7 +184,8 @@ public sealed class HomeInteractionTests : IDisposable {
             _ => Task.FromResult<string?>(factoryPath),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
-            _ => Task.CompletedTask
+            _ => Task.CompletedTask,
+            (_, _) => Task.FromResult(false)
         );
         await viewModel.BeginCreateFactory();
 
@@ -200,7 +205,8 @@ public sealed class HomeInteractionTests : IDisposable {
             _ => Task.FromResult<string?>(factoryPath),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
-            _ => Task.CompletedTask
+            _ => Task.CompletedTask,
+            (_, _) => Task.FromResult(false)
         );
 
         await viewModel.BeginCreateFactory();

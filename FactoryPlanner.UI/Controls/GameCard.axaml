@@ -52,7 +52,19 @@
                                         Icon="Download"
                                         Content="Install"
                                         Command="{Binding InstallCommand}"
-                                        IsVisible="{Binding !IsInstalled}" />
+                                        IsVisible="{Binding ShowInstall}" />
+                    <controls:AppButton Variant="Primary"
+                                        Size="Compact"
+                                        Icon="Download"
+                                        Content="Update"
+                                        Command="{Binding InstallCommand}"
+                                        IsVisible="{Binding ShowUpdate}" />
+                    <controls:AppButton Variant="Secondary"
+                                        Size="Compact"
+                                        Icon="Play"
+                                        Content="Start game"
+                                        Command="{Binding StartGameCommand}"
+                                        IsVisible="{Binding ShowStartGame}" />
                     <controls:AppButton Variant="Secondary"
                                         Size="Compact"
                                         Icon="Download"
@@ -70,6 +82,10 @@
                                         Command="{Binding RemoveCommand}"
                                         IsVisible="{Binding IsRecorded}" />
                 </StackPanel>
+                <controls:AppText Role="Caption"
+                                  Tone="Muted"
+                                  Text="A newer Factory Planner adds Install."
+                                  IsVisible="{Binding ShowUnsupported}" />
             </StackPanel>
         </DockPanel>
     </Border>

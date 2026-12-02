@@ -64,11 +64,31 @@ public sealed class SourceLibrary {
         return _sources.SingleOrDefault(source => source.Location == canonical)?.Index?.Extractors ?? [];
     }
 
-    public Task AddAsync(string location, CancellationToken cancellationToken = default) =>
-        ImportAsync(location, false, cancellationToken);
+    /// <summary>
+    /// Extractors offered by registered sources. The default source comes first; when several sources offer the
+    /// same game, the first one wins.
+    /// </summary>
+    public IReadOnlyList<CatalogExtractor> ExtractorCatalog() => _sources
+        .Where(source => !source.Discovered && source.Index is not null
+            && (source.ExtractorsApproved || _defaults.Contains(source.Location)))
+        .OrderByDescending(source => _defaults.Contains(source.Location))
+        .SelectMany(source => source.Index!.Extractors.Select(
+            extractor => new CatalogExtractor(extractor, source, _defaults.Contains(source.Location))))
+        .DistinctBy(entry => entry.Extractor.GameId)
+        .ToArray();
 
-    public Task RefreshAsync(string location, CancellationToken cancellationToken = default) =>
-        ImportAsync(location, true, cancellationToken);
+    /// <summary>
+    /// Registers a source. A source that offers extractors can install files into game folders, so it is added only
+    /// when <paramref name="confirmExtractors"/> approves it. Returns false when the user declined.
+    /// </summary>
+    public async Task<bool> AddAsync(
+        string location,
+        Func<RepositoryIndexDocument, Task<bool>> confirmExtractors,
+        CancellationToken cancellationToken = default
+    ) => await ImportAsync(location, false, confirmExtractors, cancellationToken);
+
+    public async Task RefreshAsync(string location, CancellationToken cancellationToken = default) =>
+        await ImportAsync(location, true, null, cancellationToken);
 
     public async Task RemoveAsync(string location, CancellationToken cancellationToken = default) {
         RequireReadableRegistry();
@@ -99,7 +119,12 @@ public sealed class SourceLibrary {
             ?? throw new InvalidDataException("The source index is unavailable."));
     }
 
-    private async Task ImportAsync(string location, bool refresh, CancellationToken cancellationToken) {
+    private async Task<bool> ImportAsync(
+        string location,
+        bool refresh,
+        Func<RepositoryIndexDocument, Task<bool>>? confirmExtractors,
+        CancellationToken cancellationToken
+    ) {
         RequireReadableRegistry();
         var uri = IconPackLocations.Manifest(location);
         await _mutation.WaitAsync(cancellationToken);
@@ -109,13 +134,15 @@ public sealed class SourceLibrary {
                 throw new InvalidOperationException(existing ? "That source is already registered." : "The source is not registered.");
             }
             var loaded = await LoadRegistrationAsync(uri, cancellationToken);
+            if (!refresh && loaded.Index!.Extractors.Count > 0 && !await confirmExtractors!(loaded.Index)) return false;
             var registration = existing
                 ? Stamp(loaded, _sources.Single(source => source.Location == uri.AbsoluteUri))
-                : loaded;
+                : loaded with { ExtractorsApproved = loaded.Index!.Extractors.Count > 0 };
             IReadOnlyList<SourceRegistration> updated = refresh
                 ? _sources.Select(source => source.Location == uri.AbsoluteUri ? registration : source).ToArray()
                 : [.. _sources, registration];
             Publish(WithReplacedPacks(updated, registration.IconPacks));
+            return true;
         } finally {
             _mutation.Release();
         }
@@ -183,8 +210,11 @@ public sealed class SourceLibrary {
         return new SourceRegistration { Location = uri.AbsoluteUri, Index = index, IconPacks = packs };
     }
 
-    private static SourceRegistration Stamp(SourceRegistration loaded, SourceRegistration previous) =>
-        previous.Discovered ? loaded with { Discovered = true, LoadedAt = DateTimeOffset.UtcNow } : loaded;
+    // A refresh keeps what the user confirmed: a source that starts offering extractors later stays unapproved.
+    private static SourceRegistration Stamp(SourceRegistration loaded, SourceRegistration previous) {
+        var refreshed = loaded with { ExtractorsApproved = previous.ExtractorsApproved };
+        return previous.Discovered ? refreshed with { Discovered = true, LoadedAt = DateTimeOffset.UtcNow } : refreshed;
+    }
 
     private static IReadOnlyList<SourceRegistration> WithReplacedPacks(
         IReadOnlyList<SourceRegistration> sources, IReadOnlyList<IconPackSource> packs

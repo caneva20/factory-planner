@@ -75,5 +75,30 @@
         }
       ]
     }
+  ],
+  "extractors": [
+    {
+      "gameId": "sample",
+      "name": "Sample Game",
+      "sourceId": "sample-extractor",
+      "version": "0.1.0",
+      "download": "https://example.org/sample-extractor.zip",
+      "guide": "https://example.org/sample-extractor",
+      "install": [
+        {
+          "requires": 1,
+          "locate": {
+            "steam": {
+              "appId": 1
+            }
+          },
+          "archive": {
+            "url": "sample-extractor/SampleExtractor.zip",
+            "sha256": "e7956d8f8ec8134e181bd02822c6764db45a0dae72163ad9bc625106ce67d792"
+          },
+          "extractTo": "Mods"
+        }
+      ]
+    }
   ]
 }

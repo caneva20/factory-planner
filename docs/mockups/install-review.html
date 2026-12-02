@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install review · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="confirmations.css">
+  <link rel="stylesheet" href="install-review.css">
+  <script src="install-review.js" defer></script>
+</head>
+<body>
+  <header class="study-header">
+    <a href="README.md">Graphite references</a>
+    <span>Install review · Proposal</span>
+  </header>
+  <main class="confirm-study">
+    <h1>Install review</h1>
+    <p>Install, Update and Remove list what will change before it happens. Preview only. Nothing is downloaded, installed or removed.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="scenario">Situation</label>
+        <select id="scenario">
+          <option value="install">Install</option>
+          <option value="update">Update</option>
+          <option value="remove">Remove</option>
+          <option value="changed">Stopped: folder changed</option>
+          <option value="locked">Stopped: game is running</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <button class="button" id="open-dialog" type="button">Open dialog</button>
+    </div>
+    <p id="preview-status" role="status">No preview changes yet.</p>
+  </main>
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="dialog-heading">
+      <h2 id="review-title"></h2>
+      <button class="button icon-button compact" id="close-dialog" type="button" aria-label="Cancel">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="notice warning" id="review-notice" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v5M12 18v.5" /></svg>
+        <p id="review-notice-text"></p>
+      </div>
+      <div class="review-folder">
+        <span class="label">Game folder</span>
+        <span class="path" id="review-folder"></span>
+      </div>
+      <table class="review-table" aria-label="Changes">
+        <thead><tr><th>Action</th><th>What</th></tr></thead>
+        <tbody id="review-rows"></tbody>
+      </table>
+    </div>
+    <div class="dialog-actions">
+      <button class="button secondary" id="cancel-dialog" type="button">Cancel</button>
+      <button class="button primary" id="confirm-button" type="button"></button>
+    </div>
+  </dialog>
+</body>
+</html>

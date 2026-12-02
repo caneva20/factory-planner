@@ -19,6 +19,31 @@ public sealed class FileInstallStoreTests : IDisposable {
         Assert.Equal("foundry", Assert.Single(Store().Load()).GameId);
     }
 
+    [Fact]
+    public void RecordsKeepTheirVersionFolderAndFiles() {
+        Store().Save([new InstallRecord {
+            GameId = "foundry", Version = "0.1.0", GameFolder = "/games/foundry", Files = ["Mods/X/a.dll", "Mods/X/b.json"]
+        }]);
+
+        var record = Assert.Single(Store().Load());
+        Assert.Equal("0.1.0", record.Version);
+        Assert.Equal("/games/foundry", record.GameFolder);
+        Assert.Equal(["Mods/X/a.dll", "Mods/X/b.json"], record.Files);
+        Assert.True(record.HasFiles);
+    }
+
+    [Fact]
+    public void ARecordWithoutFilesIsALegacyMarker() {
+        Directory.CreateDirectory(_root);
+        File.WriteAllText(Path.Combine(_root, "installs.json"), """[{"gameId":"foundry"}]""");
+
+        var record = Assert.Single(Store().Load());
+
+        Assert.False(record.HasFiles);
+        Assert.Null(record.Version);
+        Assert.Empty(record.Files);
+    }
+
     [Theory]
     [InlineData("""[{"gameId":"Bad Id"}]""")]
     [InlineData("""[{"gameId":"a"},{"gameId":"a"}]""")]

@@ -125,7 +125,7 @@ public sealed class IconPackUiTests {
             var sidebarModel = Assert.IsType<WorkspaceSidebarViewModel>(sidebar.DataContext);
             sidebarModel.ActiveActivity = WorkspaceSidebarActivity.WorkspaceSettings;
             var selection = Assert.IsType<FactoryIconPackViewModel>(sidebarModel.IconPacks);
-            await fixture.Settings.Sources.AddAsync(path);
+            await fixture.Settings.Sources.AddAsync(path, _ => Task.FromResult(true));
             var source = Assert.Single(fixture.Settings.IconPacks.ListSources().Sources);
             fixture.Flush();
             var combo = Assert.IsType<ComboBox>(sidebar.FindControl<Control>("FactoryIconPackSelect"));
@@ -184,7 +184,7 @@ public sealed class IconPackUiTests {
         try {
             var library = fixture.Settings.IconPacks;
             var index = WritePack(root);
-            await fixture.Settings.Sources.AddAsync(index);
+            await fixture.Settings.Sources.AddAsync(index, _ => Task.FromResult(true));
             var original = Assert.Single(library.ListSources().Sources);
             fixture.Flush();
             var sidebar = fixture.View.GetVisualDescendants().OfType<WorkspaceSidebar>().Single();

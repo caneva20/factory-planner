@@ -30,7 +30,7 @@ public sealed class IconPackLibraryTests : IDisposable {
     private IconPackLibrary Library => Sources.IconPacks;
 
     private async Task<IconPackSource> AddPack(string path) {
-        await Sources.AddAsync(path);
+        await Sources.AddAsync(path, _ => Task.FromResult(true));
         return Sources.ListSources().Single(source => source.Location == new Uri(path).AbsoluteUri).IconPacks.Single();
     }
 
@@ -96,7 +96,7 @@ public sealed class IconPackLibraryTests : IDisposable {
         Assert.Equal(added, Assert.Single(listing.Sources));
         Assert.Empty(listing.Warnings);
         Assert.Equal("Original", restarted.TryLoad(added)?.Document.Name);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Sources.AddAsync(path));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Sources.AddAsync(path, _ => Task.FromResult(true)));
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class IconPackLibraryTests : IDisposable {
         File.WriteAllText(path, "{}");
         var restarted = CreateSources();
         Assert.NotNull(restarted.LoadError);
-        await Assert.ThrowsAsync<InvalidDataException>(() => restarted.AddAsync(WritePack()));
+        await Assert.ThrowsAsync<InvalidDataException>(() => restarted.AddAsync(WritePack(), _ => Task.FromResult(true)));
         Assert.Equal("{}", File.ReadAllText(path));
     }
 

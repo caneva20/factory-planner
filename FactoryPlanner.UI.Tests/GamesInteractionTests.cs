@@ -17,6 +17,9 @@ public sealed class GamesInteractionTests : IDisposable {
     private const string Extractor =
         """{"gameId":"foundry","name":"FOUNDRY","sourceId":"foundry-export","version":"0.1.0","download":"https://example.org/a.zip","guide":"https://example.org/guide"}""";
 
+    private const string Recipe =
+        """{"gameId":"foundry","name":"FOUNDRY","sourceId":"foundry-export","version":"0.1.0","download":"https://example.org/a.zip","guide":"https://example.org/guide","install":[{"requires":1,"locate":{"steam":{"appId":1}},"archive":{"url":"https://example.org/a.zip","sha256":"0000000000000000000000000000000000000000000000000000000000000000"},"extractTo":"Mods"}]}""";
+
     private readonly string _temporaryPath = Path.Combine(
         Path.GetTempPath(),
         $"factory-planner-games-tests-{Guid.NewGuid():N}"
@@ -61,25 +64,51 @@ public sealed class GamesInteractionTests : IDisposable {
     }
 
     [AvaloniaFact]
-    public async Task InstallAndRemoveSwitchTheCardStatus() {
-        var (view, viewModel) = Mount(SeedSources(installed: false));
+    public void AnExtractorWithoutARecipeOffersNoInstall() {
+        var (view, _) = Mount(SeedSources(installed: false));
+
         var card = Assert.Single(Cards(view));
-        Assert.False(Button(card, "Remove").IsEffectivelyVisible);
+        Assert.False(Button(card, "Install").IsEffectivelyVisible);
+        Assert.Contains("A newer Factory Planner adds Install.", Texts(card));
+        Assert.True(Button(card, "Download").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task DecliningTheReviewLeavesTheCardNotInstalled() {
+        var reviewed = new List<string>();
+        var (view, _) = Mount(
+            SeedSources(installed: false, withRecipe: true),
+            folder: Path.Combine(_temporaryPath, "game"),
+            review: plan => {
+                reviewed.Add(plan.GameFolder);
+                return Task.FromResult(false);
+            }
+        );
+        var card = Assert.Single(Cards(view));
+        Assert.True(Button(card, "Install").IsEffectivelyVisible);
 
         await ((IAsyncRelayCommand)Button(card, "Install").Command!).ExecuteAsync(null);
         Dispatcher.UIThread.RunJobs();
 
         card = Assert.Single(Cards(view));
+        Assert.Single(reviewed);
+        Assert.Contains("Not installed", Texts(card));
+        Assert.False(File.Exists(Path.Combine(_temporaryPath, "settings", "installs.json")));
+    }
+
+    [AvaloniaFact]
+    public async Task RemovingARecordOnlyInstallDeletesTheRecordWithoutReview() {
+        var settings = SeedSources(installed: false, withRecipe: true);
+        File.WriteAllText(Path.Combine(settings, "installs.json"), """[{"gameId":"foundry"}]""");
+        var (view, _) = Mount(settings, review: _ => throw new InvalidOperationException("No review expected."));
+        var card = Assert.Single(Cards(view));
         Assert.Contains("Installed", Texts(card));
-        Assert.False(Button(card, "Install").IsEffectivelyVisible);
-        Assert.True(Button(card, "Remove").IsEffectivelyVisible);
 
         await ((IAsyncRelayCommand)Button(card, "Remove").Command!).ExecuteAsync(null);
         Dispatcher.UIThread.RunJobs();
 
         card = Assert.Single(Cards(view));
         Assert.Contains("Not installed", Texts(card));
-        Assert.True(Button(card, "Install").IsEffectivelyVisible);
     }
 
     [AvaloniaFact]
@@ -126,7 +155,7 @@ public sealed class GamesInteractionTests : IDisposable {
         Assert.Null(viewModel.CreateFactoryForm);
     }
 
-    private string SeedSources(bool installed, string? exportVersion = null) {
+    private string SeedSources(bool installed, string? exportVersion = null, bool withRecipe = false) {
         var settings = Path.Combine(_temporaryPath, "settings");
         Directory.CreateDirectory(settings);
         var export = new Uri(Path.Combine(_temporaryPath, "export", "index.json")).AbsoluteUri;
@@ -136,7 +165,7 @@ public sealed class GamesInteractionTests : IDisposable {
             : string.Empty;
         File.WriteAllText(
             Path.Combine(settings, "sources.json"),
-            $$$"""[{"location":"{{{DefaultRepository.IndexLocation}}}","index":{"schemaVersion":1,"id":"factory-planner","name":"Factory Planner","extractors":[{{{Extractor}}}]}}{{{discovered}}}]"""
+            $$$"""[{"location":"{{{DefaultRepository.IndexLocation}}}","index":{"schemaVersion":1,"id":"factory-planner","name":"Factory Planner","extractors":[{{{(withRecipe ? Recipe : Extractor)}}}]}}{{{discovered}}}]"""
         );
 
         return settings;
@@ -146,7 +175,8 @@ public sealed class GamesInteractionTests : IDisposable {
         string settingsDirectory,
         IGameDefinitionSource? source = null,
         string? folder = null,
-        Func<string, Task>? openLink = null
+        Func<string, Task>? openLink = null,
+        Func<FactoryPlanner.Installation.InstallPlan, Task<bool>>? review = null
     ) {
         var viewModel = new HomeViewModel(
             new WorkspaceApplication(source ?? new EmptySource()),
@@ -154,7 +184,8 @@ public sealed class GamesInteractionTests : IDisposable {
             _ => Task.FromResult(folder),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
-            openLink ?? (_ => Task.CompletedTask)
+            openLink ?? (_ => Task.CompletedTask),
+            (plan, _) => review?.Invoke(plan) ?? Task.FromResult(false)
         );
         var view = new HomeView { DataContext = viewModel };
         new Window { Content = view }.Show();

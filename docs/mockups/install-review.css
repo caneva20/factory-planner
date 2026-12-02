@@ -1,0 +1,15 @@
+#review-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+#review-dialog .dialog-body { gap: 16px; padding: 24px; background: var(--panel); }
+#review-dialog .dialog-actions { padding: 12px 20px 16px; }
+#review-dialog .dialog-actions .button { min-width: 80px; }
+
+.review-folder { display: grid; grid-template-columns: 88px 1fr; gap: 12px; font-size: 13px; }
+.review-folder .label { color: var(--muted); }
+.review-folder .path { min-width: 0; overflow-wrap: anywhere; }
+
+.review-table { width: 100%; border-collapse: collapse; background: var(--well); border: 1px solid var(--rule); font-size: 13px; }
+.review-table th { text-align: left; font-weight: 600; color: var(--muted); background: var(--head); }
+.review-table th, .review-table td { padding: 8px 12px; border-top: 1px solid var(--rule); vertical-align: top; }
+.review-table thead th { border-top: 0; }
+.review-table td:first-child { width: 96px; }
+.review-table .removed { color: var(--accent); }

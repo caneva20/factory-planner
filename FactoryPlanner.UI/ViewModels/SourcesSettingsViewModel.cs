@@ -1,3 +1,4 @@
+using FactoryPlanner.Definitions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FactoryPlanner.Sources;
@@ -48,6 +49,9 @@ public sealed partial class SourcesSettingsViewModel(SourceLibrary library, Func
     private readonly CancellationTokenSource _lifetime = new();
     internal SourceLibrary Library => library;
 
+    /// <summary>Asks the user to approve a source that offers extractors. Declines until a view supplies the prompt.</summary>
+    public Func<RepositoryIndexDocument, Task<bool>> ConfirmExtractors { get; set; } = _ => Task.FromResult(false);
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoSources))]
     public partial IReadOnlyList<SourceRowViewModel> Sources { get; private set; } = [];
@@ -78,8 +82,9 @@ public sealed partial class SourcesSettingsViewModel(SourceLibrary library, Func
 
     [RelayCommand]
     private Task Add() => Run(async () => {
-        await library.AddAsync(NewLocation.Trim(), _lifetime.Token);
-        NewLocation = string.Empty;
+        if (await library.AddAsync(NewLocation.Trim(), ConfirmExtractors, _lifetime.Token)) {
+            NewLocation = string.Empty;
+        }
     });
 
     [RelayCommand]

@@ -63,7 +63,7 @@ public sealed class SourceLibraryTests : IDisposable {
         WritePack("two.json", "Second");
         var path = WriteIndex("index.json", ["one.json", "two.json"]);
         var library = CreateLibrary();
-        await library.AddAsync(path);
+        await library.AddAsync(path, _ => Task.FromResult(true));
         File.Delete(path);
         File.Delete(Path.Combine(_root, "one.json"));
         File.Delete(Path.Combine(_root, "two.json"));
@@ -84,7 +84,7 @@ public sealed class SourceLibraryTests : IDisposable {
         if (mixed) WritePack("pack.json");
         var path = WriteIndex("index.json", mixed ? ["pack.json"] : [], definitions: true);
         var library = CreateLibrary();
-        await library.AddAsync(path);
+        await library.AddAsync(path, _ => Task.FromResult(true));
         var reader = new ContentReader(_http);
         var games = new RepositoryGameSource(
             new DefinitionRepositoryClient(reader, new FileDefinitionCache(Path.Combine(_root, "definitions")), new IconService(reader)),
@@ -100,7 +100,7 @@ public sealed class SourceLibraryTests : IDisposable {
         WritePack("pack.json");
         var path = WriteIndex("index.json", ["pack.json"]);
         var library = CreateLibrary();
-        await library.AddAsync(path);
+        await library.AddAsync(path, _ => Task.FromResult(true));
         var original = Assert.Single(library.IconPacks.ListSources().Sources);
         var factory = Guid.NewGuid();
         library.IconPacks.Select(factory, _definition, original);
@@ -122,8 +122,8 @@ public sealed class SourceLibraryTests : IDisposable {
         var first = WriteIndex("first.json", ["pack.json"]);
         var second = WriteIndex("second.json", ["pack.json"]);
         var library = CreateLibrary();
-        await library.AddAsync(first);
-        await library.AddAsync(second);
+        await library.AddAsync(first, _ => Task.FromResult(true));
+        await library.AddAsync(second, _ => Task.FromResult(true));
         var original = Assert.Single(library.IconPacks.ListSources().Sources);
         var factory = Guid.NewGuid();
         library.IconPacks.Select(factory, _definition, original);
@@ -148,7 +148,7 @@ public sealed class SourceLibraryTests : IDisposable {
         WritePack("pack.json");
         var path = WriteIndex("index.json", ["pack.json"]);
         var library = CreateLibrary();
-        await library.AddAsync(path);
+        await library.AddAsync(path, _ => Task.FromResult(true));
         var pack = Assert.Single(library.IconPacks.ListSources().Sources);
         var factory = Guid.NewGuid();
         library.IconPacks.Select(factory, _definition, pack);
@@ -162,16 +162,16 @@ public sealed class SourceLibraryTests : IDisposable {
     [Fact]
     public async Task RejectsDirectManifestsDuplicatesAndUnsafeReferencesWithoutRegistration() {
         var library = CreateLibrary();
-        await Assert.ThrowsAsync<InvalidDataException>(() => library.AddAsync(WritePack("pack.json")));
+        await Assert.ThrowsAsync<InvalidDataException>(() => library.AddAsync(WritePack("pack.json"), _ => Task.FromResult(true)));
         foreach (var reference in new[] { "../outside.json", "http://example.org/pack.json", "file:///outside.json" }) {
-            await Assert.ThrowsAsync<InvalidDataException>(() => library.AddAsync(WriteIndex("index.json", [reference])));
+            await Assert.ThrowsAsync<InvalidDataException>(() => library.AddAsync(WriteIndex("index.json", [reference]), _ => Task.FromResult(true)));
         }
         var path = WriteIndex("index.json", ["pack.json", "./pack.json"]);
-        await Assert.ThrowsAsync<InvalidDataException>(() => library.AddAsync(path));
+        await Assert.ThrowsAsync<InvalidDataException>(() => library.AddAsync(path, _ => Task.FromResult(true)));
         Assert.Empty(library.ListSources());
         path = WriteIndex("index.json", ["pack.json"]);
-        await library.AddAsync(path);
-        await Assert.ThrowsAsync<InvalidOperationException>(() => library.AddAsync(new Uri(path).AbsoluteUri));
+        await library.AddAsync(path, _ => Task.FromResult(true));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => library.AddAsync(new Uri(path).AbsoluteUri, _ => Task.FromResult(true)));
     }
 
     private string LocalSources => Path.Combine(_root, "local-sources");
@@ -205,8 +205,8 @@ public sealed class SourceLibraryTests : IDisposable {
         var library = CreateLibrary();
 
         Assert.Empty(library.Extractors(trusted));
-        await library.AddAsync(trusted);
-        await library.AddAsync(other);
+        await library.AddAsync(trusted, _ => Task.FromResult(true));
+        await library.AddAsync(other, _ => Task.FromResult(true));
 
         Assert.Equal("a", Assert.Single(library.Extractors(trusted)).GameId);
     }
@@ -277,7 +277,7 @@ public sealed class SourceLibraryTests : IDisposable {
     public async Task ManualRegistrationStaysManualWhenItsFolderIsDiscovered() {
         var path = WriteLocalIndex("foundry");
         var library = CreateLibrary();
-        await library.AddAsync(path);
+        await library.AddAsync(path, _ => Task.FromResult(true));
 
         await library.DiscoverAsync([LocalSources]);
 

@@ -28,6 +28,16 @@ public partial class SettingsWindow : DialogWindow {
 
     public SettingsWindow(SettingsViewModel viewModel) : this() {
         DataContext = viewModel;
+        viewModel.Sources.ConfirmExtractors = index => Services.DialogService.Confirm(
+            this,
+            "Add Source",
+            $"Let {index.Name} install game extractors?",
+            "Add Source",
+            detail: new Services.ConfirmationDetail {
+                Note = "It can add mods to your game folders. Each install asks for your approval first.",
+                IsCaution = true
+            }
+        );
     }
 
     protected override void OnOpened(EventArgs e) {

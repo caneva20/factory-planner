@@ -64,8 +64,40 @@ Watch folders must be absolute local paths: rooted at `~`, a `%VARIABLE%`, `/`, 
 drive letter. Network (UNC) paths are rejected. See [extractors](extractors.md) for how
 the folders are scanned.
 
-Only the app's default source contributes its catalog; extractors in sources you
-add are ignored. See the [catalog plan](game-catalog-plan.md).
+### Install recipes
+
+An optional `install` list adds an Install button for Steam games. Each recipe is one object:
+
+```json
+"install": [
+  {
+    "requires": 1,
+    "locate": { "steam": { "appId": 983870 } },
+    "archive": { "url": "https://example.org/releases/v0.1.0/FactoryPlannerExtractor.zip", "sha256": "…" },
+    "extractTo": "Mods",
+    "launch": { "steam": { "appId": 983870 } }
+  }
+]
+```
+
+| Field | Use |
+|---|---|
+| `requires` | Step vocabulary version the recipe needs. This app supports version 1. The app uses the supported recipe with the highest value. |
+| `locate.steam.appId` | Steam app ID used to find the game folder. |
+| `archive` | HTTPS `url` of a zip and its lowercase `sha256`. |
+| `extractTo` | Folder inside the game folder that receives the zip's contents. No `..`, no leading `/`. |
+| `launch.steam.appId` | Optional. Enables the Start game button. |
+
+A recipe with an unknown field or step, or an invalid value, is skipped as a whole. With no usable recipe the card keeps Download and Guide. See the [catalog plan](game-catalog-plan.md) for the consent rules.
+
+The default source's catalog is always used. A source you add contributes its
+catalog after you confirm, when adding it, that it may install extractors. A source
+that starts listing extractors after it was added stays unapproved until you add it
+again. When several sources list the same `gameId`, the default source wins, then the
+source added first.
+
+A recipe's `archive.url` must be an absolute HTTPS URL. An index on your own disk may
+also use a path relative to the index file, such as `sample-extractor/Sample.zip`.
 
 ## Lifecycle
 

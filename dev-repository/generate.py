@@ -4,10 +4,12 @@
 Run from anywhere: python3 dev-repository/generate.py
 Bump a definition's revision whenever its content changes.
 In the app, add dev-repository/index.json as a repository (a local path works).
+The sample extractor needs no real game: see README.md.
 """
 import hashlib
 import json
 import struct
+import zipfile
 import zlib
 from pathlib import Path
 
@@ -178,6 +180,40 @@ def write_icons(directory: Path, svgs: dict, pngs: dict) -> None:
         png(directory / name, 48, color, shape)
 
 
+SAMPLE_EXTRACTOR_VERSION = "0.1.0"
+
+
+def sample_extractor() -> dict:
+    """Builds sample-extractor/SampleExtractor.zip and returns its catalog entry."""
+    directory = ROOT / "sample-extractor"
+    directory.mkdir(exist_ok=True)
+    files = {
+        "SampleExtractor/modInfo.json": json.dumps({"name": "Sample Extractor", "version": SAMPLE_EXTRACTOR_VERSION}, indent=2) + "\n",
+        "SampleExtractor/readme.txt": "Installed by the Factory Planner dev repository. Safe to delete.\n",
+    }
+    archive = directory / "SampleExtractor.zip"
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        for name, text in sorted(files.items()):
+            entry = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            zip_file.writestr(entry, text)
+    return {
+        "gameId": "sample",
+        "name": "Sample Game",
+        "sourceId": "sample-extractor",
+        "version": SAMPLE_EXTRACTOR_VERSION,
+        "download": "https://example.org/sample-extractor.zip",
+        "guide": "https://example.org/sample-extractor",
+        "install": [{
+            "requires": 1,
+            "locate": {"steam": {"appId": 1}},
+            "archive": {"url": "sample-extractor/SampleExtractor.zip",
+                        "sha256": hashlib.sha256(archive.read_bytes()).hexdigest()},
+            "extractTo": "Mods",
+        }],
+    }
+
+
 def main() -> None:
     games = []
 
@@ -205,7 +241,8 @@ def main() -> None:
         games.append({"id": game_id, "name": game_name,
                       "versions": [{"id": version_id, "name": version_name, "variants": entries}]})
 
-    index = {"schemaVersion": 1, "id": "dev", "name": "Local test definitions", "games": games}
+    index = {"schemaVersion": 1, "id": "dev", "name": "Local test definitions", "games": games,
+             "extractors": [sample_extractor()]}
     (ROOT / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
 
 

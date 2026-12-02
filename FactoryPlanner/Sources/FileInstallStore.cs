@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Serialization;
 
@@ -7,6 +8,19 @@ namespace FactoryPlanner.Sources;
 /// <summary>An extractor the user installed from the catalog, keyed by the catalog's game id.</summary>
 public sealed record InstallRecord {
     public required string GameId { get; init; }
+
+    /// <summary>Catalog version that was installed. Absent on records that only mark the extractor as installed.</summary>
+    public string? Version { get; init; }
+
+    /// <summary>The game folder the files were installed into.</summary>
+    public string? GameFolder { get; init; }
+
+    /// <summary>Installed files, relative to <see cref="GameFolder"/> with forward slashes.</summary>
+    public IReadOnlyList<string> Files { get; init; } = [];
+
+    /// <summary>Whether the app installed files, so Update and Remove can act on them.</summary>
+    [JsonIgnore]
+    public bool HasFiles => GameFolder is not null && Files.Count > 0;
 }
 
 public sealed class FileInstallStore(string path) {

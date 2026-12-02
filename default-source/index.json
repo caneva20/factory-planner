@@ -10,7 +10,19 @@
       "version": "0.1.0",
       "download": "https://github.com/caneva20/factory-planner-extractor-foundry/releases/download/v0.1.0/FactoryPlannerExtractor.zip",
       "guide": "https://github.com/caneva20/factory-planner-extractor-foundry#readme",
-      "art": "https://raw.githubusercontent.com/caneva20/factory-planner-extractor-foundry/main/art/card.jpg"
+      "art": "https://raw.githubusercontent.com/caneva20/factory-planner-extractor-foundry/main/art/card.jpg",
+      "install": [
+        {
+          "requires": 1,
+          "locate": { "steam": { "appId": 983870 } },
+          "archive": {
+            "url": "https://github.com/caneva20/factory-planner-extractor-foundry/releases/download/v0.1.0/FactoryPlannerExtractor.zip",
+            "sha256": "ad204c3afc8720a73d1fce450e94527b15b56d5647719f15c7ee0d47d4188e9f"
+          },
+          "extractTo": "Mods",
+          "launch": { "steam": { "appId": 983870 } }
+        }
+      ]
     }
   ]
 }

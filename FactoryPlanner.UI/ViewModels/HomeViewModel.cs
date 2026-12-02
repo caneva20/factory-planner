@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using FactoryPlanner.Installation;
 using CommunityToolkit.Mvvm.Input;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Diagnostics;
@@ -31,14 +32,15 @@ public sealed partial class HomeViewModel : ViewModelBase {
         Func<string, Task<string?>> selectFolder,
         Func<string, string, Task> showError,
         Func<string, Task> showInFolder,
-        Func<string, Task> openLink
+        Func<string, Task> openLink,
+        Func<InstallPlan, InstallStoppedException?, Task<bool>> reviewInstall
     ) {
         _workspaceApplication = workspaceApplication;
         _settingsService = settingsService;
         _selectFolder = selectFolder;
         _showError = showError;
         _showInFolder = showInFolder;
-        Games = new GamesViewModel(settingsService, openLink);
+        Games = new GamesViewModel(settingsService, openLink, selectFolder, showError, reviewInstall);
         Games.PropertyChanged += (_, args) => {
             if (args.PropertyName == nameof(GamesViewModel.OffersGames)) {
                 OnPropertyChanged(nameof(NeedsGame));

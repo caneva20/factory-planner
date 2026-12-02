@@ -14,7 +14,7 @@ last. Reload in Sources rescans on demand: new folders appear, deleted folders
 disappear, and timestamps update.
 
 An extractor that cannot write to the drop folder lists `watch` folders in its
-catalog entry in the default source's [index](sources.md#extractors). The app scans
+catalog entry in a [source index](sources.md#extractors). The app scans
 those folders only for extractors the user installed from the Games screen, and
 stops when the user removes the install. Install records are kept in
 `installs.json` in the settings directory. The folders are read from the cached

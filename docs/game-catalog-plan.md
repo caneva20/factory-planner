@@ -10,7 +10,7 @@ The default source lists no game definitions. Games arrive through [extractors](
 
 ## Catalog
 
-The default source's index (`default-source/index.json`) gains an `extractors` list. Only the default source's catalog is used, the same rule as watch folders.
+The default source's index (`default-source/index.json`) gains an `extractors` list. The default source's catalog is always used. A source the user adds contributes its catalog only after the user confirms when adding it, and removing the source removes its entries. When several sources list one game, the default source wins, then the source added first. Install reviews name the offering source and the download host. An index on the user's disk may point `archive.url` to a file beside it; remote indexes need HTTPS.
 
 | Field | Use |
 |---|---|
@@ -80,25 +80,24 @@ Actions fall into three classes.
 | File changes | Download, verify, extract, replace, remove | The app builds an action plan and shows it as a review table. One Approve runs the whole batch. |
 | External launch | Start game, open a link in the browser | Always its own button. Never part of a batch. Install never launches the game. |
 
-Review table for Install or Update:
+Review for Install, Update and Remove ([mockup](mockups/install-review.html)): a dialog with the game folder and a short Action / What table in plain words. It lists only the major actions, with no sizes, hashes, file counts or per-file rows.
 
-| Action | Target | Details |
-|---|---|---|
-| Download | `FactoryPlannerExtractor.zip` from github.com | Size, sha256 |
-| Replace | `Mods/FactoryPlannerExtractor/` | File count, old and new version |
-| Record | Factory Planner app data | Install record |
+| Action | What |
+|---|---|
+| Download | FOUNDRY extractor 0.1.0 from GitHub |
+| Add | The extractor to Mods |
 
-- Targets are relative to the game folder, shown once in the table header. The full path is one click away.
-- Remove uses the same table and lists the files it deletes.
+- Update lists Download and Replace. Remove lists one Delete row for the files the extractor installed.
+- The full path of the game folder is shown once, above the table.
 - The table is built from a plan object. The executor runs exactly that object and does not re-derive steps from the recipe.
 - An approval covers one plan, once. There is no "don't ask again".
-- The executor stops before changing anything if the run differs from the review: hash mismatch, a changed target folder, or a locked file because the game is running. The user reviews again.
-- The download goes to a temporary folder and is verified before the game folder is touched. A failure at that stage leaves the game folder unchanged.
+- The download starts after Approve, into a temporary folder, and is verified before the game folder is touched. A failure at that stage leaves the game folder unchanged.
+- The executor stops before changing anything if the run differs from the review: hash mismatch, a changed target folder, files that are not in the install record and would be overwritten, or a locked file because the game is running. A warning explains the stop and the user reviews again. The mockup covers the changed folder and the running game.
 - The extract path must resolve inside the game folder. Installs go only into a folder the app located or the user picked.
 
 ## Install records
 
-Install records live in `installs.json` in the settings directory. The first version holds only the `gameId`: Install records it and starts watching the extractor's `watch` folders, and Remove deletes the record without touching game files. The version, game folder and file list below arrive with the install action.
+Install records live in `installs.json` in the settings directory. The first version holds only the `gameId`: Install records it and starts watching the extractor's `watch` folders, and Remove deletes the record without touching game files. The install action adds the version, game folder and file list below.
 
 The app stores, per installed extractor, the game folder, the version and the list of installed files, in application-local data. Update replaces those files. Remove deletes only those files.
 
@@ -125,8 +124,8 @@ Layout and copy go to the user for approval before implementation. The page reus
    **Record installed extractors and watch their folders** (#95). The `watch` field replaces `integrations`; Install and Remove manage `installs.json`.
 3. **Add the Games screen and the Home onboarding state.** Entries with Download and Guide and their statuses.
 4. **Record the extractor version and show updates.** The `extractor.version` contract field, the Update available status, and an issue in the FOUNDRY repository to write the field.
-5. **Run install actions through a reviewed action plan.** Recipe versions and selection, recipe to plan to review to execute, the three action classes, single-use approval and stop-on-change.
-6. **Install, update and remove extractors from the catalog.** Steam locator, folder-pick fallback, verified download and extract, install records, and the Start game button.
+5. **Run install actions through a reviewed action plan** (#91) and
+6. **Install, update and remove extractors from the catalog** (#92) ship together: recipe versions and selection, recipe to plan to review to execute, single-use approval and stop-on-change, Steam locator, folder-pick fallback, verified download and extract, install records, and the Start game button.
 7. **List supported games in the README.** Supported-games table with download and guide links, and the getting-started steps. Update the FOUNDRY README's Reload step once the app release includes detection.
 
 The Satisfactory extractor is a separate issue under #78. It needs only a catalog entry when it ships.

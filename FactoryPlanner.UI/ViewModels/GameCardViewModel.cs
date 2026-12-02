@@ -11,24 +11,30 @@ namespace FactoryPlanner.UI.ViewModels;
 /// <summary>One extractor catalog entry on the Games screen and on Home.</summary>
 public sealed partial class GameCardViewModel : ViewModelBase {
     private readonly IndexExtractorDocument _extractor;
+    private readonly InstallRecipe? _recipe;
     private readonly Func<string, Task> _openLink;
     private readonly Func<Task> _install;
     private readonly Func<Task> _remove;
+    private readonly Func<string, Task> _startGame;
 
     public GameCardViewModel(
         IndexExtractorDocument extractor,
+        InstallRecipe? recipe,
         bool isRecorded,
         bool isExported,
         string? installedVersion,
         IBrush accent,
         Func<string, Task> openLink,
         Func<Task> install,
-        Func<Task> remove
+        Func<Task> remove,
+        Func<string, Task> startGame
     ) {
         _extractor = extractor;
+        _recipe = recipe;
         _openLink = openLink;
         _install = install;
         _remove = remove;
+        _startGame = startGame;
         IsRecorded = isRecorded;
         IsInstalled = isRecorded || isExported;
         HasUpdate = installedVersion is not null && ExtractorVersions.IsNewer(extractor.Version, installedVersion);
@@ -46,6 +52,16 @@ public sealed partial class GameCardViewModel : ViewModelBase {
     /// <summary>Whether the catalog lists a newer version than the export declares.</summary>
     public bool HasUpdate { get; }
 
+    /// <summary>Whether this app version has a recipe that installs the extractor.</summary>
+    public bool CanInstall => _recipe is not null;
+
+    public bool ShowInstall => CanInstall && !IsInstalled;
+    public bool ShowUpdate => CanInstall && HasUpdate;
+    public bool ShowStartGame => IsInstalled && _recipe?.LaunchSteamAppId is not null;
+
+    /// <summary>Shown while the catalog has no recipe this app can run.</summary>
+    public bool ShowUnsupported => !CanInstall && !IsInstalled;
+
     public string Status => HasUpdate ? "Update available" : IsInstalled ? "Installed" : "Not installed";
     public IBrush Accent { get; }
 
@@ -57,6 +73,9 @@ public sealed partial class GameCardViewModel : ViewModelBase {
 
     [RelayCommand]
     private Task Install() => _install();
+
+    [RelayCommand]
+    private Task StartGame() => _startGame($"steam://run/{_recipe!.LaunchSteamAppId}");
 
     [RelayCommand]
     private Task Remove() => _remove();

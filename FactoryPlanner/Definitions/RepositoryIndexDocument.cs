@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace FactoryPlanner.Definitions;
 
 public sealed record RepositoryIndexDocument {
@@ -36,6 +38,9 @@ public sealed record IndexExtractorDocument {
     public required string Guide { get; init; }
     public string? Art { get; init; }
     public IndexWatchDocument Watch { get; init; } = new();
+
+    /// <summary>Raw install recipes. <see cref="InstallRecipes.Select"/> picks the one this app can run.</summary>
+    public IReadOnlyList<JsonElement> Install { get; init; } = [];
 }
 
 /// <summary>
