@@ -19,6 +19,19 @@ Download a build from [Releases](https://github.com/caneva20/factory-planner/rel
 - Windows: `.msi` or the portable `.exe`
 - Linux: `.AppImage` or `.tar.gz`
 
+## Supported games
+
+| Game | Extractor | Guide |
+| --- | --- | --- |
+| FOUNDRY | [Download](https://github.com/caneva20/factory-planner-extractor-foundry/releases/latest) | [Guide](https://github.com/caneva20/factory-planner-extractor-foundry#readme) |
+
+## Get started
+
+1. Open Factory Planner and find your game on Home.
+2. Install its extractor: press **Install**, or follow the game's guide.
+3. Run the extractor as its guide describes to export the game data.
+4. Return to Factory Planner. The game appears once the export finishes.
+
 ## Build and run
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
