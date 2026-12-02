@@ -66,6 +66,17 @@ public sealed class InstallExecutorTests : IDisposable {
     }
 
     [Fact]
+    public async Task AGameFolderWithATrailingSeparatorInstallsNormally() {
+        var archive = Zip(("Sample/a.txt", "a"));
+        var folder = _game + Path.DirectorySeparatorChar;
+        var plan = InstallPlan.ForInstall(Catalog("1.0.0"), Recipe(archive), folder, null);
+
+        await Executor(archive).RunAsync(new PlanApproval(plan), default);
+
+        Assert.Equal("a", File.ReadAllText(InGame("Mods/Sample/a.txt")));
+    }
+
+    [Fact]
     public async Task ADownloadThatDoesNotMatchTheHashChangesNothing() {
         var archive = Zip(("Sample/a.txt", "a"));
         var plan = InstallPlan.ForInstall(Catalog("1.0.0"), Recipe(archive, new string('0', 64)), _game, null);
@@ -234,6 +245,41 @@ public sealed class InstallExecutorTests : IDisposable {
 
         Assert.True(Directory.Exists(InGame("Mods")));
         Assert.False(Directory.Exists(InGame("Mods/Sample")));
+    }
+
+    [Fact]
+    public async Task RemoveToleratesFilesAndFoldersDeletedByHand() {
+        var record = await InstallAsync(("Sample/a.txt", "a"), ("Sample/sub/b.txt", "b"));
+        File.Delete(InGame("Mods/Sample/a.txt"));
+        Directory.Delete(InGame("Mods/Sample/sub"), recursive: true);
+        var plan = InstallPlan.ForRemove(Catalog("1.0.0").Extractor, record);
+
+        await Executor([]).RunAsync(new PlanApproval(plan), default);
+
+        Assert.False(Directory.Exists(InGame("Mods/Sample")));
+    }
+
+    [Fact]
+    public async Task RemoveToleratesAFolderDeletedByHand() {
+        var record = await InstallAsync(("Sample/a.txt", "a"));
+        Directory.Delete(InGame("Mods/Sample"), recursive: true);
+        var plan = InstallPlan.ForRemove(Catalog("1.0.0").Extractor, record);
+
+        var result = await Executor([]).RunAsync(new PlanApproval(plan), default);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task ARecordHasFilesOnDiskUntilTheyAreAllDeleted() {
+        var record = await InstallAsync(("Sample/a.txt", "a"), ("Sample/b.txt", "b"));
+        Assert.True(record.HasFilesOnDisk());
+
+        File.Delete(InGame("Mods/Sample/a.txt"));
+        Assert.True(record.HasFilesOnDisk());
+
+        Directory.Delete(_game, recursive: true);
+        Assert.False(record.HasFilesOnDisk());
     }
 
     [Fact]

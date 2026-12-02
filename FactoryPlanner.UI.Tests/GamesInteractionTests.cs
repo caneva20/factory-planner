@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using CommunityToolkit.Mvvm.Input;
 using FactoryPlanner.Definitions;
+using FactoryPlanner.Installation;
 using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Controls;
@@ -81,7 +82,7 @@ public sealed class GamesInteractionTests : IDisposable {
             folder: Path.Combine(_temporaryPath, "game"),
             review: plan => {
                 reviewed.Add(plan.GameFolder);
-                return Task.FromResult(false);
+                return Task.FromResult<FactoryPlanner.Installation.InstallStoppedException?>(null);
             }
         );
         var card = Assert.Single(Cards(view));
@@ -102,7 +103,24 @@ public sealed class GamesInteractionTests : IDisposable {
         File.WriteAllText(Path.Combine(settings, "installs.json"), """[{"gameId":"foundry"}]""");
         var (view, _) = Mount(settings, review: _ => throw new InvalidOperationException("No review expected."));
         var card = Assert.Single(Cards(view));
-        Assert.Contains("Installed", Texts(card));
+        Assert.Contains("Installed · Start the game to export", Texts(card));
+
+        await ((IAsyncRelayCommand)Button(card, "Remove").Command!).ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        card = Assert.Single(Cards(view));
+        Assert.Contains("Not installed", Texts(card));
+    }
+
+    [AvaloniaFact]
+    public async Task RemovingAnInstallWhoseFilesWereDeletedByHandNeedsNoReview() {
+        var settings = SeedSources(installed: false, withRecipe: true);
+        var gone = Path.Combine(_temporaryPath, "deleted-game");
+        File.WriteAllText(
+            Path.Combine(settings, "installs.json"),
+            $$"""[{"gameId":"foundry","version":"0.1.0","gameFolder":"{{gone}}","files":["Mods/X/a.dll"]}]""");
+        var (view, _) = Mount(settings, review: _ => throw new InvalidOperationException("No review expected."));
+        var card = Assert.Single(Cards(view));
 
         await ((IAsyncRelayCommand)Button(card, "Remove").Command!).ExecuteAsync(null);
         Dispatcher.UIThread.RunJobs();
@@ -176,7 +194,7 @@ public sealed class GamesInteractionTests : IDisposable {
         IGameDefinitionSource? source = null,
         string? folder = null,
         Func<string, Task>? openLink = null,
-        Func<FactoryPlanner.Installation.InstallPlan, Task<bool>>? review = null
+        Func<FactoryPlanner.Installation.InstallPlan, Task<FactoryPlanner.Installation.InstallStoppedException?>>? review = null
     ) {
         var viewModel = new HomeViewModel(
             new WorkspaceApplication(source ?? new EmptySource()),
@@ -185,7 +203,7 @@ public sealed class GamesInteractionTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             openLink ?? (_ => Task.CompletedTask),
-            (plan, _) => review?.Invoke(plan) ?? Task.FromResult(false)
+            (plan, _, _) => review?.Invoke(plan) ?? Task.FromResult<InstallStoppedException?>(null)
         );
         var view = new HomeView { DataContext = viewModel };
         new Window { Content = view }.Show();

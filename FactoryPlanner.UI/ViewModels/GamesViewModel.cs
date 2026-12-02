@@ -15,25 +15,28 @@ using System.Threading.Tasks;
 namespace FactoryPlanner.UI.ViewModels;
 
 /// <summary>The default source's extractor catalog, with each game's install status and art.</summary>
+/// <summary>Shows the plan for approval, runs it when approved and reports the result in the same window.</summary>
+/// <param name="run">Runs the approved plan. It throws when the run fails.</param>
+/// <returns>The stop when nothing was changed and the plan should be reviewed again; otherwise null.</returns>
+public delegate Task<InstallStoppedException?> InstallReview(InstallPlan plan, InstallStoppedException? previous, Func<Task> run);
+
 public sealed partial class GamesViewModel : ViewModelBase {
     private readonly SettingsService _settings;
     private readonly Func<string, Task> _openLink;
     private readonly Func<string, Task<string?>> _selectFolder;
-    private readonly Func<string, string, Task> _showError;
-    private readonly Func<InstallPlan, InstallStoppedException?, Task<bool>> _review;
+    private readonly InstallReview _review;
+    private readonly Dictionary<string, string> _working = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Task<Bitmap?>> _art = new(StringComparer.Ordinal);
 
     public GamesViewModel(
         SettingsService settings,
         Func<string, Task> openLink,
         Func<string, Task<string?>> selectFolder,
-        Func<string, string, Task> showError,
-        Func<InstallPlan, InstallStoppedException?, Task<bool>> review
+        InstallReview review
     ) {
         _settings = settings;
         _openLink = openLink;
         _selectFolder = selectFolder;
-        _showError = showError;
         _review = review;
         _settings.Sources.Changed += () => Dispatcher.UIThread.Post(Refresh);
         _settings.InstallsChanged += () => Dispatcher.UIThread.Post(Refresh);
@@ -67,6 +70,7 @@ public sealed partial class GamesViewModel : ViewModelBase {
                     () => RemoveAsync(extractor),
                     _openLink
                 );
+                card.Progress = _working.GetValueOrDefault(extractor.GameId);
                 if (extractor.Art is { } art) {
                     _ = ShowArtAsync(card, art);
                 }
@@ -83,46 +87,53 @@ public sealed partial class GamesViewModel : ViewModelBase {
         var folder = await ChooseGameFolderAsync(extractor, recipe);
         if (folder is null) return;
 
-        var outcome = new RunOutcome(Review: true, Stopped: null);
-        while (outcome.Review) {
+        InstallStoppedException? stopped = null;
+        do {
             var existing = _settings.InstallRecordFor(extractor.GameId);
             var plan = InstallPlan.ForInstall(catalog, recipe, folder, existing);
-            outcome = await RunAsync(plan, outcome.Stopped, record => _settings.SaveInstallAsync(record!));
-        }
+            stopped = await RunAsync(plan, stopped, record => _settings.SaveInstallAsync(record!));
+        } while (stopped is not null);
     }
 
     private async Task RemoveAsync(IndexExtractorDocument extractor) {
         var record = _settings.InstallRecordFor(extractor.GameId);
         if (record is null) return;
-        if (!record.HasFiles) {
+        if (!record.HasFilesOnDisk()) {
             await _settings.RemoveExtractorAsync(extractor.GameId);
             return;
         }
 
-        var outcome = new RunOutcome(Review: true, Stopped: null);
-        while (outcome.Review) {
+        InstallStoppedException? stopped = null;
+        do {
             var plan = InstallPlan.ForRemove(extractor, record);
-            outcome = await RunAsync(plan, outcome.Stopped, _ => _settings.RemoveExtractorAsync(extractor.GameId));
-        }
+            stopped = await RunAsync(plan, stopped, _ => _settings.RemoveExtractorAsync(extractor.GameId));
+        } while (stopped is not null);
     }
 
-    /// <param name="Review">Whether the run stopped before changing anything and the user should review again.</param>
-    private readonly record struct RunOutcome(bool Review, InstallStoppedException? Stopped);
-
-    private async Task<RunOutcome> RunAsync(InstallPlan plan, InstallStoppedException? previous, Func<InstallRecord?, Task> apply) {
-        if (!await _review(plan, previous)) return new RunOutcome(false, null);
-        try {
-            var record = await _settings.CreateInstallExecutor().RunAsync(new PlanApproval(plan), CancellationToken.None);
-            await apply(record);
-        } catch (InstallStoppedException exception) when (exception.Reason != StopReason.Blocked) {
-            return new RunOutcome(true, exception);
-        } catch (Exception exception) when (
-            exception is InstallStoppedException or IOException or UnauthorizedAccessException
-                or RepositoryUnreachableException or InvalidDataException
-        ) {
-            await _showError("Can't change the extractor", exception.Message);
+    // The view reviews the plan, runs it on approval and reports the result. It returns the stop when the run
+    // changed nothing because the situation differed from the review, so the plan can be reviewed again.
+    private Task<InstallStoppedException?> RunAsync(InstallPlan plan, InstallStoppedException? previous, Func<InstallRecord?, Task> apply) {
+        async Task Run() {
+            SetWorking(plan.GameId, plan.Action switch {
+                InstallAction.Install => "Installing…",
+                InstallAction.Update => "Updating…",
+                _ => "Removing…"
+            });
+            try {
+                var record = await _settings.CreateInstallExecutor().RunAsync(new PlanApproval(plan), CancellationToken.None);
+                await apply(record);
+            } finally {
+                SetWorking(plan.GameId, null);
+            }
         }
-        return new RunOutcome(false, null);
+
+        return _review(plan, previous, Run);
+    }
+
+    private void SetWorking(string gameId, string? text) {
+        if (text is null) _working.Remove(gameId);
+        else _working[gameId] = text;
+        foreach (var card in Cards.Where(card => card.GameId == gameId)) card.Progress = text;
     }
 
     private async Task<string?> ChooseGameFolderAsync(IndexExtractorDocument extractor, InstallRecipe recipe) {

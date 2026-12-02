@@ -1,0 +1,36 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       x:Class="FactoryPlanner.UI.Views.InstallDialog"
+                       Width="440" Background="{DynamicResource GraphiteHousingBrush}">
+    <controls:DialogWindow.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </controls:DialogWindow.Styles>
+    <controls:DialogBody Spacing="16">
+        <controls:AppText x:Name="MessageText"
+                          Role="Heading"
+                          TextWrapping="Wrap" />
+        <controls:FactList x:Name="Facts" IsVisible="False" />
+        <controls:AppText x:Name="NoteText"
+                          Role="Caption"
+                          Tone="Muted"
+                          IsVisible="False"
+                          TextWrapping="Wrap" />
+        <controls:AppText x:Name="CautionNoteText"
+                          Role="Caption"
+                          Foreground="{DynamicResource GraphiteAmberBrush}"
+                          IsVisible="False"
+                          TextWrapping="Wrap" />
+        <controls:DialogActions x:Name="Actions">
+            <controls:AppButton x:Name="CancelButton"
+                                Variant="Secondary"
+                                Content="Cancel"
+                                IsCancel="True"
+                                Click="OnCancelClick" />
+            <controls:AppButton x:Name="ConfirmButton"
+                                Variant="Primary"
+                                IsDefault="True"
+                                Click="OnConfirmClick" />
+        </controls:DialogActions>
+    </controls:DialogBody>
+</controls:DialogWindow>

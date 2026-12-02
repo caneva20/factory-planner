@@ -1,3 +1,4 @@
+using FactoryPlanner.Installation;
 using FactoryPlanner.Tests.Support;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -37,7 +38,7 @@ public sealed class HomeInteractionTests : IDisposable {
             },
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _) => Task.FromResult(false)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
         );
         WorkspaceSession? opened = null;
         viewModel.WorkspaceOpened += workspace => opened = workspace;
@@ -93,7 +94,7 @@ public sealed class HomeInteractionTests : IDisposable {
                 return Task.CompletedTask;
             },
             _ => Task.CompletedTask,
-            (_, _) => Task.FromResult(false)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
         );
 
         foreach (var name in new[] { "Alpha", "Beta", "Gamma" }) {
@@ -137,7 +138,7 @@ public sealed class HomeInteractionTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _) => Task.FromResult(false)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
         );
 
         Assert.Null(viewModel.Continue);
@@ -157,7 +158,7 @@ public sealed class HomeInteractionTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _) => Task.FromResult(false)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
         );
 
         await viewModel.BeginCreateFactory();
@@ -185,7 +186,7 @@ public sealed class HomeInteractionTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _) => Task.FromResult(false)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
         );
         await viewModel.BeginCreateFactory();
 
@@ -206,7 +207,7 @@ public sealed class HomeInteractionTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _) => Task.FromResult(false)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
         );
 
         await viewModel.BeginCreateFactory();

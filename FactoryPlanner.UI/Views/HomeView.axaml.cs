@@ -100,24 +100,8 @@ public partial class HomeView : UserControl {
         return launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
     }
 
-    private Task<bool> ReviewInstall(InstallPlan plan, InstallStoppedException? stopped) {
-        var action = plan.Action.ToString();
-        var facts = new List<ConfirmationFact>();
-        if (plan.SourceName is { } source) facts.Add(new ConfirmationFact("Source", source));
-        facts.Add(new ConfirmationFact("Game folder", plan.GameFolder));
-        facts.AddRange(plan.Rows.Select(row => new ConfirmationFact(row.Action, row.What)));
-        return DialogService.Confirm(
-            this,
-            $"{action} {plan.GameName} Extractor",
-            $"{action} the {plan.GameName} extractor?",
-            stopped?.Reason == StopReason.InUse ? "Try Again" : action,
-            detail: new ConfirmationDetail {
-                Facts = facts,
-                Note = stopped is null ? "" : $"{stopped.Message} Nothing was changed.",
-                IsCaution = true
-            }
-        );
-    }
+    private Task<InstallStoppedException?> ReviewInstall(InstallPlan plan, InstallStoppedException? stopped, Func<Task> run) =>
+        DialogService.Show<InstallStoppedException?>(this, new InstallDialog(plan, stopped, run));
 
     private Task OpenLink(string url) {
         var launcher = TopLevel.GetTopLevel(this)?.Launcher

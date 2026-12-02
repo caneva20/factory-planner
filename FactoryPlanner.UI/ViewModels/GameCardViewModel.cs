@@ -12,6 +12,7 @@ namespace FactoryPlanner.UI.ViewModels;
 public sealed partial class GameCardViewModel : ViewModelBase {
     private readonly IndexExtractorDocument _extractor;
     private readonly InstallRecipe? _recipe;
+    private readonly bool _isExported;
     private readonly Func<string, Task> _openLink;
     private readonly Func<Task> _install;
     private readonly Func<Task> _remove;
@@ -36,6 +37,7 @@ public sealed partial class GameCardViewModel : ViewModelBase {
         _remove = remove;
         _startGame = startGame;
         IsRecorded = isRecorded;
+        _isExported = isExported;
         IsInstalled = isRecorded || isExported;
         HasUpdate = installedVersion is not null && ExtractorVersions.IsNewer(extractor.Version, installedVersion);
         Accent = accent;
@@ -62,7 +64,18 @@ public sealed partial class GameCardViewModel : ViewModelBase {
     /// <summary>Shown while the catalog has no recipe this app can run.</summary>
     public bool ShowUnsupported => !CanInstall && !IsInstalled;
 
-    public string Status => HasUpdate ? "Update available" : IsInstalled ? "Installed" : "Not installed";
+    /// <summary>What is running on this card, such as "Installing…". Null when idle.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Status))]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    public partial string? Progress { get; set; }
+
+    public bool IsIdle => Progress is null;
+
+    public string Status => Progress ?? (HasUpdate ? "Update available" : IsInstalled ? InstalledStatus : "Not installed");
+
+    // An install the app made has nothing to show until the game runs and the extractor exports.
+    private string InstalledStatus => IsRecorded && !_isExported ? "Installed · Start the game to export" : "Installed";
     public IBrush Accent { get; }
 
     [ObservableProperty]

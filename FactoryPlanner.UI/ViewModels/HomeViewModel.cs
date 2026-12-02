@@ -33,14 +33,14 @@ public sealed partial class HomeViewModel : ViewModelBase {
         Func<string, string, Task> showError,
         Func<string, Task> showInFolder,
         Func<string, Task> openLink,
-        Func<InstallPlan, InstallStoppedException?, Task<bool>> reviewInstall
+        InstallReview reviewInstall
     ) {
         _workspaceApplication = workspaceApplication;
         _settingsService = settingsService;
         _selectFolder = selectFolder;
         _showError = showError;
         _showInFolder = showInFolder;
-        Games = new GamesViewModel(settingsService, openLink, selectFolder, showError, reviewInstall);
+        Games = new GamesViewModel(settingsService, openLink, selectFolder, reviewInstall);
         Games.PropertyChanged += (_, args) => {
             if (args.PropertyName == nameof(GamesViewModel.OffersGames)) {
                 OnPropertyChanged(nameof(NeedsGame));

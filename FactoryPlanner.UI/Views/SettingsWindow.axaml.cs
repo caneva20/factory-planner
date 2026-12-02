@@ -31,10 +31,10 @@ public partial class SettingsWindow : DialogWindow {
         viewModel.Sources.ConfirmExtractors = index => Services.DialogService.Confirm(
             this,
             "Add Source",
-            $"Let {index.Name} install game extractors?",
+            $"Let {index.Name} install extractors?",
             "Add Source",
             detail: new Services.ConfirmationDetail {
-                Note = "It can add mods to your game folders. Each install asks for your approval first.",
+                Note = "Each install still needs your approval.",
                 IsCaution = true
             }
         );

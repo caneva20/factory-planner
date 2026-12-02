@@ -60,7 +60,7 @@ public sealed class InstallExecutor(IContentReader reader) {
     }
 
     private static List<(string Relative, ZipArchiveEntry Entry)> Targets(InstallPlan plan, InstallRecipe recipe, ZipArchive zip) {
-        var root = Path.GetFullPath(plan.GameFolder) + Path.DirectorySeparatorChar;
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(plan.GameFolder)) + Path.DirectorySeparatorChar;
         var targets = new List<(string, ZipArchiveEntry)>();
         foreach (var entry in zip.Entries.Where(entry => entry.Name.Length > 0)) {
             if (!InstallRecipes.TryNormalizeRelative($"{recipe.ExtractTo}/{entry.FullName}", out var relative)
@@ -136,7 +136,7 @@ public sealed class InstallExecutor(IContentReader reader) {
     }
 
     private static void Delete(string gameFolder, IReadOnlyList<string> files) {
-        foreach (var file in files) File.Delete(Path.Combine(gameFolder, file));
+        foreach (var file in files.Select(file => Path.Combine(gameFolder, file)).Where(File.Exists)) File.Delete(file);
         PruneEmptyFolders(gameFolder, files);
     }
 

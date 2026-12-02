@@ -19,6 +19,10 @@ public sealed record InstallRecord {
     public IReadOnlyList<string> Files { get; init; } = [];
 
     /// <summary>Whether the app installed files, so Update and Remove can act on them.</summary>
+    /// <summary>Whether any recorded file is still in the game folder. False once the user deleted them by hand.</summary>
+    public bool HasFilesOnDisk() =>
+        GameFolder is { } folder && Files.Any(file => File.Exists(Path.Combine(folder, file)));
+
     [JsonIgnore]
     public bool HasFiles => GameFolder is not null && Files.Count > 0;
 }

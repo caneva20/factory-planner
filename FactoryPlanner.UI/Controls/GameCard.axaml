@@ -46,7 +46,8 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal"
                             Spacing="6"
-                            Margin="0,8,0,0">
+                            Margin="0,8,0,0"
+                            IsEnabled="{Binding IsIdle}">
                     <controls:AppButton Variant="Primary"
                                         Size="Compact"
                                         Icon="Download"
