@@ -89,6 +89,7 @@ public static class RepositoryIndexParser {
             DefinitionRules.RequireText(pack.Url, "Icon pack URL");
         }
         ValidateExtractors(document.Extractors);
+        if (document.Extractor is { } info) DefinitionRules.RequireText(info.Version, "Extractor version");
         DefinitionRules.RequireUnique(document.Games.Select(game => game.Id), "game");
 
         foreach (var game in document.Games) {

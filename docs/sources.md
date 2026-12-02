@@ -55,7 +55,7 @@ download.
 |---|---|
 | `gameId`, `name` | The game. `gameId` is unique within the index. |
 | `sourceId` | Folder the extractor writes in the drop folder. |
-| `version` | Latest extractor version. |
+| `version` | Latest extractor version, as dotted numbers. The app compares it with the `extractor.version` in the extractor's export. |
 | `download`, `guide` | Absolute HTTPS URLs. |
 | `art` | Optional HTTPS URL of the image on the game's card. Without it, the card shows the game's initial. |
 | `watch` | Optional folders per OS (`windows`, `linux`) where the extractor writes, for mods that cannot write to the local-sources folder. The app scans them only after the user installs the extractor. |

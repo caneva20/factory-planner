@@ -19,6 +19,7 @@ public sealed partial class GameCardViewModel : ViewModelBase {
         IndexExtractorDocument extractor,
         bool isRecorded,
         bool isExported,
+        string? installedVersion,
         IBrush accent,
         Func<string, Task> openLink,
         Func<Task> install,
@@ -30,6 +31,7 @@ public sealed partial class GameCardViewModel : ViewModelBase {
         _remove = remove;
         IsRecorded = isRecorded;
         IsInstalled = isRecorded || isExported;
+        HasUpdate = installedVersion is not null && ExtractorVersions.IsNewer(extractor.Version, installedVersion);
         Accent = accent;
     }
 
@@ -41,7 +43,10 @@ public sealed partial class GameCardViewModel : ViewModelBase {
 
     /// <summary>Whether the user installed the extractor or the app found its export.</summary>
     public bool IsInstalled { get; }
-    public string Status => IsInstalled ? "Installed" : "Not installed";
+    /// <summary>Whether the catalog lists a newer version than the export declares.</summary>
+    public bool HasUpdate { get; }
+
+    public string Status => HasUpdate ? "Update available" : IsInstalled ? "Installed" : "Not installed";
     public IBrush Accent { get; }
 
     [ObservableProperty]

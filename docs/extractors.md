@@ -67,6 +67,17 @@ Factories record the index location of their definition source, and update
 checks match it. Keep the folder and `index.json` at the same path across
 exports.
 
+Declare the extractor's own release in the index, so the Games screen can show
+Update available when the catalog lists a newer one:
+
+```json
+"extractor": { "version": "0.1.0" }
+```
+
+The version is dotted numbers such as `0.1.0`. The app compares it with the
+catalog `version`; a value that is not dotted numbers, or no field, shows
+Installed with no update check. Write it on every export.
+
 The index lists every version and variant the extractor has exported. Each
 export:
 

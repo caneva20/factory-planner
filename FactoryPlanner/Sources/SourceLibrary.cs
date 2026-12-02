@@ -51,6 +51,10 @@ public sealed class SourceLibrary {
     public bool HasDiscoveredSource(string sourceId) =>
         _sources.Any(source => source.Discovered && source.Index?.Id == sourceId);
 
+    /// <summary>The extractor version a discovered export declares, or null when it declares none.</summary>
+    public string? DiscoveredExtractorVersion(string sourceId) =>
+        _sources.FirstOrDefault(source => source.Discovered && source.Index?.Id == sourceId)?.Index?.Extractor?.Version;
+
     /// <summary>Whether any registered source's cached index lists a game definition.</summary>
     public bool OffersGames => _sources.Any(source => source.Index?.Games.Count > 0);
 

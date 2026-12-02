@@ -42,6 +42,7 @@ public sealed partial class GamesViewModel : ViewModelBase {
                     extractor,
                     _settings.IsInstallRecorded(extractor.GameId),
                     _settings.Sources.HasDiscoveredSource(extractor.SourceId),
+                    _settings.Sources.DiscoveredExtractorVersion(extractor.SourceId),
                     GameAccent.For(extractor.GameId),
                     _openLink,
                     () => _settings.InstallExtractorAsync(extractor.GameId),

@@ -73,4 +73,29 @@ public sealed class IndexExtractorTests {
         var withArt = RepositoryIndexParser.Parse(Index(Extractor(extra: "\"art\":\"https://example.org/art.png\",")));
         Assert.Equal("https://example.org/art.png", Assert.Single(withArt.Extractors).Art);
     }
+
+    [Fact]
+    public void ReadsTheVersionAnExportDeclares() {
+        var index = RepositoryIndexParser.Parse(
+            """{"schemaVersion":1,"id":"repo","name":"Repo","extractor":{"version":"0.1.0"},"games":[]}""");
+
+        Assert.Equal("0.1.0", index.Extractor!.Version);
+    }
+
+    [Fact]
+    public void RejectsAnEmptyDeclaredVersion() {
+        Assert.Throws<InvalidDataException>(() => RepositoryIndexParser.Parse(
+            """{"schemaVersion":1,"id":"repo","name":"Repo","extractor":{"version":" "},"games":[]}"""));
+    }
+
+    [Theory]
+    [InlineData("0.2.0", "0.1.0", true)]
+    [InlineData("1.10.0", "1.9.0", true)]
+    [InlineData("0.1.0", "0.1.0", false)]
+    [InlineData("0.1.0", "0.2.0", false)]
+    [InlineData("0.2.0", "nightly", false)]
+    [InlineData("latest", "0.1.0", false)]
+    public void ComparesVersionsAsDottedNumbers(string catalog, string installed, bool newer) {
+        Assert.Equal(newer, ExtractorVersions.IsNewer(catalog, installed));
+    }
 }

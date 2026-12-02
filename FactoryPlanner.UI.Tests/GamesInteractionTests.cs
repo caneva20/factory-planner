@@ -47,6 +47,19 @@ public sealed class GamesInteractionTests : IDisposable {
         Assert.True(Button(card, "Guide").IsEffectivelyVisible);
     }
 
+    [AvaloniaTheory]
+    [InlineData("0.0.9", "Update available")]
+    [InlineData("0.1.0", "Installed")]
+    [InlineData("0.2.0", "Installed")]
+    [InlineData("nightly", "Installed")]
+    [InlineData(null, "Installed")]
+    public void TheCardComparesTheExportVersionWithTheCatalog(string? exportVersion, string status) {
+        var (view, _) = Mount(SeedSources(installed: true, exportVersion));
+
+        var card = Assert.Single(Cards(view));
+        Assert.Contains(status, Texts(card));
+    }
+
     [AvaloniaFact]
     public async Task InstallAndRemoveSwitchTheCardStatus() {
         var (view, viewModel) = Mount(SeedSources(installed: false));
@@ -113,12 +126,13 @@ public sealed class GamesInteractionTests : IDisposable {
         Assert.Null(viewModel.CreateFactoryForm);
     }
 
-    private string SeedSources(bool installed) {
+    private string SeedSources(bool installed, string? exportVersion = null) {
         var settings = Path.Combine(_temporaryPath, "settings");
         Directory.CreateDirectory(settings);
         var export = new Uri(Path.Combine(_temporaryPath, "export", "index.json")).AbsoluteUri;
+        var declared = exportVersion is null ? "" : "\"extractor\":{\"version\":\"" + exportVersion + "\"},";
         var discovered = installed
-            ? $$$""",{"location":"{{{export}}}","discovered":true,"index":{"schemaVersion":1,"id":"foundry-export","name":"Export","integrations":[]}}"""
+            ? $$$""",{"location":"{{{export}}}","discovered":true,"index":{"schemaVersion":1,"id":"foundry-export","name":"Export",{{{declared}}}"games":[]}}"""
             : string.Empty;
         File.WriteAllText(
             Path.Combine(settings, "sources.json"),

@@ -10,6 +10,20 @@ public sealed record RepositoryIndexDocument {
     public IReadOnlyList<IndexGameDocument> Games { get; init; } = [];
     public IReadOnlyList<IndexIconPackDocument> IconPacks { get; init; } = [];
     public IReadOnlyList<IndexExtractorDocument> Extractors { get; init; } = [];
+    public IndexExtractorInfoDocument? Extractor { get; init; }
+}
+
+/// <summary>Written by an extractor into its export's index: which release produced the export.</summary>
+public sealed record IndexExtractorInfoDocument {
+    public required string Version { get; init; }
+}
+
+public static class ExtractorVersions {
+    /// <summary>Whether the catalog version is newer. Versions that do not parse as dotted numbers never compare.</summary>
+    public static bool IsNewer(string catalogVersion, string installedVersion) =>
+        Version.TryParse(catalogVersion, out var catalog)
+        && Version.TryParse(installedVersion, out var installed)
+        && catalog > installed;
 }
 
 /// <summary>A game's extractor in the catalog: where to get the latest release and how to use it.</summary>
