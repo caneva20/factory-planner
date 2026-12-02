@@ -1,0 +1,154 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using FactoryPlanner.Definitions;
+using FactoryPlanner.Models;
+using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.Controls;
+using FactoryPlanner.UI.Services;
+using FactoryPlanner.UI.ViewModels;
+using FactoryPlanner.UI.Views;
+
+namespace FactoryPlanner.UI.Tests;
+
+public sealed class GamesInteractionTests : IDisposable {
+    private const string Extractor =
+        """{"gameId":"foundry","name":"FOUNDRY","sourceId":"foundry-export","version":"0.1.0","download":"https://example.org/a.zip","guide":"https://example.org/guide"}""";
+
+    private readonly string _temporaryPath = Path.Combine(
+        Path.GetTempPath(),
+        $"factory-planner-games-tests-{Guid.NewGuid():N}"
+    );
+
+    [AvaloniaFact]
+    public void HomeLeadsWithTheCatalogWhileNoGameIsAvailable() {
+        var (view, viewModel) = Mount(SeedSources(installed: false));
+
+        Assert.True(viewModel.NeedsGame);
+        Assert.False(viewModel.IsShowingFirstFactory);
+        var card = Assert.Single(Cards(view));
+        Assert.Contains("FOUNDRY", Texts(card));
+        Assert.Contains("Not installed", Texts(card));
+        Assert.True(Button(card, "Download").IsEffectivelyVisible);
+        Assert.True(Button(card, "Guide").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void AnInstalledExtractorShowsInstalledWithoutDownload() {
+        var (view, viewModel) = Mount(SeedSources(installed: true));
+
+        viewModel.ShowGamesCommand.Execute(null);
+
+        var card = Assert.Single(Cards(view));
+        Assert.Contains("Installed", Texts(card));
+        Assert.False(Button(card, "Download").IsEffectivelyVisible);
+        Assert.True(Button(card, "Guide").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void GamesScreenOpensFromHomeAndReturns() {
+        var (_, viewModel) = Mount(SeedSources(installed: true));
+
+        viewModel.ShowGamesCommand.Execute(null);
+
+        Assert.True(viewModel.IsShowingGames);
+        Assert.False(viewModel.IsShowingActions);
+
+        viewModel.CloseGamesCommand.Execute(null);
+
+        Assert.False(viewModel.IsShowingGames);
+        Assert.True(viewModel.IsShowingActions);
+    }
+
+    [AvaloniaFact]
+    public async Task GuideAndDownloadOpenTheCatalogLinks() {
+        var opened = new List<string>();
+        var (_, viewModel) = Mount(SeedSources(installed: false), openLink: url => {
+            opened.Add(url);
+
+            return Task.CompletedTask;
+        });
+        var card = Assert.Single(viewModel.Games.Cards);
+
+        await card.DownloadCommand.ExecuteAsync(null);
+        await card.OpenGuideCommand.ExecuteAsync(null);
+
+        Assert.Equal(["https://example.org/a.zip", "https://example.org/guide"], opened);
+    }
+
+    [AvaloniaFact]
+    public async Task NewFactoryOpensTheGamesScreenWhenNoGameIsOffered() {
+        var factoryPath = Path.Combine(_temporaryPath, "factory");
+        Directory.CreateDirectory(factoryPath);
+        var (_, viewModel) = Mount(SeedSources(installed: false), new EmptySource(), factoryPath);
+
+        await viewModel.BeginCreateFactory();
+
+        Assert.True(viewModel.IsShowingGames);
+        Assert.False(viewModel.HasRepositoryProblem);
+        Assert.Null(viewModel.CreateFactoryForm);
+    }
+
+    private string SeedSources(bool installed) {
+        var settings = Path.Combine(_temporaryPath, "settings");
+        Directory.CreateDirectory(settings);
+        var export = new Uri(Path.Combine(_temporaryPath, "export", "index.json")).AbsoluteUri;
+        var discovered = installed
+            ? $$$""",{"location":"{{{export}}}","discovered":true,"index":{"schemaVersion":1,"id":"foundry-export","name":"Export","integrations":[]}}"""
+            : string.Empty;
+        File.WriteAllText(
+            Path.Combine(settings, "sources.json"),
+            $$$"""[{"location":"{{{DefaultRepository.IndexLocation}}}","index":{"schemaVersion":1,"id":"factory-planner","name":"Factory Planner","extractors":[{{{Extractor}}}]}}{{{discovered}}}]"""
+        );
+
+        return settings;
+    }
+
+    private static (HomeView View, HomeViewModel ViewModel) Mount(
+        string settingsDirectory,
+        IGameDefinitionSource? source = null,
+        string? folder = null,
+        Func<string, Task>? openLink = null
+    ) {
+        var viewModel = new HomeViewModel(
+            new WorkspaceApplication(source ?? new EmptySource()),
+            new SettingsService(settingsDirectory),
+            _ => Task.FromResult(folder),
+            (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask,
+            openLink ?? (_ => Task.CompletedTask)
+        );
+        var view = new HomeView { DataContext = viewModel };
+        new Window { Content = view }.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        return (view, viewModel);
+    }
+
+    private static IReadOnlyList<GameCard> Cards(HomeView view) {
+        Dispatcher.UIThread.RunJobs();
+
+        return view.GetVisualDescendants().OfType<GameCard>().Where(card => card.IsEffectivelyVisible).ToArray();
+    }
+
+    private static IReadOnlyList<string?> Texts(GameCard card) =>
+        card.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text).ToArray();
+
+    private static AppButton Button(GameCard card, string label) =>
+        card.GetVisualDescendants().OfType<AppButton>().Single(button => Equals(button.Content, label));
+
+    private sealed class EmptySource : IGameDefinitionSource {
+        public Task<GameListing> ListGamesAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new GameListing([]));
+
+        public Task<DownloadedDefinition> DownloadAsync(string repositoryLocation, GameReference game, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+    }
+
+    public void Dispose() {
+        if (Directory.Exists(_temporaryPath)) {
+            Directory.Delete(_temporaryPath, true);
+        }
+    }
+}

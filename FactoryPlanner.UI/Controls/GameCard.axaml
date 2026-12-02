@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+             xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
+             x:Class="FactoryPlanner.UI.Controls.GameCard"
+             x:DataType="viewModels:GameCardViewModel">
+    <Border Background="{DynamicResource GraphiteHousingBrush}"
+            BorderBrush="{DynamicResource GraphiteRuleBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+            ClipToBounds="True">
+        <DockPanel>
+            <Panel DockPanel.Dock="Top"
+                   Height="96">
+                <Border Background="{Binding Accent}"
+                        IsVisible="{Binding !HasArt}">
+                    <TextBlock Text="{Binding Initial}"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
+                <Image Source="{Binding Art}"
+                       Stretch="UniformToFill"
+                       IsVisible="{Binding HasArt}" />
+                <Border BorderBrush="{DynamicResource GraphiteRuleBrush}"
+                        BorderThickness="0,0,0,1" />
+            </Panel>
+            <StackPanel Margin="14,12,14,14"
+                        Spacing="4">
+                <controls:AppText Role="Heading"
+                                  Text="{Binding Name}"
+                                  TextTrimming="CharacterEllipsis" />
+                <StackPanel Orientation="Horizontal"
+                            Spacing="6">
+                    <Border Width="7"
+                            Height="7"
+                            CornerRadius="1"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource GraphiteSuccessBrush}"
+                            IsVisible="{Binding IsInstalled}" />
+                    <controls:AppText Role="Caption"
+                                      Tone="Muted"
+                                      Text="{Binding Status}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal"
+                            Spacing="6"
+                            Margin="0,8,0,0">
+                    <controls:AppButton Variant="Primary"
+                                        Size="Compact"
+                                        Icon="Download"
+                                        Content="Download"
+                                        Command="{Binding DownloadCommand}"
+                                        IsVisible="{Binding !IsInstalled}" />
+                    <controls:AppButton Variant="Secondary"
+                                        Size="Compact"
+                                        Icon="External"
+                                        Content="Guide"
+                                        Command="{Binding OpenGuideCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

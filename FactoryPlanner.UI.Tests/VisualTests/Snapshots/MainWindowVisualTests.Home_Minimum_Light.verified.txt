@@ -483,6 +483,12 @@
                             Children: [
                               {
                                 Type: AppButton,
+                                Command: {},
+                                Content: Games,
+                                ContentTemplate: {}
+                              },
+                              {
+                                Type: AppButton,
                                 Command: {
                                   CanBeCanceled: false,
                                   IsCancellationRequested: false,
@@ -511,7 +517,7 @@
                         MaxWidth: 460.0,
                         Margin: 0,28,0,0,
                         HorizontalAlignment: Left,
-                        IsVisible: true,
+                        IsVisible: false,
                         Children: [
                           {
                             Type: AppText,
@@ -547,6 +553,34 @@
                                 Content: Open folder…
                               }
                             ]
+                          }
+                        ]
+                      },
+                      {
+                        Type: StackPanel,
+                        Spacing: 12.0,
+                        Margin: 0,28,0,0,
+                        IsVisible: true,
+                        Children: [
+                          {
+                            Type: AppText,
+                            Text: Add a game
+                          },
+                          {
+                            Type: AppText,
+                            Text: No games listed.,
+                            IsVisible: true
+                          },
+                          {
+                            Type: ItemsControl,
+                            ItemsPanel: {
+                              Content: {}
+                            },
+                            ItemTemplate: {
+                              DataType: GameCardViewModel,
+                              Content: {}
+                            },
+                            Name: FirstRunGameList
                           }
                         ]
                       },
@@ -649,6 +683,73 @@
                     ]
                   },
                   IsVisible: true
+                },
+                {
+                  Type: ScrollViewer,
+                  HorizontalScrollBarVisibility: Disabled,
+                  VerticalScrollBarVisibility: Auto,
+                  Content: {
+                    Type: StackPanel,
+                    Spacing: 20.0,
+                    MaxWidth: 920.0,
+                    Margin: 28,20,28,28,
+                    Children: [
+                      {
+                        Type: StackPanel,
+                        Spacing: 8.0,
+                        Orientation: Horizontal,
+                        Children: [
+                          {
+                            Type: IconButton,
+                            Command: {},
+                            Content: {
+                              Type: AppIcon,
+                              Data: {
+                                Type: StreamGeometry
+                              },
+                              Foreground: {
+                                Type: SolidColorBrush,
+                                Color: {
+                                  A: 255
+                                }
+                              },
+                              Width: 14.0,
+                              Height: 14.0
+                            },
+                            Width: 28.0,
+                            Height: 28.0
+                          },
+                          {
+                            Type: AppText,
+                            Text: Games,
+                            VerticalAlignment: Center
+                          },
+                          {
+                            Type: AppText,
+                            Text: 0,
+                            VerticalAlignment: Center
+                          }
+                        ]
+                      },
+                      {
+                        Type: ItemsControl,
+                        ItemsPanel: {
+                          Content: {}
+                        },
+                        ItemTemplate: {
+                          DataType: GameCardViewModel,
+                          Content: {}
+                        },
+                        Name: GameList
+                      },
+                      {
+                        Type: AppText,
+                        Text: No games listed.,
+                        IsVisible: true
+                      }
+                    ]
+                  },
+                  IsVisible: false
                 },
                 {
                   Type: ScrollViewer,
@@ -826,10 +927,17 @@
               }
             },
             DataContext: {
+              Games: {
+                OffersGames: false,
+                HasNoCards: true
+              },
+              IsShowingGames: false,
               IsOpening: false,
               FilterText: ,
               RepositoryProblem: ,
               HasNoRecents: true,
+              NeedsGame: true,
+              IsShowingFirstFactory: false,
               HasRecentList: false,
               HasNoMatches: false,
               IsCreatingFactory: false,
@@ -846,6 +954,8 @@
                 IsRunning: false
               },
               DismissRepositoryProblemCommand: {},
+              ShowGamesCommand: {},
+              CloseGamesCommand: {},
               BeginOpenFactoryCommand: {
                 CanBeCanceled: false,
                 IsCancellationRequested: false,
@@ -1736,6 +1846,58 @@
                                             Content: Check,
                                             IsVisible: false,
                                             Name: DefinitionUpdateButton
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        Type: StackPanel,
+                                        Spacing: 6.0,
+                                        Margin: 0,12,0,0,
+                                        Children: [
+                                          {
+                                            Type: AppText,
+                                            Text: Icon pack
+                                          },
+                                          {
+                                            Type: ComboBox,
+                                            SelectedIndex: -1,
+                                            Selection: {
+                                              SingleSelect: true,
+                                              SelectedIndex: -1,
+                                              AnchorIndex: -1
+                                            },
+                                            SelectionMode: Single,
+                                            ItemTemplate: {
+                                              DataType: FactoryIconPackOption,
+                                              Content: {}
+                                            },
+                                            HorizontalAlignment: Stretch,
+                                            Name: FactoryIconPackSelect
+                                          },
+                                          {
+                                            Type: AppText
+                                          },
+                                          {
+                                            Type: AppButton,
+                                            Content: Manage packs…,
+                                            HorizontalAlignment: Left
+                                          },
+                                          {
+                                            Type: InlineNotice,
+                                            Content: {
+                                              Type: Border,
+                                              Child: {
+                                                Type: StackPanel,
+                                                Children: [
+                                                  {
+                                                    Type: TextBlock
+                                                  },
+                                                  {
+                                                    Type: TextBlock
+                                                  }
+                                                ]
+                                              }
+                                            }
                                           }
                                         ]
                                       },

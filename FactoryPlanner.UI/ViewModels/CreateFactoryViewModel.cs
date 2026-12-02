@@ -26,19 +26,22 @@ public sealed partial class CreateFactoryViewModel : ViewModelBase {
     private readonly IReadOnlyList<GameOffering> _offerings;
     private readonly Func<CreateFactoryResult, Task> _create;
     private readonly Action _cancel;
+    private readonly Action _getMoreGames;
 
     public CreateFactoryViewModel(
         string folderPath,
         IReadOnlyList<GameOffering> offerings,
         string repositoryNotice,
         Func<CreateFactoryResult, Task> create,
-        Action cancel
+        Action cancel,
+        Action getMoreGames
     ) {
         FolderPath = folderPath;
         _offerings = offerings;
         RepositoryNotice = repositoryNotice;
         _create = create;
         _cancel = cancel;
+        _getMoreGames = getMoreGames;
 
         GameChoices = offerings
             .Select(offering => new GameChoice(offering.Game.GameId, offering.Metadata.GameName))
@@ -151,6 +154,9 @@ public sealed partial class CreateFactoryViewModel : ViewModelBase {
 
     [RelayCommand]
     private void Cancel() => _cancel();
+
+    [RelayCommand]
+    private void GetMoreGames() => _getMoreGames();
 
     /// <summary>Names the repository only when more than one offers the same game, version and variant.</summary>
     private string VariantLabel(GameOffering offering) {

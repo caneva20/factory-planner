@@ -32,7 +32,8 @@ public partial class HomeView : UserControl {
             settingsService,
             SelectFolder,
             (title, message) => WorkspaceOperationErrors.Show(this, title, message),
-            ShowInFolder
+            ShowInFolder,
+            OpenLink
         );
         _viewModel.WorkspaceOpened += workspace => WorkspaceOpened?.Invoke(workspace);
         DataContext = _viewModel;
@@ -94,6 +95,13 @@ public partial class HomeView : UserControl {
                        ?? throw new InvalidOperationException("Home has no launcher.");
 
         return launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(path));
+    }
+
+    private Task OpenLink(string url) {
+        var launcher = TopLevel.GetTopLevel(this)?.Launcher
+                       ?? throw new InvalidOperationException("Home has no launcher.");
+
+        return launcher.LaunchUriAsync(new Uri(url));
     }
 
     private HomeViewModel ViewModel => _viewModel

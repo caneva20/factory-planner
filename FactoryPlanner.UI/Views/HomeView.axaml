@@ -36,6 +36,11 @@
                                 Spacing="6">
                         <controls:AppButton Variant="Secondary"
                                             Size="Compact"
+                                            Icon="Games"
+                                            Content="Games"
+                                            Command="{Binding ShowGamesCommand}" />
+                        <controls:AppButton Variant="Secondary"
+                                            Size="Compact"
                                             Icon="OpenFolder"
                                             Content="Open folder…"
                                             Command="{Binding BeginOpenFactoryCommand}" />
@@ -51,7 +56,7 @@
                             Margin="0,28,0,0"
                             MaxWidth="460"
                             HorizontalAlignment="Left"
-                            IsVisible="{Binding HasNoRecents, FallbackValue=True}">
+                            IsVisible="{Binding IsShowingFirstFactory, FallbackValue=False}">
                     <controls:AppText Role="Title" Text="Start your first factory" />
                     <controls:AppText Tone="Muted"
                                       TextWrapping="Wrap"
@@ -66,6 +71,28 @@
                                             Content="Open folder…"
                                             Command="{Binding BeginOpenFactoryCommand}" />
                     </StackPanel>
+                </StackPanel>
+
+                <StackPanel Spacing="12"
+                            Margin="0,28,0,0"
+                            IsVisible="{Binding NeedsGame, FallbackValue=False}">
+                    <controls:AppText Role="Title" Text="Add a game" />
+                    <controls:AppText Tone="Muted"
+                                      Text="No games listed."
+                                      IsVisible="{Binding Games.HasNoCards}" />
+                    <ItemsControl x:Name="FirstRunGameList"
+                                  ItemsSource="{Binding Games.Cards}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" ColumnSpacing="12" RowSpacing="12" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="viewModels:GameCardViewModel">
+                                <controls:GameCard />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
 
                 <ContentControl Content="{Binding Continue}">
@@ -182,6 +209,46 @@
                                       IsVisible="{Binding HasNoMatches}" />
                 </StackPanel>
 
+            </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding IsShowingGames, FallbackValue=False}">
+            <StackPanel MaxWidth="920"
+                        Margin="28,20,28,28"
+                        Spacing="20">
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8">
+                    <controls:IconButton Width="28"
+                                         Height="28"
+                                         Label="Back"
+                                         Icon="ChevronLeft"
+                                         Command="{Binding CloseGamesCommand}" />
+                    <controls:AppText Role="Heading"
+                                      Text="Games"
+                                      VerticalAlignment="Center" />
+                    <controls:AppText Tone="Muted"
+                                      Role="Caption"
+                                      VerticalAlignment="Center"
+                                      Text="{Binding Games.Cards.Count}" />
+                </StackPanel>
+                <ItemsControl x:Name="GameList"
+                              ItemsSource="{Binding Games.Cards}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" ColumnSpacing="12" RowSpacing="12" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="viewModels:GameCardViewModel">
+                            <controls:GameCard />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <controls:AppText Tone="Muted"
+                                  Text="No games listed."
+                                  IsVisible="{Binding Games.HasNoCards}" />
             </StackPanel>
         </ScrollViewer>
 

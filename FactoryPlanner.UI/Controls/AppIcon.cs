@@ -31,6 +31,9 @@ public enum AppIconName {
     Error,
     CollapseSidebar,
     ChevronRight,
+    ChevronLeft,
+    Games,
+    Download,
     Factory,
     Target,
     Supply,
@@ -56,6 +59,15 @@ public class AppIcon : PathIcon {
     );
     private static readonly Geometry ChevronRightGeometry = StreamGeometry.Parse(
         "M8,4 L16,12 L8,20 L6.5,18.5 L13,12 L6.5,5.5 Z"
+    );
+    private static readonly Geometry ChevronLeftGeometry = StreamGeometry.Parse(
+        "M16,4 L8,12 L16,20 L17.5,18.5 L11,12 L17.5,5.5 Z"
+    );
+    private static readonly Geometry GamesGeometry = StreamGeometry.Parse(
+        "F0 M3,3 L11,3 L11,11 L3,11 Z M5,5 L5,9 L9,9 L9,5 Z M13,3 L21,3 L21,11 L13,11 Z M15,5 L15,9 L19,9 L19,5 Z M3,13 L11,13 L11,21 L3,21 Z M5,15 L5,19 L9,19 L9,15 Z M16,13 L18,13 L18,16 L21,16 L21,18 L18,18 L18,21 L16,21 L16,18 L13,18 L13,16 L16,16 Z"
+    );
+    private static readonly Geometry DownloadGeometry = StreamGeometry.Parse(
+        "M11,3 L13,3 L13,13.6 L16.6,10 L18,11.4 L12,17.4 L6,11.4 L7.4,10 L11,13.6 Z M4,19 L20,19 L20,21 L4,21 Z"
     );
     private static readonly Geometry AddGeometry = StreamGeometry.Parse(
         "M11,4 L13,4 L13,11 L20,11 L20,13 L13,13 L13,20 L11,20 L11,13 L4,13 L4,11 L11,11 Z"
@@ -168,6 +180,9 @@ public class AppIcon : PathIcon {
                 AppIconName.Edit => EditGeometry,
                 AppIconName.CollapseSidebar => CollapseSidebarGeometry,
                 AppIconName.ChevronRight => ChevronRightGeometry,
+                AppIconName.ChevronLeft => ChevronLeftGeometry,
+                AppIconName.Games => GamesGeometry,
+                AppIconName.Download => DownloadGeometry,
                 AppIconName.Minus => MinusGeometry,
                 AppIconName.Fit => FitGeometry,
                 AppIconName.Grid => GridGeometry,

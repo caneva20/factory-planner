@@ -98,6 +98,6 @@ public sealed class CreateFactoryViewModelTests {
         IReadOnlyList<GameOffering> games,
         Func<CreateFactoryResult, Task> create
     ) {
-        return new CreateFactoryViewModel("/factories/main", games, string.Empty, create, () => { });
+        return new CreateFactoryViewModel("/factories/main", games, string.Empty, create, () => { }, () => { });
     }
 }

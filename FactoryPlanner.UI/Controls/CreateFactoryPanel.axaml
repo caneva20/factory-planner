@@ -94,6 +94,13 @@
                     </controls:FormField.FieldContent>
                 </controls:FormField>
 
+                <controls:AppButton Variant="Ghost"
+                                    Size="Compact"
+                                    Icon="Games"
+                                    Content="Get more games…"
+                                    HorizontalAlignment="Left"
+                                    Command="{Binding GetMoreGamesCommand}" />
+
                 <controls:AppText Role="Caption"
                                   Tone="Muted"
                                   TextWrapping="Wrap"

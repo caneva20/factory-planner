@@ -276,6 +276,7 @@ Use the focused row control with its matching item view model:
 | `RecentFactoryRow` | `RecentFactoryItemViewModel` | Two-line recent factory row with hover actions; unavailable factories show their reason and Forget |
 | `PlanSidebarRow` | `PlanSidebarItemViewModel` | Thumbnail row with name, node count, status glyph, context actions, and load errors |
 | `TrashSidebarRow` | `TrashSidebarItemViewModel` | Restorable and unavailable trash entries |
+| `GameCard` | `GameCardViewModel` | Extractor catalog card with art or the game's initial, install status, Download and Guide |
 
 Declare `xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"` on the host before using compiled row templates.
 

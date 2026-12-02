@@ -251,6 +251,12 @@ public sealed class SettingsService {
         .. Sources.IntegrationFolders(DefaultRepository.IndexLocation, OperatingSystem.IsWindows())
     ];
 
+    /// <summary>The extractor catalog of the default source; no other source contributes one.</summary>
+    public IReadOnlyList<IndexExtractorDocument> ExtractorCatalog => Sources.Extractors(DefaultRepository.IndexLocation);
+
+    public Task<byte[]> ReadCatalogArtAsync(string url, CancellationToken cancellationToken) =>
+        new ContentReader(SourceHttpClient).ReadAsync(new Uri(url), MaxCatalogArtBytes, cancellationToken);
+
     public async Task DiscoverSourcesAsync() {
         try {
             await Sources.DiscoverAsync(DiscoveryFolders);
@@ -282,6 +288,7 @@ public sealed class SettingsService {
         }
     }
     public IconPackLibrary IconPacks => Sources.IconPacks;
+    private const int MaxCatalogArtBytes = 2 * 1024 * 1024;
     private static readonly System.Net.Http.HttpClient SourceHttpClient = CreateSourceHttpClient();
 
     private static System.Net.Http.HttpClient CreateSourceHttpClient() {

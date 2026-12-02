@@ -30,15 +30,29 @@ public sealed partial class HomeViewModel : ViewModelBase {
         SettingsService settingsService,
         Func<string, Task<string?>> selectFolder,
         Func<string, string, Task> showError,
-        Func<string, Task> showInFolder
+        Func<string, Task> showInFolder,
+        Func<string, Task> openLink
     ) {
         _workspaceApplication = workspaceApplication;
         _settingsService = settingsService;
         _selectFolder = selectFolder;
         _showError = showError;
         _showInFolder = showInFolder;
+        Games = new GamesViewModel(settingsService, openLink);
+        Games.PropertyChanged += (_, args) => {
+            if (args.PropertyName == nameof(GamesViewModel.OffersGames)) {
+                OnPropertyChanged(nameof(NeedsGame));
+                OnPropertyChanged(nameof(IsShowingFirstFactory));
+            }
+        };
         RefreshRecents();
     }
+
+    public GamesViewModel Games { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsShowingActions))]
+    public partial bool IsShowingGames { get; private set; }
 
     [ObservableProperty]
     public partial RecentFactoryItemViewModel? Continue { get; private set; }
@@ -66,11 +80,14 @@ public sealed partial class HomeViewModel : ViewModelBase {
     public partial string RepositoryProblem { get; private set; } = string.Empty;
 
     public bool HasNoRecents => Continue == null && _otherRecents.Count == 0;
+    /// <summary>No source offers a game definition, so Home leads with the catalog.</summary>
+    public bool NeedsGame => !Games.OffersGames;
+    public bool IsShowingFirstFactory => HasNoRecents && !NeedsGame;
     public bool HasRecentList => _otherRecents.Count > 0;
     public bool HasNoMatches => HasRecentList && Recents.Count == 0;
     public bool IsCreatingFactory => CreateFactoryForm != null;
     public bool HasRepositoryProblem => RepositoryProblem.Length > 0;
-    public bool IsShowingActions => !IsCreatingFactory && !HasRepositoryProblem;
+    public bool IsShowingActions => !IsCreatingFactory && !HasRepositoryProblem && !IsShowingGames;
 
     public void Activate() {
         ShowActions();
@@ -109,8 +126,24 @@ public sealed partial class HomeViewModel : ViewModelBase {
     [RelayCommand]
     private void DismissRepositoryProblem() => ShowActions();
 
+    [RelayCommand]
+    private void ShowGames() {
+        ShowActions();
+        Games.Refresh();
+        IsShowingGames = true;
+    }
+
+    [RelayCommand]
+    private void CloseGames() => ShowActions();
+
     private async Task ShowCreateFactoryForm(string path) {
         var listing = await _workspaceApplication.ListGamesAsync();
+
+        if (listing.Offerings.Count == 0 && listing.Failures.Count == 0) {
+            ShowGames();
+
+            return;
+        }
 
         if (listing.Offerings.Count == 0) {
             _pendingFactoryFolder = path;
@@ -127,7 +160,8 @@ public sealed partial class HomeViewModel : ViewModelBase {
                 ? string.Empty
                 : $"Some repositories could not be read:{Environment.NewLine}{DescribeFailures(listing)}",
             CreateFactory,
-            ShowActions
+            ShowActions,
+            ShowGames
         );
     }
 
@@ -202,6 +236,7 @@ public sealed partial class HomeViewModel : ViewModelBase {
     }
 
     private void ShowActions() {
+        IsShowingGames = false;
         CreateFactoryForm = null;
         RepositoryProblem = string.Empty;
         _pendingFactoryFolder = null;
@@ -224,6 +259,7 @@ public sealed partial class HomeViewModel : ViewModelBase {
         Continue?.ShowPreview(_workspaceApplication.LoadFactoryPreview(Continue.Path));
         _otherRecents = items.Where(item => item != Continue).ToArray();
         OnPropertyChanged(nameof(HasNoRecents));
+        OnPropertyChanged(nameof(IsShowingFirstFactory));
         OnPropertyChanged(nameof(HasRecentList));
         ApplyFilter();
     }
@@ -247,7 +283,7 @@ public sealed partial class HomeViewModel : ViewModelBase {
                 lastOpened,
                 FormatGame(available.Metadata),
                 available.PlanCount,
-                CreateGameBrush(available.Metadata.Game),
+                GameAccent.For(available.Metadata.Game.GameId),
                 null,
                 OpenFactory,
                 ForgetRecentFactory,
@@ -271,12 +307,6 @@ public sealed partial class HomeViewModel : ViewModelBase {
 
     private static string FormatGame(SupportedGameMetadata metadata) {
         return $"{metadata.GameName} {metadata.VersionName} {metadata.VariantName}";
-    }
-
-    private static IBrush CreateGameBrush(GameReference game) {
-        var hue = game.GameId.Aggregate(0, (sum, character) => (sum * 31 + character) % 360);
-
-        return new SolidColorBrush(new HslColor(1, hue, 0.5, 0.55).ToRgb());
     }
 
     private static readonly IBrush UnavailableBrush = new SolidColorBrush(Color.FromRgb(0x8A, 0x91, 0x9C));

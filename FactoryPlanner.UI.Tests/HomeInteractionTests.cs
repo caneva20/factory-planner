@@ -35,6 +35,7 @@ public sealed class HomeInteractionTests : IDisposable {
 
                 return Task.CompletedTask;
             },
+            _ => Task.CompletedTask,
             _ => Task.CompletedTask
         );
         WorkspaceSession? opened = null;
@@ -89,7 +90,8 @@ public sealed class HomeInteractionTests : IDisposable {
                 shown.Add(path);
 
                 return Task.CompletedTask;
-            }
+            },
+            _ => Task.CompletedTask
         );
 
         foreach (var name in new[] { "Alpha", "Beta", "Gamma" }) {
@@ -131,6 +133,7 @@ public sealed class HomeInteractionTests : IDisposable {
             settings,
             _ => Task.FromResult<string?>(null),
             (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask,
             _ => Task.CompletedTask
         );
 
@@ -149,6 +152,7 @@ public sealed class HomeInteractionTests : IDisposable {
             new SettingsService(Path.Combine(_temporaryPath, "settings")),
             _ => Task.FromResult<string?>(factoryPath),
             (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask,
             _ => Task.CompletedTask
         );
 
@@ -175,6 +179,7 @@ public sealed class HomeInteractionTests : IDisposable {
             new SettingsService(Path.Combine(_temporaryPath, "settings")),
             _ => Task.FromResult<string?>(factoryPath),
             (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask,
             _ => Task.CompletedTask
         );
         await viewModel.BeginCreateFactory();
@@ -194,6 +199,7 @@ public sealed class HomeInteractionTests : IDisposable {
             new SettingsService(Path.Combine(_temporaryPath, "settings")),
             _ => Task.FromResult<string?>(factoryPath),
             (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask,
             _ => Task.CompletedTask
         );
 
