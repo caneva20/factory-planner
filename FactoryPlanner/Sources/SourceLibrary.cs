@@ -41,14 +41,6 @@ public sealed class SourceLibrary {
         _sources.Any(source => source.Location == IconPackLocations.Manifest(location).AbsoluteUri);
     public IReadOnlyList<string> Locations => _sources.Select(source => source.Location).ToArray();
 
-    /// <summary>The extractor folders a registered source's index lists for the OS, or none if it is not loaded.</summary>
-    public IReadOnlyList<string> IntegrationFolders(string location, bool windows) {
-        var canonical = IconPackLocations.Manifest(location).AbsoluteUri;
-        return _sources.SingleOrDefault(source => source.Location == canonical)?.Index?.Integrations
-            .SelectMany(integration => integration.FoldersFor(windows))
-            .ToArray() ?? [];
-    }
-
     /// <summary>Whether the location is a default source, which is always registered and cannot be removed.</summary>
     public bool IsDefault(string location) => _defaults.Contains(IconPackLocations.Manifest(location).AbsoluteUri);
 

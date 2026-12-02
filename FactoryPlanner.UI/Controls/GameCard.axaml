@@ -50,6 +50,12 @@
                     <controls:AppButton Variant="Primary"
                                         Size="Compact"
                                         Icon="Download"
+                                        Content="Install"
+                                        Command="{Binding InstallCommand}"
+                                        IsVisible="{Binding !IsInstalled}" />
+                    <controls:AppButton Variant="Secondary"
+                                        Size="Compact"
+                                        Icon="Download"
                                         Content="Download"
                                         Command="{Binding DownloadCommand}"
                                         IsVisible="{Binding !IsInstalled}" />
@@ -58,6 +64,11 @@
                                         Icon="External"
                                         Content="Guide"
                                         Command="{Binding OpenGuideCommand}" />
+                    <controls:AppButton Variant="Secondary"
+                                        Size="Compact"
+                                        Content="Remove"
+                                        Command="{Binding RemoveCommand}"
+                                        IsVisible="{Binding IsRecorded}" />
                 </StackPanel>
             </StackPanel>
         </DockPanel>

@@ -34,12 +34,13 @@ contract is documented in [extractors.md](extractors.md).
 ## App behavior
 
 - **Drop folder:** `<settings directory>/local-sources/`, next to `sources.json`.
-- **Game integrations:** an `integrations` list in the default source's index
-  (`default-source/index.json`), with a game ID plus extractor folders per OS,
-  including Proton prefix paths for Windows games on Linux. They cover games whose
-  mods cannot write to the drop folder, and change without an app update. Only the
-  default source contributes folders. Integrations run no game-specific code.
-- **Scan:** on startup the app scans the drop folder and every integration folder,
+- **Watch folders:** an optional `watch` list on an extractor's catalog entry in the
+  default source's index (`default-source/index.json`), with extractor folders per
+  OS, including Proton prefix paths for Windows games on Linux. They cover games
+  whose mods cannot write to the drop folder, and change without an app update. The
+  app scans them only for installed extractors. Only the default source contributes
+  folders. Watch folders run no game-specific code.
+- **Scan:** on startup the app scans the drop folder and the watch folders of installed extractors,
   and registers each `<source-id>/index.json` it finds.
 - **Reload:** Sources has a Reload action that rescans and refreshes discovered
   sources.
@@ -64,7 +65,7 @@ contract is documented in [extractors.md](extractors.md).
 1. Document the extractor contract.
 2. Discover extracted sources in the drop folder on startup.
 3. Reload discovered sources from Sources.
-4. Scan game integration folders.
+4. Scan the watch folders of installed extractors.
 5. Create the base repository with the template and skills.
 6. Build the FOUNDRY extractor mod,
    [`factory-planner-extractor-foundry`](https://github.com/caneva20/factory-planner-extractor-foundry).
@@ -73,8 +74,7 @@ contract is documented in [extractors.md](extractors.md).
 
 FOUNDRY is the first game. Its mod supersedes `fp-extractor-foundry`, whose mapping
 rules carry over. The mod includes icons. Under Wine or Proton it writes to the
-Linux drop folder through the `Z:` drive, so FOUNDRY needs no integration entry and
-the default source's `integrations` list stays empty.
+Linux drop folder through the `Z:` drive, so FOUNDRY needs no `watch` folders.
 
 ## Verification
 

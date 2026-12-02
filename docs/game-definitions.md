@@ -50,7 +50,7 @@ refresh, and pack references. An index holds no recipes.
 - `definition.revision` and `sha256` must match the definition file. The app rejects a download whose hash differs.
 - `minAppVersion` is optional. The app hides entries that need a newer version.
 - `requiredFeatures` is optional. The app ignores an index that lists a feature it does not know.
-- `games`, `iconPacks`, and `integrations` default to empty. An index must declare at least one of them.
+- `games`, `iconPacks`, and `extractors` default to empty. An index must declare at least one of them.
 - `iconPacks` lists objects with a `url` pointing to an [icon-pack manifest](icon-packs.md).
 
 ## Game definition

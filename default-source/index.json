@@ -2,7 +2,6 @@
   "schemaVersion": 1,
   "id": "factory-planner",
   "name": "Factory Planner",
-  "integrations": [],
   "extractors": [
     {
       "gameId": "foundry",

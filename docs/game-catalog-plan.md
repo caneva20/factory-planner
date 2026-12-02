@@ -10,7 +10,7 @@ The default source lists no game definitions. Games arrive through [extractors](
 
 ## Catalog
 
-The default source's index (`default-source/index.json`) gains an `extractors` list. Only the default source's catalog is used, the same rule as `integrations`.
+The default source's index (`default-source/index.json`) gains an `extractors` list. Only the default source's catalog is used, the same rule as watch folders.
 
 | Field | Use |
 |---|---|
@@ -20,6 +20,7 @@ The default source's index (`default-source/index.json`) gains an `extractors` l
 | `download` | HTTPS URL of the latest archive. |
 | `guide` | HTTPS URL of the user guide. |
 | `art` | Optional HTTPS URL of the card image. |
+| `watch` | Optional folders per OS (`windows`, `linux`) where the extractor writes when it cannot use the drop folder. Scanned only after the user installs the extractor. |
 | `install` | Optional list of [install recipes](#install-recipes). |
 
 Adding a game or announcing an update edits the default index only. Update `version` and the recipe `sha256` together on each extractor release.
@@ -32,7 +33,7 @@ Check before publishing the new field to `master`: the app reads that index from
 
 ## Detection
 
-The app watches the drop folder and each integration folder. When a source's `index.json` is written, it rescans the discovered sources after a debounce of about 1 second. The rescan covers every discovered source because a scan is cheap and keeps removals in step. Extractors write `index.json` last, so the write marks a finished export. Reload in Sources stays as a manual fallback.
+The app watches the drop folder, plus the `watch` folders of each installed extractor, read from the current catalog. A folder that does not exist yet is picked up when the registrations change or on Reload. Removing the install stops the watching. When a source's `index.json` is written, it rescans the discovered sources after a debounce of about 1 second. The rescan covers every discovered source because a scan is cheap and keeps removals in step. Extractors write `index.json` last, so the write marks a finished export. Reload in Sources stays as a manual fallback.
 
 ## Install recipes
 
@@ -97,6 +98,8 @@ Review table for Install or Update:
 
 ## Install records
 
+Install records live in `installs.json` in the settings directory. The first version holds only the `gameId`: Install records it and starts watching the extractor's `watch` folders, and Remove deletes the record without touching game files. The version, game folder and file list below arrive with the install action.
+
 The app stores, per installed extractor, the game folder, the version and the list of installed files, in application-local data. Update replaces those files. Remove deletes only those files.
 
 ## UI
@@ -109,7 +112,7 @@ The [games study](mockups/games.html), layout B, is the approved layout. Install
 
 | Status | Actions |
 |---|---|
-| Not installed | Install, Guide. Download when there is no recipe. |
+| Not installed | Install, Download, Guide |
 | Installed | Start game, Guide, Remove |
 | Update available | Update, Guide |
 
@@ -119,6 +122,7 @@ Layout and copy go to the user for approval before implementation. The page reus
 
 1. **Add the extractor catalog to the source index.** Schema, docs, the FOUNDRY entry, validation tests and the 0.1.0 compatibility check.
 2. **Detect extractor exports without a restart.** Folder watcher and per-source rescan.
+   **Record installed extractors and watch their folders** (#95). The `watch` field replaces `integrations`; Install and Remove manage `installs.json`.
 3. **Add the Games screen and the Home onboarding state.** Entries with Download and Guide and their statuses.
 4. **Record the extractor version and show updates.** The `extractor.version` contract field, the Update available status, and an issue in the FOUNDRY repository to write the field.
 5. **Run install actions through a reviewed action plan.** Recipe versions and selection, recipe to plan to review to execute, the three action classes, single-use approval and stop-on-change.

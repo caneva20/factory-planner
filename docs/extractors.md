@@ -7,23 +7,19 @@ has an example output and AI skills for building one. Factory Planner registers 
 step. Prefer a game mod where the game supports one: it reads the game as loaded,
 including other mods.
 
-The app discovers the drop folder and every game integration folder on startup,
-then watches the folders that exist. Writing a source's `index.json`, or
-removing a source folder, rescans about a second later, so exports appear
-without a restart. Extractors write `index.json` last. Reload in Sources
-rescans on demand: new folders appear, deleted folders disappear, and
-timestamps update. An integration folder that does not exist is skipped until
-it exists and the registrations change or you reload. Sources found there
-behave like drop-folder sources.
+The app discovers the drop folder on startup, then watches the folders that
+exist. Writing a source's `index.json`, or removing a source folder, rescans about
+a second later, so exports appear without a restart. Extractors write `index.json`
+last. Reload in Sources rescans on demand: new folders appear, deleted folders
+disappear, and timestamps update.
 
-Integrations are the `integrations` entries of the default source's
-[index](sources.md#integrations): a game ID plus extractor folders per OS. They
-live in `default-source/index.json` in this repository, so adding a folder needs
-no app update. Linux entries can point into a Proton prefix. The app reads the
-cached index at startup, refreshes it in the background, and rescans when the
-refresh succeeds. Reload refreshes it first. If the refresh fails, the cached
-folders stay in use. No integration is listed yet; the FOUNDRY entry arrives with
-the FOUNDRY mod (#84).
+An extractor that cannot write to the drop folder lists `watch` folders in its
+catalog entry in the default source's [index](sources.md#extractors). The app scans
+those folders only for extractors the user installed from the Games screen, and
+stops when the user removes the install. Install records are kept in
+`installs.json` in the settings directory. The folders are read from the cached
+catalog, so a corrected path takes effect without reinstalling. Sources found there
+behave like drop-folder sources.
 
 ## Locations
 
@@ -35,11 +31,11 @@ Extractors write to the drop folder, inside the app's settings directory:
 | Windows | `%APPDATA%\FactoryPlanner\local-sources\` |
 
 Some games cannot write there: their mod API restricts file access, or the game
-runs under Proton or Wine and sees a different file system. The app lists
-integration folders for those games, per game and OS, including Proton prefix
-paths. An extractor for such a game writes to its integration folder instead. The
-app scans integration folders the same way as the drop folder and runs no
-game-specific code. No integrations exist yet.
+runs under Proton or Wine and sees a different file system. Their catalog entry
+lists `watch` folders per OS, including Proton prefix paths. An extractor for such
+a game writes to one of them instead. The app scans watch folders the same way as
+the drop folder and runs no game-specific code. No catalog entry lists watch
+folders yet.
 
 On startup, the app registers each `<source-id>/index.json` directly inside a
 scanned folder. Discovered sources show when they were loaded and cannot be

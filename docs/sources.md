@@ -19,7 +19,7 @@ in application-local data, outside factory folders.
 
 Add the `games` array from the [definition contract](game-definitions.md) to offer
 definitions alongside packs. Both arrays default to empty, but an index must
-declare at least one of `games`, `iconPacks`, `integrations`, or `extractors`. Every pack reference has a `url` pointing to an
+declare at least one of `games`, `iconPacks`, or `extractors`. Every pack reference has a `url` pointing to an
 [icon-pack manifest](icon-packs.md). Pack manifests and game definitions remain
 separate files; indexes only advertise them.
 
@@ -28,26 +28,6 @@ the index directory and cannot traverse symbolic links beneath it. Absolute pack
 URLs must use HTTPS; online sources cannot reference local files. Duplicate pack
 locations within an index are rejected. Source indexes have an 8 MiB limit;
 individual packs retain their own manifest and image limits.
-
-## Integrations
-
-An index can also list `integrations`: folders where a game's extractor writes,
-for mods that cannot write to the local-sources folder.
-
-```json
-"integrations": [
-  {
-    "gameId": "foundry",
-    "windowsFolders": ["%APPDATA%/FoundryPlannerExtractor"],
-    "linuxFolders": ["~/.local/share/FoundryPlannerExtractor"]
-  }
-]
-```
-
-Folders must be absolute local paths: rooted at `~`, a `%VARIABLE%`, `/`, or a
-drive letter. Network (UNC) paths are rejected. Only the app's default source
-contributes folders; integrations in sources you add are ignored. See
-[extractors](extractors.md) for how the folders are scanned.
 
 ## Extractors
 
@@ -62,7 +42,11 @@ download.
     "sourceId": "factory-planner-extractor-foundry",
     "version": "0.1.0",
     "download": "https://example.org/releases/v0.1.0/FactoryPlannerExtractor.zip",
-    "guide": "https://example.org/foundry#readme"
+    "guide": "https://example.org/foundry#readme",
+    "watch": {
+      "windows": ["%APPDATA%/FoundryPlannerExtractor"],
+      "linux": ["~/.local/share/FoundryPlannerExtractor"]
+    }
   }
 ]
 ```
@@ -74,6 +58,11 @@ download.
 | `version` | Latest extractor version. |
 | `download`, `guide` | Absolute HTTPS URLs. |
 | `art` | Optional HTTPS URL of the image on the game's card. Without it, the card shows the game's initial. |
+| `watch` | Optional folders per OS (`windows`, `linux`) where the extractor writes, for mods that cannot write to the local-sources folder. The app scans them only after the user installs the extractor. |
+
+Watch folders must be absolute local paths: rooted at `~`, a `%VARIABLE%`, `/`, or a
+drive letter. Network (UNC) paths are rejected. See [extractors](extractors.md) for how
+the folders are scanned.
 
 Only the app's default source contributes its catalog; extractors in sources you
 add are ignored. See the [catalog plan](game-catalog-plan.md).

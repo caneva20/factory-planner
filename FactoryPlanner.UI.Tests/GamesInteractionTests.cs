@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using CommunityToolkit.Mvvm.Input;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Sessions;
@@ -44,6 +45,28 @@ public sealed class GamesInteractionTests : IDisposable {
         Assert.Contains("Installed", Texts(card));
         Assert.False(Button(card, "Download").IsEffectivelyVisible);
         Assert.True(Button(card, "Guide").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task InstallAndRemoveSwitchTheCardStatus() {
+        var (view, viewModel) = Mount(SeedSources(installed: false));
+        var card = Assert.Single(Cards(view));
+        Assert.False(Button(card, "Remove").IsEffectivelyVisible);
+
+        await ((IAsyncRelayCommand)Button(card, "Install").Command!).ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        card = Assert.Single(Cards(view));
+        Assert.Contains("Installed", Texts(card));
+        Assert.False(Button(card, "Install").IsEffectivelyVisible);
+        Assert.True(Button(card, "Remove").IsEffectivelyVisible);
+
+        await ((IAsyncRelayCommand)Button(card, "Remove").Command!).ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+
+        card = Assert.Single(Cards(view));
+        Assert.Contains("Not installed", Texts(card));
+        Assert.True(Button(card, "Install").IsEffectivelyVisible);
     }
 
     [AvaloniaFact]

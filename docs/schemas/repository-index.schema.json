@@ -7,7 +7,6 @@
   "anyOf": [
     { "required": ["games"] },
     { "required": ["iconPacks"] },
-    { "required": ["integrations"] },
     { "required": ["extractors"] }
   ],
   "properties": {
@@ -26,18 +25,6 @@
         }
       }
     },
-    "integrations": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["gameId"],
-        "properties": {
-          "gameId": { "$ref": "#/$defs/slug" },
-          "windowsFolders": { "type": "array", "items": { "$ref": "#/$defs/localFolder" } },
-          "linuxFolders": { "type": "array", "items": { "$ref": "#/$defs/localFolder" } }
-        }
-      }
-    },
     "extractors": {
       "type": "array",
       "items": {
@@ -50,7 +37,14 @@
           "version": { "type": "string", "minLength": 1 },
           "download": { "$ref": "#/$defs/httpsUrl" },
           "guide": { "$ref": "#/$defs/httpsUrl" },
-          "art": { "$ref": "#/$defs/httpsUrl" }
+          "art": { "$ref": "#/$defs/httpsUrl" },
+          "watch": {
+            "type": "object",
+            "properties": {
+              "windows": { "type": "array", "items": { "$ref": "#/$defs/localFolder" } },
+              "linux": { "type": "array", "items": { "$ref": "#/$defs/localFolder" } }
+            }
+          }
         }
       }
     },

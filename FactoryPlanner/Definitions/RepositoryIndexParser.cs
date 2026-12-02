@@ -63,10 +63,10 @@ public static class RepositoryIndexParser {
         using var root = JsonDocument.Parse(json);
         var declared = root.RootElement.ValueKind == JsonValueKind.Object
             && root.RootElement.EnumerateObject().Any(property =>
-                property.NameEquals("games") || property.NameEquals("iconPacks") || property.NameEquals("integrations")
+                property.NameEquals("games") || property.NameEquals("iconPacks")
                 || property.NameEquals("extractors"));
         if (!declared) {
-            throw new InvalidDataException("A source index must declare games, iconPacks, integrations, or extractors.");
+            throw new InvalidDataException("A source index must declare games, iconPacks, or extractors.");
         }
     }
 
@@ -88,7 +88,6 @@ public static class RepositoryIndexParser {
         foreach (var pack in document.IconPacks) {
             DefinitionRules.RequireText(pack.Url, "Icon pack URL");
         }
-        ValidateIntegrations(document.Integrations);
         ValidateExtractors(document.Extractors);
         DefinitionRules.RequireUnique(document.Games.Select(game => game.Id), "game");
 
@@ -99,21 +98,6 @@ public static class RepositoryIndexParser {
 
             foreach (var version in game.Versions) {
                 ValidateVersion(game, version);
-            }
-        }
-    }
-
-    private static void ValidateIntegrations(IReadOnlyList<IndexIntegrationDocument> integrations) {
-        DefinitionRules.RequireUnique(integrations.Select(integration => integration.GameId), "integration game");
-
-        foreach (var integration in integrations) {
-            DefinitionRules.RequireSlug(integration.GameId, "Integration game id");
-            foreach (var folder in integration.WindowsFolders.Concat(integration.LinuxFolders)) {
-                if (!IsLocalAbsolute(folder)) {
-                    throw new InvalidDataException(
-                        $"Integration '{integration.GameId}' folder '{folder}' must be an absolute local path."
-                    );
-                }
             }
         }
     }
@@ -131,6 +115,11 @@ public static class RepositoryIndexParser {
             RequireHttpsUrl(extractor.Download, $"{subject} download");
             RequireHttpsUrl(extractor.Guide, $"{subject} guide");
             if (extractor.Art is { } art) RequireHttpsUrl(art, $"{subject} art");
+            foreach (var folder in extractor.Watch.Windows.Concat(extractor.Watch.Linux)) {
+                if (!IsLocalAbsolute(folder)) {
+                    throw new InvalidDataException($"{subject} watch folder '{folder}' must be an absolute local path.");
+                }
+            }
         }
     }
 

@@ -196,22 +196,6 @@ public sealed class SourceLibraryTests : IDisposable {
     }
 
     [Fact]
-    public async Task IntegrationFoldersComeOnlyFromTheRequestedRegisteredSource() {
-        var trusted = Path.Combine(_root, "trusted.json");
-        var other = Path.Combine(_root, "other.json");
-        File.WriteAllText(trusted, """{"schemaVersion":1,"id":"trusted","name":"T","integrations":[{"gameId":"a","linuxFolders":["/opt/a"]}]}""");
-        File.WriteAllText(other, """{"schemaVersion":1,"id":"other","name":"O","integrations":[{"gameId":"b","linuxFolders":["/opt/b"]}]}""");
-        var library = CreateLibrary();
-
-        Assert.Empty(library.IntegrationFolders(trusted, windows: false));
-        await library.AddAsync(trusted);
-        await library.AddAsync(other);
-
-        Assert.Equal(["/opt/a"], library.IntegrationFolders(trusted, windows: false));
-        Assert.Empty(library.IntegrationFolders(trusted, windows: true));
-    }
-
-    [Fact]
     public async Task ExtractorsComeOnlyFromTheRequestedRegisteredSource() {
         const string entry = """{"gameId":"a","name":"A","sourceId":"a-x","version":"1","download":"https://e.org/a.zip","guide":"https://e.org/a"}""";
         var trusted = Path.Combine(_root, "trusted.json");

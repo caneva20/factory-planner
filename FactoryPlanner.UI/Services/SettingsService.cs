@@ -21,6 +21,8 @@ public sealed class SettingsService {
     private string SettingsPath => Path.Combine(SettingsDirectory, "settings.json");
 
     private SettingsData _settings;
+    private readonly FileInstallStore _installStore;
+    private IReadOnlyList<InstallRecord> _installed;
 
     /// <summary>Raised after an appearance, autosave, grid, connection or status-readout preference changes.</summary>
     public event Action? PreferencesChanged;
@@ -232,6 +234,14 @@ public sealed class SettingsService {
     public SettingsService(string settingsDirectory) {
         SettingsDirectory = settingsDirectory;
         _settings = Load();
+        _installStore = new FileInstallStore(Path.Combine(SettingsDirectory, "installs.json"));
+        try {
+            _installed = _installStore.Load();
+        } catch (Exception exception) when (
+            exception is IOException or UnauthorizedAccessException or InvalidDataException or JsonException
+        ) {
+            _installed = [];
+        }
         Keybindings = new KeybindingService(_settings.Keybindings, SaveKeybindings);
         Sources = new SourceLibrary(
             new ContentReader(SourceHttpClient),
@@ -245,11 +255,37 @@ public sealed class SettingsService {
     public SourceLibrary Sources { get; }
     public string LocalSourcesDirectory => Path.Combine(SettingsDirectory, "local-sources");
 
-    /// <summary>The drop folder plus the extractor folders listed by the default source; no other source can add folders.</summary>
+    /// <summary>Raised after an install record is added or removed.</summary>
+    public event Action? InstallsChanged;
+
+    public bool IsInstallRecorded(string gameId) => _installed.Any(record => record.GameId == gameId);
+
+    /// <summary>The drop folder plus the watch folders of installed extractors, read from the default source's catalog.</summary>
     public IReadOnlyList<string> DiscoveryFolders => [
         LocalSourcesDirectory,
-        .. Sources.IntegrationFolders(DefaultRepository.IndexLocation, OperatingSystem.IsWindows())
+        .. ExtractorCatalog
+            .Where(extractor => IsInstallRecorded(extractor.GameId))
+            .SelectMany(extractor => extractor.Watch.FoldersFor(OperatingSystem.IsWindows()))
     ];
+
+    /// <summary>Records the extractor as installed so its watch folders are scanned.</summary>
+    public async Task InstallExtractorAsync(string gameId) {
+        if (IsInstallRecorded(gameId)) return;
+        await ChangeInstallsAsync([.. _installed, new InstallRecord { GameId = gameId }]);
+    }
+
+    /// <summary>Deletes the install record. Files the extractor wrote stay where they are.</summary>
+    public async Task RemoveExtractorAsync(string gameId) {
+        if (!IsInstallRecorded(gameId)) return;
+        await ChangeInstallsAsync(_installed.Where(record => record.GameId != gameId).ToArray());
+    }
+
+    private async Task ChangeInstallsAsync(IReadOnlyList<InstallRecord> records) {
+        _installStore.Save(records);
+        _installed = records;
+        InstallsChanged?.Invoke();
+        await RescanSourcesAsync();
+    }
 
     /// <summary>The extractor catalog of the default source; no other source contributes one.</summary>
     public IReadOnlyList<IndexExtractorDocument> ExtractorCatalog => Sources.Extractors(DefaultRepository.IndexLocation);
@@ -275,6 +311,7 @@ public sealed class SettingsService {
         Directory.CreateDirectory(LocalSourcesDirectory);
         var watcher = new SourceFolderWatcher(() => DiscoveryFolders, RescanSourcesAsync, TimeSpan.FromSeconds(1));
         Sources.Changed += watcher.Sync;
+        InstallsChanged += watcher.Sync;
         watcher.Sync();
         return watcher;
     }

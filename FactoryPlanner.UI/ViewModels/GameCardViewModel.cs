@@ -12,17 +12,34 @@ namespace FactoryPlanner.UI.ViewModels;
 public sealed partial class GameCardViewModel : ViewModelBase {
     private readonly IndexExtractorDocument _extractor;
     private readonly Func<string, Task> _openLink;
+    private readonly Func<Task> _install;
+    private readonly Func<Task> _remove;
 
-    public GameCardViewModel(IndexExtractorDocument extractor, bool isInstalled, IBrush accent, Func<string, Task> openLink) {
+    public GameCardViewModel(
+        IndexExtractorDocument extractor,
+        bool isRecorded,
+        bool isExported,
+        IBrush accent,
+        Func<string, Task> openLink,
+        Func<Task> install,
+        Func<Task> remove
+    ) {
         _extractor = extractor;
         _openLink = openLink;
-        IsInstalled = isInstalled;
+        _install = install;
+        _remove = remove;
+        IsRecorded = isRecorded;
+        IsInstalled = isRecorded || isExported;
         Accent = accent;
     }
 
     public string GameId => _extractor.GameId;
     public string Name => _extractor.Name;
     public string Initial => Name[..1].ToUpperInvariant();
+    /// <summary>Whether the user installed the extractor from the catalog, so Remove applies.</summary>
+    public bool IsRecorded { get; }
+
+    /// <summary>Whether the user installed the extractor or the app found its export.</summary>
     public bool IsInstalled { get; }
     public string Status => IsInstalled ? "Installed" : "Not installed";
     public IBrush Accent { get; }
@@ -32,6 +49,12 @@ public sealed partial class GameCardViewModel : ViewModelBase {
     public partial Bitmap? Art { get; set; }
 
     public bool HasArt => Art != null;
+
+    [RelayCommand]
+    private Task Install() => _install();
+
+    [RelayCommand]
+    private Task Remove() => _remove();
 
     [RelayCommand]
     private Task Download() => _openLink(_extractor.Download);

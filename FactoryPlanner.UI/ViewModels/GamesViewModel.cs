@@ -21,6 +21,7 @@ public sealed partial class GamesViewModel : ViewModelBase {
         _settings = settings;
         _openLink = openLink;
         _settings.Sources.Changed += () => Dispatcher.UIThread.Post(Refresh);
+        _settings.InstallsChanged += () => Dispatcher.UIThread.Post(Refresh);
         Refresh();
     }
 
@@ -39,9 +40,12 @@ public sealed partial class GamesViewModel : ViewModelBase {
             .Select(extractor => {
                 var card = new GameCardViewModel(
                     extractor,
+                    _settings.IsInstallRecorded(extractor.GameId),
                     _settings.Sources.HasDiscoveredSource(extractor.SourceId),
                     GameAccent.For(extractor.GameId),
-                    _openLink
+                    _openLink,
+                    () => _settings.InstallExtractorAsync(extractor.GameId),
+                    () => _settings.RemoveExtractorAsync(extractor.GameId)
                 );
                 if (extractor.Art is { } art) {
                     _ = ShowArtAsync(card, art);
