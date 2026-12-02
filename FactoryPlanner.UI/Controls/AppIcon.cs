@@ -34,6 +34,7 @@ public enum AppIconName {
     ChevronLeft,
     Games,
     Download,
+    More,
     Factory,
     Target,
     Supply,
@@ -68,6 +69,9 @@ public class AppIcon : PathIcon {
     );
     private static readonly Geometry DownloadGeometry = StreamGeometry.Parse(
         "M11,3 L13,3 L13,13.6 L16.6,10 L18,11.4 L12,17.4 L6,11.4 L7.4,10 L11,13.6 Z M4,19 L20,19 L20,21 L4,21 Z"
+    );
+    private static readonly Geometry MoreGeometry = StreamGeometry.Parse(
+        "M3.4,12 A1.6,1.6 0 1 0 6.6,12 A1.6,1.6 0 1 0 3.4,12 Z M10.4,12 A1.6,1.6 0 1 0 13.6,12 A1.6,1.6 0 1 0 10.4,12 Z M17.4,12 A1.6,1.6 0 1 0 20.6,12 A1.6,1.6 0 1 0 17.4,12 Z"
     );
     private static readonly Geometry AddGeometry = StreamGeometry.Parse(
         "M11,4 L13,4 L13,11 L20,11 L20,13 L13,13 L13,20 L11,20 L11,13 L4,13 L4,11 L11,11 Z"
@@ -183,6 +187,7 @@ public class AppIcon : PathIcon {
                 AppIconName.ChevronLeft => ChevronLeftGeometry,
                 AppIconName.Games => GamesGeometry,
                 AppIconName.Download => DownloadGeometry,
+                AppIconName.More => MoreGeometry,
                 AppIconName.Minus => MinusGeometry,
                 AppIconName.Fit => FitGeometry,
                 AppIconName.Grid => GridGeometry,

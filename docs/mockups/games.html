@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Games · Graphite proposal</title>
   <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="confirmations.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="games.css">
   <script src="games.js" defer></script>
@@ -22,7 +23,7 @@
         <label for="scene">Scene</label>
         <select id="scene">
           <option value="first-run">Home · no games</option>
-          <option value="games">Games screen</option>
+          <option value="games" selected>Games screen</option>
           <option value="home">Home · with games</option>
         </select>
       </div>
@@ -36,8 +37,17 @@
       <div class="form-field">
         <label for="stage">Stage</label>
         <select id="stage">
+          <option value="install">With Install (#91, #92)</option>
           <option value="now">Download and Guide (#89)</option>
-          <option value="install">With Install (#91–#93)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="style">Card actions</label>
+        <select id="style">
+          <option value="menu-guide">B · Primary, Guide, More menu</option>
+          <option value="menu">A · Primary and More menu</option>
+          <option value="details">C · Primary and Details dialog</option>
+          <option value="all">Current · Every action visible</option>
         </select>
       </div>
       <div class="form-field">
@@ -57,10 +67,12 @@
       <symbol id="h-games" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7"/></symbol>
       <symbol id="h-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
       <symbol id="h-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></symbol>
+      <symbol id="h-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+      <symbol id="h-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
       <symbol id="h-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
     </svg>
 
-    <section class="window" id="window" data-scene="first-run" data-layout="cards" data-stage="now" aria-label="Games preview">
+    <section class="window" id="window" data-scene="games" data-layout="cards" data-stage="install" data-style="menu-guide" aria-label="Games preview">
       <div class="home-head" data-show="first-run home">
         <div class="brand"><svg class="icon"><use href="#h-graph"/></svg><span>Factory Planner</span></div>
         <div class="head-actions">
@@ -91,6 +103,19 @@
         </ul>
       </section>
     </section>
+    <dialog id="details-dialog" aria-labelledby="details-title">
+      <div class="dialog-heading">
+        <h2 id="details-title"></h2>
+        <button class="button icon-button compact" id="close-details" type="button" aria-label="Close"><svg class="icon"><use href="#h-close"/></svg></button>
+      </div>
+      <div class="dialog-body">
+        <dl class="facts" id="details-facts"></dl>
+        <div class="details-actions" id="details-actions"></div>
+      </div>
+      <div class="dialog-actions">
+        <button class="button primary" id="done-details" type="button">Done</button>
+      </div>
+    </dialog>
   </main>
 </body>
 </html>

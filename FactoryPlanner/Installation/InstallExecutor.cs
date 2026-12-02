@@ -13,12 +13,18 @@ public enum StopReason {
     Blocked,
 
     /// <summary>A file to replace or delete is open in another program, usually the running game.</summary>
-    InUse
+    InUse,
+
+    /// <summary>Files the app did not install are where the extractor goes. The user reviews replacing them.</summary>
+    Conflict
 }
 
 /// <summary>The run stopped before it changed anything. The user reviews again.</summary>
-public sealed class InstallStoppedException(StopReason reason, string message) : Exception(message) {
+public sealed class InstallStoppedException(StopReason reason, string message, IReadOnlyList<string>? files = null) : Exception(message) {
     public StopReason Reason { get; } = reason;
+
+    /// <summary>For <see cref="StopReason.Conflict"/>: the files in the way, relative to the game folder.</summary>
+    public IReadOnlyList<string> Files { get; } = files ?? [];
 }
 
 /// <summary>Runs exactly the approved plan. Every check happens before the game folder is touched.</summary>
@@ -47,14 +53,14 @@ public sealed class InstallExecutor(IContentReader reader) {
         var entries = Targets(plan, recipe, zip);
         var files = entries.Select(entry => entry.Relative).ToArray();
         EnsureNoForeignFiles(plan, files);
-        EnsureUnlocked(plan.GameFolder, plan.RecordedFiles.Concat(files).Where(file => File.Exists(Path.Combine(plan.GameFolder, file))));
+        EnsureUnlocked(plan.GameFolder, plan.TrackedFiles.Concat(files).Where(file => File.Exists(Path.Combine(plan.GameFolder, file))));
 
         Replace(plan, entries);
         return new InstallRecord { GameId = plan.GameId, Version = plan.Version, GameFolder = plan.GameFolder, Files = files };
     }
 
     private static void EnsureUnchanged(InstallPlan plan) {
-        if (!Directory.Exists(plan.GameFolder) || Fingerprints.Of(plan.GameFolder, plan.RecordedFiles) != plan.Fingerprint) {
+        if (!Directory.Exists(plan.GameFolder) || Fingerprints.Of(plan.GameFolder, plan.TrackedFiles) != plan.Fingerprint) {
             throw new InstallStoppedException(StopReason.Changed, "The game folder changed.");
         }
     }
@@ -76,12 +82,10 @@ public sealed class InstallExecutor(IContentReader reader) {
     }
 
     private static void EnsureNoForeignFiles(InstallPlan plan, IEnumerable<string> files) {
-        var recorded = plan.RecordedFiles.ToHashSet();
-        if (files.Any(file => !recorded.Contains(file) && File.Exists(Path.Combine(plan.GameFolder, file)))) {
-            throw new InstallStoppedException(
-                StopReason.Blocked,
-                "Files the app did not install are already there. Remove them, then try again."
-            );
+        var approved = plan.TrackedFiles.ToHashSet();
+        var inTheWay = files.Where(file => !approved.Contains(file) && File.Exists(Path.Combine(plan.GameFolder, file))).ToArray();
+        if (inTheWay.Length > 0) {
+            throw new InstallStoppedException(StopReason.Conflict, "Files the app did not install are in the way.", inTheWay);
         }
     }
 
@@ -109,7 +113,7 @@ public sealed class InstallExecutor(IContentReader reader) {
                 Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
                 entry.ExtractToFile(staged);
             }
-            foreach (var file in plan.RecordedFiles.Where(file => File.Exists(Path.Combine(plan.GameFolder, file)))) {
+            foreach (var file in plan.TrackedFiles.Where(file => File.Exists(Path.Combine(plan.GameFolder, file)))) {
                 var saved = Path.Combine(backup, file);
                 Directory.CreateDirectory(Path.GetDirectoryName(saved)!);
                 File.Move(Path.Combine(plan.GameFolder, file), saved);

@@ -41,18 +41,20 @@ public partial class InstallDialog : DialogWindow {
     private string Progressive => _plan.Action switch {
         InstallAction.Install => "Installing",
         InstallAction.Update => "Updating",
+        InstallAction.Reinstall => "Reinstalling",
         _ => "Removing"
     };
 
     private string Noun => _plan.Action switch {
         InstallAction.Install => "Installation",
         InstallAction.Update => "Update",
+        InstallAction.Reinstall => "Reinstallation",
         _ => "Removal"
     };
 
     private string NextStep => _plan.Action switch {
         InstallAction.Install => "Start the game once to export its data.",
-        InstallAction.Update => "Start the game once to export again.",
+        InstallAction.Update or InstallAction.Reinstall => "Start the game once to export again.",
         _ => ""
     };
 
@@ -65,7 +67,7 @@ public partial class InstallDialog : DialogWindow {
         facts.AddRange(_plan.Rows.Select(row => new ConfirmationFact(row.Action, row.What)));
         Show(facts, caution: stopped is null ? "" : $"{stopped.Message} Nothing was changed.");
         CancelButton.IsVisible = true;
-        ConfirmButton.Content = stopped?.Reason == StopReason.InUse ? "Try Again" : Verb;
+        ConfirmButton.Content = stopped?.Reason == StopReason.InUse ? "Try Again" : _plan.ReplaceFiles.Count > 0 ? "Replace" : Verb;
     }
 
     private void ShowRunning() {

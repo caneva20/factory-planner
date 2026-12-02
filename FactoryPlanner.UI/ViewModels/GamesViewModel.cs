@@ -66,7 +66,8 @@ public sealed partial class GamesViewModel : ViewModelBase {
                         ?? _settings.InstallRecordFor(extractor.GameId)?.Version,
                     GameAccent.For(extractor.GameId),
                     _openLink,
-                    () => InstallAsync(catalog),
+                    () => InstallAsync(catalog, reinstall: false),
+                    () => InstallAsync(catalog, reinstall: true),
                     () => RemoveAsync(extractor),
                     _openLink
                 );
@@ -80,7 +81,7 @@ public sealed partial class GamesViewModel : ViewModelBase {
         OffersGames = _settings.Sources.OffersGames;
     }
 
-    private async Task InstallAsync(CatalogExtractor catalog) {
+    private async Task InstallAsync(CatalogExtractor catalog, bool reinstall) {
         var extractor = catalog.Extractor;
         var recipe = catalog.Recipe;
         if (recipe is null) return;
@@ -88,10 +89,12 @@ public sealed partial class GamesViewModel : ViewModelBase {
         if (folder is null) return;
 
         InstallStoppedException? stopped = null;
+        IReadOnlyList<string> replace = [];
         do {
             var existing = _settings.InstallRecordFor(extractor.GameId);
-            var plan = InstallPlan.ForInstall(catalog, recipe, folder, existing);
+            var plan = InstallPlan.ForInstall(catalog, recipe, folder, existing, replace, reinstall);
             stopped = await RunAsync(plan, stopped, record => _settings.SaveInstallAsync(record!));
+            if (stopped is { Reason: StopReason.Conflict }) replace = stopped.Files;
         } while (stopped is not null);
     }
 
@@ -117,6 +120,7 @@ public sealed partial class GamesViewModel : ViewModelBase {
             SetWorking(plan.GameId, plan.Action switch {
                 InstallAction.Install => "Installing…",
                 InstallAction.Update => "Updating…",
+                InstallAction.Reinstall => "Reinstalling…",
                 _ => "Removing…"
             });
             try {

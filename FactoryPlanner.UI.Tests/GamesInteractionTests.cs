@@ -105,11 +105,54 @@ public sealed class GamesInteractionTests : IDisposable {
         var card = Assert.Single(Cards(view));
         Assert.Contains("Installed · Start the game to export", Texts(card));
 
-        await ((IAsyncRelayCommand)Button(card, "Remove").Command!).ExecuteAsync(null);
+        await ((IAsyncRelayCommand)MenuItem(card, "Remove").Command!).ExecuteAsync(null);
         Dispatcher.UIThread.RunJobs();
 
         card = Assert.Single(Cards(view));
         Assert.Contains("Not installed", Texts(card));
+    }
+
+    [AvaloniaFact]
+    public void AnExportWithoutAnInstallRecordStillOffersInstallWhenTheAppCanInstall() {
+        var (view, _) = Mount(SeedSources(installed: true, withRecipe: true));
+
+        var card = Assert.Single(Cards(view));
+        Assert.Contains("Not installed", Texts(card));
+        Assert.True(Button(card, "Install").IsEffectivelyVisible);
+        Assert.Equal(["Download zip"], VisibleMenuItems(card));
+    }
+
+    [AvaloniaFact]
+    public void AnInstallTheAppMadeOffersReinstallAndRemove() {
+        var settings = SeedSources(installed: false, withRecipe: true);
+        File.WriteAllText(Path.Combine(settings, "installs.json"), """[{"gameId":"foundry"}]""");
+        var (view, _) = Mount(settings);
+
+        var card = Assert.Single(Cards(view));
+        Assert.Equal(["Reinstall", "Remove"], VisibleMenuItems(card));
+        Assert.False(Button(card, "Install").IsEffectivelyVisible);
+        Assert.True(Button(card, "Guide").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void AnAvailableUpdateTakesThePrimarySlotAndLeavesRemoveInTheMenu() {
+        var settings = SeedSources(installed: true, exportVersion: "0.0.9", withRecipe: true);
+        File.WriteAllText(Path.Combine(settings, "installs.json"), """[{"gameId":"foundry"}]""");
+        var (view, _) = Mount(settings);
+
+        var card = Assert.Single(Cards(view));
+        Assert.Contains("Update available", Texts(card));
+        Assert.True(Button(card, "Update").IsEffectivelyVisible);
+        Assert.Equal(["Remove"], VisibleMenuItems(card));
+    }
+
+    [AvaloniaFact]
+    public void AGameTheAppCannotInstallHasNoMoreMenu() {
+        var (view, _) = Mount(SeedSources(installed: true));
+
+        var card = Assert.Single(Cards(view));
+        Assert.False(card.GetVisualDescendants().OfType<IconButton>().Single().IsEffectivelyVisible);
+        Assert.True(Button(card, "Guide").IsEffectivelyVisible);
     }
 
     [AvaloniaFact]
@@ -122,7 +165,7 @@ public sealed class GamesInteractionTests : IDisposable {
         var (view, _) = Mount(settings, review: _ => throw new InvalidOperationException("No review expected."));
         var card = Assert.Single(Cards(view));
 
-        await ((IAsyncRelayCommand)Button(card, "Remove").Command!).ExecuteAsync(null);
+        await ((IAsyncRelayCommand)MenuItem(card, "Remove").Command!).ExecuteAsync(null);
         Dispatcher.UIThread.RunJobs();
 
         card = Assert.Single(Cards(view));
@@ -220,6 +263,21 @@ public sealed class GamesInteractionTests : IDisposable {
 
     private static IReadOnlyList<string?> Texts(GameCard card) =>
         card.GetVisualDescendants().OfType<TextBlock>().Where(text => text.IsEffectivelyVisible).Select(text => text.Text).ToArray();
+
+    private static MenuFlyout OpenMenu(GameCard card) {
+        var more = card.GetVisualDescendants().OfType<IconButton>().Single();
+        var flyout = (MenuFlyout)more.Flyout!;
+        flyout.ShowAt(more);
+        Dispatcher.UIThread.RunJobs();
+
+        return flyout;
+    }
+
+    private static IReadOnlyList<string?> VisibleMenuItems(GameCard card) =>
+        OpenMenu(card).Items.OfType<MenuItem>().Where(item => item.IsVisible).Select(item => item.Header as string).ToArray();
+
+    private static MenuItem MenuItem(GameCard card, string header) =>
+        OpenMenu(card).Items.OfType<MenuItem>().Single(item => Equals(item.Header, header));
 
     private static AppButton Button(GameCard card, string label) =>
         card.GetVisualDescendants().OfType<AppButton>().Single(button => Equals(button.Content, label));

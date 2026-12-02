@@ -15,6 +15,7 @@ public sealed partial class GameCardViewModel : ViewModelBase {
     private readonly bool _isExported;
     private readonly Func<string, Task> _openLink;
     private readonly Func<Task> _install;
+    private readonly Func<Task> _reinstall;
     private readonly Func<Task> _remove;
     private readonly Func<string, Task> _startGame;
 
@@ -27,6 +28,7 @@ public sealed partial class GameCardViewModel : ViewModelBase {
         IBrush accent,
         Func<string, Task> openLink,
         Func<Task> install,
+        Func<Task> reinstall,
         Func<Task> remove,
         Func<string, Task> startGame
     ) {
@@ -34,12 +36,13 @@ public sealed partial class GameCardViewModel : ViewModelBase {
         _recipe = recipe;
         _openLink = openLink;
         _install = install;
+        _reinstall = reinstall;
         _remove = remove;
         _startGame = startGame;
         IsRecorded = isRecorded;
         _isExported = isExported;
-        IsInstalled = isRecorded || isExported;
-        HasUpdate = installedVersion is not null && ExtractorVersions.IsNewer(extractor.Version, installedVersion);
+        IsInstalled = isRecorded || (isExported && recipe is null);
+        HasUpdate = IsInstalled && installedVersion is not null && ExtractorVersions.IsNewer(extractor.Version, installedVersion);
         Accent = accent;
     }
 
@@ -49,7 +52,10 @@ public sealed partial class GameCardViewModel : ViewModelBase {
     /// <summary>Whether the user installed the extractor from the catalog, so Remove applies.</summary>
     public bool IsRecorded { get; }
 
-    /// <summary>Whether the user installed the extractor or the app found its export.</summary>
+    /// <summary>
+    /// Whether the app installed the extractor. For a game the app cannot install, finding its export counts,
+    /// since that is the only sign.
+    /// </summary>
     public bool IsInstalled { get; }
     /// <summary>Whether the catalog lists a newer version than the export declares.</summary>
     public bool HasUpdate { get; }
@@ -57,6 +63,13 @@ public sealed partial class GameCardViewModel : ViewModelBase {
     /// <summary>Whether this app version has a recipe that installs the extractor.</summary>
     public bool CanInstall => _recipe is not null;
 
+    /// <summary>Download is a button only where Install is not offered; otherwise it is in the More menu.</summary>
+    public bool ShowDownload => !CanInstall && !IsInstalled;
+
+    public bool ShowMenuSeparator => IsRecorded && (ShowInstall || ShowReinstall);
+    public bool HasMenu => ShowInstall || ShowReinstall || IsRecorded;
+
+    public bool ShowReinstall => CanInstall && IsRecorded && !HasUpdate;
     public bool ShowInstall => CanInstall && !IsInstalled;
     public bool ShowUpdate => CanInstall && HasUpdate;
     public bool ShowStartGame => IsInstalled && _recipe?.LaunchSteamAppId is not null;
@@ -89,6 +102,9 @@ public sealed partial class GameCardViewModel : ViewModelBase {
 
     [RelayCommand]
     private Task StartGame() => _startGame($"steam://run/{_recipe!.LaunchSteamAppId}");
+
+    [RelayCommand]
+    private Task Reinstall() => _reinstall();
 
     [RelayCommand]
     private Task Remove() => _remove();

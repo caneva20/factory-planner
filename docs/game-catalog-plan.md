@@ -107,13 +107,19 @@ The app stores, per installed extractor, the game folder, the version and the li
 - **Home** shows the same list as its empty state while no game definitions are available. It returns to normal once a game is installed.
 - **New factory** opens the Games screen when no game definitions are available, instead of "Can't load game definitions". Its game picker ends with `Get more games…`, which opens the Games screen.
 
-The [games study](mockups/games.html), layout B, is the approved layout. Installed means the app found the extractor's export, so a mod that is installed but has not exported yet shows Not installed until install records exist.
+The [games study](mockups/games.html) is the approved layout: cards, with the primary button, Guide and the ⋯ menu below.
 
-| Status | Actions |
-|---|---|
-| Not installed | Install, Download, Guide |
-| Installed | Start game, Guide, Remove |
-| Update available | Update, Guide |
+Each card has one primary button, a Guide button and a **⋯** menu on the right. The menu holds the rarely used actions and is hidden when it would be empty.
+
+| Status | Primary | Menu |
+|---|---|---|
+| Not installed, installable | Install | Download zip |
+| Not installed, no recipe | Download | none |
+| Installed by the app | Start game | Reinstall, Remove |
+| Update available | Update | Remove |
+| Installed, no recipe | none | none |
+
+A game with a recipe counts as installed only when the app has an install record. A leftover export alone shows Not installed with Install. Installing over files the app did not install stops first, then reviews replacing exactly those files.
 
 Layout and copy go to the user for approval before implementation. The page reuses existing components and adds no styling.
 

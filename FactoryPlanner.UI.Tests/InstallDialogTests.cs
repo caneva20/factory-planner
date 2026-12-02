@@ -12,20 +12,27 @@ using FactoryPlanner.UI.Views;
 namespace FactoryPlanner.UI.Tests;
 
 public sealed class InstallDialogTests {
-    private static InstallPlan Plan(InstallAction action = InstallAction.Install) {
-        var extractor = new IndexExtractorDocument {
+    private static CatalogExtractor Catalog() => new(
+        new IndexExtractorDocument {
             GameId = "game", Name = "Game", SourceId = "game-x", Version = "1.0.0",
             Download = "https://example.org/a.zip", Guide = "https://example.org/g"
-        };
-        var catalog = new CatalogExtractor(extractor, new SourceRegistration { Location = "https://example.org/index.json" }, true);
-        var recipe = new InstallRecipe {
-            Requires = 1, SteamAppId = 1, ArchiveUrl = "https://example.org/a.zip",
-            ArchiveSha256 = new string('a', 64), ExtractTo = "Mods"
-        };
+        },
+        new SourceRegistration { Location = "https://example.org/index.json" },
+        true);
+
+    private static InstallRecipe Recipe() => new() {
+        Requires = 1, SteamAppId = 1, ArchiveUrl = "https://example.org/a.zip",
+        ArchiveSha256 = new string('a', 64), ExtractTo = "Mods"
+    };
+
+    private static InstallPlan InstallPlanWithReplacements() =>
+        InstallPlan.ForInstall(Catalog(), Recipe(), Path.GetTempPath(), null, ["Mods/a.dll"]);
+
+    private static InstallPlan Plan(InstallAction action = InstallAction.Install) {
         var folder = Path.GetTempPath();
         return action == InstallAction.Remove
-            ? InstallPlan.ForRemove(extractor, new InstallRecord { GameId = "game", GameFolder = folder, Files = ["Mods/a.dll"] })
-            : InstallPlan.ForInstall(catalog, recipe, folder, null);
+            ? InstallPlan.ForRemove(Catalog().Extractor, new InstallRecord { GameId = "game", GameFolder = folder, Files = ["Mods/a.dll"] })
+            : InstallPlan.ForInstall(Catalog(), Recipe(), folder, null);
     }
 
     private static (InstallDialog Dialog, Task<InstallStoppedException?> Result) Open(
@@ -132,6 +139,33 @@ public sealed class InstallDialogTests {
 
         Assert.Contains("Game.dll is in use. Nothing was changed.", Texts(dialog));
         Assert.True(Button(dialog, "Try Again").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public void AReviewOfReplacementsOffersReplace() {
+        var plan = InstallPlanWithReplacements();
+        var stop = new InstallStoppedException(StopReason.Conflict, "Files the app did not install are in the way.", ["Mods/a.dll"]);
+        var (dialog, _) = Open(plan, () => Task.CompletedTask, stop);
+
+        Assert.Contains("Files the app did not install are in the way. Nothing was changed.", Texts(dialog));
+        Assert.Contains("1 files that are already there", Texts(dialog));
+        Assert.True(Button(dialog, "Replace").IsEffectivelyVisible);
+    }
+
+    [AvaloniaFact]
+    public async Task ReinstallUsesItsOwnWords() {
+        var existing = new InstallRecord { GameId = "game", Version = "1.0.0", GameFolder = Path.GetTempPath(), Files = ["Mods/a.dll"] };
+        var plan = InstallPlan.ForInstall(Catalog(), Recipe(), Path.GetTempPath(), existing, reinstall: true);
+        var (dialog, result) = Open(plan, () => Task.CompletedTask);
+
+        Assert.Contains("Reinstall the Game extractor?", Texts(dialog));
+        Click(Button(dialog, "Reinstall"));
+        await Task.Yield();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains("Reinstallation finished", Texts(dialog));
+        Click(Button(dialog, "Ok"));
+        Assert.Null(await result);
     }
 
     [AvaloniaFact]

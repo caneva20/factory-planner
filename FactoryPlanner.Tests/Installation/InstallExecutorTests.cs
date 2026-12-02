@@ -124,8 +124,67 @@ public sealed class InstallExecutorTests : IDisposable {
         var stop = await Assert.ThrowsAsync<InstallStoppedException>(
             () => Executor(archive).RunAsync(new PlanApproval(plan), default));
 
-        Assert.Equal(StopReason.Blocked, stop.Reason);
+        Assert.Equal(StopReason.Conflict, stop.Reason);
+        Assert.Equal(["Mods/Sample/a.txt"], stop.Files);
         Assert.Equal("by hand", File.ReadAllText(InGame("Mods/Sample/a.txt")));
+    }
+
+    [Fact]
+    public async Task ApprovedReplacementsOverwriteFilesTheAppDidNotInstall() {
+        Directory.CreateDirectory(InGame("Mods/Sample"));
+        File.WriteAllText(InGame("Mods/Sample/a.txt"), "by hand");
+        var archive = Zip(("Sample/a.txt", "a"), ("Sample/b.txt", "b"));
+        var plan = InstallPlan.ForInstall(Catalog("1.0.0"), Recipe(archive), _game, null, ["Mods/Sample/a.txt"]);
+
+        var record = await Executor(archive).RunAsync(new PlanApproval(plan), default);
+
+        Assert.Equal("a", File.ReadAllText(InGame("Mods/Sample/a.txt")));
+        Assert.Equal(["Mods/Sample/a.txt", "Mods/Sample/b.txt"], record!.Files.Order());
+        Assert.Equal(["Download", "Replace"], plan.Rows.Select(row => row.Action));
+    }
+
+    [Fact]
+    public async Task OnlyTheApprovedFilesMayBeReplaced() {
+        Directory.CreateDirectory(InGame("Mods/Sample"));
+        File.WriteAllText(InGame("Mods/Sample/a.txt"), "by hand a");
+        File.WriteAllText(InGame("Mods/Sample/b.txt"), "by hand b");
+        var archive = Zip(("Sample/a.txt", "a"), ("Sample/b.txt", "b"));
+        var plan = InstallPlan.ForInstall(Catalog("1.0.0"), Recipe(archive), _game, null, ["Mods/Sample/a.txt"]);
+
+        var stop = await Assert.ThrowsAsync<InstallStoppedException>(
+            () => Executor(archive).RunAsync(new PlanApproval(plan), default));
+
+        Assert.Equal(StopReason.Conflict, stop.Reason);
+        Assert.Equal(["Mods/Sample/b.txt"], stop.Files);
+        Assert.Equal("by hand a", File.ReadAllText(InGame("Mods/Sample/a.txt")));
+    }
+
+    [Fact]
+    public async Task AReplacedFileChangedAfterReviewStopsTheRun() {
+        Directory.CreateDirectory(InGame("Mods/Sample"));
+        File.WriteAllText(InGame("Mods/Sample/a.txt"), "by hand");
+        var archive = Zip(("Sample/a.txt", "a"));
+        var plan = InstallPlan.ForInstall(Catalog("1.0.0"), Recipe(archive), _game, null, ["Mods/Sample/a.txt"]);
+        File.WriteAllText(InGame("Mods/Sample/a.txt"), "edited after review");
+
+        var stop = await Assert.ThrowsAsync<InstallStoppedException>(
+            () => Executor(archive).RunAsync(new PlanApproval(plan), default));
+
+        Assert.Equal(StopReason.Changed, stop.Reason);
+        Assert.Equal("edited after review", File.ReadAllText(InGame("Mods/Sample/a.txt")));
+    }
+
+    [Fact]
+    public async Task ReinstallRestoresRecordedFilesAtTheSameVersion() {
+        var record = await InstallAsync(("Sample/a.txt", "a"));
+        File.WriteAllText(InGame("Mods/Sample/a.txt"), "broken");
+        var archive = Zip(("Sample/a.txt", "a"));
+        var plan = InstallPlan.ForInstall(Catalog("1.0.0"), Recipe(archive), _game, record, reinstall: true);
+
+        await Executor(archive).RunAsync(new PlanApproval(plan), default);
+
+        Assert.Equal(InstallAction.Reinstall, plan.Action);
+        Assert.Equal("a", File.ReadAllText(InGame("Mods/Sample/a.txt")));
     }
 
     [Fact]

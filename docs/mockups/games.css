@@ -43,3 +43,13 @@
 
 :root[data-theme="light"] .game-art { background: hsl(var(--hue) 35% 42%); }
 :root[data-theme="light"] .game-status.installed::before { background: #6f8f1e; }
+
+.game-actions { align-items: center; }
+.game-actions .spacer { flex: 1; }
+.game-actions .icon-button { flex: none; }
+
+/* C · Details dialog. */
+#details-dialog { width: min(440px, calc(100vw - 32px)); }
+#details-dialog .dialog-body { gap: 16px; padding: 24px; background: var(--panel); }
+#details-dialog .dialog-actions { padding: 12px 20px 16px; }
+.details-actions { display: flex; flex-wrap: wrap; gap: 6px; }

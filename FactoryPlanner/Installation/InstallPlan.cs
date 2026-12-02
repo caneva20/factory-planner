@@ -7,6 +7,7 @@ namespace FactoryPlanner.Installation;
 public enum InstallAction {
     Install,
     Update,
+    Reinstall,
     Remove
 }
 
@@ -33,12 +34,29 @@ public sealed record InstallPlan {
     /// <summary>Files from the install record, relative to the game folder. Update replaces them; Remove deletes them.</summary>
     public IReadOnlyList<string> RecordedFiles { get; init; } = [];
 
-    /// <summary>State of the recorded files when the plan was built. A different state at run time stops the run.</summary>
+    /// <summary>
+    /// Files the app did not install that the user approved replacing, relative to the game folder.
+    /// The run overwrites exactly these and stops on any other unrecorded file.
+    /// </summary>
+    public IReadOnlyList<string> ReplaceFiles { get; init; } = [];
+
+    /// <summary>Recorded files plus the approved replacements: everything the run may touch that already exists.</summary>
+    public IEnumerable<string> TrackedFiles => RecordedFiles.Concat(ReplaceFiles);
+
+    /// <summary>State of the tracked files when the plan was built. A different state at run time stops the run.</summary>
     public required string Fingerprint { get; init; }
 
     public required IReadOnlyList<PlanRow> Rows { get; init; }
 
-    public static InstallPlan ForInstall(CatalogExtractor catalog, InstallRecipe recipe, string gameFolder, InstallRecord? existing) {
+    public static InstallPlan ForInstall(
+        CatalogExtractor catalog,
+        InstallRecipe recipe,
+        string gameFolder,
+        InstallRecord? existing,
+        IReadOnlyList<string>? replace = null,
+        bool reinstall = false
+    ) {
+        var replaced = replace ?? [];
         var extractor = catalog.Extractor;
         var update = existing is { HasFiles: true };
         var files = update ? existing!.Files : [];
@@ -46,7 +64,7 @@ public sealed record InstallPlan {
         var origin = archive.IsFile ? "a local file" : archive.Host;
         var download = new PlanRow("Download", $"{extractor.Name} extractor {extractor.Version} from {origin}");
         return new InstallPlan {
-            Action = update ? InstallAction.Update : InstallAction.Install,
+            Action = !update ? InstallAction.Install : reinstall ? InstallAction.Reinstall : InstallAction.Update,
             GameId = extractor.GameId,
             GameName = extractor.Name,
             Version = extractor.Version,
@@ -54,10 +72,15 @@ public sealed record InstallPlan {
             SourceName = catalog.SourceName,
             Recipe = recipe,
             RecordedFiles = files,
-            Fingerprint = Fingerprints.Of(gameFolder, files),
-            Rows = update
-                ? [download, new PlanRow("Replace", $"The installed extractor ({existing!.Version ?? "unknown version"}) in {recipe.ExtractTo}")]
-                : [download, new PlanRow("Add", $"The extractor to {recipe.ExtractTo}")]
+            ReplaceFiles = replaced,
+            Fingerprint = Fingerprints.Of(gameFolder, files.Concat(replaced)),
+            Rows = [
+                download,
+                .. update
+                    ? [new PlanRow("Replace", $"The installed extractor ({existing!.Version ?? "unknown version"}) in {recipe.ExtractTo}")]
+                    : replaced.Count == 0 ? [new PlanRow("Add", $"The extractor to {recipe.ExtractTo}")] : (PlanRow[])[],
+                .. replaced.Count == 0 ? (PlanRow[])[] : [new PlanRow("Replace", $"{replaced.Count} files that are already there")]
+            ]
         };
     }
 
