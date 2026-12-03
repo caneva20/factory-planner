@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using Velopack;
 using Velopack.Sources;
 
@@ -25,7 +26,8 @@ public sealed class VelopackAppUpdateInstaller(SemanticVersion current) : IAppUp
     public async Task DownloadAsync(AvailableUpdate update, Action<int> progress, CancellationToken cancellationToken) {
         var info = await _manager.Value.CheckForUpdatesAsync()
                    ?? throw new InvalidOperationException($"Release {update.Version} has no package for this install.");
-        await _manager.Value.DownloadUpdatesAsync(info, progress, cancellationToken);
+        await _manager.Value.DownloadUpdatesAsync(
+            info, percent => Dispatcher.UIThread.Post(() => progress(percent)), cancellationToken);
         _downloaded = info;
     }
 
