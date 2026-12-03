@@ -37,8 +37,13 @@ jobs:
           -p:Version=$VERSION -o publish
 
       - name: Pack with Velopack
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           dotnet tool install --global vpk --version $VPK_VERSION
+          pre=""; [[ "$VERSION" == *-* ]] && pre="--pre"
+          vpk download github --repoUrl "https://github.com/$GITHUB_REPOSITORY" --token "$GITHUB_TOKEN" $pre \
+            --outputDir dist || echo "No earlier release to build delta packages from."
           vpk pack --packId FactoryPlanner --packVersion $VERSION \
             --packDir publish --mainExe FactoryPlanner.UI.exe \
             --packTitle "Factory Planner" \
@@ -75,10 +80,15 @@ jobs:
           tar -czf dist/FactoryPlanner-$VERSION-linux-x64.tar.gz -C stage factory-planner
 
       - name: Pack with Velopack
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sudo apt-get install -y --no-install-recommends imagemagick squashfs-tools
           convert 'FactoryPlanner.UI/Assets/app-icon.ico[8]' app-icon.png
           dotnet tool install --global vpk --version $VPK_VERSION
+          pre=""; [[ "$VERSION" == *-* ]] && pre="--pre"
+          vpk download github --repoUrl "https://github.com/$GITHUB_REPOSITORY" --token "$GITHUB_TOKEN" $pre \
+            --outputDir dist || echo "No earlier release to build delta packages from."
           vpk pack --packId FactoryPlanner --packVersion $VERSION \
             --packDir publish --mainExe FactoryPlanner.UI \
             --packTitle "Factory Planner" \
