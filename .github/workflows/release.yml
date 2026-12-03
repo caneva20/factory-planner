@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 env:
+  VPK_VERSION: 1.2.161
   PUBLISH_PROPS: >-
     -c Release
     --self-contained
@@ -29,29 +30,20 @@ jobs:
         run: |
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then v="${GITHUB_REF_NAME#v}"; else v="0.0.0"; fi
           echo "VERSION=$v" >> "$GITHUB_ENV"
-          echo "MSI_VERSION=${v%%-*}" >> "$GITHUB_ENV"
 
       - name: Publish
         run: >-
           dotnet publish FactoryPlanner.UI -r win-x64 $PUBLISH_PROPS
           -p:Version=$VERSION -o publish
 
-      - name: Stage portable exe
+      - name: Pack with Velopack
         run: |
-          mkdir dist
-          cp publish/FactoryPlanner.UI.exe dist/FactoryPlanner-$VERSION-win-x64-portable.exe
-
-      - name: Build MSI
-        run: |
-          dotnet tool install --global wix --version 5.0.2
-          cp publish/FactoryPlanner.UI.exe publish/FactoryPlanner.exe
-          wix build packaging/windows/Package.wxs -arch x64 \
-            -d Version=$MSI_VERSION \
-            -d SourceExe=publish/FactoryPlanner.exe \
-            -d IconFile=FactoryPlanner.UI/Assets/app-icon.ico \
-            -o dist/FactoryPlanner-$VERSION-win-x64.msi
-          rm dist/*.wixpdb
-
+          dotnet tool install --global vpk --version $VPK_VERSION
+          vpk pack --packId FactoryPlanner --packVersion $VERSION \
+            --packDir publish --mainExe FactoryPlanner.UI.exe \
+            --packTitle "Factory Planner" \
+            --icon FactoryPlanner.UI/Assets/app-icon.ico \
+            --outputDir dist
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -82,19 +74,16 @@ jobs:
           cp LICENSE stage/factory-planner/
           tar -czf dist/FactoryPlanner-$VERSION-linux-x64.tar.gz -C stage factory-planner
 
-      - name: Build AppImage
+      - name: Pack with Velopack
         run: |
-          sudo apt-get install -y --no-install-recommends imagemagick
-          appdir=FactoryPlanner.AppDir
-          mkdir -p $appdir/usr/bin
-          cp publish/FactoryPlanner.UI $appdir/usr/bin/factory-planner
-          cp packaging/linux/factory-planner.desktop $appdir/
-          convert 'FactoryPlanner.UI/Assets/app-icon.ico[8]' $appdir/factory-planner.png
-          ln -s usr/bin/factory-planner $appdir/AppRun
-          curl -fsSL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
-          chmod +x appimagetool
-          ARCH=x86_64 ./appimagetool --appimage-extract-and-run $appdir dist/FactoryPlanner-$VERSION-linux-x86_64.AppImage
-
+          sudo apt-get install -y --no-install-recommends imagemagick squashfs-tools
+          convert 'FactoryPlanner.UI/Assets/app-icon.ico[8]' app-icon.png
+          dotnet tool install --global vpk --version $VPK_VERSION
+          vpk pack --packId FactoryPlanner --packVersion $VERSION \
+            --packDir publish --mainExe FactoryPlanner.UI \
+            --packTitle "Factory Planner" \
+            --icon app-icon.png \
+            --outputDir dist
       - uses: actions/upload-artifact@v4
         with:
           name: linux

@@ -16,8 +16,10 @@ Built with [Avalonia](https://avaloniaui.net/) on .NET 10. Runs on Windows and L
 
 Download a build from [Releases](https://github.com/caneva20/factory-planner/releases):
 
-- Windows: `.msi` or the portable `.exe`
-- Linux: `.AppImage` or `.tar.gz`
+- Windows: `FactoryPlanner-win-Setup.exe`, or `FactoryPlanner-win-Portable.zip` to run without installing
+- Linux: `FactoryPlanner.AppImage` (mark it executable, then run it), or the `.tar.gz`
+
+The Setup, Portable and AppImage builds update from inside the app.
 
 ## Supported games
 
