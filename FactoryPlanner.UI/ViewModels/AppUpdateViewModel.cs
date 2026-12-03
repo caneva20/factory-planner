@@ -14,6 +14,8 @@ public enum AppUpdatePhase {
     Idle,
     UpToDate,
     CheckFailed,
+    Staging,
+    Staged,
     Available,
     Downloading,
     Ready,
@@ -25,11 +27,19 @@ public sealed partial class AppUpdateViewModel : ViewModelBase {
     private readonly AppUpdateService _service;
     private readonly IAppUpdateInstaller _installer;
     private readonly SemanticVersion _current;
+    private readonly IAppUpdatePreferences _preferences;
 
-    public AppUpdateViewModel(AppUpdateService service, IAppUpdateInstaller installer, SemanticVersion current) {
+    public AppUpdateViewModel(
+        AppUpdateService service,
+        IAppUpdateInstaller installer,
+        SemanticVersion current,
+        IAppUpdatePreferences preferences
+    ) {
         _service = service;
         _installer = installer;
         _current = current;
+        _preferences = preferences;
+        ShowOffer = preferences.AutoUpdateOfferPending && !preferences.AutoUpdateOfferAnswered;
         CheckCommand = new AsyncRelayCommand(() => CheckAsync(), () => CanCheck);
     }
 
@@ -65,12 +75,35 @@ public sealed partial class AppUpdateViewModel : ViewModelBase {
     [NotifyPropertyChangedFor(nameof(StatusText), nameof(CanCheck), nameof(CheckButtonText))]
     public partial bool IsChecking { get; private set; }
 
-    public bool CanCheck => !IsChecking && Phase is not (AppUpdatePhase.Downloading or AppUpdatePhase.Ready);
+    [ObservableProperty]
+    public partial bool ShowOffer { get; private set; }
+
+    public string OfferMessage => $"Updated to {CurrentVersion}. Install future updates automatically?";
+
+    [RelayCommand]
+    private void EnableOffer() {
+        _preferences.InstallAppUpdatesAutomatically = true;
+        AnswerOffer();
+    }
+
+    [RelayCommand]
+    private void DeclineOffer() => AnswerOffer();
+
+    private void AnswerOffer() {
+        _preferences.AutoUpdateOfferPending = false;
+        _preferences.AutoUpdateOfferAnswered = true;
+        ShowOffer = false;
+    }
+
+    public bool CanCheck => !IsChecking
+        && Phase is not (AppUpdatePhase.Staging or AppUpdatePhase.Staged or AppUpdatePhase.Downloading or AppUpdatePhase.Ready);
 
     public string StatusText => IsChecking ? "Checking…" : Phase switch {
         AppUpdatePhase.UpToDate => "Up to date",
         AppUpdatePhase.CheckFailed => "Couldn't check for updates",
         AppUpdatePhase.Idle => string.Empty,
+        AppUpdatePhase.Staging => $"Downloading {Update!.Version}",
+        AppUpdatePhase.Staged => $"{Update!.Version} installs on next start",
         _ => $"{Update!.Version} available"
     };
 
@@ -107,7 +140,14 @@ public sealed partial class AppUpdateViewModel : ViewModelBase {
         try {
             var update = await _service.CheckAsync(cancellationToken);
             Update = update;
-            Phase = update is null ? AppUpdatePhase.UpToDate : AppUpdatePhase.Available;
+            if (update is null) {
+                Phase = AppUpdatePhase.UpToDate;
+            } else if (update.InstallKind == UpdateInstallKind.Velopack && _preferences.InstallAppUpdatesAutomatically) {
+                Phase = AppUpdatePhase.Staging;
+                await StageAsync(update);
+            } else {
+                Phase = AppUpdatePhase.Available;
+            }
         } catch (Exception exception) when (exception is not OperationCanceledException) {
             if (Update is null) Phase = AppUpdatePhase.CheckFailed;
         } finally {
@@ -126,8 +166,21 @@ public sealed partial class AppUpdateViewModel : ViewModelBase {
                 await DownloadAsync();
                 break;
             case AppUpdatePhase.Ready:
+                if (!_preferences.InstallAppUpdatesAutomatically && !_preferences.AutoUpdateOfferAnswered) {
+                    _preferences.AutoUpdateOfferPending = true;
+                }
                 _installer.ApplyAndRestart();
                 break;
+        }
+    }
+
+    private async Task StageAsync(AvailableUpdate update) {
+        try {
+            await _installer.DownloadAsync(update, _ => { }, CancellationToken.None);
+            _installer.ApplyOnExit();
+            Phase = AppUpdatePhase.Staged;
+        } catch (Exception) {
+            Phase = AppUpdatePhase.Available;
         }
     }
 

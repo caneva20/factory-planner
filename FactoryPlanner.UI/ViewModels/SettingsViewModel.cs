@@ -97,6 +97,10 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         get => _settings.CheckForAppUpdatesOnStartup;
         set => _settings.CheckForAppUpdatesOnStartup = value;
     }
+    public bool InstallAppUpdatesAutomatically {
+        get => _settings.InstallAppUpdatesAutomatically;
+        set => _settings.InstallAppUpdatesAutomatically = value;
+    }
     public bool ShowItemNames {
         get => _settings.ShowItemNames;
         set => _settings.ShowItemNames = value;

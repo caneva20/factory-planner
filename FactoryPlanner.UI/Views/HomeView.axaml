@@ -51,6 +51,13 @@
                                             Command="{Binding BeginCreateFactoryCommand}" />
                     </StackPanel>
                 </Grid>
+                <controls:InlineNotice Severity="Information"
+                                       Message="{Binding AppUpdates.OfferMessage}"
+                                       ActionText="Enable"
+                                       ActionCommand="{Binding AppUpdates.EnableOfferCommand}"
+                                       SecondaryActionText="Not now"
+                                       SecondaryActionCommand="{Binding AppUpdates.DeclineOfferCommand}"
+                                       IsVisible="{Binding AppUpdates.ShowOffer}" />
                 <controls:InlineNotice Severity="{Binding AppUpdates.NoticeSeverity}"
                                        Message="{Binding AppUpdates.NoticeMessage}"
                                        ActionText="{Binding AppUpdates.ActionText}"

@@ -194,6 +194,12 @@
                                     <ToggleSwitch x:Name="CheckAppUpdatesToggle" Grid.Column="1" IsChecked="{Binding CheckForAppUpdatesOnStartup}" AutomationProperties.Name="Check for updates on startup" />
                                 </Grid>
                             </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Install updates automatically" TextWrapping="Wrap" />
+                                    <ToggleSwitch x:Name="InstallAppUpdatesToggle" Grid.Column="1" IsChecked="{Binding InstallAppUpdatesAutomatically}" AutomationProperties.Name="Install updates automatically" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
 
                         <StackPanel IsVisible="{Binding IsCanvasPage}">

@@ -91,13 +91,18 @@
                 <TextBlock Classes="notice-message"
                            Text="{Binding Message, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
             </StackPanel>
-            <controls:AppButton Grid.Column="1"
-                                Variant="Primary"
-                                Size="Compact"
-                                VerticalAlignment="Center"
-                                Content="{Binding ActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"
-                                Command="{Binding ActionCommand, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"
-                                IsVisible="{Binding ActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <controls:AppButton Variant="Secondary"
+                                    Size="Compact"
+                                    Content="{Binding SecondaryActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"
+                                    Command="{Binding SecondaryActionCommand, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"
+                                    IsVisible="{Binding SecondaryActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <controls:AppButton Variant="Primary"
+                                    Size="Compact"
+                                    Content="{Binding ActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"
+                                    Command="{Binding ActionCommand, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"
+                                    IsVisible="{Binding ActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
         </Grid>
     </Border>
 </UserControl>

@@ -22,6 +22,10 @@ public partial class InlineNotice : UserControl {
         AvaloniaProperty.Register<InlineNotice, string>(nameof(ActionText), string.Empty);
     public static readonly StyledProperty<ICommand?> ActionCommandProperty =
         AvaloniaProperty.Register<InlineNotice, ICommand?>(nameof(ActionCommand));
+    public static readonly StyledProperty<string> SecondaryActionTextProperty =
+        AvaloniaProperty.Register<InlineNotice, string>(nameof(SecondaryActionText), string.Empty);
+    public static readonly StyledProperty<ICommand?> SecondaryActionCommandProperty =
+        AvaloniaProperty.Register<InlineNotice, ICommand?>(nameof(SecondaryActionCommand));
 
     public InlineNotice() {
         InitializeComponent();
@@ -47,6 +51,10 @@ public partial class InlineNotice : UserControl {
     /// <summary>The label of the action button. The button shows only while this is set.</summary>
     public string ActionText { get => GetValue(ActionTextProperty); set => SetValue(ActionTextProperty, value); }
     public ICommand? ActionCommand { get => GetValue(ActionCommandProperty); set => SetValue(ActionCommandProperty, value); }
+
+    /// <summary>The label of the button before the action. The button shows only while this is set.</summary>
+    public string SecondaryActionText { get => GetValue(SecondaryActionTextProperty); set => SetValue(SecondaryActionTextProperty, value); }
+    public ICommand? SecondaryActionCommand { get => GetValue(SecondaryActionCommandProperty); set => SetValue(SecondaryActionCommandProperty, value); }
 
     public string Message {
         get => GetValue(MessageProperty);

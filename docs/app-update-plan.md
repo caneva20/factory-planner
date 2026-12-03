@@ -40,7 +40,8 @@ Layout and copy go to the user for approval before implementation. The surfaces 
 - **Settings, General** gets an "App updates" section with the current version, **Check for updates**, **Check for updates on startup** (on by default) and, from the auto-update issue, **Install updates automatically** (off by default). The check result shows in the Version row (`0.3.0 · Up to date`), so the page does not shift.
 - The startup check runs from `App` when the switch is on.
 - With automatic updates on, the app downloads in the background and applies the update on the next start.
-- **One-time offer:** on the first start after a manual update, Home shows "Updated to X" with **Install updates automatically?** and Enable / Not now. Either answer is stored and the offer never returns.
+- **One-time offer:** restarting into a manual update stores a pending flag. The next start shows an `InlineNotice` on Home: "Updated to X. Install future updates automatically?" with **Not now** and **Enable**. Either answer clears the flag and records the answer, so the offer never returns. `InlineNotice` gained an optional secondary action for this.
+- **Automatic install:** with the switch on, a found update downloads without a notice (Settings shows "X installs on next start") and applies when the app closes. A failed background download falls back to the normal notice. `.tar.gz` and dev builds never stage.
 - The catalog message on the game card links to the update notification, or runs a check when none has run.
 
 ## Delivery order

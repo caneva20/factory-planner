@@ -17,7 +17,7 @@ using FactoryPlanner.UI.ViewModels;
 
 namespace FactoryPlanner.UI.Services;
 
-public sealed class SettingsService {
+public sealed class SettingsService : IAppUpdatePreferences {
     public string SettingsDirectory { get; }
 
     private string SettingsPath => Path.Combine(SettingsDirectory, "settings.json");
@@ -242,6 +242,22 @@ public sealed class SettingsService {
         }
     }
 
+    public bool AutoUpdateOfferPending {
+        get => _settings.AutoUpdateOfferPending;
+        set {
+            if (_settings.AutoUpdateOfferPending == value) return;
+            UpdatePreference(_settings with { AutoUpdateOfferPending = value });
+        }
+    }
+
+    public bool AutoUpdateOfferAnswered {
+        get => _settings.AutoUpdateOfferAnswered;
+        set {
+            if (_settings.AutoUpdateOfferAnswered == value) return;
+            UpdatePreference(_settings with { AutoUpdateOfferAnswered = value });
+        }
+    }
+
     public IReadOnlyList<RecentFactory> RecentFactories => _settings.RecentFactories;
 
     public SettingsService() : this(Path.Combine(
@@ -261,6 +277,7 @@ public sealed class SettingsService {
             _installed = [];
         }
         Keybindings = new KeybindingService(_settings.Keybindings, SaveKeybindings);
+        AppUpdates = CreateAppUpdates(this);
         Sources = new SourceLibrary(
             new ContentReader(SourceHttpClient),
             new FileSourceStore(Path.Combine(SettingsDirectory, "sources.json")),
@@ -271,7 +288,7 @@ public sealed class SettingsService {
 
     public KeybindingService Keybindings { get; }
     public SourceLibrary Sources { get; }
-    public AppUpdateViewModel AppUpdates { get; internal set; } = CreateAppUpdates();
+    public AppUpdateViewModel AppUpdates { get; internal set; }
     public string LocalSourcesDirectory => Path.Combine(SettingsDirectory, "local-sources");
 
     /// <summary>Raised after an install record is added or removed.</summary>
@@ -374,12 +391,13 @@ public sealed class SettingsService {
     private const int MaxCatalogArtBytes = 2 * 1024 * 1024;
     private static readonly System.Net.Http.HttpClient SourceHttpClient = CreateSourceHttpClient();
 
-    private static AppUpdateViewModel CreateAppUpdates() {
+    private static AppUpdateViewModel CreateAppUpdates(IAppUpdatePreferences preferences) {
         var current = AppInstall.CurrentVersion();
         return new AppUpdateViewModel(
             new AppUpdateService(new GitHubReleaseFeed(SourceHttpClient), current, AppInstall.Detect()),
             new VelopackAppUpdateInstaller(current),
-            current);
+            current,
+            preferences);
     }
 
     private static System.Net.Http.HttpClient CreateSourceHttpClient() {
@@ -493,6 +511,8 @@ public sealed class SettingsService {
         public bool CheckDefinitionUpdatesOnOpen { get; init; }
         public bool CheckForAppUpdatesOnStartup { get; init; } = true;
         public bool InstallAppUpdatesAutomatically { get; init; }
+        public bool AutoUpdateOfferPending { get; init; }
+        public bool AutoUpdateOfferAnswered { get; init; }
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];
         public IReadOnlyDictionary<string, string> Keybindings { get; init; } = new Dictionary<string, string>();
 
