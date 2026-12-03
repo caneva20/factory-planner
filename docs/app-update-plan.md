@@ -35,8 +35,10 @@ The WiX `.msi`, the bare portable `.exe` and `packaging/` are removed. Velopack'
 
 Layout and copy go to the user for approval before implementation. The surfaces reuse existing components and add no styling.
 
-- **Home** shows an update notification when one is available, with **Update to X**. The click downloads with progress, then offers **Restart**.
-- **Settings** gets a section with the current version, **Check for updates**, **Check for updates on startup** (on by default) and **Install updates automatically** (off by default).
+- **Home** shows an `InlineNotice` when an update is available, with its action inside the notice: **Update to X**, then **Downloading N%**, then **Restart**. A failed download offers **Retry**. A `.tar.gz` or dev build shows **View release**. Mockup: `docs/mockups/app-update.html`, layout B.
+- `InlineNotice` gained an optional action (`ActionText`, `ActionCommand`). The button shows only while `ActionText` is set.
+- **Settings, General** gets an "App updates" section with the current version, **Check for updates**, **Check for updates on startup** (on by default) and, from the auto-update issue, **Install updates automatically** (off by default). The check result shows in the Version row (`0.3.0 · Up to date`), so the page does not shift.
+- The startup check runs from `App` when the switch is on.
 - With automatic updates on, the app downloads in the background and applies the update on the next start.
 - **One-time offer:** on the first start after a manual update, Home shows "Updated to X" with **Install updates automatically?** and Enable / Not now. Either answer is stored and the offer never returns.
 - The catalog message on the game card links to the update notification, or runs a check when none has run.

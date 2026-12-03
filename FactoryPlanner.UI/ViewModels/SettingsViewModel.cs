@@ -92,6 +92,11 @@ public sealed partial class SettingsViewModel : ViewModelBase, IDisposable {
         set => _settings.CheckDefinitionUpdatesOnOpen = value;
     }
 
+    public AppUpdateViewModel AppUpdates => _settings.AppUpdates;
+    public bool CheckForAppUpdatesOnStartup {
+        get => _settings.CheckForAppUpdatesOnStartup;
+        set => _settings.CheckForAppUpdatesOnStartup = value;
+    }
     public bool ShowItemNames {
         get => _settings.ShowItemNames;
         set => _settings.ShowItemNames = value;

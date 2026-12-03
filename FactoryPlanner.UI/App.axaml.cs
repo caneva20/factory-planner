@@ -46,6 +46,9 @@ public partial class App : Application {
         }
 
         _ = _settingsService.DiscoverSourcesAsync();
+        if (_settingsService.CheckForAppUpdatesOnStartup) {
+            _ = _settingsService.AppUpdates.CheckAsync();
+        }
         _sourceWatcher = _settingsService.WatchDiscoveryFolders();
 
         base.OnFrameworkInitializationCompleted();

@@ -512,6 +512,35 @@
                         ]
                       },
                       {
+                        Type: InlineNotice,
+                        Content: {
+                          Type: Border,
+                          Child: {
+                            Type: Grid,
+                            ColumnSpacing: 12.0,
+                            Children: [
+                              {
+                                Type: StackPanel,
+                                VerticalAlignment: Center,
+                                Children: [
+                                  {
+                                    Type: TextBlock
+                                  },
+                                  {
+                                    Type: TextBlock
+                                  }
+                                ]
+                              },
+                              {
+                                Type: AppButton,
+                                VerticalAlignment: Center
+                              }
+                            ]
+                          }
+                        },
+                        IsVisible: false
+                      },
+                      {
                         Type: StackPanel,
                         Spacing: 6.0,
                         MaxWidth: 460.0,
@@ -931,6 +960,28 @@
                 OffersGames: false,
                 HasNoCards: true
               },
+              AppUpdates: {
+                CurrentVersion: 1.0.0,
+                CheckCommand: {
+                  CanBeCanceled: false,
+                  IsCancellationRequested: false,
+                  IsRunning: false
+                },
+                CheckButtonText: Check for updates,
+                Error: ,
+                IsChecking: false,
+                CanCheck: true,
+                StatusText: ,
+                HasNotice: false,
+                NoticeMessage: ,
+                ActionText: ,
+                CanPerformAction: false
+              },
+              AppUpdateActionCommand: {
+                CanBeCanceled: false,
+                IsCancellationRequested: false,
+                IsRunning: false
+              },
               IsShowingGames: false,
               IsOpening: false,
               FilterText: ,
@@ -974,13 +1025,24 @@
                   Content: {
                     Type: Border,
                     Child: {
-                      Type: StackPanel,
+                      Type: Grid,
+                      ColumnSpacing: 12.0,
                       Children: [
                         {
-                          Type: TextBlock
+                          Type: StackPanel,
+                          VerticalAlignment: Center,
+                          Children: [
+                            {
+                              Type: TextBlock
+                            },
+                            {
+                              Type: TextBlock
+                            }
+                          ]
                         },
                         {
-                          Type: TextBlock
+                          Type: AppButton,
+                          VerticalAlignment: Center
                         }
                       ]
                     }
@@ -1887,13 +1949,24 @@
                                             Content: {
                                               Type: Border,
                                               Child: {
-                                                Type: StackPanel,
+                                                Type: Grid,
+                                                ColumnSpacing: 12.0,
                                                 Children: [
                                                   {
-                                                    Type: TextBlock
+                                                    Type: StackPanel,
+                                                    VerticalAlignment: Center,
+                                                    Children: [
+                                                      {
+                                                        Type: TextBlock
+                                                      },
+                                                      {
+                                                        Type: TextBlock
+                                                      }
+                                                    ]
                                                   },
                                                   {
-                                                    Type: TextBlock
+                                                    Type: AppButton,
+                                                    VerticalAlignment: Center
                                                   }
                                                 ]
                                               }

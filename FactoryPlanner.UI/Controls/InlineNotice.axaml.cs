@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using System.Windows.Input;
 
 namespace FactoryPlanner.UI.Controls;
 
@@ -17,6 +18,10 @@ public partial class InlineNotice : UserControl {
         AvaloniaProperty.Register<InlineNotice, NoticeSeverity>(nameof(Severity), NoticeSeverity.Warning);
     public static readonly StyledProperty<string> MessageProperty =
         AvaloniaProperty.Register<InlineNotice, string>(nameof(Message), string.Empty);
+    public static readonly StyledProperty<string> ActionTextProperty =
+        AvaloniaProperty.Register<InlineNotice, string>(nameof(ActionText), string.Empty);
+    public static readonly StyledProperty<ICommand?> ActionCommandProperty =
+        AvaloniaProperty.Register<InlineNotice, ICommand?>(nameof(ActionCommand));
 
     public InlineNotice() {
         InitializeComponent();
@@ -38,6 +43,10 @@ public partial class InlineNotice : UserControl {
         PseudoClasses.Set(":warning", Severity == NoticeSeverity.Warning);
         PseudoClasses.Set(":error", Severity == NoticeSeverity.Error);
     }
+
+    /// <summary>The label of the action button. The button shows only while this is set.</summary>
+    public string ActionText { get => GetValue(ActionTextProperty); set => SetValue(ActionTextProperty, value); }
+    public ICommand? ActionCommand { get => GetValue(ActionCommandProperty); set => SetValue(ActionCommandProperty, value); }
 
     public string Message {
         get => GetValue(MessageProperty);

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>App update · Graphite proposal</title>
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="settings-patterns.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="app-update.css">
+  <script src="app-update.js" defer></script>
+</head>
+<body>
+  <header class="study-header">
+    <a href="components.html">Graphite references</a>
+    <span>App update · Proposal</span>
+  </header>
+  <main class="home-study">
+    <h1>App update</h1>
+    <p>Home notification and the Settings General section. Preview only. Nothing is downloaded or installed.</p>
+    <div class="study-controls">
+      <div class="form-field">
+        <label for="layout">Home layout</label>
+        <select id="layout">
+          <option value="a">A · Notice and button side by side</option>
+          <option value="b">B · Button inside the notice</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="state">Update state</label>
+        <select id="state">
+          <option value="available">Available</option>
+          <option value="downloading">Downloading</option>
+          <option value="ready">Downloaded</option>
+          <option value="manual">Available, .tar.gz or dev build</option>
+          <option value="failed">Download failed</option>
+          <option value="none">No update</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+    </div>
+    <svg width="0" height="0" hidden>
+      <symbol id="u-info" viewBox="0 0 24 24"><path d="M12 11v6M12 7.5v.5M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0"/></symbol>
+      <symbol id="u-warn" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v5M12 18v.5"/></symbol>
+      <symbol id="u-ok" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+      <symbol id="u-graph" viewBox="0 0 24 24"><path d="M3 7h5v4H3zM16 3h5v4h-5zM16 15h5v4h-5zM8 9h3c3 0 2-4 5-4M8 9h3c3 0 2 8 5 8"/></symbol>
+      <symbol id="u-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol>
+      <symbol id="u-new" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3zM12 11v6M9 14h6"/></symbol>
+    </svg>
+
+    <h2 class="preview-title">Home</h2>
+    <section class="window" id="home" data-layout="a" data-state="available" aria-label="Home preview">
+      <div class="home-head">
+        <div class="brand"><svg class="icon"><use href="#u-graph"/></svg><span>Factory Planner</span></div>
+        <div class="head-actions">
+          <button class="button secondary compact" type="button"><svg class="icon"><use href="#u-folder"/></svg>Open folder…</button>
+          <button class="button primary compact" type="button"><svg class="icon"><use href="#u-new"/></svg>New factory…</button>
+        </div>
+      </div>
+      <div class="update-row" id="home-update">
+        <div class="notice info" id="home-notice" role="status">
+          <svg class="icon" id="home-notice-icon"><use href="#u-info"/></svg>
+          <p id="home-notice-text"></p>
+          <button class="button primary compact" type="button" id="home-action-inside"></button>
+        </div>
+        <button class="button primary compact" type="button" id="home-action"></button>
+      </div>
+      <p class="muted-note">Continue strip and recent factories follow here, unchanged.</p>
+    </section>
+
+    <h2 class="preview-title">Settings · General</h2>
+    <section class="window settings-patterns" aria-label="Settings preview">
+      <h3 class="group-heading">App updates</h3>
+      <div class="settings-row">
+        <div><span class="setting-label">Version</span><p id="version">0.2.0</p></div>
+        <button class="button secondary compact" type="button" id="check">Check for updates</button>
+      </div>
+      <div class="settings-row">
+        <div><label for="startup-check">Check for updates on startup</label></div>
+        <label class="switch"><input id="startup-check" type="checkbox" role="switch" aria-label="Check for updates on startup" checked><span aria-hidden="true"></span><span class="switch-value">On</span></label>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

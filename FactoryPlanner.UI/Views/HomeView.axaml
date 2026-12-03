@@ -51,6 +51,11 @@
                                             Command="{Binding BeginCreateFactoryCommand}" />
                     </StackPanel>
                 </Grid>
+                <controls:InlineNotice Severity="{Binding AppUpdates.NoticeSeverity}"
+                                       Message="{Binding AppUpdates.NoticeMessage}"
+                                       ActionText="{Binding AppUpdates.ActionText}"
+                                       ActionCommand="{Binding AppUpdateActionCommand}"
+                                       IsVisible="{Binding AppUpdates.HasNotice}" />
 
                 <StackPanel Spacing="6"
                             Margin="0,28,0,0"

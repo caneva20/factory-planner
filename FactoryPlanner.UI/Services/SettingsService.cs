@@ -13,6 +13,7 @@ using FactoryPlanner.Sources;
 using FactoryPlanner.Models;
 using FactoryPlanner.Serialization;
 using FactoryPlanner.Sessions;
+using FactoryPlanner.UI.ViewModels;
 
 namespace FactoryPlanner.UI.Services;
 
@@ -270,6 +271,7 @@ public sealed class SettingsService {
 
     public KeybindingService Keybindings { get; }
     public SourceLibrary Sources { get; }
+    public AppUpdateViewModel AppUpdates { get; internal set; } = CreateAppUpdates();
     public string LocalSourcesDirectory => Path.Combine(SettingsDirectory, "local-sources");
 
     /// <summary>Raised after an install record is added or removed.</summary>
@@ -371,6 +373,14 @@ public sealed class SettingsService {
     public IconPackLibrary IconPacks => Sources.IconPacks;
     private const int MaxCatalogArtBytes = 2 * 1024 * 1024;
     private static readonly System.Net.Http.HttpClient SourceHttpClient = CreateSourceHttpClient();
+
+    private static AppUpdateViewModel CreateAppUpdates() {
+        var current = AppInstall.CurrentVersion();
+        return new AppUpdateViewModel(
+            new AppUpdateService(new GitHubReleaseFeed(SourceHttpClient), current, AppInstall.Detect()),
+            new VelopackAppUpdateInstaller(current),
+            current);
+    }
 
     private static System.Net.Http.HttpClient CreateSourceHttpClient() {
         var client = new System.Net.Http.HttpClient();

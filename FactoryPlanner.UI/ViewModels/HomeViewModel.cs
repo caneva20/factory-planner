@@ -41,6 +41,10 @@ public sealed partial class HomeViewModel : ViewModelBase {
         _showError = showError;
         _showInFolder = showInFolder;
         Games = new GamesViewModel(settingsService, openLink, selectFolder, reviewInstall);
+        AppUpdateActionCommand = new AsyncRelayCommand(
+            () => AppUpdates.PerformActionAsync(openLink),
+            () => AppUpdates.CanPerformAction);
+        AppUpdates.PropertyChanged += (_, _) => AppUpdateActionCommand.NotifyCanExecuteChanged();
         Games.PropertyChanged += (_, args) => {
             if (args.PropertyName == nameof(GamesViewModel.OffersGames)) {
                 OnPropertyChanged(nameof(NeedsGame));
@@ -51,6 +55,10 @@ public sealed partial class HomeViewModel : ViewModelBase {
     }
 
     public GamesViewModel Games { get; }
+
+    public AppUpdateViewModel AppUpdates => _settingsService.AppUpdates;
+
+    public IAsyncRelayCommand AppUpdateActionCommand { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsShowingActions))]

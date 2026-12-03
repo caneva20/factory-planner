@@ -84,11 +84,20 @@
     </UserControl.Styles>
 
     <Border Classes="notice-surface">
-        <StackPanel Classes="notice-content">
-            <TextBlock Classes="notice-title"
-                       Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
-            <TextBlock Classes="notice-message"
-                       Text="{Binding Message, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
-        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Classes="notice-content" VerticalAlignment="Center">
+                <TextBlock Classes="notice-title"
+                           Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
+                <TextBlock Classes="notice-message"
+                           Text="{Binding Message, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
+            </StackPanel>
+            <controls:AppButton Grid.Column="1"
+                                Variant="Primary"
+                                Size="Compact"
+                                VerticalAlignment="Center"
+                                Content="{Binding ActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"
+                                Command="{Binding ActionCommand, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"
+                                IsVisible="{Binding ActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </Grid>
     </Border>
 </UserControl>

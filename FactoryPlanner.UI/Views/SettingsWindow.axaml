@@ -173,6 +173,27 @@
                                     <TextBlock Classes="muted" Grid.Column="2" Text="min" />
                                 </Grid>
                             </Border>
+                            <TextBlock Classes="section" Text="App updates" />
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Classes="label" Text="Version" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock x:Name="AppVersionText" Classes="muted" Text="{Binding AppUpdates.CurrentVersion}" />
+                                            <TextBlock x:Name="AppUpdateStatusText" Classes="muted" Text="{Binding AppUpdates.StatusText, StringFormat='· {0}'}"
+                                                       IsVisible="{Binding AppUpdates.StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <controls:AppButton x:Name="CheckForUpdatesButton" Grid.Column="1" Variant="Secondary" Size="Compact"
+                                                        Content="{Binding AppUpdates.CheckButtonText}" Command="{Binding AppUpdates.CheckCommand}" />
+                                </Grid>
+                            </Border>
+                            <Border Classes="row">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Classes="label" Text="Check for updates on startup" TextWrapping="Wrap" />
+                                    <ToggleSwitch x:Name="CheckAppUpdatesToggle" Grid.Column="1" IsChecked="{Binding CheckForAppUpdatesOnStartup}" AutomationProperties.Name="Check for updates on startup" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
 
                         <StackPanel IsVisible="{Binding IsCanvasPage}">
