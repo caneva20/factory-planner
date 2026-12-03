@@ -225,6 +225,22 @@ public sealed class SettingsService {
         }
     }
 
+    public bool CheckForAppUpdatesOnStartup {
+        get => _settings.CheckForAppUpdatesOnStartup;
+        set {
+            if (_settings.CheckForAppUpdatesOnStartup == value) return;
+            UpdatePreference(_settings with { CheckForAppUpdatesOnStartup = value });
+        }
+    }
+
+    public bool InstallAppUpdatesAutomatically {
+        get => _settings.InstallAppUpdatesAutomatically;
+        set {
+            if (_settings.InstallAppUpdatesAutomatically == value) return;
+            UpdatePreference(_settings with { InstallAppUpdatesAutomatically = value });
+        }
+    }
+
     public IReadOnlyList<RecentFactory> RecentFactories => _settings.RecentFactories;
 
     public SettingsService() : this(Path.Combine(
@@ -465,6 +481,8 @@ public sealed class SettingsService {
         public bool AutosaveEnabled { get; init; } = true;
         public int AutosaveIntervalMinutes { get; init; } = AutosaveOptions.DefaultIntervalMinutes;
         public bool CheckDefinitionUpdatesOnOpen { get; init; }
+        public bool CheckForAppUpdatesOnStartup { get; init; } = true;
+        public bool InstallAppUpdatesAutomatically { get; init; }
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];
         public IReadOnlyDictionary<string, string> Keybindings { get; init; } = new Dictionary<string, string>();
 
