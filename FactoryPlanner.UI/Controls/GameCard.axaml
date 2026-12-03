@@ -105,6 +105,7 @@
                 <controls:AppText Role="Caption"
                                   Tone="Muted"
                                   Text="A newer Factory Planner adds Install."
+                                  Command="{Binding ShowAppUpdateCommand}"
                                   IsVisible="{Binding ShowUnsupported}" />
             </StackPanel>
         </DockPanel>

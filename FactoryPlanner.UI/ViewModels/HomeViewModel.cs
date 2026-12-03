@@ -40,7 +40,7 @@ public sealed partial class HomeViewModel : ViewModelBase {
         _selectFolder = selectFolder;
         _showError = showError;
         _showInFolder = showInFolder;
-        Games = new GamesViewModel(settingsService, openLink, selectFolder, reviewInstall);
+        Games = new GamesViewModel(settingsService, openLink, selectFolder, reviewInstall, ShowAppUpdateAsync);
         AppUpdateActionCommand = new AsyncRelayCommand(
             () => AppUpdates.PerformActionAsync(openLink),
             () => AppUpdates.CanPerformAction);
@@ -141,6 +141,11 @@ public sealed partial class HomeViewModel : ViewModelBase {
         ShowActions();
         Games.Refresh();
         IsShowingGames = true;
+    }
+
+    private async Task ShowAppUpdateAsync() {
+        ShowActions();
+        if (AppUpdates.Phase == AppUpdatePhase.Idle) await AppUpdates.CheckAsync();
     }
 
     [RelayCommand]

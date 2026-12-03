@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using System;
+using System.Windows.Input;
 
 namespace FactoryPlanner.UI.Controls;
 
@@ -26,6 +28,9 @@ public class AppText : TextBlock {
     public static readonly StyledProperty<AppTextTone> ToneProperty =
         AvaloniaProperty.Register<AppText, AppTextTone>(nameof(Tone));
 
+    public static readonly StyledProperty<ICommand?> CommandProperty =
+        AvaloniaProperty.Register<AppText, ICommand?>(nameof(Command));
+
     public AppText() {
         Classes.Add("app-text");
         UpdateRolePseudoClasses();
@@ -42,6 +47,12 @@ public class AppText : TextBlock {
         set => SetValue(ToneProperty, value);
     }
 
+    /// <summary>Makes the text a link that runs this command when clicked.</summary>
+    public ICommand? Command {
+        get => GetValue(CommandProperty);
+        set => SetValue(CommandProperty, value);
+    }
+
     protected override Type StyleKeyOverride => typeof(TextBlock);
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) {
@@ -51,7 +62,27 @@ public class AppText : TextBlock {
             UpdateRolePseudoClasses();
         } else if (change.Property == ToneProperty) {
             UpdateTonePseudoClasses();
+        } else if (change.Property == CommandProperty) {
+            PseudoClasses.Set(":link", Command is not null);
+            Cursor = Command is null ? null : new Cursor(StandardCursorType.Hand);
+            Focusable = Command is not null;
         }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) {
+        base.OnPointerReleased(e);
+        if (e.InitialPressMouseButton == MouseButton.Left && Run()) e.Handled = true;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e) {
+        base.OnKeyDown(e);
+        if (e.Key is Key.Enter or Key.Space && Run()) e.Handled = true;
+    }
+
+    private bool Run() {
+        if (Command is not { } command || !command.CanExecute(null)) return false;
+        command.Execute(null);
+        return true;
     }
 
     private void UpdateRolePseudoClasses() {

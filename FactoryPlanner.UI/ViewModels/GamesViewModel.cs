@@ -25,6 +25,7 @@ public sealed partial class GamesViewModel : ViewModelBase {
     private readonly Func<string, Task> _openLink;
     private readonly Func<string, Task<string?>> _selectFolder;
     private readonly InstallReview _review;
+    private readonly Func<Task> _showAppUpdate;
     private readonly Dictionary<string, string> _working = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Task<Bitmap?>> _art = new(StringComparer.Ordinal);
 
@@ -32,12 +33,14 @@ public sealed partial class GamesViewModel : ViewModelBase {
         SettingsService settings,
         Func<string, Task> openLink,
         Func<string, Task<string?>> selectFolder,
-        InstallReview review
+        InstallReview review,
+        Func<Task> showAppUpdate
     ) {
         _settings = settings;
         _openLink = openLink;
         _selectFolder = selectFolder;
         _review = review;
+        _showAppUpdate = showAppUpdate;
         _settings.Sources.Changed += () => Dispatcher.UIThread.Post(Refresh);
         _settings.InstallsChanged += () => Dispatcher.UIThread.Post(Refresh);
         Refresh();
@@ -69,7 +72,8 @@ public sealed partial class GamesViewModel : ViewModelBase {
                     () => InstallAsync(catalog, reinstall: false),
                     () => InstallAsync(catalog, reinstall: true),
                     () => RemoveAsync(extractor),
-                    _openLink
+                    _openLink,
+                    _showAppUpdate
                 );
                 card.Progress = _working.GetValueOrDefault(extractor.GameId);
                 if (extractor.Art is { } art) {

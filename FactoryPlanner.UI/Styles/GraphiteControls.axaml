@@ -6,6 +6,12 @@
     <Style Selector="TextBlock.app-text:tone-muted">
         <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
     </Style>
+    <Style Selector="TextBlock.app-text:link">
+        <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+    <Style Selector="TextBlock.app-text:link:pointerover, TextBlock.app-text:link:focus-visible">
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteAmberBrush}" />
+    </Style>
     <Style Selector="TextBlock.app-text:tone-error">
         <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
     </Style>

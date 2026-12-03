@@ -18,6 +18,7 @@ public sealed partial class GameCardViewModel : ViewModelBase {
     private readonly Func<Task> _reinstall;
     private readonly Func<Task> _remove;
     private readonly Func<string, Task> _startGame;
+    private readonly Func<Task> _showAppUpdate;
 
     public GameCardViewModel(
         IndexExtractorDocument extractor,
@@ -30,7 +31,8 @@ public sealed partial class GameCardViewModel : ViewModelBase {
         Func<Task> install,
         Func<Task> reinstall,
         Func<Task> remove,
-        Func<string, Task> startGame
+        Func<string, Task> startGame,
+        Func<Task> showAppUpdate
     ) {
         _extractor = extractor;
         _recipe = recipe;
@@ -39,6 +41,7 @@ public sealed partial class GameCardViewModel : ViewModelBase {
         _reinstall = reinstall;
         _remove = remove;
         _startGame = startGame;
+        _showAppUpdate = showAppUpdate;
         IsRecorded = isRecorded;
         _isExported = isExported;
         IsInstalled = isRecorded || (isExported && recipe is null);
@@ -96,6 +99,9 @@ public sealed partial class GameCardViewModel : ViewModelBase {
     public partial Bitmap? Art { get; set; }
 
     public bool HasArt => Art != null;
+
+    [RelayCommand]
+    private Task ShowAppUpdate() => _showAppUpdate();
 
     [RelayCommand]
     private Task Install() => _install();
