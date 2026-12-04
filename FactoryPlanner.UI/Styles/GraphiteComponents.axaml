@@ -22,6 +22,7 @@
                     <SolidColorBrush x:Key="AppButtonDangerForeground">#FFC0AC</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonDangerHover">#795042</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonDangerHoverBorder">#9EABB3</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerPressed">#4E352C</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonNeutralBackground">#46535C</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonNeutralPressed">#26323A</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonDisabledBackground">#303A41</SolidColorBrush>
@@ -45,6 +46,7 @@
                     <SolidColorBrush x:Key="AppButtonDangerForeground">#B42318</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonDangerHover">#F4D2C9</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonDangerHoverBorder">#687180</SolidColorBrush>
+                    <SolidColorBrush x:Key="AppButtonDangerPressed">#EBC0B4</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonNeutralBackground">#EDF0F4</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonNeutralPressed">#D7DCE4</SolidColorBrush>
                     <SolidColorBrush x:Key="AppButtonDisabledBackground">#EDF0F4</SolidColorBrush>
