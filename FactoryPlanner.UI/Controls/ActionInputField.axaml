@@ -3,89 +3,18 @@
              xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
              x:Class="FactoryPlanner.UI.Controls.ActionInputField"
              x:Name="Root">
-    <UserControl.Styles>
-        <Style Selector="TextBox.action-input">
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="Padding" Value="9,5" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Background" Value="#182127" />
-            <Setter Property="BorderBrush" Value="#56646E" />
-            <Setter Property="Foreground" Value="#EDF0F1" />
-            <Setter Property="PlaceholderForeground" Value="#AFBDC7" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="TextBox.action-input /template/ Border#PART_BorderElement">
-            <Setter Property="BoxShadow" Value="inset 1 1 0 0 #131B20" />
-        </Style>
-        <Style Selector="TextBox.action-input:pointerover /template/ Border#PART_BorderElement, TextBox.action-input:focus /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="#182127" />
-            <Setter Property="BorderBrush" Value="#8796A0" />
-        </Style>
-        <Style Selector="TextBox.action-input:focus /template/ Border#PART_BorderElement">
-            <Setter Property="BorderBrush" Value="#E2BC77" />
-        </Style>
-        <Style Selector="Button.action-input-button">
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="Padding" Value="14,0" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="CornerRadius" Value="3" />
-            <Setter Property="VerticalAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Center" />
-        </Style>
-        <Style Selector="Button.action-input-button /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#E2BC77" />
-            <Setter Property="BorderBrush" Value="#F3D39C" />
-            <Setter Property="Foreground" Value="#20282E" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-        </Style>
-        <Style Selector="Button.action-input-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#F0CD91" />
-            <Setter Property="BorderBrush" Value="#F3D39C" />
-        </Style>
-        <Style Selector="Button.action-input-button:disabled /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Opacity" Value="0.45" />
-        </Style>
-        <Style Selector="UserControl.graphite TextBox.action-input">
-            <Setter Property="MinHeight" Value="36" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="CornerRadius" Value="2" />
-            <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
-            <Setter Property="PlaceholderForeground" Value="{DynamicResource GraphiteMutedBrush}" />
-        </Style>
-        <Style Selector="UserControl.graphite TextBox.action-input:pointerover /template/ Border#PART_BorderElement, UserControl.graphite TextBox.action-input:focus /template/ Border#PART_BorderElement">
-            <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
-        </Style>
-        <Style Selector="UserControl.graphite Button.action-input-button">
-            <Setter Property="MinHeight" Value="36" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="CornerRadius" Value="2" />
-        </Style>
-        <Style Selector="UserControl.graphite Button.action-input-button /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource GraphiteAmberBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
-            <Setter Property="Foreground" Value="#252A2D" />
-        </Style>
-        <Style Selector="UserControl.graphite Button.action-input-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource GraphiteAmberHoverBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
-        </Style>
-    </UserControl.Styles>
     <StackPanel Spacing="8">
-        <TextBlock FontSize="12"
-                   Text="{Binding Label, ElementName=Root}" />
+        <controls:AppText Role="FieldLabel"
+                          Text="{Binding Label, ElementName=Root}" />
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBox Classes="action-input"
+            <TextBox AutomationProperties.Name="{Binding Label, ElementName=Root}"
                      PlaceholderText="{Binding Placeholder, ElementName=Root}"
                      Text="{Binding Text, ElementName=Root, Mode=TwoWay}" />
-            <Button Classes="action-input-button"
-                    Grid.Column="1"
-                    Content="{Binding ActionText, ElementName=Root}"
-                    Command="{Binding Command, ElementName=Root}" />
+            <controls:AppButton Grid.Column="1"
+                                Variant="Primary"
+                                VerticalAlignment="Stretch"
+                                Content="{Binding ActionText, ElementName=Root}"
+                                Command="{Binding Command, ElementName=Root}" />
         </Grid>
         <controls:ValidationMessage Text="{Binding ValidationMessage, ElementName=Root}" />
     </StackPanel>

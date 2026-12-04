@@ -38,7 +38,7 @@ Workspace views and separate workspace dialogs use `GraphiteComponents.axaml`. T
 
 Keep includes scoped to the adopting view. Separate dialog windows need their own include. `GraphiteTheme.axaml` supplies theme-aware native-control styling without the complete component treatment. `Graphite.axaml` keeps Settings dark regardless of the application theme. Neither wrapper changes application-wide resources.
 
-Use `Classes="graphite"` on `ActionInputField` within that scope to apply the shared field and action brushes. Settings retains its existing native slider composition and synchronization. Use `ValueSlider` for reusable slider composition in new consumers.
+`ActionInputField` composes `AppText`, the shared native `TextBox` styles, and a primary `AppButton`, so it needs no extra class. Settings retains its existing native slider composition and synchronization. Use `ValueSlider` for reusable slider composition in new consumers.
 
 ## Required presentation
 

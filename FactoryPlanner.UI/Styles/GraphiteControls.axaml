@@ -24,7 +24,11 @@
         <Setter Property="SelectionBrush" Value="{DynamicResource GraphiteSelectedBrush}" />
         <Setter Property="SelectionForegroundBrush" Value="{DynamicResource GraphiteSelectedTextBrush}" />
     </Style>
-    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement, TextBox:focus /template/ Border#PART_BorderElement">
+    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteHoverEdgeBrush}" />
+    </Style>
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
         <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
     </Style>

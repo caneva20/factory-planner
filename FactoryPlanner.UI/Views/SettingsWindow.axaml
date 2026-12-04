@@ -348,7 +348,7 @@
                               <TextBlock Classes="section" Margin="0,20,0,10" Text="Added by you" />
                               <ItemsControl x:Name="SourceList" ItemsSource="{Binding Sources}" ItemTemplate="{StaticResource SourceRow}" />
                               <TextBlock Classes="muted" Text="No sources." IsVisible="{Binding HasNoSources}" />
-                              <controls:ActionInputField x:Name="SourceLocation" Classes="graphite" Margin="0,10,0,0" Label="Add source"
+                              <controls:ActionInputField x:Name="SourceLocation" Margin="0,10,0,0" Label="Add source"
                                                         Placeholder="HTTPS URL or local index.json"
                                                         Text="{Binding NewLocation, Mode=TwoWay}" ActionText="Add" Command="{Binding AddCommand}" />
                               <controls:AppButton Margin="0,6,0,0" HorizontalAlignment="Left" Variant="Secondary" Size="Compact"
