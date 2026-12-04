@@ -42,7 +42,7 @@ Layout and copy go to the user for approval before implementation. The surfaces 
 - With automatic updates on, the app downloads in the background and applies the update on the next start.
 - **One-time offer:** restarting into a manual update stores a pending flag. The next start shows an `InlineNotice` on Home: "Updated to X. Install future updates automatically?" with **Not now** and **Enable**. Either answer clears the flag and records the answer, so the offer never returns. `InlineNotice` gained an optional secondary action for this.
 - **Automatic install:** with the switch on, a found update downloads without a notice (Settings shows "X installs on next start") and applies when the app closes. A failed background download falls back to the normal notice. `.tar.gz` and dev builds never stage.
-- The catalog message on the game card is an `AppText` link (`Command`). Clicking it leaves the Games screen for Home, where the notice shows, and runs a check first when none has run. A failed check adds nothing to the card.
+- The catalog message on the game card is a `Ghost` `AppButton`. Clicking it leaves the Games screen for Home, where the notice shows, and runs a check first when none has run. A failed check adds nothing to the card.
 
 ## Delivery order
 

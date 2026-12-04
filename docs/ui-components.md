@@ -124,8 +124,6 @@ Use `AppText` for application-level semantic text. `Role` controls hierarchy; `T
 
 Tones are `Default`, `Muted`, and `Error`. Standard `TextBlock` properties such as wrapping, trimming, alignment, and visibility remain available.
 
-Set `Command` to make the text a link: underlined, with an amber hover and focus color. Enter, Space, or a click runs it.
-
 Keep native `TextBlock` inside a component when it must inherit state from a parent control. Editor node, port, group, coordinate, and badge text remains specialized.
 
 ## Exclusive choices

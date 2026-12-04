@@ -102,11 +102,12 @@
                         </controls:IconButton.Flyout>
                     </controls:IconButton>
                 </Grid>
-                <controls:AppText Role="Caption"
-                                  Tone="Muted"
-                                  Text="A newer Factory Planner adds Install."
-                                  Command="{Binding ShowAppUpdateCommand}"
-                                  IsVisible="{Binding ShowUnsupported}" />
+                <controls:AppButton Variant="Ghost"
+                                    Size="Compact"
+                                    HorizontalAlignment="Left"
+                                    Content="A newer Factory Planner adds Install."
+                                    Command="{Binding ShowAppUpdateCommand}"
+                                    IsVisible="{Binding ShowUnsupported}" />
             </StackPanel>
         </DockPanel>
     </Border>
