@@ -10,7 +10,7 @@ using System.Linq;
 namespace FactoryPlanner.UI.Controls;
 
 public partial class PlanEditor {
-    private static readonly TimeSpan StagedBatchBudget = TimeSpan.FromMilliseconds(12);
+    internal static TimeSpan StagedBatchBudget { get; set; } = TimeSpan.FromMilliseconds(12);
     private static readonly Size AssumedViewportSize = new(1100, 720);
 
     private readonly List<Node> _pendingNodes = [];

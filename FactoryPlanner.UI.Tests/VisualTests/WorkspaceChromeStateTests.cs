@@ -266,9 +266,9 @@ public sealed class WorkspaceChromeStateTests {
         var labels = sidebar.GetVisualDescendants().OfType<AppText>()
             .Where(text => text.IsEffectivelyVisible && text.Role == AppTextRole.Caption && text.Tone == AppTextTone.Muted)
             .Select(text => text.Text).ToArray();
-        Assert.Equal(new[] { "Name", "Game", "Version", "Variant", "Revision", "Name", "Settings" }, labels);
+        Assert.Equal(new[] { "Name", "Game", "Version", "Variant", "Revision", "Icon pack", "Name", "Settings" }, labels);
         var buttons = sidebar.GetVisualDescendants().OfType<AppButton>().Where(button => button.IsEffectivelyVisible).ToArray();
-        Assert.Equal(new object?[] { "Retarget…", "Check", "Edit…" }, buttons.Select(button => button.Content));
+        Assert.Equal(new object?[] { "Retarget…", "Check", "Manage packs…", "Edit…" }, buttons.Select(button => button.Content));
         Assert.All(buttons, button => Assert.Equal(AppButtonVariant.Neutral, button.Variant));
         Assert.Equal(new[] { "Rename factory", "Rename plan" }, sidebar.GetVisualDescendants().OfType<IconButton>()
             .Where(button => button.IsEffectivelyVisible && button.Label.StartsWith("Rename")).Select(button => button.Label));
@@ -311,7 +311,7 @@ public sealed class WorkspaceChromeStateTests {
         fixture.Flush();
         Assert.Equal(selectedId, fixture.Session.SelectedPlanId);
         Assert.Equal(choice.Icon, fixture.Session.SelectedPlan!.Plan.Icon);
-        Assert.Equal(choice.IconId, model.Plans.Single(plan => plan.IsSelected).IconId);
+        Assert.Equal(choice.PresentationIconId, model.Plans.Single(plan => plan.IsSelected).IconId);
 
         var settingsPending = model.Plans.Single(plan => plan.IsSelected).SettingsCommand.ExecuteAsync(null);
         var settings = Assert.IsType<PlanSettingsDialog>(Assert.Single(fixture.Window.OwnedWindows));

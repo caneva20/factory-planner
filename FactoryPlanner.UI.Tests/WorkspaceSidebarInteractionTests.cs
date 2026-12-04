@@ -529,6 +529,7 @@ public sealed class WorkspaceSidebarInteractionTests : IDisposable {
 
             session.DiscardPlan(plan.Id);
             window.UpdateLayout();
+            Dispatcher.UIThread.RunJobs();
 
             Assert.Same(planSession, session.SelectedPlan);
             var replacement = Assert.IsType<PlanEditor>(GetEditorHost(view).Content);

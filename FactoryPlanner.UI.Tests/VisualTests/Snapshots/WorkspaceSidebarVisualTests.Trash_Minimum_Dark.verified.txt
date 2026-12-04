@@ -11,13 +11,34 @@
           Content: {
             Type: Border,
             Child: {
-              Type: StackPanel,
+              Type: Grid,
+              ColumnSpacing: 12.0,
               Children: [
                 {
-                  Type: TextBlock
+                  Type: StackPanel,
+                  VerticalAlignment: Center,
+                  Children: [
+                    {
+                      Type: TextBlock
+                    },
+                    {
+                      Type: TextBlock
+                    }
+                  ]
                 },
                 {
-                  Type: TextBlock
+                  Type: StackPanel,
+                  Spacing: 6.0,
+                  Orientation: Horizontal,
+                  VerticalAlignment: Center,
+                  Children: [
+                    {
+                      Type: AppButton
+                    },
+                    {
+                      Type: AppButton
+                    }
+                  ]
                 }
               ]
             }
@@ -1462,6 +1483,138 @@
                                 ]
                               },
                               {
+                                Type: StackPanel,
+                                Spacing: 6.0,
+                                Margin: 0,12,0,0,
+                                DataContext: {
+                                  Options: [
+                                    {
+                                      Name: Definition icons,
+                                      IsPinned: false
+                                    }
+                                  ],
+                                  SelectedOption: {
+                                    Name: Definition icons,
+                                    IsPinned: false
+                                  },
+                                  Coverage: ,
+                                  Error: ,
+                                  ManageCommand: {}
+                                },
+                                Children: [
+                                  {
+                                    Type: AppText,
+                                    Text: Icon pack
+                                  },
+                                  {
+                                    Type: ComboBox,
+                                    SelectedIndex: 0,
+                                    SelectedItem: {
+                                      Name: Definition icons,
+                                      IsPinned: false
+                                    },
+                                    SelectedItems: [
+                                      {
+                                        Name: Definition icons,
+                                        IsPinned: false
+                                      }
+                                    ],
+                                    Selection: {
+                                      WritableSelectedItems: [
+                                        {
+                                          Name: Definition icons,
+                                          IsPinned: false
+                                        }
+                                      ],
+                                      Source: [
+                                        {
+                                          Name: Definition icons,
+                                          IsPinned: false
+                                        }
+                                      ],
+                                      SingleSelect: true,
+                                      SelectedIndexes: [
+                                        0
+                                      ],
+                                      SelectedItem: {
+                                        Name: Definition icons,
+                                        IsPinned: false
+                                      },
+                                      SelectedItems: [
+                                        {
+                                          Name: Definition icons,
+                                          IsPinned: false
+                                        }
+                                      ],
+                                      Count: 1
+                                    },
+                                    SelectionMode: Single,
+                                    ItemsSource: [
+                                      {
+                                        Name: Definition icons,
+                                        IsPinned: false
+                                      }
+                                    ],
+                                    ItemTemplate: {
+                                      DataType: FactoryIconPackOption,
+                                      Content: {}
+                                    },
+                                    HorizontalAlignment: Stretch,
+                                    Name: FactoryIconPackSelect
+                                  },
+                                  {
+                                    Type: AppText,
+                                    Text: ,
+                                    IsVisible: false
+                                  },
+                                  {
+                                    Type: AppButton,
+                                    Command: {},
+                                    Content: Manage packs…,
+                                    HorizontalAlignment: Left
+                                  },
+                                  {
+                                    Type: InlineNotice,
+                                    Content: {
+                                      Type: Border,
+                                      Child: {
+                                        Type: Grid,
+                                        ColumnSpacing: 12.0,
+                                        Children: [
+                                          {
+                                            Type: StackPanel,
+                                            VerticalAlignment: Center,
+                                            Children: [
+                                              {
+                                                Type: TextBlock
+                                              },
+                                              {
+                                                Type: TextBlock
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            Type: StackPanel,
+                                            Spacing: 6.0,
+                                            Orientation: Horizontal,
+                                            VerticalAlignment: Center,
+                                            Children: [
+                                              {
+                                                Type: AppButton
+                                              },
+                                              {
+                                                Type: AppButton
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    IsVisible: false
+                                  }
+                                ]
+                              },
+                              {
                                 Type: SectionHeader,
                                 Content: {
                                   Type: Grid,
@@ -1797,6 +1950,21 @@
                 IsCancellationRequested: false,
                 IsRunning: false
               }
+            },
+            IconPacks: {
+              Options: [
+                {
+                  Name: Definition icons,
+                  IsPinned: false
+                }
+              ],
+              SelectedOption: {
+                Name: Definition icons,
+                IsPinned: false
+              },
+              Coverage: ,
+              Error: ,
+              ManageCommand: {}
             },
             FactorySubtitle: Sample Game · 1.0 · Standard,
             Plans: [

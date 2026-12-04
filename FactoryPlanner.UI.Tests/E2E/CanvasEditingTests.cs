@@ -53,7 +53,7 @@ public sealed class CanvasEditingTests {
     }
 
     [AvaloniaFact]
-    public void ClickingTheNodeIconChangesItsRecipeAndDropsStaleConnections() {
+    public void ClickingTheNodeIconChangesItsRecipeAndOffersOnlyRecipesThatKeepConnections() {
         using var app = OpenEditor();
         AddNodeAt(app, new Point(250, 250));
         AddNodeAt(app, new Point(750, 250), "Press");
@@ -65,12 +65,11 @@ public sealed class CanvasEditingTests {
         Assert.Single(Plan(app).Connections);
 
         app.Click(views[1].MachineSlot);
-        PickRecipe(app, "Smelt");
+        var offered = app.Find<ListBox>("ChoiceList").Items.OfType<RecipeOption>().Select(choice => choice.RecipeName);
+        Assert.DoesNotContain("Smelt", offered);
+        app.Press(Key.Escape);
 
-        var node = Plan(app).Nodes[1];
-        Assert.Equal("smelt", Assert.IsType<RecipeNode>(node).RecipeId);
-        Assert.Empty(node.InputPorts);
-        Assert.Empty(Plan(app).Connections);
+        Assert.Single(Plan(app).Connections);
     }
 
     [AvaloniaFact]
@@ -988,6 +987,13 @@ public sealed class CanvasEditingTests {
         AppHarness.Settle();
         app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).MachineSlot);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
+        if (connected) {
+            Assert.False(edit.Model.CanChooseItem);
+            app.Click(app.FindByText<AppButton>("Cancel", edit));
+            Assert.Single(Plan(app).Connections);
+            Assert.Equal(2, Plan(app).Nodes.Count);
+            return;
+        }
         Assert.True(edit.Model.CanChooseItem);
         var replacement = edit.Model.Items.First(item => item.Id != edit.Model.SelectedItem!.Id);
         app.Find<TextBox>("SearchInput", edit).Text = replacement.Name;
@@ -999,7 +1005,7 @@ public sealed class CanvasEditingTests {
 
         Assert.Empty(app.Window.OwnedWindows);
         Assert.Empty(Plan(app).Connections);
-        Assert.Equal(connected ? 2 : 1, Plan(app).Nodes.Count);
+        Assert.Single(Plan(app).Nodes);
         Assert.Contains(node, Plan(app).Nodes);
         Assert.Equal(position, node.Position);
         Assert.Same(port, supply ? node.OutputPorts.Single() : node.InputPorts.Cast<FactoryPlanner.Abstractions.IPort>().Single());
