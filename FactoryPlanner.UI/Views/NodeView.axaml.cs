@@ -160,6 +160,8 @@ public partial class NodeView : UserControl {
         InitializeComponent();
 
         MachineChip.PointerPressed += OnMachineChipPressed;
+        BoundaryItemButton.Click += (_, _) => OnRecipeRequested?.Invoke();
+        BoundaryRateButton.Click += (_, _) => ShowBoundaryRateEditor();
         MachineSlot.KeyDown += (_, e) => {
             if (e.Key is Key.Enter or Key.Space) {
                 OnRecipeRequested?.Invoke();
@@ -216,6 +218,7 @@ public partial class NodeView : UserControl {
             _calculationDiagnostics = [];
             _connectedPorts.Clear();
             NodeIssues.SetDiagnostics([]);
+            BoundaryIssues.SetDiagnostics([]);
             NodeRoot.Classes.Set("calculation-warning", false);
             NodeRoot.Classes.Set("calculation-error", false);
             HeaderRibs.IsVisible = true;
@@ -233,20 +236,18 @@ public partial class NodeView : UserControl {
 
         var body = NodeLayout.GetBodyBounds(node);
         PlaceBody(NodeCard, body);
+        var isBoundary = node is SupplyNode or TargetNode;
+        NodeRoot.Classes.Set("boundary", isBoundary);
+        HeaderBar.IsVisible = TileHost.IsVisible = NodeFooter.IsVisible = !isBoundary;
+        BoundaryBody.IsVisible = isBoundary;
+        InputPanel.ZIndex = OutputPanel.ZIndex = isBoundary ? 2 : 0;
         PlaceCountError();
         ApplyMachine(node);
         ToolTip.SetTip(NodeCard, node.Error ?? node.Label);
         UpdateCountPresentation();
         if (!_countDraftChanged) RestoreMachineCount();
         MachineCountPanel.IsVisible = node is RecipeNode;
-        BoundaryRateText.IsVisible = node is SupplyNode or TargetNode;
-        var (multiplier, suffix) = GetRateScale();
-        BoundaryRateText.Text = node switch {
-            SupplyNode { MaximumRate: { } cap } => $"≤ {cap * multiplier:0.###} {suffix}",
-            SupplyNode => "Unlimited",
-            TargetNode target => $"{target.Rate * multiplier:0.###} {suffix}",
-            _ => ""
-        };
+        if (isBoundary) UpdateBoundaryRate();
 
         InputPanel.Children.Clear();
         OutputPanel.Children.Clear();
@@ -287,7 +288,7 @@ public partial class NodeView : UserControl {
                 && !Services.CalculationDiagnosticTargets.IsConnection(element)
                 && element.PortId == null))
             .DistinctBy(Services.CalculationDiagnosticIdentity.Key).ToArray();
-        NodeIssues.SetDiagnostics(nodeDiagnostics);
+        (Node is SupplyNode or TargetNode ? BoundaryIssues : NodeIssues).SetDiagnostics(nodeDiagnostics);
         HeaderRibs.IsVisible = nodeDiagnostics.Length == 0;
         NodeRoot.Classes.Set("calculation-warning", nodeDiagnostics.Length > 0 && nodeDiagnostics.Max(d => d.Severity) == PlanDiagnosticSeverity.Warning);
         NodeRoot.Classes.Set("calculation-error", nodeDiagnostics.Any(d => d.Severity == PlanDiagnosticSeverity.Error));
@@ -341,6 +342,7 @@ public partial class NodeView : UserControl {
         if (change.Property == RateUnitProperty) {
             foreach (var (port, view) in _portViews) view.ValueLabel = GetPortRateLabel(port);
             UpdateRatePresentation();
+            if (Node is SupplyNode or TargetNode) UpdateBoundaryRate();
         }
     }
 
@@ -354,6 +356,11 @@ public partial class NodeView : UserControl {
         }
 
         if (e.Source is Visual editable && (editable is TextBox || editable.FindAncestorOfType<TextBox>() != null)) {
+            return;
+        }
+        if (BoundaryBody.IsVisible && e.Source is Visual boundaryControl
+            && (boundaryControl == BoundaryItemButton || BoundaryItemButton.IsVisualAncestorOf(boundaryControl)
+                || boundaryControl == BoundaryRateButton || BoundaryRateButton.IsVisualAncestorOf(boundaryControl))) {
             return;
         }
 
@@ -441,20 +448,21 @@ public partial class NodeView : UserControl {
 
     private void DrawPorts<T>(Canvas panel, List<T> ports, bool isInput, PortSide side) where T : IPort {
         foreach (var port in ports) {
+            var bounds = NodeLayout.GetPortBounds(Node, port);
             var portView = new NodePortView {
+                IsCompact = Node is SupplyNode or TargetNode,
                 ProductName = port.Name,
                 ItemBrush = CreatePortBrush(port),
                 IconId = EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Item, (port as NodePort)?.ItemId, port.IconId),
                 ValueLabel = GetPortRateLabel(port),
                 IsInput = isInput,
                 IsConnected = _connectedPorts.Contains(port),
-                Side = side,
+                Width = bounds.Width, Height = bounds.Height, Side = side,
                 OnPressed = () => OnPortPressed(port),
                 OnHoverChanged = isHovered => OnPortHoverChanged(port, isHovered)
             };
             portView.Classes.Set("selected", IsSelected);
 
-            var bounds = NodeLayout.GetPortBounds(Node, port);
             Canvas.SetLeft(portView, bounds.X);
             Canvas.SetTop(portView, bounds.Y);
 
@@ -514,6 +522,12 @@ public partial class NodeView : UserControl {
             : EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Item,
                 node.InputPorts.OfType<NodePort>().Concat(node.OutputPorts.OfType<NodePort>()).FirstOrDefault()?.ItemId, node.IconId);
         EditorIcon.Apply(SlotIcon, isVacant ? EditorIconRegistry.PlusKey : recipeIcon);
+        if (node is SupplyNode or TargetNode) {
+            EditorIcon.Apply(BoundaryIcon, recipeIcon);
+            BoundaryRoleText.Text = node is SupplyNode ? "External supply" : "Production goal";
+            BoundaryItemText.Text = node.Label;
+            ToolTip.SetTip(BoundaryItemText, node.Label);
+        }
         EditorIcon.Apply(MachineIcon, node is RecipeNode recipeNode
             ? EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Machine, recipeNode.MachineId, machine?.IconId)
             : recipeIcon);
@@ -522,8 +536,6 @@ public partial class NodeView : UserControl {
         ToolTip.SetTip(MachineName, MachineName.Text);
         ToolTip.SetTip(RecipeName, RecipeName.Text);
         MachineSubtitle.Text = node switch {
-            SupplyNode => "External supply",
-            TargetNode => "Production goal",
             _ => isVacant ? "Add a machine and recipe" : ""
         };
         var action = node is RecipeNode ? isVacant ? "Choose recipe" : "Change recipe" : "Edit product and rate";

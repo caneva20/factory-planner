@@ -8,9 +8,11 @@ public sealed partial class PreviewApp : Application {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted() {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-            desktop.MainWindow = Environment.GetCommandLineArgs().Contains("--nodes")
-                ? new NodesWindow() : new ControlsWindow();
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
+            var args = Environment.GetCommandLineArgs();
+            desktop.MainWindow = args.Contains("--endpoints") ? new EndpointsWindow()
+                : args.Contains("--nodes") ? new NodesWindow() : new ControlsWindow();
+        }
         base.OnFrameworkInitializationCompleted();
     }
 }

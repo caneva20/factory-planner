@@ -1,6 +1,6 @@
 # UI component guide
 
-All new UI and UI changes follow [the graphite design standard](../DESIGN.md). `FactoryPlanner.GraphitePreview` is the executable visual reference. Its Controls, Containers, and Dialogs galleries use production controls and shared styles; Nodes remains a labeled reference study. The [approved HTML studies](mockups/graphite/README.md) provide supporting design context, not a competing implementation.
+All new UI and UI changes follow [the graphite design standard](../DESIGN.md). Use [Graphite Preview](../FactoryPlanner.GraphitePreview/README.md) for new and revised UI mockups. Its Controls, Containers, and Dialogs galleries use production controls and shared styles. Nodes and Endpoints are labeled studies.
 
 Use the controls in `FactoryPlanner.UI.Controls` for application UI. Add this namespace to AXAML files:
 

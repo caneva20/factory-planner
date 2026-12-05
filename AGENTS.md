@@ -20,7 +20,9 @@
 - Reuse existing components and their supported variants. Views arrange components; they must not add styling or override component internals.
 - Do not add or change UI styling without the user's explicit approval. If existing components cannot meet the requirement, propose a change to the actual shared component and wait for approval before implementing it.
 - Before editing `.axaml` views, styles, theme resources, or UI copy, and before any UI review, load the `impeccable` skill. Work in Operate mode on the existing graphite identity. `DESIGN.md` is the brief, so refine and do not redesign. This is an Avalonia desktop app: apply Impeccable's principles and playbooks, and skip its web-only tooling (detector, `live` browser mode).
-- All new UI and UI changes must follow `DESIGN.md` and `docs/ui-components.md`. The approved graphite references are indexed in `docs/mockups/graphite/README.md`; older mockups do not override them.
+- All new UI and UI changes must follow `DESIGN.md` and `docs/ui-components.md`.
+- Create new UI mockups and revise design proposals in `FactoryPlanner.GraphitePreview` using Avalonia. Do not create or update HTML mockups. Keep existing HTML studies as historical references in `docs/mockups/README.md`.
+- Show competing mockups only while the design is under review. Once a version is chosen, keep that version in `FactoryPlanner.GraphitePreview` and remove the rejected alternatives.
 - Reuse existing controls and shared theme resources. Do not create a second component library or wrappers for every native Avalonia control.
 - Preserve solid graphite fills, steel framing, amber selection, the Autosave-style boolean switch, optional slider numeric inputs and clickable snap points, and themed dropdown option lists. Check open popups as well as closed controls.
 - Prefer CommunityToolkit.Mvvm for presentation state and commands when it reduces code-behind.

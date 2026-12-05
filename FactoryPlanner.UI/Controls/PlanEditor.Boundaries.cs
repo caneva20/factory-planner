@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using FactoryPlanner.Abstractions;
 using FactoryPlanner.Models;
 using FactoryPlanner.Models.Ports;
+using FactoryPlanner.Sessions;
 using FactoryPlanner.UI.Commands;
 using FactoryPlanner.UI.Services;
 using FactoryPlanner.UI.ViewModels;
@@ -18,6 +19,20 @@ public partial class PlanEditor {
     private void UpdateEmptyPlanAction() => EmptyTargetButton.IsVisible = _nodeService.Nodes.Count == 0;
 
     private void OnAddTargetClick(object? sender, RoutedEventArgs e) => AddBoundary(false);
+
+    private void SetBoundaryRate(Node node, double? previous, double? rate) {
+        if (_disposed || !_nodeViews.ContainsKey(node)) return;
+        switch (node) {
+            case SupplyNode supply when supply.MaximumRate == previous:
+                History.Execute(new SetNodeValueCommand<SupplyNode, double?>(_nodeService, supply, previous, rate,
+                    (target, value) => target.MaximumRate = value, PlanChangeKind.Content));
+                break;
+            case TargetNode target when previous is { } oldRate && rate is { } newRate && target.Rate == oldRate:
+                History.Execute(new SetNodeValueCommand<TargetNode, double>(_nodeService, target, oldRate, newRate,
+                    (goal, value) => goal.Rate = value, PlanChangeKind.Content));
+                break;
+        }
+    }
 
     private async void EditNode(Node node) {
         var ownerWindow = TopLevel.GetTopLevel(this);

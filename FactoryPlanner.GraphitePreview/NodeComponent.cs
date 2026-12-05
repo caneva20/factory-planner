@@ -190,7 +190,7 @@ public sealed partial class NodeComponent : UserControl {
     private static IBrush Brush(string key) => Application.Current is { } app && app.FindResource(app.ActualThemeVariant, "Graphite" + key) is IBrush brush
         ? brush : throw new InvalidOperationException($"Missing preview brush {key}.");
 
-    private static Image Image(string artwork, double size) {
+    internal static Image Image(string artwork, double size) {
         if (!Artwork.TryGetValue(artwork, out var bitmap)) {
             using var stream = AssetLoader.Open(new Uri($"avares://FactoryPlanner.GraphitePreview/Assets/Nodes/{artwork}.png"));
             bitmap = new Bitmap(stream);

@@ -4,4 +4,24 @@
         <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
         <Setter Property="FontSize" Value="13" />
     </Style>
+    <Style Selector="ToggleButton.endpoint-handle">
+        <Setter Property="Background" Value="{DynamicResource GraphiteHeaderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="1">
+                    <ContentPresenter Content="{TemplateBinding Content}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.endpoint-handle:pointerover">
+        <Setter Property="Background" Value="{DynamicResource GraphiteHeaderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeHoverBorderBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.endpoint-handle:checked">
+        <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeSelectedBorderBrush}" />
+    </Style>
 </Styles>

@@ -421,7 +421,8 @@ public partial class PlanEditor : UserControl, IDisposable {
             OnDragCompleted = CompleteNodeMove,
             OnPortPressed = StartDrawingConnection,
             OnPortHoverChanged = HandlePortHover,
-            OnMachineCountChanged = previous => RecordMachineCount(node, previous)
+            OnMachineCountChanged = previous => RecordMachineCount(node, previous),
+            OnBoundaryRateChanged = (previous, rate) => SetBoundaryRate(node, previous, rate)
         };
 
         view.CanChangeMachine = node is RecipeNode recipeNode && _recipes.CanChangeMachine(recipeNode);

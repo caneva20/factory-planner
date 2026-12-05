@@ -54,7 +54,7 @@ Turn the single global editor into a folder-based application that manages one a
 
 ### Popup review follow-up
 
-Review one surface at a time. Start with a simple interactive HTML mockup, get approval, then implement with shared production components. Do not treat an existing implementation or snapshot as design approval.
+Review one surface at a time. Start with an interactive Avalonia mockup in [Graphite Preview](../FactoryPlanner.GraphitePreview/README.md), get approval, then implement with shared production components. Do not treat an existing implementation or snapshot as design approval.
 
 Plan settings is approved and implemented in `be128a4`. Application settings is already approved. Keep this inventory current so later work does not need to rediscover the remaining surfaces.
 

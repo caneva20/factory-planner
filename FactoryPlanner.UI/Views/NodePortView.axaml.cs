@@ -64,6 +64,7 @@ public partial class NodePortView : UserControl {
                 };
             }
             ValueText.IsVisible = !string.IsNullOrWhiteSpace(value);
+            if (IsCompact) ToolTip.SetTip(this, value is { Length: > 0 } ? $"{ProductName} · {value}" : ProductName);
         }
     }
 
@@ -98,6 +99,8 @@ public partial class NodePortView : UserControl {
     {
         set => ApplySide(value);
     }
+
+    internal bool IsCompact { get; init; }
 
     public static readonly StyledProperty<IBrush> ItemBrushProperty =
         AvaloniaProperty.Register<NodePortView, IBrush>(nameof(ItemBrush), Brushes.Gray);
@@ -214,19 +217,12 @@ public partial class NodePortView : UserControl {
     private void ApplySide(PortSide side) {
         _side = side;
         var vertical = side is PortSide.Top or PortSide.Bottom;
-        Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
-        Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
+        if (!IsCompact) {
+            Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
+            Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
+        }
+        Classes.Set("compact", IsCompact);
         Outline.Data = CreateOutline(side);
-        PortMeta.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Left;
-        ProductText.TextAlignment = vertical ? TextAlignment.Center : TextAlignment.Left;
-        PortContent.Margin = side switch {
-            PortSide.Left => new Thickness(8, 0, 28, 0),
-            PortSide.Right => new Thickness(28, 0, 8, 0),
-            PortSide.Top => new Thickness(8, 0, 8, 25),
-            _ => new Thickness(8, 25, 8, 0)
-        };
-        Socket.Width = vertical ? 20 : 10;
-        Socket.Height = vertical ? 10 : 20;
         Socket.HorizontalAlignment = side switch {
             PortSide.Left => HorizontalAlignment.Left,
             PortSide.Right => HorizontalAlignment.Right,
@@ -237,6 +233,24 @@ public partial class NodePortView : UserControl {
             PortSide.Bottom => VerticalAlignment.Bottom,
             _ => VerticalAlignment.Center
         };
+        if (IsCompact) {
+            PortContent.IsVisible = false;
+            Socket.Width = vertical ? 16 : 6;
+            Socket.Height = vertical ? 6 : 16;
+            Socket.BorderThickness = new Thickness(2);
+            DiagnosticMarker.Margin = new Thickness(0, 3, 3, 0);
+            return;
+        }
+        PortMeta.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        ProductText.TextAlignment = vertical ? TextAlignment.Center : TextAlignment.Left;
+        PortContent.Margin = side switch {
+            PortSide.Left => new Thickness(8, 0, 28, 0),
+            PortSide.Right => new Thickness(28, 0, 8, 0),
+            PortSide.Top => new Thickness(8, 0, 8, 25),
+            _ => new Thickness(8, 25, 8, 0)
+        };
+        Socket.Width = vertical ? 20 : 10;
+        Socket.Height = vertical ? 10 : 20;
         var outward = side.Outward();
         Socket.RenderTransform = new TranslateTransform(outward.X * 5, outward.Y * 5);
         // Keep the marker clear of the 25px section covered by the node body.

@@ -61,7 +61,7 @@ components:
 
 All new UI and UI changes must follow the approved graphite industrial style. This applies to Home, workspace panels, settings, dialogs, menus, and editor components.
 
-This document defines the visual standard. [The component guide](docs/ui-components.md) defines reuse and control behavior. `FactoryPlanner.GraphitePreview` is the executable visual authority for the graphite components. Its Controls, Containers, and Dialogs galleries consume production controls and shared styles. Nodes remains a labeled reference study. [The reference index](docs/mockups/graphite/README.md) identifies supporting HTML studies. Older mockups and existing application styling do not override these rules.
+This document defines the visual standard. [The component guide](docs/ui-components.md) defines reuse and control behavior. Use [Graphite Preview](FactoryPlanner.GraphitePreview/README.md) for new and revised mockups. Its Controls, Containers, and Dialogs galleries consume production controls and shared styles. Nodes and Endpoints are labeled studies. [The historical reference index](docs/mockups/README.md) records earlier HTML studies.
 
 Preserve the executable preview's appearance when consolidating components. HTML studies do not override it. This standard does not authorize an application-wide migration or change product behavior.
 

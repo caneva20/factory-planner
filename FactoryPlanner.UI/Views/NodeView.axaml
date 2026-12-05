@@ -87,11 +87,27 @@
                                 </StackPanel>
                             </Border>
                         </StackPanel>
-                        <TextBlock x:Name="BoundaryRateText" IsVisible="False" FontSize="15"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Foreground="{DynamicResource NodeTextBrush}" />
                     </Grid>
                 </Border>
+                <Grid x:Name="BoundaryBody" IsVisible="False" Grid.RowSpan="3" Margin="12,8" RowDefinitions="*,Auto" RowSpacing="5">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                        <controls:AppButton x:Name="BoundaryItemButton" Variant="Ghost" Size="Compact"
+                                            AutomationProperties.Name="Edit item and rate">
+                            <PathIcon x:Name="BoundaryIcon" Classes="node-icon" Width="28" Height="28"
+                                      Foreground="{DynamicResource GraphiteTextBrush}" />
+                        </controls:AppButton>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock x:Name="BoundaryRoleText" FontSize="11" Foreground="{DynamicResource GraphiteMutedBrush}" />
+                            <TextBlock x:Name="BoundaryItemText" FontSize="14" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource GraphiteTextBrush}" TextWrapping="Wrap"
+                                       MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <controls:CalculationIssueBadge x:Name="BoundaryIssues" Grid.Column="2"
+                                                        VerticalAlignment="Top" ClickToOpen="True" />
+                    </Grid>
+                    <controls:AppButton x:Name="BoundaryRateButton" Grid.Row="1" Variant="Secondary" Size="Compact"
+                                        HorizontalAlignment="Stretch" />
+                </Grid>
                 <Border Classes="node-edge" Grid.RowSpan="3" IsHitTestVisible="False" />
             </Grid>
         </Border>

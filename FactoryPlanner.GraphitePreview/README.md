@@ -1,10 +1,11 @@
 # Graphite Avalonia preview
 
-Standalone mockup windows for reviewing the graphite component reference in native
-Avalonia. This project has no reference to the production app and does not read
-settings, open factories, or write plans. It source-links the production
-`FactoryPlanner.UI/Styles/NodeCountStyles.axaml` stylesheet without an app or solver
-dependency.
+Avalonia galleries for new and revised Factory Planner mockups. Use the preview
+for design review and keep existing HTML studies as historical references.
+Keep alternatives only while a design is under review. Once a version is chosen,
+remove the rejected alternatives from the gallery.
+The preview uses shared UI controls and styles with sample data. It does not
+open factories or write plans.
 
 ```sh
 dotnet run --project FactoryPlanner.GraphitePreview/FactoryPlanner.GraphitePreview.csproj
@@ -14,6 +15,12 @@ Open the node window directly with:
 
 ```sh
 dotnet run --project FactoryPlanner.GraphitePreview/FactoryPlanner.GraphitePreview.csproj -- --nodes
+```
+
+Open the supply and target node study directly with:
+
+```sh
+dotnet run --project FactoryPlanner.GraphitePreview/FactoryPlanner.GraphitePreview.csproj -- --endpoints
 ```
 
 The navigation buttons open these galleries:
@@ -31,12 +38,12 @@ The navigation buttons open these galleries:
   Hover the field for the "Manually set" tooltip. Restoring the default clears it.
   This sample-default comparison belongs to the preview. Production marks every
   authored capacity count, including `1`, and leaves computed counts unmarked.
+- Endpoints, with compact supply and goal nodes beside a recipe. Open a rate
+  flyout to click a preset, drag the slider, or type a rate. Press Enter to confirm
+  and close the flyout. Turn off Unlimited to set a supply limit.
+  Click a protruding port to highlight its connection.
 
-The source reference is `docs/mockups/graphite/components.html` with both its base
-and industrial stylesheets. The unapproved layout gallery is not implemented.
-All data and actions are demonstration-only. The preview does not change the main
-application. Marked sliders snap while dragging; numeric entry accepts values
-between marks.
+Marked sliders snap while dragging. Numeric entry accepts values between marks.
 
 Run the isolated headless checks with:
 

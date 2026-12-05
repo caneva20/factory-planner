@@ -23,6 +23,8 @@ public sealed class ValueSlider : UserControl {
         AvaloniaProperty.Register<ValueSlider, double>(nameof(Minimum));
     public static readonly StyledProperty<double> MaximumProperty =
         AvaloniaProperty.Register<ValueSlider, double>(nameof(Maximum), 100);
+    public static readonly StyledProperty<decimal?> NumericMaximumProperty =
+        AvaloniaProperty.Register<ValueSlider, decimal?>(nameof(NumericMaximum));
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<ValueSlider, double>(nameof(Value), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
     public static readonly StyledProperty<double> DefaultValueProperty =
@@ -55,6 +57,8 @@ public sealed class ValueSlider : UserControl {
     public string Unit { get => GetValue(UnitProperty); set => SetValue(UnitProperty, value); }
     public double Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
     public double Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
+    /// <summary>Allows precise entry beyond the end of the slider track.</summary>
+    public decimal? NumericMaximum { get => GetValue(NumericMaximumProperty); set => SetValue(NumericMaximumProperty, value); }
     public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     public double DefaultValue { get => GetValue(DefaultValueProperty); set => SetValue(DefaultValueProperty, value); }
     public IReadOnlyList<double> Marks { get => GetValue(MarksProperty); set => SetValue(MarksProperty, value); }
@@ -71,7 +75,7 @@ public sealed class ValueSlider : UserControl {
         if (change.Property == DisplayTextProperty) UpdateReadout();
         else if (change.Property == ValueProperty) Synchronize(Value);
         else if (change.Property == LabelProperty || change.Property == UnitProperty
-                 || change.Property == MinimumProperty || change.Property == MaximumProperty
+                 || change.Property == MinimumProperty || change.Property == MaximumProperty || change.Property == NumericMaximumProperty
                  || change.Property == MarksProperty || change.Property == ShowNumericProperty
                  || change.Property == SnapToMarksProperty || change.Property == ShowResetProperty) Build();
     }
@@ -129,7 +133,8 @@ public sealed class ValueSlider : UserControl {
         row.Children.Add(track);
         if (ShowNumeric) {
             numeric = new NumericUpDown {
-                Minimum = (decimal)minimum, Maximum = (decimal)maximum, Value = (decimal)slider.Value,
+                Minimum = (decimal)minimum, Maximum = Math.Max((decimal)maximum, NumericMaximum ?? (decimal)maximum),
+                Value = (decimal)slider.Value,
                 Increment = 1, FormatString = "0.################", ShowButtonSpinner = false,
                 VerticalAlignment = VerticalAlignment.Top
             };
@@ -183,9 +188,12 @@ public sealed class ValueSlider : UserControl {
         synchronizing = true;
         try {
             slider.Value = value;
-            var shown = SnapToMarks ? slider.Value : Math.Clamp(value, Minimum, Maximum);
+            var shown = NumericMaximum is { } extendedMaximum
+                ? Math.Clamp(value, Minimum, Math.Max(Maximum, (double)extendedMaximum))
+                : SnapToMarks ? slider.Value : Math.Clamp(value, Minimum, Maximum);
             SetCurrentValue(ValueProperty, shown);
-            if (numeric is not null) numeric.Value = (decimal)shown;
+            if (numeric is not null)
+                numeric.Value = shown >= (double)numeric.Maximum ? numeric.Maximum : (decimal)shown;
             foreach (var preset in presets) preset.Button.Classes.Set("current", preset.Value == shown);
         } finally {
             synchronizing = false;

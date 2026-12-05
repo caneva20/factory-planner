@@ -13,6 +13,9 @@
     <Style Selector="Canvas.node-root Border.node-card">
         <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
     </Style>
+    <Style Selector="Canvas.node-root.boundary Border.node-card">
+        <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
+    </Style>
     <Style Selector="Grid.recipe-hero">
         <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
     </Style>
@@ -22,6 +25,9 @@
     <Style Selector="Canvas.node-root Border.node-edge">
         <Setter Property="BorderBrush" Value="{DynamicResource NodeBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Canvas.node-root.boundary Border.node-edge">
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
     </Style>
     <Style Selector="Canvas.node-root.empty Border.node-card">
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -106,6 +112,12 @@
     <Style Selector="Path.port-outline">
         <Setter Property="Stroke" Value="{DynamicResource NodeBorderBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
+    </Style>
+    <Style Selector="v|NodePortView.compact Path.port-background">
+        <Setter Property="Fill" Value="{DynamicResource GraphiteHeaderBrush}" />
+    </Style>
+    <Style Selector="v|NodePortView.compact Path.port-outline">
+        <Setter Property="Stroke" Value="{DynamicResource GraphiteSteelBrush}" />
     </Style>
     <Style Selector="v|NodePortView:pointerover Path.port-outline">
         <Setter Property="Stroke" Value="{DynamicResource NodeHoverBorderBrush}" />

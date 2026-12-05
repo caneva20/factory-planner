@@ -1,6 +1,6 @@
-# Approved graphite UI references
+# Historical graphite UI studies
 
-These interactive studies define the approved visual direction for new UI and UI changes. Open the HTML files directly in a browser; no build or server is required.
+This index records earlier HTML studies and their design decisions. Create new and revised mockups in [Graphite Preview](../../FactoryPlanner.GraphitePreview/README.md).
 
 - [Component gallery](components.html): palette, actions, fields, switches, sliders, dropdowns, lists, feedback, dialogs, menus, and editor specimens.
 - [Plan settings](plan-settings.html): approved create/edit dialog with icon-led mode choices, plain-language objectives, and a fixed goal for capacity-based plans. Includes missing-name validation and the existing light-theme palette. Preview controls do not save files.
