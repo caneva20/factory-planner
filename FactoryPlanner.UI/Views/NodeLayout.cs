@@ -11,18 +11,14 @@ internal static class NodeLayout {
     internal const double HorizontalPortHeight = GridSpacing * 2;
     internal const double VerticalPortWidth = GridSpacing * 3;
     internal const double VerticalPortHeight = GridSpacing * 4;
-    private const double BoundaryPortDepth = 26;
-    private const double BoundaryPortBreadth = 32;
-    private const double BoundaryPortOverlap = 1;
-    private const double BoundaryPortExtension = BoundaryPortDepth - BoundaryPortOverlap;
     private const double Overlap = GridSpacing;
 
     public static Rect GetBodyBounds(Node node) {
         if (node is SupplyNode or TargetNode) {
             var side = node is SupplyNode ? PortSideExtensions.OutputSide(node.Orientation)
                 : PortSideExtensions.InputSide(node.Orientation);
-            return new Rect(side == PortSide.Left ? BoundaryPortExtension : 0,
-                side == PortSide.Top ? BoundaryPortExtension : 0, GridSpacing * 7, GridSpacing * 4);
+            return new Rect(side == PortSide.Left ? HorizontalPortWidth - Overlap : 0,
+                side == PortSide.Top ? VerticalPortHeight - Overlap : 0, GridSpacing * 7, GridSpacing * 4);
         }
         var vertical = node.Orientation is NodeOrientation.Vertical or NodeOrientation.Up;
         var count = Math.Max(node.InputPorts.Count, node.OutputPorts.Count);
@@ -37,8 +33,8 @@ internal static class NodeLayout {
         var body = GetBodyBounds(node);
         if (node is SupplyNode or TargetNode) {
             var vertical = node.Orientation is NodeOrientation.Vertical or NodeOrientation.Up;
-            return new Size(body.Width + (vertical ? 0 : BoundaryPortExtension),
-                body.Height + (vertical ? BoundaryPortExtension : 0));
+            return new Size(body.Width + (vertical ? 0 : HorizontalPortWidth - Overlap),
+                body.Height + (vertical ? VerticalPortHeight - Overlap : 0));
         }
         return new Size(body.Width + body.X * 2, body.Height + body.Y * 2);
     }
@@ -56,16 +52,6 @@ internal static class NodeLayout {
         var side = input ? PortSideExtensions.InputSide(node.Orientation) : PortSideExtensions.OutputSide(node.Orientation);
         var vertical = side is PortSide.Top or PortSide.Bottom;
         var body = GetBodyBounds(node);
-        if (node is SupplyNode or TargetNode) {
-            var left = Math.Round(body.Center.X - BoundaryPortBreadth / 2);
-            var top = body.Center.Y - BoundaryPortBreadth / 2;
-            return side switch {
-                PortSide.Left => new Rect(0, top, BoundaryPortDepth, BoundaryPortBreadth),
-                PortSide.Right => new Rect(body.Right - BoundaryPortOverlap, top, BoundaryPortDepth, BoundaryPortBreadth),
-                PortSide.Top => new Rect(left, 0, BoundaryPortBreadth, BoundaryPortDepth),
-                _ => new Rect(left, body.Bottom - BoundaryPortOverlap, BoundaryPortBreadth, BoundaryPortDepth)
-            };
-        }
         var size = GetSize(node);
         var pitch = GridSpacing * (vertical ? 4 : 3);
         var breadth = vertical ? VerticalPortWidth : HorizontalPortHeight;

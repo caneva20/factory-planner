@@ -18,9 +18,9 @@ public partial class NodeView {
     private void UpdateBoundaryRate() {
         var (multiplier, suffix) = GetRateScale();
         BoundaryRateButton.Content = Node switch {
-            SupplyNode { MaximumRate: { } cap } => $"≤ {cap * multiplier:0.###} {suffix}",
-            SupplyNode => "Unlimited",
-            TargetNode target => $"{target.Rate * multiplier:0.###} {suffix}",
+            SupplyNode { MaximumRate: { } cap } => $"Limit: {cap * multiplier:0.###} {suffix}",
+            SupplyNode => "Limit: Unlimited",
+            TargetNode target => $"Goal: {target.Rate * multiplier:0.###} {suffix}",
             _ => ""
         };
         AutomationProperties.SetName(BoundaryRateButton, Node is SupplyNode ? "Edit supply limit" : "Edit production goal");

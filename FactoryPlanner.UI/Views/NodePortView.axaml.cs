@@ -64,7 +64,6 @@ public partial class NodePortView : UserControl {
                 };
             }
             ValueText.IsVisible = !string.IsNullOrWhiteSpace(value);
-            if (IsCompact) ToolTip.SetTip(this, value is { Length: > 0 } ? $"{ProductName} · {value}" : ProductName);
         }
     }
 
@@ -99,8 +98,6 @@ public partial class NodePortView : UserControl {
     {
         set => ApplySide(value);
     }
-
-    internal bool IsCompact { get; init; }
 
     public static readonly StyledProperty<IBrush> ItemBrushProperty =
         AvaloniaProperty.Register<NodePortView, IBrush>(nameof(ItemBrush), Brushes.Gray);
@@ -217,11 +214,8 @@ public partial class NodePortView : UserControl {
     private void ApplySide(PortSide side) {
         _side = side;
         var vertical = side is PortSide.Top or PortSide.Bottom;
-        if (!IsCompact) {
-            Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
-            Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
-        }
-        Classes.Set("compact", IsCompact);
+        Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
+        Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
         Outline.Data = CreateOutline(side);
         Socket.HorizontalAlignment = side switch {
             PortSide.Left => HorizontalAlignment.Left,
@@ -233,14 +227,6 @@ public partial class NodePortView : UserControl {
             PortSide.Bottom => VerticalAlignment.Bottom,
             _ => VerticalAlignment.Center
         };
-        if (IsCompact) {
-            PortContent.IsVisible = false;
-            Socket.Width = vertical ? 16 : 6;
-            Socket.Height = vertical ? 6 : 16;
-            Socket.BorderThickness = new Thickness(2);
-            DiagnosticMarker.Margin = new Thickness(0, 3, 3, 0);
-            return;
-        }
         PortMeta.HorizontalAlignment = vertical ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         ProductText.TextAlignment = vertical ? TextAlignment.Center : TextAlignment.Left;
         PortContent.Margin = side switch {

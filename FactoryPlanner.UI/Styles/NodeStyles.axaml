@@ -113,12 +113,6 @@
         <Setter Property="Stroke" Value="{DynamicResource NodeBorderBrush}" />
         <Setter Property="StrokeThickness" Value="1" />
     </Style>
-    <Style Selector="v|NodePortView.compact Path.port-background">
-        <Setter Property="Fill" Value="{DynamicResource GraphiteHeaderBrush}" />
-    </Style>
-    <Style Selector="v|NodePortView.compact Path.port-outline">
-        <Setter Property="Stroke" Value="{DynamicResource GraphiteSteelBrush}" />
-    </Style>
     <Style Selector="v|NodePortView:pointerover Path.port-outline">
         <Setter Property="Stroke" Value="{DynamicResource NodeHoverBorderBrush}" />
     </Style>

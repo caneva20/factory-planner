@@ -240,7 +240,6 @@ public partial class NodeView : UserControl {
         NodeRoot.Classes.Set("boundary", isBoundary);
         HeaderBar.IsVisible = TileHost.IsVisible = NodeFooter.IsVisible = !isBoundary;
         BoundaryBody.IsVisible = isBoundary;
-        InputPanel.ZIndex = OutputPanel.ZIndex = isBoundary ? 2 : 0;
         PlaceCountError();
         ApplyMachine(node);
         ToolTip.SetTip(NodeCard, node.Error ?? node.Label);
@@ -448,21 +447,20 @@ public partial class NodeView : UserControl {
 
     private void DrawPorts<T>(Canvas panel, List<T> ports, bool isInput, PortSide side) where T : IPort {
         foreach (var port in ports) {
-            var bounds = NodeLayout.GetPortBounds(Node, port);
             var portView = new NodePortView {
-                IsCompact = Node is SupplyNode or TargetNode,
                 ProductName = port.Name,
                 ItemBrush = CreatePortBrush(port),
                 IconId = EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Item, (port as NodePort)?.ItemId, port.IconId),
                 ValueLabel = GetPortRateLabel(port),
                 IsInput = isInput,
                 IsConnected = _connectedPorts.Contains(port),
-                Width = bounds.Width, Height = bounds.Height, Side = side,
+                Side = side,
                 OnPressed = () => OnPortPressed(port),
                 OnHoverChanged = isHovered => OnPortHoverChanged(port, isHovered)
             };
             portView.Classes.Set("selected", IsSelected);
 
+            var bounds = NodeLayout.GetPortBounds(Node, port);
             Canvas.SetLeft(portView, bounds.X);
             Canvas.SetTop(portView, bounds.Y);
 

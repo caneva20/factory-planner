@@ -120,7 +120,18 @@ public sealed partial class NodeComponent : UserControl {
     }
 
     private Control BuildPort(NodePortSpecimen port, bool vertical, bool leading) {
-        var content = new Grid { Background = Brush("HousingBrush") };
+        var content = new Grid { Background = Brush("HousingBrush"), Children = { PortContent(port, vertical) } };
+        var edge = IsSelected ? 2 : 1;
+        var thickness = vertical
+            ? new Thickness(edge, leading ? edge : 0, edge, leading ? 0 : edge)
+            : new Thickness(leading ? edge : 0, edge, leading ? 0 : edge, edge);
+        var frame = Frame(content, thickness, "NodePort");
+        frame.Children.Add(PortSocket(port, vertical, leading));
+        ToolTip.SetTip(frame, $"{port.Name}: {port.Rate}");
+        return frame;
+    }
+
+    internal static Grid PortContent(NodePortSpecimen port, bool vertical) {
         var labels = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         labels.Children.Add(Label(port.Name, 11, "MutedBrush"));
         var rate = Label("", 13, "TextBrush");
@@ -142,23 +153,16 @@ public sealed partial class NodeComponent : UserControl {
         }
         layout.Children.Add(Image(port.Artwork, 24));
         layout.Children.Add(labels);
-        content.Children.Add(layout);
-        var edge = IsSelected ? 2 : 1;
-        var thickness = vertical
-            ? new Thickness(edge, leading ? edge : 0, edge, leading ? 0 : edge)
-            : new Thickness(leading ? edge : 0, edge, leading ? 0 : edge, edge);
-        var frame = Frame(content, thickness, "NodePort");
-        var socket = new Border {
-            Width = vertical ? 16 : 6, Height = vertical ? 6 : 16,
-            Background = Brush("FieldBrush"), BorderBrush = Specimens.Brush(port.Color), BorderThickness = new Thickness(2),
-            HorizontalAlignment = vertical ? HorizontalAlignment.Center : leading ? HorizontalAlignment.Left : HorizontalAlignment.Right,
-            VerticalAlignment = vertical ? leading ? VerticalAlignment.Top : VerticalAlignment.Bottom : VerticalAlignment.Center,
-            Margin = vertical ? new Thickness(0, leading ? -3 : 0, 0, leading ? 0 : -3) : new Thickness(leading ? -3 : 0, 0, leading ? 0 : -3, 0)
-        };
-        frame.Children.Add(socket);
-        ToolTip.SetTip(frame, $"{port.Name}: {port.Rate}");
-        return frame;
+        return layout;
     }
+
+    internal static Border PortSocket(NodePortSpecimen port, bool vertical, bool leading) => new() {
+        Width = vertical ? 16 : 6, Height = vertical ? 6 : 16,
+        Background = Brush("FieldBrush"), BorderBrush = Specimens.Brush(port.Color), BorderThickness = new Thickness(2),
+        HorizontalAlignment = vertical ? HorizontalAlignment.Center : leading ? HorizontalAlignment.Left : HorizontalAlignment.Right,
+        VerticalAlignment = vertical ? leading ? VerticalAlignment.Top : VerticalAlignment.Bottom : VerticalAlignment.Center,
+        Margin = vertical ? new Thickness(0, leading ? -3 : 0, 0, leading ? 0 : -3) : new Thickness(leading ? -3 : 0, 0, leading ? 0 : -3, 0)
+    };
 
     private Grid Frame(Control content, Thickness thickness, string name) {
         var frame = new Grid { Name = name };
@@ -182,7 +186,7 @@ public sealed partial class NodeComponent : UserControl {
         }
     }
 
-    private TextBlock Label(string text, double size, string brush) => new() {
+    private static TextBlock Label(string text, double size, string brush) => new() {
         Text = text, FontSize = size, Foreground = Brush(brush), VerticalAlignment = VerticalAlignment.Center,
         TextTrimming = TextTrimming.CharacterEllipsis
     };

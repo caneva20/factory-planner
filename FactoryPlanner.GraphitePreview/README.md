@@ -41,7 +41,7 @@ The navigation buttons open these galleries:
 - Endpoints, with compact supply and goal nodes beside a recipe. Open a rate
   flyout to click a preset, drag the slider, or type a rate. Press Enter to confirm
   and close the flyout. Turn off Unlimited to set a supply limit.
-  Click a protruding port to highlight its connection.
+  Supply and goal ports show the sample flow. Click a port to highlight its connection.
 
 Marked sliders snap while dragging. Numeric entry accepts values between marks.
 

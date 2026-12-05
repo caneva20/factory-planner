@@ -5,7 +5,7 @@
         <Setter Property="FontSize" Value="13" />
     </Style>
     <Style Selector="ToggleButton.endpoint-handle">
-        <Setter Property="Background" Value="{DynamicResource GraphiteHeaderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource GraphiteHousingBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
         <Setter Property="Template">
             <ControlTemplate>

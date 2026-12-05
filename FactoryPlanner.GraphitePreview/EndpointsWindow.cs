@@ -13,11 +13,14 @@ namespace FactoryPlanner.GraphitePreview;
 
 public sealed class EndpointsWindow : PreviewWindow {
     public EndpointsWindow() : base("Endpoints", "Sample flow rates stay fixed while you edit.",
-        Study()) { }
+        Study()) {
+        Width = 1160;
+        Height = 480;
+    }
 
     private static Control Study() {
         var recipe = NodeSpecimen.Gears;
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), MinWidth = 884, Height = 224 };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), MinWidth = 1060, Height = 224 };
         var supplyLink = Link(recipe.Inputs[0]);
         var targetLink = Link(recipe.Outputs[0]);
         supplyLink.Margin = new Thickness(110, 4, 0, 0);
@@ -96,7 +99,8 @@ public sealed class EndpointsWindow : PreviewWindow {
             var isUnlimited = supply && unlimited.IsChecked == true;
             rate.IsEnabled = !isUnlimited;
             rate.DisplayText = isUnlimited ? "∞" : null;
-            edit.Content = isUnlimited ? "Unlimited" : $"{rate.Value:0.###} / min";
+            var configuredRate = isUnlimited ? "Unlimited" : $"{rate.Value:0.###} / min";
+            edit.Content = supply ? $"Limit: {configuredRate}" : $"Goal: {configuredRate}";
         }
         unlimited.IsCheckedChanged += (_, _) => UpdateReadout();
         rate.PropertyChanged += (_, change) => {
@@ -112,27 +116,28 @@ public sealed class EndpointsWindow : PreviewWindow {
         return new Grid {
             Width = 180, Margin = new Thickness(14, 0),
             HorizontalAlignment = supply ? HorizontalAlignment.Left : HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center, Children = { body, Handle(item, link, supply) }
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { body, Port(item, link, supply) }
         };
     }
 
-    private static ToggleButton Handle(NodePortSpecimen item, Line link, bool supply) {
-        var side = supply ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-        var socket = Specimens.Surface("Field");
-        socket.BorderBrush = Specimens.Brush(item.Color);
-        socket.BorderThickness = new Thickness(2);
-        socket.Width = 6;
-        socket.Height = 16;
-        socket.VerticalAlignment = VerticalAlignment.Center;
-        socket.HorizontalAlignment = side;
+    private static ToggleButton Port(NodePortSpecimen item, Line link, bool supply) {
+        const int width = 100;
         var handle = new ToggleButton {
-            Width = 26, Height = 32,
-            HorizontalAlignment = side, VerticalAlignment = VerticalAlignment.Center,
-            Margin = supply ? new Thickness(0, 0, -25, 0) : new Thickness(-25, 0, 0, 0),
-            Cursor = new Cursor(StandardCursorType.Hand), Content = socket
+            Width = width, Height = 50,
+            HorizontalAlignment = supply ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = supply ? new Thickness(0, 0, 1 - width, 0) : new Thickness(1 - width, 0, 0, 0),
+            Cursor = new Cursor(StandardCursorType.Hand),
+            Content = new Grid {
+                Children = {
+                    NodeComponent.PortContent(item, vertical: false),
+                    NodeComponent.PortSocket(item, vertical: false, leading: !supply)
+                }
+            }
         };
         handle.Classes.Add("endpoint-handle");
-        var label = $"{item.Name} · {(supply ? "Output" : "Input")}";
+        var label = $"{item.Name} · {item.Rate} {(supply ? "drawn" : "received")}";
         AutomationProperties.SetName(handle, label);
         ToolTip.SetTip(handle, label);
         handle.IsCheckedChanged += (_, _) => link.StrokeThickness = handle.IsChecked == true ? 4 : 2;
