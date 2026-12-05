@@ -98,7 +98,9 @@ public sealed class ValueSlider : UserControl {
                 preset.Classes.Add("slider-mark");
                 preset.Click += (_, _) => SetCurrentValue(ValueProperty, mark);
                 presets.Add((mark, preset));
-                ToolTip.SetTip(preset, $"Set {Label.ToLowerInvariant()} to {mark:0.################}{Unit}");
+                var markDescription = $"Set {Label.ToLowerInvariant()} to {mark:0.################}{Unit}";
+                ToolTip.SetTip(preset, markDescription);
+                AutomationProperties.SetName(preset, markDescription);
                 points.Children.Add(preset);
             }
             points.LayoutUpdated += (_, _) => {
@@ -140,6 +142,7 @@ public sealed class ValueSlider : UserControl {
                 IsReadOnly = true, Focusable = false, HorizontalContentAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Top
             };
+            AutomationProperties.SetName(readout, Label);
             entry.Children.Add(numeric);
             entry.Children.Add(readout);
             entry.Children.Add(new AppText { Text = Unit, Tone = AppTextTone.Muted, Role = AppTextRole.Caption });
