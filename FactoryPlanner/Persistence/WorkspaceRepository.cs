@@ -117,8 +117,11 @@ public sealed class WorkspaceRepository {
         SaveManifest(workspace, definition.Source, null, []);
     }
 
+    public bool IsCreateLocationAvailable =>
+        !Directory.Exists(RootPath) || !Directory.EnumerateFileSystemEntries(RootPath).Any();
+
     public void ValidateCreateLocation() {
-        if (Directory.Exists(RootPath) && Directory.EnumerateFileSystemEntries(RootPath).Any()) {
+        if (!IsCreateLocationAvailable) {
             throw new InvalidOperationException("A factory can only be created in a new or empty folder.");
         }
     }

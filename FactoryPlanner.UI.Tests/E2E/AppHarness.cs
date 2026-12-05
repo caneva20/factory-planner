@@ -178,29 +178,28 @@ public sealed class AppHarness : IDisposable {
         Click(FindByText<AppButton>("Create", Dialog));
     }
 
-    private void SelectFirstChoices() {
+    /// <summary>Creates a factory in <see cref="FactoriesDirectory"/> through the New Factory dialog and opens its workspace.</summary>
+    public void CreateFactory(string name) {
+        Click(FindByText<AppButton>("New factory…"));
+        var dialog = Dialog;
+
+        PickedFolder = FactoriesDirectory;
+        Click(FindByText<AppButton>("Change…", dialog));
+
+        Click(FindTextBox("My New Factory", dialog));
+        Type(name);
+
         // Choosing a game or version repopulates the dependent lists, so repeat until stable.
         for (var pass = 0; pass < 3; pass++) {
-            foreach (var choice in Window.GetVisualDescendants().OfType<ComboBox>()) {
+            foreach (var choice in dialog.GetVisualDescendants().OfType<ComboBox>()) {
                 if (choice.IsEffectivelyEnabled && choice.SelectedItem == null) {
                     choice.SelectedIndex = 0;
                     Settle();
                 }
             }
         }
-    }
 
-    /// <summary>Creates a factory through the Home screen and opens its workspace.</summary>
-    public void CreateFactory(string name) {
-        PickedFolder = Path.Combine(FactoriesDirectory, name.ToLowerInvariant());
-        Click(FindByText<AppButton>("New factory…"));
-
-        Click(FindTextBox("My New Factory"));
-        Type(name);
-
-        SelectFirstChoices();
-
-        Click(FindByText<AppButton>("Create Factory"));
+        Click(FindByText<AppButton>("Create", dialog));
     }
 
     public static void Settle() => Dispatcher.UIThread.RunJobs();

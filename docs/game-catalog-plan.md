@@ -105,7 +105,7 @@ The app stores, per installed extractor, the game folder, the version and the li
 
 - **Games screen** inside Home, opened from a `Games` button in Home's header. One card per catalog game: `art` on top, or the game's initial without it, then name, status and actions. Each card has one primary action.
 - **Home** shows the same list as its empty state while no game definitions are available. It returns to normal once a game is installed.
-- **New factory** opens the Games screen when no game definitions are available, instead of "Can't load game definitions". Its game picker ends with `Get more games…`, which opens the Games screen.
+- **New factory** opens the Games screen when no game definitions are available, instead of "Can't load game definitions". The New Factory dialog has a `Get more games…` button, which opens the Games screen.
 
 The [games study](mockups/games.html) is the approved layout: cards, with the primary button, Guide and the ⋯ menu below.
 

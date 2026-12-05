@@ -104,18 +104,15 @@ public sealed class WorkspaceApplicationTests : IDisposable {
     }
 
     [Fact]
-    public void ValidateFactoryLocationRejectsANonEmptyFolderBeforeCreation() {
+    public void OnlyNewOrEmptyFoldersAreAvailableForAFactory() {
         var emptyPath = CreateTemporaryPath();
         var nonEmptyPath = CreateTemporaryPath();
         File.WriteAllText(Path.Combine(nonEmptyPath, "existing.txt"), "content");
         var application = new WorkspaceApplication(TestDefinitions.Source);
 
-        application.ValidateFactoryLocation(emptyPath);
-
-        Assert.Throws<InvalidOperationException>(() =>
-            application.ValidateFactoryLocation(nonEmptyPath)
-        );
-
+        Assert.True(application.IsFactoryLocationAvailable(emptyPath));
+        Assert.True(application.IsFactoryLocationAvailable(Path.Combine(emptyPath, "missing")));
+        Assert.False(application.IsFactoryLocationAvailable(nonEmptyPath));
         Assert.Null(application.ActiveWorkspace);
     }
 

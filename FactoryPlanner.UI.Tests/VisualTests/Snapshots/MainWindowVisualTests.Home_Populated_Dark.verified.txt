@@ -1074,15 +1074,6 @@
                   IsVisible: false
                 },
                 {
-                  Type: ScrollViewer,
-                  HorizontalScrollBarVisibility: Disabled,
-                  VerticalScrollBarVisibility: Auto,
-                  HorizontalContentAlignment: Center,
-                  VerticalContentAlignment: Center,
-                  Margin: 24,
-                  IsVisible: false
-                },
-                {
                   Type: StackPanel,
                   Spacing: 10.0,
                   MaxWidth: 460.0,
@@ -1517,7 +1508,6 @@
               IsShowingFirstFactory: false,
               HasRecentList: true,
               HasNoMatches: false,
-              IsCreatingFactory: false,
               HasRepositoryProblem: false,
               IsShowingActions: true,
               BeginCreateFactoryCommand: {

@@ -1,0 +1,117 @@
+<controls:DialogWindow xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:controls="clr-namespace:FactoryPlanner.UI.Controls"
+                       xmlns:viewModels="clr-namespace:FactoryPlanner.UI.ViewModels"
+                       x:Class="FactoryPlanner.UI.Views.NewFactoryDialog"
+                       x:DataType="viewModels:CreateFactoryViewModel"
+                       Width="460" Background="{DynamicResource GraphiteHousingBrush}">
+    <controls:DialogWindow.Styles>
+        <StyleInclude Source="/Styles/GraphiteComponents.axaml" />
+    </controls:DialogWindow.Styles>
+    <controls:DialogBody Spacing="16">
+        <controls:InlineNotice x:Name="RepositoryNotice"
+                               Message="{Binding RepositoryNotice}"
+                               IsVisible="{Binding HasRepositoryNotice}" />
+
+        <controls:FormField x:Name="NameField"
+                            Label="Name"
+                            ValidationMessage="{Binding FactoryNameError}">
+            <controls:FormField.FieldContent>
+                <TextBox x:Name="NameInput"
+                         Classes="field-control"
+                         PlaceholderText="My New Factory"
+                         IsEnabled="{Binding !CreateCommand.IsRunning}"
+                         Text="{Binding FactoryName}" />
+            </controls:FormField.FieldContent>
+        </controls:FormField>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14"
+              IsEnabled="{Binding !CreateCommand.IsRunning}">
+            <controls:FormField x:Name="GameField"
+                                Label="Game"
+                                ValidationMessage="{Binding GameError}">
+                <controls:FormField.FieldContent>
+                    <ComboBox Classes="field-control"
+                              PlaceholderText="Select game"
+                              HorizontalAlignment="Stretch"
+                              ItemsSource="{Binding GameChoices}"
+                              SelectedItem="{Binding SelectedGame}" />
+                </controls:FormField.FieldContent>
+            </controls:FormField>
+            <controls:FormField Grid.Column="1"
+                                Label="Version"
+                                ValidationMessage="{Binding VersionError}">
+                <controls:FormField.FieldContent>
+                    <ComboBox Classes="field-control"
+                              PlaceholderText="Select version"
+                              HorizontalAlignment="Stretch"
+                              IsEnabled="{Binding IsVersionEnabled}"
+                              ItemsSource="{Binding VersionChoices}"
+                              SelectedItem="{Binding SelectedVersion}" />
+                </controls:FormField.FieldContent>
+            </controls:FormField>
+        </Grid>
+
+        <controls:FormField Label="Variant"
+                            ValidationMessage="{Binding VariantError}"
+                            IsEnabled="{Binding !CreateCommand.IsRunning}">
+            <controls:FormField.FieldContent>
+                <ComboBox Classes="field-control"
+                          PlaceholderText="Select variant"
+                          HorizontalAlignment="Stretch"
+                          IsEnabled="{Binding IsVariantEnabled}"
+                          ItemsSource="{Binding VariantChoices}"
+                          SelectedItem="{Binding SelectedVariant}" />
+            </controls:FormField.FieldContent>
+        </controls:FormField>
+
+        <controls:FormField x:Name="LocationField"
+                            Label="Location"
+                            ValidationMessage="{Binding LocationError}">
+            <controls:FormField.FieldContent>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <controls:AppText x:Name="LocationText"
+                                      Tone="Muted"
+                                      VerticalAlignment="Center"
+                                      TextTrimming="PathSegmentEllipsis"
+                                      Text="{Binding FolderPath}"
+                                      ToolTip.Tip="{Binding FolderPath}" />
+                    <controls:AppButton Grid.Column="1"
+                                        Variant="Secondary"
+                                        Size="Compact"
+                                        Content="Change…"
+                                        IsEnabled="{Binding !CreateCommand.IsRunning}"
+                                        Command="{Binding ChangeLocationCommand}" />
+                </Grid>
+            </controls:FormField.FieldContent>
+        </controls:FormField>
+
+        <controls:InlineNotice x:Name="CreateErrorNotice"
+                               Severity="Error"
+                               Message="{Binding CreateError}"
+                               IsVisible="{Binding HasCreateError}" />
+
+        <Grid ColumnDefinitions="Auto,*">
+            <controls:AppButton Variant="Ghost"
+                                Size="Compact"
+                                Icon="Games"
+                                VerticalAlignment="Center"
+                                Content="Get more games…"
+                                IsEnabled="{Binding !CreateCommand.IsRunning}"
+                                Command="{Binding GetMoreGamesCommand}" />
+            <controls:DialogActions Grid.Column="1">
+                <controls:AppButton x:Name="CancelButton"
+                                    Variant="Secondary"
+                                    Content="Cancel"
+                                    IsCancel="True"
+                                    IsEnabled="{Binding !CreateCommand.IsRunning}"
+                                    Click="OnCancelClick" />
+                <controls:AppButton x:Name="CreateButton"
+                                    Variant="Primary"
+                                    Content="Create"
+                                    IsDefault="True"
+                                    Command="{Binding CreateCommand}" />
+            </controls:DialogActions>
+        </Grid>
+    </controls:DialogBody>
+</controls:DialogWindow>

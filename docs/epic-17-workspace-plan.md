@@ -19,8 +19,9 @@ Turn the single global editor into a folder-based application that manages one a
 
 - Always start on Home. Never auto-open the last factory.
 - Home provides Create Factory, Open Folder, and Recent Factories.
-- A factory location is the exact workspace folder selected by the user.
-- Creation accepts only a new or empty folder and requires a name plus a supported game/version/variant.
+- Opening uses the exact folder the user selects.
+- New Factory is a dialog with a name, a game/version/variant, and a location. It creates a folder named after the factory inside the location. The location defaults to the parent of the last created factory, or `Documents/Factory Planner`. The game defaults to the only offering or the last created game.
+- The factory folder must be new or empty. Creation requires a name and a supported game/version/variant.
 - Only one factory can be active.
 - Opening another factory, closing the active factory, or exiting with dirty work uses Save All, Discard All, or Cancel.
 - A failed save keeps the current factory and window open and reports the failure.

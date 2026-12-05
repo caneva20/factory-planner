@@ -21,8 +21,8 @@ public sealed partial class HomeViewModel : ViewModelBase {
     private readonly Func<string, Task<string?>> _selectFolder;
     private readonly Func<string, string, Task> _showError;
     private readonly Func<string, Task> _showInFolder;
+    private readonly Func<CreateFactoryViewModel, Task<CreateFactoryOutcome?>> _showCreateFactory;
     private IReadOnlyList<RecentFactoryItemViewModel> _otherRecents = [];
-    private string? _pendingFactoryFolder;
 
     public event Action<WorkspaceSession>? WorkspaceOpened;
 
@@ -33,13 +33,15 @@ public sealed partial class HomeViewModel : ViewModelBase {
         Func<string, string, Task> showError,
         Func<string, Task> showInFolder,
         Func<string, Task> openLink,
-        InstallReview reviewInstall
+        InstallReview reviewInstall,
+        Func<CreateFactoryViewModel, Task<CreateFactoryOutcome?>> showCreateFactory
     ) {
         _workspaceApplication = workspaceApplication;
         _settingsService = settingsService;
         _selectFolder = selectFolder;
         _showError = showError;
         _showInFolder = showInFolder;
+        _showCreateFactory = showCreateFactory;
         Games = new GamesViewModel(settingsService, openLink, selectFolder, reviewInstall, ShowAppUpdateAsync);
         AppUpdateActionCommand = new AsyncRelayCommand(
             () => AppUpdates.PerformActionAsync(openLink),
@@ -80,11 +82,6 @@ public sealed partial class HomeViewModel : ViewModelBase {
     public partial string FilterText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsCreatingFactory))]
-    [NotifyPropertyChangedFor(nameof(IsShowingActions))]
-    public partial CreateFactoryViewModel? CreateFactoryForm { get; private set; }
-
-    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRepositoryProblem))]
     [NotifyPropertyChangedFor(nameof(IsShowingActions))]
     public partial string RepositoryProblem { get; private set; } = string.Empty;
@@ -95,43 +92,40 @@ public sealed partial class HomeViewModel : ViewModelBase {
     public bool IsShowingFirstFactory => HasNoRecents && !NeedsGame;
     public bool HasRecentList => _otherRecents.Count > 0;
     public bool HasNoMatches => HasRecentList && Recents.Count == 0;
-    public bool IsCreatingFactory => CreateFactoryForm != null;
     public bool HasRepositoryProblem => RepositoryProblem.Length > 0;
-    public bool IsShowingActions => !IsCreatingFactory && !HasRepositoryProblem && !IsShowingGames;
+    public bool IsShowingActions => !HasRepositoryProblem && !IsShowingGames;
 
     public void Activate() {
         ShowActions();
         RefreshRecents();
     }
 
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand]
     public async Task BeginCreateFactory() {
-        var path = await _selectFolder("Create Factory in Folder");
-
-        if (path == null) {
-            return;
-        }
-
         try {
-            _workspaceApplication.ValidateFactoryLocation(path);
-            await ShowCreateFactoryForm(path);
+            var listing = await _workspaceApplication.ListGamesAsync();
+
+            if (listing.Offerings.Count == 0 && listing.Failures.Count == 0) {
+                ShowGames();
+
+                return;
+            }
+
+            if (listing.Offerings.Count == 0) {
+                RepositoryProblem = DescribeEmptyListing(listing);
+
+                return;
+            }
+
+            RepositoryProblem = string.Empty;
+            await CreateFactory(listing);
         } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
             await _showError("Unable to Create Factory", exception.Message);
         }
     }
 
-    [RelayCommand(AllowConcurrentExecutions = true)]
-    private async Task RetryRepositories() {
-        if (_pendingFactoryFolder is not { } path) {
-            return;
-        }
-
-        try {
-            await ShowCreateFactoryForm(path);
-        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await _showError("Unable to Create Factory", exception.Message);
-        }
-    }
+    [RelayCommand]
+    private Task RetryRepositories() => BeginCreateFactory();
 
     [RelayCommand]
     private void DismissRepositoryProblem() => ShowActions();
@@ -151,33 +145,33 @@ public sealed partial class HomeViewModel : ViewModelBase {
     [RelayCommand]
     private void CloseGames() => ShowActions();
 
-    private async Task ShowCreateFactoryForm(string path) {
-        var listing = await _workspaceApplication.ListGamesAsync();
-
-        if (listing.Offerings.Count == 0 && listing.Failures.Count == 0) {
-            ShowGames();
-
-            return;
-        }
-
-        if (listing.Offerings.Count == 0) {
-            _pendingFactoryFolder = path;
-            RepositoryProblem = DescribeEmptyListing(listing);
-
-            return;
-        }
-
-        RepositoryProblem = string.Empty;
-        CreateFactoryForm = new CreateFactoryViewModel(
-            path,
+    private async Task CreateFactory(GameListing listing) {
+        var form = new CreateFactoryViewModel(
             listing.Offerings,
+            _settingsService.FactoryParentFolder,
+            _settingsService.LastFactoryGame,
+            _settingsService.LastFactoryRepositoryId,
             listing.Failures.Count == 0
                 ? string.Empty
                 : $"Some repositories could not be read:{Environment.NewLine}{DescribeFailures(listing)}",
-            CreateFactory,
-            ShowActions,
-            ShowGames
+            request => _workspaceApplication.CreateFactoryAsync(request.Path, request.Name, request.Offering),
+            _selectFolder,
+            _workspaceApplication.IsFactoryLocationAvailable
         );
+
+        switch (await _showCreateFactory(form)) {
+            case FactoryCreated created:
+                _settingsService.RecordCreatedFactory(
+                    created.Request.Path,
+                    created.Workspace.Workspace.Name,
+                    created.Request.Offering
+                );
+                WorkspaceOpened?.Invoke(created.Workspace);
+                break;
+            case MoreGamesRequested:
+                ShowGames();
+                break;
+        }
     }
 
     private static string DescribeEmptyListing(GameListing listing) {
@@ -239,22 +233,9 @@ public sealed partial class HomeViewModel : ViewModelBase {
             ?? Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar));
     }
 
-    private async Task CreateFactory(CreateFactoryResult result) {
-        try {
-            var workspace = await _workspaceApplication.CreateFactoryAsync(result.Path, result.Name, result.Offering);
-            _settingsService.RecordRecentFactory(result.Path, workspace.Workspace.Name);
-            ShowActions();
-            WorkspaceOpened?.Invoke(workspace);
-        } catch (Exception exception) when (WorkspaceOperationErrors.IsExpected(exception)) {
-            await _showError("Unable to Create Factory", exception.Message);
-        }
-    }
-
     private void ShowActions() {
         IsShowingGames = false;
-        CreateFactoryForm = null;
         RepositoryProblem = string.Empty;
-        _pendingFactoryFolder = null;
     }
 
     private void ForgetRecentFactory(string path) {

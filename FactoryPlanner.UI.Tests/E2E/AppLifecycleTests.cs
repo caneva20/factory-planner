@@ -15,7 +15,7 @@ public sealed class AppLifecycleTests {
         var workspace = app.Application.ActiveWorkspace;
         Assert.NotNull(workspace);
         Assert.Equal("Alpha", workspace.Workspace.Name);
-        Assert.True(Directory.Exists(Path.Combine(app.FactoriesDirectory, "alpha")));
+        Assert.True(Directory.Exists(Path.Combine(app.FactoriesDirectory, "Alpha")));
         Assert.False(app.Home.IsVisible);
         Assert.True(app.Find<WorkspaceView>("WorkspaceScreen").IsEffectivelyVisible);
     }

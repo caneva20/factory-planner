@@ -264,20 +264,6 @@
             </StackPanel>
         </ScrollViewer>
 
-        <ScrollViewer Margin="24"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto"
-                      HorizontalContentAlignment="Center"
-                      VerticalContentAlignment="Center"
-                      IsVisible="{Binding IsCreatingFactory, FallbackValue=False}"
-                      Content="{Binding CreateFactoryForm}">
-            <ScrollViewer.DataTemplates>
-                <DataTemplate x:DataType="viewModels:CreateFactoryViewModel">
-                    <controls:CreateFactoryPanel />
-                </DataTemplate>
-            </ScrollViewer.DataTemplates>
-        </ScrollViewer>
-
         <StackPanel Margin="24"
                     MaxWidth="460"
                     Spacing="10"

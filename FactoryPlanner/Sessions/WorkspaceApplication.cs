@@ -46,8 +46,13 @@ public sealed class WorkspaceApplication {
         return workspace.PrepareDefinitionUpdate(latest);
     }
 
-    public void ValidateFactoryLocation(string path) {
-        new WorkspaceRepository(path).ValidateCreateLocation();
+    /// <returns>False when <paramref name="path"/> is a non-empty folder. An unreadable location counts as available so that creation reports the actual error.</returns>
+    public bool IsFactoryLocationAvailable(string path) {
+        try {
+            return new WorkspaceRepository(path).IsCreateLocationAvailable;
+        } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
+            return true;
+        }
     }
 
     public FactoryLocationInspection InspectFactory(string path) {

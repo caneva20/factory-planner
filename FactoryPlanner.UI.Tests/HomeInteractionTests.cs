@@ -22,15 +22,14 @@ public sealed class HomeInteractionTests : IDisposable {
     );
 
     [AvaloniaFact]
-    public async Task CreateFactoryShowsTheFormAndOpensTheCreatedWorkspace() {
-        var factoryPath = Path.Combine(_temporaryPath, "factory");
-        Directory.CreateDirectory(factoryPath);
+    public async Task NewFactoryCreatesAFolderNamedAfterTheFactoryAndOpensIt() {
+        var parentPath = Path.Combine(_temporaryPath, "factories");
         var settings = new SettingsService(Path.Combine(_temporaryPath, "settings"));
         var errors = new List<string>();
         var viewModel = new HomeViewModel(
             new WorkspaceApplication(TestDefinitions.Source),
             settings,
-            _ => Task.FromResult<string?>(factoryPath),
+            _ => Task.FromResult<string?>(parentPath),
             (title, _) => {
                 errors.Add(title);
 
@@ -38,43 +37,94 @@ public sealed class HomeInteractionTests : IDisposable {
             },
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            async form => {
+                CreateFactoryOutcome? outcome = null;
+                form.Completed += completed => outcome = completed;
+                await form.ChangeLocationCommand.ExecuteAsync(null);
+                form.FactoryName = "Main: Base";
+                form.SelectedVersion = form.VersionChoices.Single(version => version.Id == TestDefinitions.NextVersion.VersionId);
+                await form.CreateCommand.ExecuteAsync(null);
+
+                return outcome;
+            }
         );
         WorkspaceSession? opened = null;
         viewModel.WorkspaceOpened += workspace => opened = workspace;
-        var view = new HomeView { DataContext = viewModel };
-        var window = new Window { Content = view };
-        window.Show();
 
-        try {
-            await viewModel.BeginCreateFactory();
+        await viewModel.BeginCreateFactory();
 
-            Assert.Same(viewModel.CreateFactoryForm, FindCreateFactoryPanel(view)?.DataContext);
+        var factoryPath = Path.Combine(parentPath, "Main- Base");
+        Assert.Empty(errors);
+        Assert.Equal("Main: Base", opened?.Workspace.Name);
+        Assert.Equal(TestDefinitions.NextVersion, opened?.Workspace.Game);
+        Assert.True(Directory.Exists(factoryPath));
+        Assert.Equal(parentPath, settings.FactoryParentFolder);
+        Assert.Equal(opened?.Workspace.Game, settings.LastFactoryGame);
+        Assert.Equal(
+            TestDefinitions.Offerings.Single(offering => offering.Game == TestDefinitions.NextVersion).RepositoryId,
+            settings.LastFactoryRepositoryId
+        );
 
-            viewModel.CreateFactoryForm!.CancelCommand.Execute(null);
+        viewModel.Activate();
 
-            Assert.Null(FindCreateFactoryPanel(view));
-            Assert.True(viewModel.IsShowingActions);
+        Assert.Equal(factoryPath, viewModel.Continue?.Path);
+        Assert.Empty(viewModel.Recents);
+        Assert.False(viewModel.Continue!.HasPreview);
+        Assert.False(viewModel.Continue.HasPlanNames);
+    }
 
-            await viewModel.BeginCreateFactory();
-            var form = viewModel.CreateFactoryForm!;
-            form.FactoryName = "Main Base";
-            form.SelectedVersion = form.VersionChoices.Single(version => version.Id == "2.0");
-            await form.CreateCommand.ExecuteAsync(null);
+    [AvaloniaFact]
+    public async Task NewFactoryOffersTheLastCreatedGameAndFolder() {
+        var settings = new SettingsService(Path.Combine(_temporaryPath, "settings"));
+        var lastOffering = TestDefinitions.Offerings.Single(offering => offering.Game == TestDefinitions.Experimental);
+        var parentPath = Path.Combine(_temporaryPath, "factories");
+        settings.RecordCreatedFactory(Path.Combine(parentPath, "Old"), "Old", lastOffering);
+        CreateFactoryViewModel? shown = null;
+        var viewModel = new HomeViewModel(
+            new WorkspaceApplication(TestDefinitions.Source),
+            settings,
+            _ => Task.FromResult<string?>(null),
+            (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask,
+            _ => Task.CompletedTask,
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            form => {
+                shown = form;
 
-            Assert.Empty(errors);
-            Assert.Equal("Main Base", opened?.Workspace.Name);
-            Assert.Null(viewModel.CreateFactoryForm);
+                return Task.FromResult<CreateFactoryOutcome?>(null);
+            }
+        );
 
-            viewModel.Activate();
+        await viewModel.BeginCreateFactory();
 
-            Assert.Equal(factoryPath, viewModel.Continue?.Path);
-            Assert.Empty(viewModel.Recents);
-            Assert.False(viewModel.Continue!.HasPreview);
-            Assert.False(viewModel.Continue.HasPlanNames);
-        } finally {
-            window.Close();
-        }
+        Assert.Equal(lastOffering, shown?.SelectedVariant?.Offering);
+        Assert.Equal(parentPath, shown?.ParentFolder);
+        Assert.True(viewModel.IsShowingActions);
+    }
+
+    [AvaloniaFact]
+    public async Task GetMoreGamesFromNewFactoryOpensTheGamesScreen() {
+        var viewModel = new HomeViewModel(
+            new WorkspaceApplication(TestDefinitions.Source),
+            new SettingsService(Path.Combine(_temporaryPath, "settings")),
+            _ => Task.FromResult<string?>(null),
+            (_, _) => Task.CompletedTask,
+            _ => Task.CompletedTask,
+            _ => Task.CompletedTask,
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            form => {
+                CreateFactoryOutcome? outcome = null;
+                form.Completed += completed => outcome = completed;
+                form.GetMoreGamesCommand.Execute(null);
+
+                return Task.FromResult(outcome);
+            }
+        );
+
+        await viewModel.BeginCreateFactory();
+
+        Assert.True(viewModel.IsShowingGames);
     }
 
     [AvaloniaFact]
@@ -94,7 +144,8 @@ public sealed class HomeInteractionTests : IDisposable {
                 return Task.CompletedTask;
             },
             _ => Task.CompletedTask,
-            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            _ => Task.FromResult<CreateFactoryOutcome?>(null)
         );
 
         foreach (var name in new[] { "Alpha", "Beta", "Gamma" }) {
@@ -138,7 +189,8 @@ public sealed class HomeInteractionTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            _ => Task.FromResult<CreateFactoryOutcome?>(null)
         );
 
         Assert.Null(viewModel.Continue);
@@ -148,17 +200,21 @@ public sealed class HomeInteractionTests : IDisposable {
 
     [AvaloniaFact]
     public async Task UnreachableRepositoriesShowAProblemAndRetryOpensTheForm() {
-        var factoryPath = Path.Combine(_temporaryPath, "factory");
-        Directory.CreateDirectory(factoryPath);
         var source = new ToggleableSource(TestDefinitions.Source) { Reachable = false };
+        CreateFactoryViewModel? shown = null;
         var viewModel = new HomeViewModel(
             new WorkspaceApplication(source),
             new SettingsService(Path.Combine(_temporaryPath, "settings")),
-            _ => Task.FromResult<string?>(factoryPath),
+            _ => Task.FromResult<string?>(null),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            form => {
+                shown = form;
+
+                return Task.FromResult<CreateFactoryOutcome?>(null);
+            }
         );
 
         await viewModel.BeginCreateFactory();
@@ -166,27 +222,26 @@ public sealed class HomeInteractionTests : IDisposable {
         Assert.True(viewModel.HasRepositoryProblem);
         Assert.Contains("down.example", viewModel.RepositoryProblem);
         Assert.False(viewModel.IsShowingActions);
-        Assert.Null(viewModel.CreateFactoryForm);
+        Assert.Null(shown);
 
         source.Reachable = true;
         await viewModel.RetryRepositoriesCommand.ExecuteAsync(null);
 
         Assert.False(viewModel.HasRepositoryProblem);
-        Assert.NotNull(viewModel.CreateFactoryForm);
+        Assert.NotNull(shown);
     }
 
     [AvaloniaFact]
     public async Task BackFromTheProblemReturnsToTheActions() {
-        var factoryPath = Path.Combine(_temporaryPath, "factory");
-        Directory.CreateDirectory(factoryPath);
         var viewModel = new HomeViewModel(
             new WorkspaceApplication(new ToggleableSource(TestDefinitions.Source) { Reachable = false }),
             new SettingsService(Path.Combine(_temporaryPath, "settings")),
-            _ => Task.FromResult<string?>(factoryPath),
+            _ => Task.FromResult<string?>(null),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            _ => Task.FromResult<CreateFactoryOutcome?>(null)
         );
         await viewModel.BeginCreateFactory();
 
@@ -198,23 +253,27 @@ public sealed class HomeInteractionTests : IDisposable {
 
     [AvaloniaFact]
     public async Task APartiallyUnreachableListingStillOpensTheFormWithANotice() {
-        var factoryPath = Path.Combine(_temporaryPath, "factory");
-        Directory.CreateDirectory(factoryPath);
+        CreateFactoryViewModel? shown = null;
         var viewModel = new HomeViewModel(
             new WorkspaceApplication(new ToggleableSource(TestDefinitions.Source) { Reachable = true, ExtraFailure = true }),
             new SettingsService(Path.Combine(_temporaryPath, "settings")),
-            _ => Task.FromResult<string?>(factoryPath),
+            _ => Task.FromResult<string?>(null),
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _, _) => Task.FromResult<InstallStoppedException?>(null)
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            form => {
+                shown = form;
+
+                return Task.FromResult<CreateFactoryOutcome?>(null);
+            }
         );
 
         await viewModel.BeginCreateFactory();
 
         Assert.False(viewModel.HasRepositoryProblem);
-        Assert.True(viewModel.CreateFactoryForm?.HasRepositoryNotice);
-        Assert.Contains("down.example", viewModel.CreateFactoryForm!.RepositoryNotice);
+        Assert.True(shown?.HasRepositoryNotice);
+        Assert.Contains("down.example", shown!.RepositoryNotice);
     }
 
     private sealed class ToggleableSource(IGameDefinitionSource inner) : IGameDefinitionSource {
@@ -235,12 +294,6 @@ public sealed class HomeInteractionTests : IDisposable {
 
         public Task<DownloadedDefinition> DownloadAsync(string repositoryLocation, GameReference game, CancellationToken cancellationToken = default) =>
             inner.DownloadAsync(repositoryLocation, game, cancellationToken);
-    }
-
-    private static CreateFactoryPanel? FindCreateFactoryPanel(HomeView view) {
-        Dispatcher.UIThread.RunJobs();
-
-        return view.GetVisualDescendants().OfType<CreateFactoryPanel>().FirstOrDefault();
     }
 
     public void Dispose() {

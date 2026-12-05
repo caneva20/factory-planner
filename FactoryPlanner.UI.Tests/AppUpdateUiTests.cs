@@ -197,7 +197,8 @@ public sealed class AppUpdateUiTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _, _) => Task.FromResult<InstallStoppedException?>(null));
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            _ => Task.FromResult<CreateFactoryOutcome?>(null));
         var view = new HomeView { DataContext = viewModel };
         var window = new Window { Content = view };
         window.Show();
@@ -229,7 +230,8 @@ public sealed class AppUpdateUiTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             _ => Task.CompletedTask,
-            (_, _, _) => Task.FromResult<InstallStoppedException?>(null));
+            (_, _, _) => Task.FromResult<InstallStoppedException?>(null),
+            _ => Task.FromResult<CreateFactoryOutcome?>(null));
         var view = new HomeView { DataContext = viewModel };
         var window = new Window { Content = view };
         window.Show();

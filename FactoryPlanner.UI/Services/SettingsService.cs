@@ -260,6 +260,17 @@ public sealed class SettingsService : IAppUpdatePreferences {
 
     public IReadOnlyList<RecentFactory> RecentFactories => _settings.RecentFactories;
 
+    /// <summary>The folder that holds the last created factory, or <c>Documents/Factory Planner</c> before the first one.</summary>
+    public string FactoryParentFolder => _settings.LastFactoryParentFolder ?? Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+        "Factory Planner"
+    );
+
+    public GameReference? LastFactoryGame => _settings.LastFactoryGame;
+
+    /// <summary>The repository that supplied <see cref="LastFactoryGame"/>.</summary>
+    public string? LastFactoryRepositoryId => _settings.LastFactoryRepositoryId;
+
     public SettingsService() : this(Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "FactoryPlanner"
@@ -425,6 +436,22 @@ public sealed class SettingsService : IAppUpdatePreferences {
         Save();
     }
 
+    public void RecordCreatedFactory(string path, string name, GameOffering offering) {
+        _settings = _settings with {
+            RecentFactories = RecentFactoryHistory.Record(
+                _settings.RecentFactories,
+                path,
+                name,
+                DateTimeOffset.UtcNow
+            ),
+            LastFactoryParentFolder = Path.GetDirectoryName(path) ?? _settings.LastFactoryParentFolder,
+            LastFactoryGame = offering.Game,
+            LastFactoryRepositoryId = offering.RepositoryId
+        };
+
+        Save();
+    }
+
     public void ForgetRecentFactory(string path) {
         _settings = _settings with {
             RecentFactories = RecentFactoryHistory.Forget(_settings.RecentFactories, path)
@@ -514,6 +541,9 @@ public sealed class SettingsService : IAppUpdatePreferences {
         public bool AutoUpdateOfferPending { get; init; }
         public bool AutoUpdateOfferAnswered { get; init; }
         public IReadOnlyList<RecentFactory> RecentFactories { get; init; } = [];
+        public string? LastFactoryParentFolder { get; init; }
+        public GameReference? LastFactoryGame { get; init; }
+        public string? LastFactoryRepositoryId { get; init; }
         public IReadOnlyDictionary<string, string> Keybindings { get; init; } = new Dictionary<string, string>();
 
     }

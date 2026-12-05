@@ -89,8 +89,8 @@ Close the current factory or start the app without one open.
 - [ ] **Unavailable recent factory:** make a recent factory unavailable and revisit Home.
 - [ ] **Filtered recents:** filter the recent-factory list, including a no-match search.
 - [ ] **Open Factory folder picker:** click Open folder, use File → Open Factory, or drop a folder on Home.
-- [ ] **Create Factory panel:** click New factory and choose a folder. Review name, game, version, and variant.
-- [ ] **Create Factory validation and repository notice:** review incomplete selections and unavailable, incompatible, or loading game definitions.
+- [ ] **New Factory dialog:** click New factory. Review name, game, location, Change…, and the open game list, with one and several games.
+- [ ] **New Factory validation and notices:** review a missing name or game, a non-empty target folder, a failed creation, and unavailable, incompatible, or loading game definitions.
 - [ ] **App-update offer:** review the Home offer when available, including Enable and Not now.
 - [ ] **App-update notice:** review Home's update notice and its available action when present.
 
@@ -131,7 +131,7 @@ Close the current factory or start the app without one open.
 
 ## 6. Games, installation, and definition updates
 
-- [ ] **Games page:** choose Games on Home or Get more games in Create Factory.
+- [ ] **Games page:** choose Games on Home or Get more games in New Factory.
 - [ ] **Games loading, empty, and source-error states:** open Games while sources load, have no supported games, or fail.
 - [ ] **Not-installed game card:** review Install or the available Download and Guide actions.
 - [ ] **Installed game card:** review installed status and Start game where available.

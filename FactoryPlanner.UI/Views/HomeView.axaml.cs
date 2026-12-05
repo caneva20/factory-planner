@@ -36,7 +36,8 @@ public partial class HomeView : UserControl {
             (title, message) => WorkspaceOperationErrors.Show(this, title, message),
             ShowInFolder,
             OpenLink,
-            ReviewInstall
+            ReviewInstall,
+            form => DialogService.Show<CreateFactoryOutcome?>(this, new NewFactoryDialog(form))
         );
         _viewModel.WorkspaceOpened += workspace => WorkspaceOpened?.Invoke(workspace);
         DataContext = _viewModel;
@@ -82,7 +83,9 @@ public partial class HomeView : UserControl {
             return await FolderPicker(title);
         }
 
-        var storageProvider = TopLevel.GetTopLevel(this)?.StorageProvider
+        // A picker requested from an open dialog, such as New Factory, must open over that dialog.
+        var window = TopLevel.GetTopLevel(this) as Window;
+        var storageProvider = (window?.OwnedWindows.LastOrDefault() ?? window)?.StorageProvider
                               ?? throw new InvalidOperationException("Home has no storage provider.");
 
         var folders = await storageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions {

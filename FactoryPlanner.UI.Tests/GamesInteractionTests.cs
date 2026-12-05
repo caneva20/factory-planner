@@ -213,7 +213,6 @@ public sealed class GamesInteractionTests : IDisposable {
 
         Assert.True(viewModel.IsShowingGames);
         Assert.False(viewModel.HasRepositoryProblem);
-        Assert.Null(viewModel.CreateFactoryForm);
     }
 
     private string SeedSources(bool installed, string? exportVersion = null, bool withRecipe = false) {
@@ -246,7 +245,8 @@ public sealed class GamesInteractionTests : IDisposable {
             (_, _) => Task.CompletedTask,
             _ => Task.CompletedTask,
             openLink ?? (_ => Task.CompletedTask),
-            (plan, _, _) => review?.Invoke(plan) ?? Task.FromResult<InstallStoppedException?>(null)
+            (plan, _, _) => review?.Invoke(plan) ?? Task.FromResult<InstallStoppedException?>(null),
+            _ => Task.FromResult<CreateFactoryOutcome?>(null)
         );
         var view = new HomeView { DataContext = viewModel };
         new Window { Content = view }.Show();
