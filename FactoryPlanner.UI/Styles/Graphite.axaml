@@ -1,12 +1,14 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Styles.Resources>
+        <BoxShadows x:Key="GraphiteInputFocusShadow">inset 0 0 0 1 #E2BC77</BoxShadows>
         <SolidColorBrush x:Key="GraphiteCanvasBrush" Color="#191D21" />
         <SolidColorBrush x:Key="GraphiteHousingBrush" Color="#30383E" />
         <SolidColorBrush x:Key="GraphiteHeaderBrush" Color="#39434B" />
         <SolidColorBrush x:Key="GraphiteContentBrush" Color="#29333A" />
         <SolidColorBrush x:Key="GraphiteRecessBrush" Color="#20282E" />
         <SolidColorBrush x:Key="GraphiteFieldBrush" Color="#182127" />
+        <SolidColorBrush x:Key="GraphiteInputEdgeBrush" Color="#67737B" />
         <SolidColorBrush x:Key="GraphiteSteelBrush" Color="#67737B" />
         <SolidColorBrush x:Key="GraphiteRuleBrush" Color="#47545E" />
         <SolidColorBrush x:Key="GraphiteHoverBrush" Color="#46535E" />

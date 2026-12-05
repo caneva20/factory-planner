@@ -10,49 +10,107 @@
         <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
     </Style>
 
-    <Style Selector="TextBox, NumericUpDown, ComboBox">
+    <Style Selector="TextBox:not(.node-count), NumericUpDown:not(.node-count), ComboBox:not(.node-count)">
         <Setter Property="MinHeight" Value="36" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="10,0" />
         <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteInputEdgeBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
     </Style>
-    <Style Selector="TextBox">
+    <Style Selector="TextBox:not(.node-count)">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="PlaceholderForeground" Value="{DynamicResource GraphiteMutedBrush}" />
         <Setter Property="CaretBrush" Value="{DynamicResource GraphiteTextBrush}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource GraphiteSelectedBrush}" />
         <Setter Property="SelectionForegroundBrush" Value="{DynamicResource GraphiteSelectedTextBrush}" />
     </Style>
-    <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
+    <Style Selector="NumericUpDown">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource GraphiteMutedBrush}" />
+    </Style>
+    <Style Selector="TextBox:not(.node-count):pointerover:not(:disabled) /template/ Border#PART_BorderElement,
+                     ComboBox:pointerover:not(:disabled) /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteHoverEdgeBrush}" />
     </Style>
-    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Style Selector="NumericUpDown:pointerover:not(:disabled)">
+        <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteHoverEdgeBrush}" />
+    </Style>
+    <Style Selector="ComboBox:pressed /template/ Border#Background">
+        <Setter Property="Background" Value="{DynamicResource GraphiteContentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteHoverEdgeBrush}" />
+    </Style>
+    <Style Selector="TextBox:not(.node-count):focus /template/ Border#PART_BorderElement">
         <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
-    <Style Selector="TextBox:pointerover, TextBox:focus">
+    <Style Selector="TextBox:not(.node-count):pointerover, TextBox:not(.node-count):focus">
         <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
     </Style>
-    <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="{DynamicResource GraphiteDisabledBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
-    </Style>
-    <Style Selector="TextBox /template/ TextBlock#PART_Watermark, TextBox /template/ TextBlock#PART_FloatingWatermark">
-        <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
-    </Style>
-    <Style Selector="ComboBox:pointerover /template/ Border#Background, ComboBox:pressed /template/ Border#Background">
-        <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
+    <Style Selector="ComboBox:focus /template/ Border#Background, ComboBox:dropdownopen /template/ Border#Background">
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
     </Style>
-    <Style Selector="ComboBox:disabled /template/ Border#Background">
+    <Style Selector="NumericUpDown:focus-within">
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+    </Style>
+    <!-- The Fluent content border can draw an inset focus outline without covering the validation edge. -->
+    <Style Selector="TextBox:not(.node-count):focus-visible /template/ Border:not(#PART_BorderElement)">
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="BoxShadow" Value="{DynamicResource GraphiteInputFocusShadow}" />
+    </Style>
+    <Style Selector="ComboBox:focus-visible /template/ Border#HighlightBackground">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+        <Setter Property="BorderThickness" Value="1,1,1,0" />
+    </Style>
+    <Style Selector="TextBox:not(.node-count):disabled /template/ Border#PART_BorderElement,
+                     ComboBox:disabled /template/ Border#Background">
         <Setter Property="Background" Value="{DynamicResource GraphiteDisabledBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
         <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="TextBox:error /template/ Border#PART_BorderElement, ComboBox:error /template/ Border#Background">
+    <Style Selector="NumericUpDown:disabled">
+        <Setter Property="Background" Value="{DynamicResource GraphiteDisabledBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+    </Style>
+    <Style Selector="TextBox:not(.node-count).invalid /template/ Border#PART_BorderElement,
+                     TextBox:not(.node-count):error /template/ Border#PART_BorderElement,
+                     ComboBox:error /template/ Border#Background">
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteErrorBrush}" />
+    </Style>
+    <Style Selector="NumericUpDown:error">
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteErrorBrush}" />
+    </Style>
+    <Style Selector="TextBox:not(.node-count) /template/ TextBlock#PART_Placeholder,
+                     TextBox:not(.node-count) /template/ TextBlock#PART_FloatingPlaceholder">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox:not(.node-count)">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox:not(.node-count) /template/ Border#PART_BorderElement,
+                     ComboBox /template/ TextBox#PART_EditableTextBox:not(.node-count) /template/ Border#PART_BorderElement">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner /template/ RepeatButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GraphiteHoverBrush}" />
+    </Style>
+    <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner /template/ RepeatButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource GraphiteHeaderBrush}" />
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource GraphiteMutedBrush}" />
     </Style>
     <Style Selector="ComboBox:disabled /template/ ContentControl#ContentPresenter">
         <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
@@ -63,9 +121,13 @@
     <Style Selector="ComboBox:disabled /template/ PathIcon#DropDownGlyph, ComboBox:disabled /template/ TextBlock#PlaceholderTextBlock">
         <Setter Property="TextElement.Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
     </Style>
+    <Style Selector="ComboBox:dropdownopen /template/ PathIcon#DropDownGlyph">
+        <Setter Property="Foreground" Value="{DynamicResource GraphiteAmberBrush}" />
+    </Style>
     <Style Selector="ComboBox /template/ Border#PopupBorder">
         <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="2" />
         <Setter Property="Padding" Value="4" />
     </Style>
@@ -75,6 +137,10 @@
         <Setter Property="CornerRadius" Value="2" />
         <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
     </Style>
+    <Style Selector="ComboBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderThickness" Value="2,0,0,0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
     <Style Selector="ComboBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource GraphiteHeaderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource GraphiteTextBrush}" />
@@ -82,12 +148,17 @@
     <Style Selector="ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="2,0,0,0" />
         <Setter Property="Foreground" Value="{DynamicResource GraphiteSelectedTextBrush}" />
     </Style>
     <Style Selector="ComboBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource GraphiteSelectedBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource GraphiteSelectedTextBrush}" />
+    </Style>
+    <Style Selector="ComboBoxItem:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderThickness" Value="2,1,1,1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAmberBrush}" />
+        <Setter Property="Padding" Value="10,7,9,7" />
     </Style>
     <Style Selector="ComboBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
         <Setter Property="Background" Value="Transparent" />

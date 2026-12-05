@@ -87,7 +87,7 @@ Use compact graphite panels, steel framing, dark recessed control edges with a l
 | Recess | `#20282E` | Lists, wells, and inset groups |
 | Field | `#182127` | Editable and read-only inputs |
 | Steel | `#67737B` | Panel framing, popup and notice borders, snap marks, and the bottom edge of inputs |
-| Control edge | `#141D23` | Border of buttons and segments. Inputs use `#111B21`. Raised controls add a 1px top highlight `#FFFFFF1C` |
+| Control edge | `#141D23` | Border of buttons and segments. Raised controls add a 1px top highlight `#FFFFFF1C` |
 | Selected fill | `#514B3E` | Selected navigation and list rows |
 | Selected fill, inline | `#504735` | Checked segments and dropdown options |
 | Selected text | `#FFE0A5` | Text on a selected fill |
@@ -132,7 +132,7 @@ Use `AppIcon` for application icons and `EditorIconRegistry` for editor item ico
 
 - Selection uses a flush amber edge, a selected fill, and selected text, without changing layout. The edge and fill make the selection; neither alone replaces the other. Do not use a detached glow or a side bar as a competing selection language.
 - Selected text on its fill measures 6.8:1 (`#FFE0A5` on `#514B3E`) and 7.2:1 (on `#504735`). The amber edge measures at least 4.8:1 against either fill.
-- Keyboard focus has a distinct outer ring. Selection alone is not a focus indicator.
+- Keyboard focus has a distinct outline. Recessed fields draw it inside the field. Selection alone is not a focus indicator.
 - Show default, hover, pressed, selected, disabled, loading, empty, and error states wherever applicable.
 - Disabled controls remain legible and explain their unavailability when needed.
 - Preserve native keyboard navigation, accessible names, logical tab order, and visible focus.
@@ -145,6 +145,7 @@ Use `AppIcon` for application icons and `EditorIconRegistry` for editor item ico
 ### Actions and inputs
 
 Use existing `AppButton`, `IconButton`, `FormField`, and validation controls. Give each action group one primary action. Inputs use recessed solid fills; read-only and disabled are different states. Keep labels and field errors adjacent to their inputs.
+Standard graphite text, numeric, and selection fields use a single bottom edge. Use steel at rest, amber on focus, and the diagnostic color for errors. Keyboard focus adds a separate outline; the error edge stays visible.
 
 Style the entire interaction path. A dropdown's closed field, open option list, hovered or focused option, selection, and disabled state must all use the shared theme. Menus, tooltips, and popups inside dialogs follow the same rule and must not clip or appear behind their owner.
 

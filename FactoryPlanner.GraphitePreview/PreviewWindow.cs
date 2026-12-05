@@ -16,6 +16,7 @@ public abstract class PreviewWindow : Window {
             Specimens.Text(subtitle, "muted"),
             Specimens.Row(
                 Navigation("Controls", () => new ControlsWindow()),
+                Navigation("Field studies", () => new FieldStudiesWindow()),
                 Navigation("Nodes", () => new NodesWindow()),
                 Navigation("Containers & lists", () => new ContainersWindow()),
                 Navigation("Dialogs & overlays", () => new DialogsWindow())));

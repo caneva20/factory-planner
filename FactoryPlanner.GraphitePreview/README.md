@@ -16,9 +16,10 @@ Open the node window directly with:
 dotnet run --project FactoryPlanner.GraphitePreview/FactoryPlanner.GraphitePreview.csproj -- --nodes
 ```
 
-The navigation buttons open four preview windows:
+The navigation buttons open these galleries:
 
 - Controls, including fields, dropdowns, switches and slider variants.
+- Field studies, with recessed inputs, search and filter, validation, and a dropdown inside a dialog.
 - Containers and lists, including plan selection, notices and an empty state.
 - Dialogs and overlays, including real modal dialogs and a context menu.
 - Nodes, with one isolated body-and-ports component, sample recipes, four flow

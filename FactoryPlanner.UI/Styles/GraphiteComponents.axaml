@@ -93,9 +93,6 @@
     <Style Selector="MenuItem.danger:pointerover /template/ ContentPresenter#PART_HeaderPresenter, MenuItem.danger:selected /template/ ContentPresenter#PART_HeaderPresenter">
         <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
     </Style>
-    <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement">
-        <Setter Property="BorderBrush" Value="{DynamicResource GraphiteErrorBrush}" />
-    </Style>
     <Style Selector="ListBox.segments">
         <Setter Property="Background" Value="{DynamicResource GraphiteFieldBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSteelBrush}" />

@@ -6,12 +6,14 @@
                 <ResourceDictionary x:Key="Dark">
                     <BoxShadows x:Key="GraphiteButtonInsetShadow">inset 0 1 0 0 #1CFFFFFF, inset 0 -1 0 0 #44000000</BoxShadows>
                     <BoxShadows x:Key="GraphiteHousingInsetShadow">inset 0 1 0 0 #1CFFFFFF</BoxShadows>
+                    <BoxShadows x:Key="GraphiteInputFocusShadow">inset 0 0 0 1 #E2BC77</BoxShadows>
                     <SolidColorBrush x:Key="GraphiteCanvasBrush" Color="#191D21" />
                     <SolidColorBrush x:Key="GraphiteHousingBrush" Color="#30383E" />
                     <SolidColorBrush x:Key="GraphiteHeaderBrush" Color="#39434B" />
                     <SolidColorBrush x:Key="GraphiteContentBrush" Color="#29333A" />
                     <SolidColorBrush x:Key="GraphiteRecessBrush" Color="#20282E" />
                     <SolidColorBrush x:Key="GraphiteFieldBrush" Color="#182127" />
+                    <SolidColorBrush x:Key="GraphiteInputEdgeBrush" Color="#67737B" />
                     <SolidColorBrush x:Key="GraphiteSteelBrush" Color="#67737B" />
                     <SolidColorBrush x:Key="GraphiteRuleBrush" Color="#47545E" />
                     <SolidColorBrush x:Key="GraphiteHoverBrush" Color="#46535E" />
@@ -50,12 +52,14 @@
                 <ResourceDictionary x:Key="Light">
                     <BoxShadows x:Key="GraphiteButtonInsetShadow">inset 0 1 0 0 #1CFFFFFF, inset 0 -1 0 0 #44000000</BoxShadows>
                     <BoxShadows x:Key="GraphiteHousingInsetShadow">inset 0 1 0 0 #1CFFFFFF</BoxShadows>
+                    <BoxShadows x:Key="GraphiteInputFocusShadow">inset 0 0 0 1 #9A6B23</BoxShadows>
                     <SolidColorBrush x:Key="GraphiteCanvasBrush" Color="#F6F7F9" />
                     <SolidColorBrush x:Key="GraphiteHousingBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="GraphiteHeaderBrush" Color="#EDF0F4" />
                     <SolidColorBrush x:Key="GraphiteContentBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="GraphiteRecessBrush" Color="#F6F7F9" />
                     <SolidColorBrush x:Key="GraphiteFieldBrush" Color="#FAFBFC" />
+                    <SolidColorBrush x:Key="GraphiteInputEdgeBrush" Color="#687180" />
                     <SolidColorBrush x:Key="GraphiteSteelBrush" Color="#D7DCE4" />
                     <SolidColorBrush x:Key="GraphiteRuleBrush" Color="#D7DCE4" />
                     <SolidColorBrush x:Key="GraphiteHoverBrush" Color="#E9EDF3" />
