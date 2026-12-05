@@ -19,6 +19,7 @@
         <SolidColorBrush x:Key="GraphiteSelectedTextBrush" Color="#FFE0A5" />
         <SolidColorBrush x:Key="GraphiteErrorBrush" Color="#FFC0AC" />
         <SolidColorBrush x:Key="GraphiteSuccessBrush" Color="#C4D6AE" />
+        <SolidColorBrush x:Key="GraphiteWarningBrush" Color="#F0C58C" />
         <SolidColorBrush x:Key="GraphiteDisabledBrush" Color="#293137" />
         <SolidColorBrush x:Key="GraphiteActionTextBrush" Color="#252A2D" />
         <SolidColorBrush x:Key="GraphiteThumbBrush" Color="#53616A" />

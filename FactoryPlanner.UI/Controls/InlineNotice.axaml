@@ -4,79 +4,87 @@
              x:Class="FactoryPlanner.UI.Controls.InlineNotice">
     <UserControl.Styles>
         <Style Selector="Border.notice-surface">
-            <Setter Property="Padding" Value="9" />
-            <Setter Property="CornerRadius" Value="5" />
-            <Setter Property="Background" Value="{DynamicResource WorkspaceWarningBackgroundBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-        </Style>
-        <Style Selector="TextBlock.notice-message">
-            <Setter Property="FontSize" Value="10" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-            <Setter Property="Foreground" Value="{DynamicResource WorkspaceWarningForegroundBrush}" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="CornerRadius" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteMutedBrush}" />
+            <Setter Property="BorderThickness" Value="3,0,0,0" />
         </Style>
         <Style Selector="controls|InlineNotice.banner Border.notice-surface">
             <Setter Property="Padding" Value="12,7" />
-            <Setter Property="CornerRadius" Value="0" />
-            <Setter Property="BorderThickness" Value="0,0,0,1" />
         </Style>
-        <Style Selector="controls|InlineNotice.banner TextBlock.notice-message">
-            <Setter Property="FontSize" Value="11" />
+        <Style Selector="controls|InlineNotice:detailed Border.notice-surface">
+            <Setter Property="Padding" Value="14,12" />
+        </Style>
+        <Style Selector="controls|AppIcon.notice-icon">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:detailed controls|AppIcon.notice-icon">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="StackPanel.notice-content">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="controls|InlineNotice:detailed StackPanel.notice-content">
+            <Setter Property="Spacing" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
         <Style Selector="TextBlock.notice-title">
             <Setter Property="IsVisible" Value="False" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
         </Style>
         <Style Selector="controls|InlineNotice:detailed TextBlock.notice-title">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="controls|InlineNotice:detailed Border.notice-surface">
-            <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
-            <Setter Property="BorderThickness" Value="3,0,0,0" />
-            <Setter Property="CornerRadius" Value="0" />
-            <Setter Property="Padding" Value="14,12" />
-        </Style>
-        <Style Selector="controls|InlineNotice:detailed StackPanel.notice-content">
-            <Setter Property="Spacing" Value="12" />
+        <Style Selector="TextBlock.notice-message">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
         </Style>
         <Style Selector="controls|InlineNotice:detailed TextBlock.notice-message">
-            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
             <Setter Property="FontSize" Value="12" />
         </Style>
-        <Style Selector="controls|InlineNotice:information Border.notice-surface">
-            <Setter Property="BorderBrush" Value="{DynamicResource GraphiteMutedBrush}" />
-        </Style>
-        <Style Selector="controls|InlineNotice:information TextBlock.notice-title">
-            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
-        </Style>
+
         <Style Selector="controls|InlineNotice:success Border.notice-surface">
             <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSuccessBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:success controls|AppIcon.notice-icon">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteSuccessBrush}" />
         </Style>
         <Style Selector="controls|InlineNotice:success TextBlock.notice-title">
             <Setter Property="Foreground" Value="{DynamicResource GraphiteSuccessBrush}" />
         </Style>
-        <Style Selector="controls|InlineNotice:detailed:warning Border.notice-surface">
+        <Style Selector="controls|InlineNotice:not(:detailed):success TextBlock.notice-message">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteSuccessBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:warning Border.notice-surface">
             <Setter Property="BorderBrush" Value="{DynamicResource GraphiteWarningBrush}" />
         </Style>
+        <Style Selector="controls|InlineNotice:warning controls|AppIcon.notice-icon">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteWarningBrush}" />
+        </Style>
         <Style Selector="controls|InlineNotice:warning TextBlock.notice-title">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteWarningBrush}" />
+        </Style>
+        <Style Selector="controls|InlineNotice:not(:detailed):warning TextBlock.notice-message">
             <Setter Property="Foreground" Value="{DynamicResource GraphiteWarningBrush}" />
         </Style>
         <Style Selector="controls|InlineNotice:error Border.notice-surface">
             <Setter Property="BorderBrush" Value="{DynamicResource GraphiteErrorBrush}" />
         </Style>
-        <Style Selector="controls|InlineNotice:error TextBlock.notice-title">
+        <Style Selector="controls|InlineNotice:error controls|AppIcon.notice-icon">
             <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
         </Style>
-        <Style Selector="controls|InlineNotice:not(:detailed):information Border.notice-surface, controls|InlineNotice:not(:detailed):success Border.notice-surface, controls|InlineNotice:not(:detailed):error Border.notice-surface">
-            <Setter Property="Background" Value="{DynamicResource GraphiteRecessBrush}" />
-        </Style>
-        <Style Selector="controls|InlineNotice:not(:detailed):information TextBlock.notice-message">
-            <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedBrush}" />
-        </Style>
-        <Style Selector="controls|InlineNotice:not(:detailed):success TextBlock.notice-message">
-            <Setter Property="Foreground" Value="{DynamicResource GraphiteSuccessBrush}" />
+        <Style Selector="controls|InlineNotice:error TextBlock.notice-title">
+            <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
         </Style>
         <Style Selector="controls|InlineNotice:not(:detailed):error TextBlock.notice-message">
             <Setter Property="Foreground" Value="{DynamicResource GraphiteErrorBrush}" />
@@ -84,14 +92,15 @@
     </UserControl.Styles>
 
     <Border Classes="notice-surface">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-            <StackPanel Classes="notice-content" VerticalAlignment="Center">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <controls:AppIcon x:Name="SeverityIcon" Classes="notice-icon" />
+            <StackPanel Grid.Column="1" Classes="notice-content">
                 <TextBlock Classes="notice-title"
                            Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
                 <TextBlock Classes="notice-message"
                            Text="{Binding Message, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}" />
             </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <controls:AppButton Variant="Secondary"
                                     Size="Compact"
                                     Content="{Binding SecondaryActionText, RelativeSource={RelativeSource AncestorType=controls:InlineNotice}}"

@@ -28,6 +28,7 @@ public enum AppIconName {
     Play,
     Brand,
     Information,
+    Success,
     Error,
     CollapseSidebar,
     ChevronRight,
@@ -149,6 +150,10 @@ public class AppIcon : PathIcon {
         "F0 M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z M12,4 A8,8 0 1 1 12,20 A8,8 0 1 1 12,4 Z M11,6 L13,6 L13,8 L11,8 Z M11,10 L13,10 L13,18 L11,18 Z"
     );
 
+    private static readonly Geometry SuccessGeometry = StreamGeometry.Parse(
+        "F0 M12,2 A10,10 0 1 0 12,22 A10,10 0 1 0 12,2 Z M12,4 A8,8 0 1 1 12,20 A8,8 0 1 1 12,4 Z M7,12 L8.4,10.6 L10.5,12.7 L15.6,7.6 L17,9 L10.5,15.5 Z"
+    );
+
     private static readonly Geometry ErrorGeometry = StreamGeometry.Parse(
         "F0 M8,2 L16,2 L22,8 L22,16 L16,22 L8,22 L2,16 L2,8 Z M11,6 L13,6 L13,14 L11,14 Z M11,16 L13,16 L13,18 L11,18 Z"
     );
@@ -209,6 +214,7 @@ public class AppIcon : PathIcon {
                 AppIconName.External => ExternalGeometry,
                 AppIconName.Alert => AlertGeometry,
                 AppIconName.Information => InformationGeometry,
+                AppIconName.Success => SuccessGeometry,
                 AppIconName.Error => ErrorGeometry,
                 AppIconName.Search => SearchGeometry,
                 AppIconName.Play => PlayGeometry,

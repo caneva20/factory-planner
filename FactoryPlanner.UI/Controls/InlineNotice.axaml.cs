@@ -48,6 +48,12 @@ public partial class InlineNotice : UserControl {
         PseudoClasses.Set(":success", Severity == NoticeSeverity.Success);
         PseudoClasses.Set(":warning", Severity == NoticeSeverity.Warning);
         PseudoClasses.Set(":error", Severity == NoticeSeverity.Error);
+        SeverityIcon.Icon = Severity switch {
+            NoticeSeverity.Success => AppIconName.Success,
+            NoticeSeverity.Warning => AppIconName.Alert,
+            NoticeSeverity.Error => AppIconName.Error,
+            _ => AppIconName.Information
+        };
         AutomationProperties.SetLiveSetting(this, Severity == NoticeSeverity.Error ? AutomationLiveSetting.Assertive : AutomationLiveSetting.Polite);
     }
 

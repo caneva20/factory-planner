@@ -12,11 +12,17 @@
             Type: Border,
             Child: {
               Type: Grid,
-              ColumnSpacing: 12.0,
+              ColumnSpacing: 10.0,
               Children: [
                 {
+                  Type: AppIcon,
+                  Data: {
+                    Type: StreamGeometry
+                  },
+                  Name: SeverityIcon
+                },
+                {
                   Type: StackPanel,
-                  VerticalAlignment: Center,
                   Children: [
                     {
                       Type: TextBlock
@@ -1570,11 +1576,17 @@
                                       Type: Border,
                                       Child: {
                                         Type: Grid,
-                                        ColumnSpacing: 12.0,
+                                        ColumnSpacing: 10.0,
                                         Children: [
                                           {
+                                            Type: AppIcon,
+                                            Data: {
+                                              Type: StreamGeometry
+                                            },
+                                            Name: SeverityIcon
+                                          },
+                                          {
                                             Type: StackPanel,
-                                            VerticalAlignment: Center,
                                             Children: [
                                               {
                                                 Type: TextBlock

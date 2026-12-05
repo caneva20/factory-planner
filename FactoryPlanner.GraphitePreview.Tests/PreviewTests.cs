@@ -329,7 +329,7 @@ public sealed class PreviewTests {
                     NoticeSeverity.Information => "GraphiteMutedBrush",
                     NoticeSeverity.Success => "GraphiteSuccessBrush",
                     NoticeSeverity.Error => "GraphiteErrorBrush",
-                    _ => "WorkspaceWarningForegroundBrush"
+                    _ => "GraphiteWarningBrush"
                 };
                 Assert.Equal(BrushColor(window, key), Assert.IsAssignableFrom<ISolidColorBrush>(message.Foreground).Color);
             }
@@ -429,7 +429,7 @@ public sealed class PreviewTests {
         using var containers = new WindowScope(new ContainersWindow(), light);
         containers.Window.Show();
         Dispatcher.UIThread.RunJobs();
-        var notices = containers.Window.GetLogicalDescendants().OfType<InlineNotice>().ToArray();
+        var notices = containers.Window.GetLogicalDescendants().OfType<InlineNotice>().Where(x => x.Title.Length > 0).ToArray();
         Assert.Equal(Enum.GetValues<NoticeSeverity>().Order(), notices.Select(x => x.Severity).Order());
         foreach (var notice in notices) {
             var title = notice.GetVisualDescendants().OfType<TextBlock>().Single(x => x.Classes.Contains("notice-title"));

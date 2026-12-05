@@ -26,7 +26,15 @@ public sealed class ContainersWindow : PreviewWindow {
                 Specimens.Notice("Ready to plan", "Definitions are available locally. This preview does not access the network.", NoticeSeverity.Information),
                 Specimens.Notice("Plan saved", "All changes have been written to the factory folder.", NoticeSeverity.Success),
                 Specimens.Notice("Definitions changed", "Review affected recipes before continuing.", NoticeSeverity.Warning),
-                Specimens.Notice("Could not open plan", "The required game definitions are unavailable.", NoticeSeverity.Error))),
+                Specimens.Notice("Could not open plan", "The required game definitions are unavailable.", NoticeSeverity.Error),
+                new InlineNotice { Message = "Definitions are available locally.", Severity = NoticeSeverity.Information },
+                new InlineNotice { Message = "All changes have been written to the factory folder.", Severity = NoticeSeverity.Success },
+                new InlineNotice { Message = "Review affected recipes before continuing.", Severity = NoticeSeverity.Warning },
+                new InlineNotice { Message = "The required game definitions are unavailable.", Severity = NoticeSeverity.Error },
+                new InlineNotice {
+                    Message = "A newer version is ready to install.", Severity = NoticeSeverity.Information,
+                    ActionText = "Install", SecondaryActionText = "Later"
+                })),
             Specimens.Panel("Empty state", Specimens.Stack(
                 new EmptyState {
                     Title = "No plans yet",
