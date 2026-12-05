@@ -1,4 +1,6 @@
 using Avalonia;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using System.Windows.Input;
 
@@ -46,6 +48,7 @@ public partial class InlineNotice : UserControl {
         PseudoClasses.Set(":success", Severity == NoticeSeverity.Success);
         PseudoClasses.Set(":warning", Severity == NoticeSeverity.Warning);
         PseudoClasses.Set(":error", Severity == NoticeSeverity.Error);
+        AutomationProperties.SetLiveSetting(this, Severity == NoticeSeverity.Error ? AutomationLiveSetting.Assertive : AutomationLiveSetting.Polite);
     }
 
     /// <summary>The label of the action button. The button shows only while this is set.</summary>
