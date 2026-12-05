@@ -382,7 +382,7 @@ public sealed class PreviewTests {
             window.MouseDown(point, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();
             Assert.True(button.IsPressed);
-            var pressedKey = prefix + (button.Variant == AppButtonVariant.Danger ? "Hover" : "Pressed");
+            var pressedKey = prefix + "Pressed";
             Assert.Equal(BrushColor(window, pressedKey), Assert.IsAssignableFrom<ISolidColorBrush>(presenter.Background).Color);
             window.MouseUp(point, MouseButton.Left);
             button.Focus(NavigationMethod.Tab);
