@@ -326,7 +326,7 @@
                                       <TextBlock Classes="muted" Text="{Binding Summary}" />
                                       <TextBlock Classes="muted" Text="{Binding LoadedAt}"
                                                  IsVisible="{Binding LoadedAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                                      <controls:InlineNotice Message="{Binding DiscoveryError}"
+                                      <controls:InlineNotice Severity="Error" Message="{Binding DiscoveryError}"
                                                              IsVisible="{Binding DiscoveryError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                     </StackPanel>
                                     <controls:AppButton Grid.Column="1" Variant="Secondary" Size="Compact" VerticalAlignment="Top"
@@ -355,7 +355,7 @@
                                                   Content="Browse…" Click="OnBrowseSource" />
                             </StackPanel>
                             <TextBlock Classes="muted" Text="Loading source…" IsVisible="{Binding IsBusy}" />
-                            <controls:InlineNotice Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            <controls:InlineNotice Severity="Error" Message="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                           </StackPanel>
                           <TextBlock Classes="section" Margin="0,20,0,10" Text="Updates" />
                           <Border Classes="row">
