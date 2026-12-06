@@ -45,12 +45,14 @@ public sealed class EditorUndoStateTests {
 
         Press(fixture, Key.Z, RawInputModifiers.Control, PhysicalKey.Z);
         Assert.Equal(original, node.MachineCount);
-        Assert.Equal(original.ToString(System.Globalization.CultureInfo.InvariantCulture), view.Find<TextBlock>("CountLabelText")!.Text);
+        Assert.Equal($"Manually set: {original.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+            ToolTip.GetTip(view.Find<Border>("CountLabel")!));
         Assert.False(fixture.Editor.CanUndo);
 
         Press(fixture, Key.Y, RawInputModifiers.Control, PhysicalKey.Y);
         Assert.Equal(2.1234567890123456789m, node.MachineCount);
-        Assert.Equal("2.1234567890123456789", view.Find<TextBlock>("CountLabelText")!.Text);
+        Assert.Equal("~2.2", view.Find<TextBlock>("CountLabelText")!.Text);
+        Assert.Equal("Manually set: 2.1234567890123456789", ToolTip.GetTip(view.Find<Border>("CountLabel")!));
     }
 
     [AvaloniaFact]

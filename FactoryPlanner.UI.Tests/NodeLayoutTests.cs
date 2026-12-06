@@ -29,7 +29,8 @@ public sealed class NodeLayoutTests {
             var computed = view.Find<TextBlock>("ComputedCountText")!;
             Assert.False(countLabel.IsEffectivelyVisible);
             Assert.True(computed.IsVisible);
-            Assert.Equal("1.25", computed.Text);
+            Assert.Equal("~1.3", computed.Text);
+            Assert.Equal("1.25", ToolTip.GetTip(computed));
             Assert.Equal(99.75m, node.MachineCount);
 
             view.SetCalculation(PlanningMode.TargetDriven, 0, []);
@@ -62,8 +63,15 @@ public sealed class NodeLayoutTests {
             view.SetCalculation(PlanningMode.TargetDriven, 24m, []);
             Assert.Equal("24", computed.Text);
 
+            view.SetCalculation(PlanningMode.TargetDriven, 0.003m, []);
+            Assert.Equal("~0.1", computed.Text);
+            view.SetCalculation(PlanningMode.TargetDriven, 9.95m, []);
+            Assert.Equal("~10", computed.Text);
+            view.SetCalculation(PlanningMode.TargetDriven, 24.01m, []);
+            Assert.Equal("~25", computed.Text);
+
             view.SetCalculation(PlanningMode.TargetDriven, null, []);
-            Assert.Equal("24", computed.Text);
+            Assert.Equal("~25", computed.Text);
         } finally {
             window.Close();
         }

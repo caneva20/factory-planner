@@ -186,7 +186,7 @@ public sealed class NodeEditorStateTests {
         Assert.Equal("", view.FindControl<TextBlock>("MachineSubtitle")!.Text);
         Assert.Null(view.FindControl<TextBlock>("RecipeAction"));
         Assert.Equal("Change recipe", ToolTip.GetTip(view.MachineSlot));
-        Assert.Equal("5.333", view.Find<TextBlock>("ComputedCountText")!.Text);
+        Assert.Equal("~5.4", view.Find<TextBlock>("ComputedCountText")!.Text);
         var slot = view.FindControl<Border>("MachineSlot")!;
         Assert.Equal(new Size(96, 96), slot.Bounds.Size);
         Assert.IsType<ImageBrush>(view.FindControl<PathIcon>("SlotIcon")!.Background);

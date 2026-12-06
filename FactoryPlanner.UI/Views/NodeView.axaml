@@ -7,8 +7,9 @@
         <ControlTemplate x:Key="AuthoredCountFieldTemplate">
             <Grid x:Name="AuthoredCountField">
                 <Border x:Name="CountLabel" Classes="node-count-label" Focusable="True"
-                        ToolTip.Tip="Manually set" AutomationProperties.Name="Machine count">
-                    <TextBlock x:Name="CountLabelText" Foreground="{DynamicResource NodeTextBrush}" />
+                        MinWidth="0" Padding="2,0"
+                        AutomationProperties.Name="Machine count">
+                    <TextBlock x:Name="CountLabelText" FontSize="22" Foreground="{DynamicResource NodeTextBrush}" />
                 </Border>
                 <Border x:Name="ManualCountIndicator" Width="4" Height="4" CornerRadius="2"
                         Background="{DynamicResource NodeSelectedBorderBrush}"
@@ -17,9 +18,9 @@
             </Grid>
         </ControlTemplate>
         <ControlTemplate x:Key="ComputedCountTemplate">
-            <TextBlock x:Name="ComputedCountText" Focusable="True" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"
-                       Height="28" Padding="8,0" MinWidth="60" MaxWidth="130" TextTrimming="CharacterEllipsis"
-                       ToolTip.Tip="Computed machine count" AutomationProperties.Name="Computed machine count"
+            <TextBlock x:Name="ComputedCountText" Focusable="True" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"
+                       Height="28" Padding="3,0" TextTrimming="CharacterEllipsis"
+                       AutomationProperties.Name="Computed machine count"
                        Foreground="{DynamicResource NodeTextBrush}" />
         </ControlTemplate>
         <ControlTemplate x:Key="CountErrorTemplate">
@@ -67,26 +68,22 @@
                     </StackPanel>
                 </Grid>
                 <Border x:Name="NodeFooter" Classes="node-footer" Grid.Row="2"
-                        Background="{DynamicResource NodeBayBrush}" BorderBrush="{DynamicResource NodeSeparatorBrush}" BorderThickness="0,1,0,0">
-                    <Grid>
-                        <StackPanel x:Name="MachineCountPanel" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                    Margin="12,0" Spacing="6">
-                            <TextBlock Text="×" FontSize="14" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource NodeMutedBrush}" />
-                            <Border x:Name="MachineChip" Classes="machine-chip" Focusable="True" Padding="4,2" CornerRadius="2"
-                                    Background="{DynamicResource NodeFieldBrush}" BorderBrush="{DynamicResource NodeSeparatorBrush}"
-                                    BorderThickness="1" AutomationProperties.Name="Change machine">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <PathIcon x:Name="MachineIcon" Classes="node-icon" Width="32" Height="32"
-                                              Foreground="{DynamicResource NodeIconForegroundBrush}" />
-                                    <TextBlock x:Name="MachineName" MaxWidth="76" FontSize="11" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource NodeTextBrush}"
-                                               TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock x:Name="MachineChevron" Text="▾" FontSize="11" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource NodeMutedBrush}" IsVisible="False" />
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
+                        BorderBrush="{DynamicResource NodeSeparatorBrush}" BorderThickness="0,1,0,0">
+                    <Grid x:Name="MachineCountPanel" ColumnDefinitions="56,Auto,*" ColumnSpacing="6"
+                          Margin="10,0" VerticalAlignment="Center">
+                        <TextBlock Grid.Column="1" Text="×" FontSize="14" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource NodeMutedBrush}" />
+                        <Border x:Name="MachineChip" Grid.Column="2" Classes="machine-chip" Focusable="True"
+                                AutomationProperties.Name="Change machine">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                                <PathIcon x:Name="MachineIcon" Classes="node-icon" Width="16" Height="16"
+                                          VerticalAlignment="Center" Foreground="{DynamicResource NodeIconForegroundBrush}" />
+                                <TextBlock x:Name="MachineName" Grid.Column="1" FontSize="12" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource NodeTextBrush}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="MachineChevron" Grid.Column="2" Text="▾" FontSize="11"
+                                           VerticalAlignment="Center" Foreground="{DynamicResource NodeMutedBrush}" IsVisible="False" />
+                            </Grid>
+                        </Border>
                     </Grid>
                 </Border>
                 <Grid x:Name="BoundaryBody" IsVisible="False" Grid.RowSpan="3" Margin="12,8" RowDefinitions="*,Auto" RowSpacing="5">

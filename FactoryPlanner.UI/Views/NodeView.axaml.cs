@@ -222,7 +222,7 @@ public partial class NodeView : UserControl {
             NodeRoot.Classes.Set("calculation-warning", false);
             NodeRoot.Classes.Set("calculation-error", false);
             HeaderRibs.IsVisible = true;
-            if (_computedCountText != null) _computedCountText.Text = ComputedCountDisplay();
+            if (_computedCountText is { } computed) UpdateComputedCountText(computed);
             UpdateRatePresentation();
             EndCountEdit(false);
             RestoreMachineCount();
@@ -280,7 +280,7 @@ public partial class NodeView : UserControl {
             // A null count arrives between results; keep the last computed value visible instead of
             // flickering to the pending marker. Only a never-computed node shows the marker.
             if (count is { } value) _computedCount = value;
-            if (_computedCountText != null) _computedCountText.Text = ComputedCountDisplay();
+            if (_computedCountText is { } computed) UpdateComputedCountText(computed);
         }
         var nodeDiagnostics = Services.CalculationDiagnosticTargets.ForNode(diagnostics, Node.Id)
             .Where(diagnostic => diagnostic.Elements.Any(element => element.NodeId == Node.Id
@@ -560,7 +560,12 @@ public partial class NodeView : UserControl {
             : null;
         RateEquation.IsVisible = count is > 0;
         if (count is > 0 and var machines) {
-            RateEquation.Text = $"= {FormatMachineCount(machines)} × {total / (double)machines:0.###}{suffix}";
+            var perMachine = total / (double)machines;
+            var compact = CeilingMachineCount(machines);
+            var exact = FormatMachineCount(machines);
+            var relation = compact == machines ? "=" : "≈";
+            RateEquation.Text = $"{relation} {FormatMachineCount(compact)} × {perMachine:0.###}{suffix}";
+            ToolTip.SetTip(RateEquation, $"= {exact} × {perMachine:0.###}{suffix}");
         }
     }
 
@@ -578,10 +583,18 @@ public partial class NodeView : UserControl {
         return ((T)result.Result, result.NameScope);
     }
 
-    private string ComputedCountDisplay() =>
-        _computedCount is { } value ? value.ToString("0.###", CultureInfo.InvariantCulture) : "…";
-
     private string CurrentCountText() => Node is RecipeNode recipe ? FormatMachineCount(recipe.MachineCount) : "";
+
+    private void UpdateComputedCountText(TextBlock text) {
+        text.Text = _computedCount is { } count ? FormatCompactMachineCount(count) : "…";
+        ToolTip.SetTip(text, _computedCount is { } exact ? FormatMachineCount(exact) : null);
+    }
+
+    private void UpdateAuthoredCountText(TextBlock text, Border label) {
+        if (Node is not RecipeNode recipe) return;
+        text.Text = FormatCompactMachineCount(recipe.MachineCount);
+        ToolTip.SetTip(label, $"Manually set: {FormatMachineCount(recipe.MachineCount)}");
+    }
 
     private AuthoredCount EnsureAuthoredCount() {
         if (_authoredCount != null) {
@@ -601,7 +614,7 @@ public partial class NodeView : UserControl {
             e.Handled = true;
         };
         var labelText = names.Find<TextBlock>("CountLabelText")!;
-        labelText.Text = CurrentCountText();
+        UpdateAuthoredCountText(labelText, label);
         MachineCountPanel.Children.Insert(0, field);
         _authoredCount = new AuthoredCount(field, label, labelText, names.Find<Border>("ManualCountIndicator")!);
 
@@ -614,7 +627,7 @@ public partial class NodeView : UserControl {
         }
 
         var (text, _) = BuildFromTemplate<TextBlock>("ComputedCountTemplate");
-        text.Text = ComputedCountDisplay();
+        UpdateComputedCountText(text);
         MachineCountPanel.Children.Insert(0, text);
         _computedCountText = text;
 
@@ -650,14 +663,14 @@ public partial class NodeView : UserControl {
         if (_countEditor is { } existing) return existing;
 
         var authored = EnsureAuthoredCount();
-        var editor = new TextBox { Name = "CountBox" };
+        var editor = new TextBox { Name = "CountBox", MinWidth = 0, Padding = new Thickness(2, 0) };
         // Ancestor-level theme styles for focused text boxes outrank app-level styles, so the editor carries its own.
         editor.Styles.Add(new StyleInclude(new Uri("avares://FactoryPlanner.UI/")) {
             Source = new Uri("avares://FactoryPlanner.UI/Styles/NodeCountStyles.axaml")
         });
         editor.Classes.Add("node-count");
         editor.Classes.Set("invalid", _countInvalid);
-        editor.Text = authored.LabelText.Text;
+        editor.Text = CurrentCountText();
         editor.LostFocus += (_, _) => {
             if (ReferenceEquals(_countEditor, editor) && CommitMachineCount(editor)) EndCountEdit(false);
         };
@@ -720,12 +733,11 @@ public partial class NodeView : UserControl {
     }
 
     private void RestoreMachineCount() {
-        var text = CurrentCountText();
-        if (_authoredCount != null) _authoredCount.LabelText.Text = text;
+        if (_authoredCount is { } authored) UpdateAuthoredCountText(authored.LabelText, authored.Label);
         if (_countEditor is { } editor) {
             _updatingCountText = true;
             try {
-                editor.Text = text;
+                editor.Text = CurrentCountText();
             } finally {
                 _updatingCountText = false;
             }
@@ -768,4 +780,13 @@ public partial class NodeView : UserControl {
     private sealed record AuthoredCount(Grid Field, Border Label, TextBlock LabelText, Border Indicator);
 
     private static string FormatMachineCount(decimal count) => count.ToString("0.############################", CultureInfo.InvariantCulture);
+
+    private static string FormatCompactMachineCount(decimal count) {
+        var ceiling = CeilingMachineCount(count);
+        var value = FormatMachineCount(ceiling);
+        return ceiling == count ? value : $"~{value}";
+    }
+
+    private static decimal CeilingMachineCount(decimal count) =>
+        count < 10 ? Math.Ceiling(count * 10) / 10 : Math.Ceiling(count);
 }

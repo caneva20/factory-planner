@@ -18,6 +18,7 @@ public abstract class PreviewWindow : Window {
                 Navigation("Controls", () => new ControlsWindow()),
                 Navigation("Field studies", () => new FieldStudiesWindow()),
                 Navigation("Nodes", () => new NodesWindow()),
+                Navigation("Recipe node", () => new RecipeStudyWindow()),
                 Navigation("Endpoints", () => new EndpointsWindow()),
                 Navigation("Containers & lists", () => new ContainersWindow()),
                 Navigation("Dialogs & overlays", () => new DialogsWindow())));

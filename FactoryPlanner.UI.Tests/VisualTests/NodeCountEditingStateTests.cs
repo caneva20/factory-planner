@@ -47,8 +47,8 @@ public sealed class NodeCountEditingStateTests {
         Assert.Null(view.Find<TextBox>("CountBox"));
         Assert.False(view.Find<Border>("CountError")!.IsVisible);
         Assert.True(view.Find<Border>("ManualCountIndicator")!.IsVisible);
-        Assert.Equal(original.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            view.Find<TextBlock>("CountLabelText")!.Text);
+        Assert.Equal($"Manually set: {original.ToString(System.Globalization.CultureInfo.InvariantCulture)}",
+            ToolTip.GetTip(view.Find<Border>("CountLabel")!));
     }
 
     [AvaloniaFact]
@@ -88,6 +88,9 @@ public sealed class NodeCountEditingStateTests {
         var node = (RecipeNode)view.Node;
         var changes = 0;
         view.OnMachineCountChanged = _ => changes++;
+        fixture.Flush();
+        var picker = view.FindControl<Border>("MachineChip")!;
+        var pickerBounds = picker.Bounds;
         var count = view.BeginCountEdit();
         fixture.Flush();
         count.Text = "2.1234567890123456789";
@@ -98,14 +101,27 @@ public sealed class NodeCountEditingStateTests {
 
         Assert.Null(view.Find<TextBox>("CountBox"));
         Assert.Equal(2.1234567890123456789m, node.MachineCount);
-        Assert.Equal("2.1234567890123456789", view.Find<TextBlock>("CountLabelText")!.Text);
+        Assert.Equal("~2.2", view.Find<TextBlock>("CountLabelText")!.Text);
+        Assert.Equal("Manually set: 2.1234567890123456789", ToolTip.GetTip(view.Find<Border>("CountLabel")!));
+        fixture.Flush();
+        Assert.Equal(pickerBounds, picker.Bounds);
         Assert.Equal(1, changes);
         count = view.BeginCountEdit();
+        Assert.Equal("2.1234567890123456789", count.Text);
+        fixture.Flush();
+        Assert.Equal(pickerBounds, picker.Bounds);
         count.Text = "3.5";
         view.MachineSlot.Focus();
         Assert.Null(view.Find<TextBox>("CountBox"));
         Assert.Equal(3.5m, node.MachineCount);
         Assert.Equal(2, changes);
+
+        view.SetCalculation(PlanningMode.TargetDriven, 1_000_000m, []);
+        fixture.Flush();
+        var computed = view.Find<TextBlock>("ComputedCountText")!;
+        Assert.Equal("1000000", computed.Text);
+        Assert.Equal("1000000", ToolTip.GetTip(computed));
+        Assert.Equal(pickerBounds, picker.Bounds);
     }
 
     [AvaloniaFact]
@@ -156,7 +172,7 @@ public sealed class NodeCountEditingStateTests {
         fixture.Flush();
 
         Assert.Null(view.Find<TextBox>("CountBox"));
-        Assert.Equal("7.25", view.Find<TextBlock>("CountLabelText")!.Text);
+        Assert.Equal("~7.3", view.Find<TextBlock>("CountLabelText")!.Text);
         Assert.False(view.Find<Border>("CountError")!.IsVisible);
         view.SetCalculation(PlanningMode.TargetDriven, 4.5m, []);
         var computed = view.Find<TextBlock>("ComputedCountText")!;
@@ -184,7 +200,7 @@ public sealed class NodeCountEditingStateTests {
             Assert.Equal("1", labelText.Text);
             Assert.True(indicator.IsVisible);
             Assert.False(indicator.IsHitTestVisible);
-            Assert.Equal("Manually set", ToolTip.GetTip(label));
+            Assert.Equal("Manually set: 1", ToolTip.GetTip(label));
             var countBounds = label.Bounds;
             var bodyBounds = view.TileHost.Bounds;
             indicator.IsVisible = false;

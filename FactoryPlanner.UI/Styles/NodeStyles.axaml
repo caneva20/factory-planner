@@ -19,7 +19,7 @@
     <Style Selector="Grid.recipe-hero">
         <Setter Property="Background" Value="{DynamicResource NodeBackgroundBrush}" />
     </Style>
-    <Style Selector="Border.node-header">
+    <Style Selector="Border.node-header, Border.node-footer">
         <Setter Property="Background" Value="{DynamicResource NodeHeaderBrush}" />
     </Style>
     <Style Selector="Canvas.node-root Border.node-edge">
@@ -91,6 +91,14 @@
     </Style>
     <Style Selector="Canvas.node-root.targeted Rectangle.card-outline">
         <Setter Property="Stroke" Value="{DynamicResource EditorTargetBorderBrush}" />
+    </Style>
+    <Style Selector="Border.machine-chip">
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{DynamicResource NodeFieldBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NodeSeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
     </Style>
     <Style Selector="Border.machine-chip:pointerover">
         <Setter Property="BorderBrush" Value="{DynamicResource NodeHoverBorderBrush}" />

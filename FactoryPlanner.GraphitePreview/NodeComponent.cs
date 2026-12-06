@@ -24,7 +24,10 @@ public sealed partial class NodeComponent : UserControl {
     public NodeFlow Flow { get => GetValue(FlowProperty); set => SetValue(FlowProperty, value); }
     public bool IsSelected { get => GetValue(IsSelectedProperty); set => SetValue(IsSelectedProperty, value); }
 
-    public NodeComponent() {
+    public NodeComponent() : this(false) { }
+
+    internal NodeComponent(bool isRecipeStudy) {
+        _isRecipeStudy = isRecipeStudy;
         ClipToBounds = false;
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Center;
@@ -43,32 +46,35 @@ public sealed partial class NodeComponent : UserControl {
         _frames.Clear();
         var vertical = Flow is NodeFlow.TopToBottom or NodeFlow.BottomToTop;
         var reverse = Flow is NodeFlow.RightToLeft or NodeFlow.BottomToTop;
+        var bodyBounds = new Rect(0, 0, 225, _isRecipeStudy ? 400 : 200);
         var tabs = new List<(NodePortSpecimen Port, Rect Bounds, bool Leading)>();
         AddPorts(Specimen.Inputs, !reverse);
         AddPorts(Specimen.Outputs, reverse);
-        var bounds = tabs.Aggregate(new Rect(0, 0, 225, 200), (area, tab) => area.Union(tab.Bounds));
+        var bounds = tabs.Aggregate(bodyBounds, (area, tab) => area.Union(tab.Bounds));
         var offset = new Vector(4 - bounds.X, 4 - bounds.Y);
         var canvas = new Canvas { Width = bounds.Width + 8, Height = bounds.Height + 8 };
         foreach (var tab in tabs)
             Place(canvas, BuildPort(tab.Port, vertical, tab.Leading), tab.Bounds.Translate(offset));
-        Place(canvas, BuildBody(), new Rect(offset.X, offset.Y, 225, 200));
+        Place(canvas, BuildBody(), bodyBounds.Translate(offset));
         Content = canvas;
 
         void AddPorts(IReadOnlyList<NodePortSpecimen> ports, bool leading) {
             for (var i = 0; i < ports.Count; i++) {
                 var pitch = vertical ? 100 : 75;
                 var size = vertical ? 75 : 50;
-                var span = vertical ? 225 : 200;
+                var span = vertical ? bodyBounds.Width : bodyBounds.Height;
                 var start = Math.Floor(((span - (ports.Count - 1) * pitch - size) / 2) / 25 + .5) * 25;
                 var rect = vertical
-                    ? new Rect(start + i * pitch, leading ? -75 : 200, 75, 75)
-                    : new Rect(leading ? -100 : 225, start + i * pitch, 100, 50);
+                    ? new Rect(start + i * pitch, leading ? -75 : bodyBounds.Height, 75, 75)
+                    : new Rect(leading ? -100 : bodyBounds.Width, start + i * pitch, 100, 50);
                 tabs.Add((ports[i], rect, leading));
             }
         }
     }
 
     private Control BuildBody() {
+        if (_isRecipeStudy) return BuildRecipeStudyBody();
+
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("16,*,24"), ColumnSpacing = 6, Margin = new Thickness(8, 0) };
         header.Children.Add(Image(Specimen.Artwork, 16));
         var machine = Label(Specimen.Machine, 12, "TextBrush");
@@ -120,7 +126,8 @@ public sealed partial class NodeComponent : UserControl {
     }
 
     private Control BuildPort(NodePortSpecimen port, bool vertical, bool leading) {
-        var content = new Grid { Background = Brush("HousingBrush"), Children = { PortContent(port, vertical) } };
+        var tab = _isRecipeStudy && !vertical ? StudyPortContent(port) : PortContent(port, vertical);
+        var content = new Grid { Background = Brush("HousingBrush"), Children = { tab } };
         var edge = IsSelected ? 2 : 1;
         var thickness = vertical
             ? new Thickness(edge, leading ? edge : 0, edge, leading ? 0 : edge)
@@ -134,13 +141,7 @@ public sealed partial class NodeComponent : UserControl {
     internal static Grid PortContent(NodePortSpecimen port, bool vertical) {
         var labels = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         labels.Children.Add(Label(port.Name, 11, "MutedBrush"));
-        var rate = Label("", 13, "TextBrush");
-        rate.FontWeight = FontWeight.SemiBold;
-        var rateParts = port.Rate.Split(" / ", 2, StringSplitOptions.None);
-        var inlines = new InlineCollection { new Run(rateParts[0]) };
-        if (rateParts.Length == 2) inlines.Add(new Run(" /" + rateParts[1]) { FontSize = 9 });
-        rate.Inlines = inlines;
-        labels.Children.Add(rate);
+        labels.Children.Add(PortRate(port));
         var layout = new Grid { Margin = new Thickness(vertical ? 4 : 5, 4) };
         if (vertical) {
             layout.RowDefinitions = new RowDefinitions("24,*");
@@ -154,6 +155,16 @@ public sealed partial class NodeComponent : UserControl {
         layout.Children.Add(Image(port.Artwork, 24));
         layout.Children.Add(labels);
         return layout;
+    }
+
+    private static TextBlock PortRate(NodePortSpecimen port) {
+        var rate = Label("", 13, "TextBrush");
+        rate.FontWeight = FontWeight.SemiBold;
+        var rateParts = port.Rate.Split(" / ", 2, StringSplitOptions.None);
+        var inlines = new InlineCollection { new Run(rateParts[0]) };
+        if (rateParts.Length == 2) inlines.Add(new Run(" /" + rateParts[1]) { FontSize = 9 });
+        rate.Inlines = inlines;
+        return rate;
     }
 
     internal static Border PortSocket(NodePortSpecimen port, bool vertical, bool leading) => new() {
