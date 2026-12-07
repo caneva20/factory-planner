@@ -2,6 +2,26 @@
 
 All notable changes are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+### Added
+
+- Probabilistic recipe outputs. Game definitions can set a chance per output and the plan uses the expected amount.
+- Compact supply and target nodes with calculated flow on their ports.
+- New factory dialog.
+- App updates shown on Home and in Settings, installed automatically.
+
+### Changed
+
+- Recessed graphite styling for input fields.
+- Recipe nodes have a refined machine footer.
+
+### Fixed
+
+- Error notices are marked as errors and announced to assistive technology.
+- Slider marks have accessible names.
+- Update download progress is reported correctly.
+
 ## 0.2.0 - 2026-12-02
 
 ### Added

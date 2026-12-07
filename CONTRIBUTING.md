@@ -25,6 +25,6 @@ Definitions, sources and extractors are documented in [docs/game-definitions.md]
 
 - Branch from `master` as `<type>/<slug>`, for example `fix/node-drag-jitter`. Types are `feat`, `fix`, `refactor`, `perf`, `test`, `docs` and `chore`.
 - Start commit messages with the same type, for example `fix: keep ports aligned after a flip`.
-- Update [CHANGELOG.md](CHANGELOG.md) for user-visible changes.
+- Add user-visible changes to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md). The release workflow publishes the section for the tag as the release notes, or `Unreleased` when the tag has none, as for a release candidate.
 - Keep nullable annotations accurate. Do not add null checks for non-nullable references.
 - Reference the issue the change closes, for example `Closes #123`.

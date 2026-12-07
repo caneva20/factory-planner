@@ -7,6 +7,12 @@
 - Update the plan when product decisions, boundaries, delivery order, verification, or deferred scope change.
 - Check the plan and affected issue before implementing an epic slice.
 
+## Changelog
+
+- When a user-visible feature, change, or fix is finished, add one line to the `Unreleased` section of `CHANGELOG.md` under `Added`, `Changed`, or `Fixed`. Add it in the same change, before reporting the work done.
+- Write entries for the player, not the code. Skip refactors, tests, CI, and docs.
+- Release notes come from the changelog section for the tag, so keep `Unreleased` accurate. At release time, rename `Unreleased` to `<version> - <date>` and add a fresh empty `Unreleased` above it.
+
 ## Model Contracts
 
 - Make required model state non-nullable and use `required` where callers or deserializers must supply it.
