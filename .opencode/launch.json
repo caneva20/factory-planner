@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "configurations": [
+    {
+      "id": "factory-planner-ui",
+      "name": "Factory Planner UI",
+      "command": "dotnet",
+      "args": ["run", "--project", "FactoryPlanner.UI"]
+    },
+    {
+      "id": "factory-planner-ui-watch",
+      "name": "Factory Planner UI (hot reload)",
+      "command": "dotnet",
+      "args": ["watch", "run", "--project", "FactoryPlanner.UI"]
+    },
+    {
+      "id": "graphite-preview",
+      "name": "Graphite Preview",
+      "command": "dotnet",
+      "args": ["run", "--project", "FactoryPlanner.GraphitePreview"]
+    }
+  ]
+}

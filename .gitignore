@@ -7,5 +7,4 @@ riderModule.iml
 **/*.DotSettings.user
 *.received.*
 .impeccable/
-.opencode/
 .agents/
