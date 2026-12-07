@@ -2,7 +2,7 @@
 
 All notable changes are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## [Unreleased]
 
 ### Added
 
@@ -22,7 +22,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 - Slider marks have accessible names.
 - Update download progress is reported correctly.
 
-## 0.2.0 - 2026-12-02
+## [0.2.0] - 2026-12-02
 
 ### Added
 
@@ -31,7 +31,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 - Extractors offered by sources you add.
 - Automatic reload when a game exports new data.
 
-## 0.1.0 - 2026-11-30
+## [0.1.0] - 2026-11-30
 
 First public release. Expect missing features and breaking changes to file formats.
 
@@ -43,3 +43,7 @@ First public release. Expect missing features and breaking changes to file forma
 - Game definitions and icon packs loaded from sources, including folders written by game extractors.
 - Dark and light themes.
 - Windows (`.msi`) and Linux (`.AppImage`, `.tar.gz`) builds.
+
+[Unreleased]: https://github.com/caneva20/factory-planner/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/caneva20/factory-planner/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/caneva20/factory-planner/releases/tag/v0.1.0
