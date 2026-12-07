@@ -160,11 +160,42 @@ TINY, TINY_BADGES = with_badges(TINY, {"plank": "#c29a62"})
 TINY_SVG = {"wood.svg": blob("#7a5230", "#a5784a"), **TINY_BADGES}
 TINY_PNG = {"plank.png": ((0xc2, 0x9a, 0x62), "square")}
 
+MINERS = ["miner-mk1", "miner-mk2", "miner-mk3"]
+
+# Extractors are machines with input-less recipes: tier is machine speed, purity is one recipe per level.
+MINING = {
+    "items": [
+        {"id": "iron-ore", "name": "Iron Ore", "icon": "icons/iron-ore.svg"},
+        {"id": "iron-ingot", "name": "Iron Ingot", "icon": "icons/iron-ingot.svg"},
+    ],
+    "machines": [
+        {"id": "miner-mk1", "name": "Miner Mk.1", "speed": 1, "icon": "icons/miner-mk1.svg"},
+        {"id": "miner-mk2", "name": "Miner Mk.2", "speed": 2, "icon": "icons/miner-mk2.svg"},
+        {"id": "miner-mk3", "name": "Miner Mk.3", "speed": 4, "icon": "icons/miner-mk3.svg"},
+        {"id": "smelter", "name": "Smelter", "speed": 1, "icon": "icons/smelter.svg"},
+    ],
+    "recipes": [
+        recipe("iron-ore-impure", "Iron Ore (Impure)", MINERS, 1, [], [("iron-ore", 0.5)]),
+        recipe("iron-ore-normal", "Iron Ore (Normal)", MINERS, 1, [], [("iron-ore", 1)]),
+        recipe("iron-ore-pure", "Iron Ore (Pure)", MINERS, 1, [], [("iron-ore", 2)]),
+        recipe("iron-ingot", "Iron Ingot", ["smelter"], 2, [("iron-ore", 1)], [("iron-ingot", 1)]),
+    ],
+}
+MINING_SVG = {
+    "iron-ore.svg": DEMO_SVG["iron-ore.svg"],
+    "iron-ingot.svg": DEMO_SVG["iron-ingot.svg"],
+    "smelter.svg": DEMO_SVG["smelter.svg"],
+    "miner-mk1.svg": box("#d9a14f", "#9e7230"),
+    "miner-mk2.svg": box("#d98a4f", "#9e5c30"),
+    "miner-mk3.svg": box("#d9704f", "#9e3f30"),
+}
+
 # (game id, game name, version id, version name, [(variant id, variant name, content, revision)], svg icons, png icons)
 GAMES = [
     ("demo-game", "Demo game", "1-0", "1.0",
      [("vanilla", "Vanilla", DEMO_VANILLA, 3), ("simple", "Simple", DEMO_SIMPLE, 1)], DEMO_SVG, DEMO_PNG),
     ("tiny-game", "Tiny game", "1-0", "1.0", [("base", "Base", TINY, 2)], TINY_SVG, TINY_PNG),
+    ("mining-game", "Mining game", "1-0", "1.0", [("base", "Base", MINING, 1)], MINING_SVG, {}),
     # Content None: the committed file is kept as is and only indexed. It has no icons.
     ("factorio", "Factorio", "2-1", "2.1", [("vanilla", "Vanilla", None, None)], {}, {}),
 ]

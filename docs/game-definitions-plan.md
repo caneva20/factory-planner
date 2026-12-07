@@ -12,7 +12,7 @@ Factory Planner has no built-in game data. Definitions come from external reposi
 - The repository catalog is only a download source. A factory never depends on it after creation.
 - Updating a factory to a newer revision is an explicit user action. The app does not pin cached revisions per factory.
 - Recipes use game-native values: amounts and duration per craft, plus a machine speed multiplier and a display rate unit. The app computes the processor's activity rate per machine as `speed / duration`.
-- The first schema version has no overclocking, modules, power, or fixed-rate machines. Entries are objects and `requiredFeatures` lets older apps refuse newer semantics.
+- The first schema version has no overclocking, modules, or power. Resource extractors are machines with input-less recipes. Entries are objects and `requiredFeatures` lets older apps refuse newer semantics.
 - Icons are SVG or PNG files referenced by URL, downloaded with the definition.
 - Home shows an unreachable repository with a Retry action. A fresh install cannot create a factory offline.
 - The contract and schemas live in this repository. The definitions repository CI validates against them.
@@ -54,7 +54,7 @@ C and D can run in parallel after B once the cache interface is agreed. E and F 
 
 ## Deferred
 
-- Overclocking, modules, power, and fixed-rate machines.
+- Overclocking, modules, and power.
 - Multiple recipes per craft step, such as alternates with unlock state.
 - Definition authoring tools.
 - Signed repositories.

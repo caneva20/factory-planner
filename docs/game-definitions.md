@@ -95,6 +95,30 @@ One file per game, version, and variant. Data only, no scripts.
 - `recipes[].families` lists the recipe families a recipe belongs to. `machines[].familySpeeds` maps a family to the speed that machine crafts it at. A machine crafts a recipe at the speed of the recipe family it lists, and at `speed` when it lists none. A file that uses either field must list `machineFamilySpeeds` in `requiredFeatures`.
 - A family in `familySpeeds` must be used by some recipe. A machine must not list several families of one recipe at different speeds.
 - `icon` is optional on items, machines, and recipes.
+- `inputs` may be empty. A recipe with no inputs is a source, so a plan produces the item without a supply node.
+### Resource extraction
+An extractor is a machine whose recipes have `inputs: []`. Model its variables as follows:
+- **Tier:** one machine per tier, with `speed` as the rate multiplier.
+- **Node quality, such as purity:** one recipe per level, with the multiplier in the output `amount`.
+
+Satisfactory miners with `rateUnit` `minute` (see `docs/schemas/fixtures/valid/definition-extraction.json`):
+```json
+"machines": [
+  { "id": "miner-mk1", "name": "Miner Mk.1", "speed": 1 },
+  { "id": "miner-mk2", "name": "Miner Mk.2", "speed": 2 }
+],
+"recipes": [
+  {
+    "id": "iron-ore-pure",
+    "name": "Iron Ore (Pure)",
+    "machineIds": ["miner-mk1", "miner-mk2"],
+    "duration": 1,
+    "inputs": [],
+    "outputs": [{ "itemId": "iron-ore", "amount": 2 }]
+  }
+]
+```
+A Mk.1 miner on a pure node yields 2 per second, 120 per minute. A Mk.2 miner yields 240 per minute.
 
 ### Conversion to processor values
 
@@ -122,7 +146,7 @@ An icon is an SVG or PNG file of at most 64 KiB. The app downloads icons with th
 - Loaders ignore unknown optional fields.
 - `requiredFeatures` lists features a file needs. A loader that does not know every listed feature refuses the file and tells the user to update the app.
 - A breaking change bumps `schemaVersion`.
-- Entries are objects, so fields such as overclocking, modules, power, or fixed-rate machines can be added later without breaking old files.
+- Entries are objects, so fields such as overclocking, modules, or power can be added later without breaking old files.
 
 ## Semantic rules
 

@@ -2,8 +2,10 @@
 
 Local test definitions. Add `index.json` as a repository in the app (a local path works).
 
-`python3 dev-repository/generate.py` regenerates `demo-game` and `tiny-game`, then rewrites `index.json` with the revision and SHA-256 of every definition. Bump a definition's revision when its content changes.
+`python3 dev-repository/generate.py` regenerates `demo-game`, `tiny-game` and `mining-game`, then rewrites `index.json` with the revision and SHA-256 of every definition. Bump a definition's revision when its content changes.
 
+## Mining game
+`mining-game/1-0/base.json` has resource extraction: Mk.1 to Mk.3 miners with impure, normal and pure iron ore recipes that have no inputs, plus a smelter.
 ## Factorio
 
 `factorio/2-1/vanilla.json` is a hand-maintained early-game slice: science packs 1 and 2, basic oil, and what they need. `generate.py` only indexes it.

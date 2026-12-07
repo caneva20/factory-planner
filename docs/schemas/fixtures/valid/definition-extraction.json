@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": { "id": "sample", "version": "1-0", "variant": "extraction" },
+  "rateUnit": "minute",
+  "items": [{ "id": "iron-ore", "name": "Iron Ore" }],
+  "machines": [
+    { "id": "miner-mk1", "name": "Miner Mk.1", "speed": 1 },
+    { "id": "miner-mk2", "name": "Miner Mk.2", "speed": 2 },
+    { "id": "miner-mk3", "name": "Miner Mk.3", "speed": 4 }
+  ],
+  "recipes": [
+    {
+      "id": "iron-ore-impure",
+      "name": "Iron Ore (Impure)",
+      "machineIds": ["miner-mk1", "miner-mk2", "miner-mk3"],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [{ "itemId": "iron-ore", "amount": 0.5 }]
+    },
+    {
+      "id": "iron-ore-normal",
+      "name": "Iron Ore (Normal)",
+      "machineIds": ["miner-mk1", "miner-mk2", "miner-mk3"],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [{ "itemId": "iron-ore", "amount": 1 }]
+    },
+    {
+      "id": "iron-ore-pure",
+      "name": "Iron Ore (Pure)",
+      "machineIds": ["miner-mk1", "miner-mk2", "miner-mk3"],
+      "duration": 1,
+      "inputs": [],
+      "outputs": [{ "itemId": "iron-ore", "amount": 2 }]
+    }
+  ]
+}

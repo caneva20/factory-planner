@@ -6,6 +6,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ### Added
 
+- Resource extraction. Game definitions can describe extractors as machines with input-less recipes, so plans produce raw resources without a supply.
 - One machine can craft several recipe families at different speeds. Game definitions can set a speed per family.
 - Probabilistic recipe outputs. Game definitions can set a chance per output and the plan uses the expected amount.
 - Compact supply and target nodes with calculated flow on their ports.

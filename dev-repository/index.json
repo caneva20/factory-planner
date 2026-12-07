@@ -55,6 +55,27 @@
       ]
     },
     {
+      "id": "mining-game",
+      "name": "Mining game",
+      "versions": [
+        {
+          "id": "1-0",
+          "name": "1.0",
+          "variants": [
+            {
+              "id": "base",
+              "name": "Base",
+              "definition": {
+                "url": "mining-game/1-0/base.json",
+                "revision": 1,
+                "sha256": "ee600dc5eb2af3a5cca64439031e97e8062a6b993c5cb4ee7ef251e176830cd4"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "factorio",
       "name": "Factorio",
       "versions": [

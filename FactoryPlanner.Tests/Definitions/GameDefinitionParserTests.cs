@@ -36,6 +36,14 @@ public sealed class GameDefinitionParserTests {
     }
 
     [Fact]
+    public void ParsesExtractionFixture() {
+        var definition = GameDefinitionParser.Parse(Fixture("valid/definition-extraction.json"));
+        Assert.All(definition.Recipes, recipe => Assert.Empty(recipe.Inputs));
+        Assert.Equal([1, 2, 4], definition.Machines.Select(machine => machine.Speed));
+        Assert.Equal([0.5, 1, 2], definition.Recipes.Select(recipe => recipe.Outputs[0].Amount));
+    }
+
+    [Fact]
     public void IgnoresUnknownOptionalFields() {
         var definition = GameDefinitionParser.Parse(Definition(extra: ""","future":{"x":1}"""));
 
