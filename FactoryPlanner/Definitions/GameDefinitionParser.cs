@@ -33,6 +33,49 @@ public static class GameDefinitionParser {
             document.Machines.Select(machine => machine.Id).ToHashSet(),
             document.RequiredFeatures.Contains(DefinitionRules.OutputChanceFeature)
         );
+        ValidateFamilySpeeds(document);
+    }
+
+    private static void ValidateFamilySpeeds(GameDefinitionDocument document) {
+        var machines = document.Machines.ToDictionary(machine => machine.Id);
+        var usesFeature = document.RequiredFeatures.Contains(DefinitionRules.FamilySpeedsFeature);
+        var usedFamilies = document.Recipes.SelectMany(recipe => recipe.Families).ToHashSet();
+
+        if (!usesFeature && (usedFamilies.Count > 0 || document.Machines.Any(machine => machine.FamilySpeeds.Count > 0))) {
+            throw new InvalidDataException($"Recipe families and machine family speeds require the '{DefinitionRules.FamilySpeedsFeature}' feature.");
+        }
+
+        foreach (var recipe in document.Recipes) {
+            var what = $"Recipe '{recipe.Id}'";
+
+            DefinitionRules.RequireUnique(recipe.Families, $"{what} family");
+
+            foreach (var family in recipe.Families) {
+                DefinitionRules.RequireSlug(family, $"{what} family");
+            }
+
+            foreach (var machineId in recipe.MachineIds) {
+                var speeds = recipe.Families.Where(machines[machineId].FamilySpeeds.ContainsKey)
+                    .Select(family => machines[machineId].FamilySpeeds[family]).Distinct().ToArray();
+
+                if (speeds.Length > 1) {
+                    throw new InvalidDataException($"{what} has several families with different speeds on machine '{machineId}'.");
+                }
+            }
+        }
+
+        foreach (var machine in document.Machines) {
+            foreach (var (family, speed) in machine.FamilySpeeds) {
+                var what = $"Machine '{machine.Id}' family '{family}'";
+
+                DefinitionRules.RequireSlug(family, "Machine family");
+                DefinitionRules.RequirePositive(speed, $"{what} speed");
+
+                if (!usedFamilies.Contains(family)) {
+                    throw new InvalidDataException($"{what} is not used by any recipe.");
+                }
+            }
+        }
     }
 
     private static void ValidateItems(IReadOnlyList<DefinitionItemDocument> items) {

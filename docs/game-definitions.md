@@ -92,6 +92,8 @@ One file per game, version, and variant. Data only, no scripts.
 - `inputs` and `outputs` are amounts per craft. `outputs` needs at least one entry.
 - `outputs[].chance` is the probability that the output drops on a craft, greater than 0 and at most 1. It defaults to 1. `amount` is the quantity when it drops. A file that uses `chance` must list `outputChance` in `requiredFeatures`.
 - `machines[].speed` multiplies crafting speed. It defaults to 1.
+- `recipes[].families` lists the recipe families a recipe belongs to. `machines[].familySpeeds` maps a family to the speed that machine crafts it at. A machine crafts a recipe at the speed of the recipe family it lists, and at `speed` when it lists none. A file that uses either field must list `machineFamilySpeeds` in `requiredFeatures`.
+- A family in `familySpeeds` must be used by some recipe. A machine must not list several families of one recipe at different speeds.
 - `icon` is optional on items, machines, and recipes.
 
 ### Conversion to processor values
@@ -99,7 +101,7 @@ One file per game, version, and variant. Data only, no scripts.
 The processor takes recipe amounts per activity unit and an activity rate per machine. For a recipe run on a machine:
 
 ```
-activity rate per machine = machine speed / recipe duration   (crafts per second)
+activity rate per machine = machine speed for the recipe / recipe duration   (crafts per second)
 machine count             = activity / activity rate per machine
 ```
 

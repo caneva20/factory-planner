@@ -4,9 +4,10 @@ namespace FactoryPlanner.Definitions;
 
 internal static partial class DefinitionRules {
     public const string OutputChanceFeature = "outputChance";
+    public const string FamilySpeedsFeature = "machineFamilySpeeds";
 
     /// <summary>Optional features this app understands.</summary>
-    private static readonly HashSet<string> SupportedFeatures = [OutputChanceFeature];
+    private static readonly HashSet<string> SupportedFeatures = [OutputChanceFeature, FamilySpeedsFeature];
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
     private static partial Regex SlugPattern();

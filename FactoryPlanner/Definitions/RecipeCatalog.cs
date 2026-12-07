@@ -59,7 +59,7 @@ public sealed class RecipeCatalog {
                     machine.Id,
                     machine.Name,
                     machine.Icon,
-                    machine.Speed,
+                    machine.SpeedFor(recipe),
                     recipe.Id,
                     recipe.Name,
                     recipe.Icon,
@@ -85,14 +85,15 @@ public sealed class RecipeCatalog {
     /// else the listed machine closest to it in speed. Without a default, the slowest listed machine.</summary>
     /// <param name="machineDefaults">Default machine id by category id.</param>
     public string DefaultMachineId(string recipeId, IReadOnlyDictionary<string, string> machineDefaults) {
-        var listed = _recipes[recipeId].MachineIds.Select(id => _machines[id]).OrderBy(machine => machine.Speed).ToArray();
+        var recipe = _recipes[recipeId];
+        var listed = recipe.MachineIds.Select(id => _machines[id]).OrderBy(machine => machine.SpeedFor(recipe)).ToArray();
         if (!machineDefaults.TryGetValue(_categories[listed[0].Id].Id, out var defaultId)
             || !_machines.TryGetValue(defaultId, out var preferred)) {
             return listed[0].Id;
         }
 
         return (listed.FirstOrDefault(machine => machine.Id == preferred.Id)
-            ?? listed.MinBy(machine => Math.Abs(machine.Speed - preferred.Speed))!).Id;
+            ?? listed.MinBy(machine => Math.Abs(machine.SpeedFor(recipe) - preferred.SpeedFor(recipe)))!).Id;
     }
 
     public RecipeNode CreateNode(RecipeChoice choice, Position position) {

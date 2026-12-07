@@ -36,12 +36,18 @@ public sealed record DefinitionMachineDocument {
     public required string Name { get; init; }
     public string? Icon { get; init; }
     public double Speed { get; init; } = 1;
+    public IReadOnlyDictionary<string, double> FamilySpeeds { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>The speed this machine crafts the recipe at: the speed of the recipe family it lists, else <see cref="Speed"/>.</summary>
+    public double SpeedFor(DefinitionRecipeDocument recipe) =>
+        recipe.Families.Where(FamilySpeeds.ContainsKey).Select(family => FamilySpeeds[family]).DefaultIfEmpty(Speed).First();
 }
 
 public sealed record DefinitionRecipeDocument {
     public required string Id { get; init; }
     public required string Name { get; init; }
     public string? Icon { get; init; }
+    public IReadOnlyList<string> Families { get; init; } = [];
     public required IReadOnlyList<string> MachineIds { get; init; }
     public required double Duration { get; init; }
     public required IReadOnlyList<DefinitionStackDocument> Inputs { get; init; }

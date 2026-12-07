@@ -13,7 +13,7 @@ public sealed record DefinitionChanges(ChangeCount Items, ChangeCount Machines, 
     public static DefinitionChanges Between(GameDefinitionDocument current, GameDefinitionDocument updated) {
         return new DefinitionChanges(
             Count(current.Items, updated.Items, item => item.Id, (left, right) => left == right),
-            Count(current.Machines, updated.Machines, machine => machine.Id, (left, right) => left == right),
+            Count(current.Machines, updated.Machines, machine => machine.Id, MachinesEqual),
             Count(current.Recipes, updated.Recipes, recipe => recipe.Id, RecipesEqual)
         );
     }
@@ -34,10 +34,19 @@ public sealed record DefinitionChanges(ChangeCount Items, ChangeCount Machines, 
         );
     }
 
+    private static bool MachinesEqual(DefinitionMachineDocument left, DefinitionMachineDocument right) {
+        return left.Name == right.Name
+               && left.Icon == right.Icon
+               && left.Speed == right.Speed
+               && left.FamilySpeeds.Count == right.FamilySpeeds.Count
+               && left.FamilySpeeds.All(pair => right.FamilySpeeds.TryGetValue(pair.Key, out var speed) && speed == pair.Value);
+    }
+
     private static bool RecipesEqual(DefinitionRecipeDocument left, DefinitionRecipeDocument right) {
         return left.Name == right.Name
                && left.Icon == right.Icon
                && left.Duration == right.Duration
+               && left.Families.SequenceEqual(right.Families)
                && left.MachineIds.SequenceEqual(right.MachineIds)
                && left.Inputs.SequenceEqual(right.Inputs)
                && left.Outputs.SequenceEqual(right.Outputs);

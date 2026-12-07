@@ -87,7 +87,7 @@ public sealed class PlanCalculationSnapshotFactory {
                     Error(PlanDiagnosticCodes.InvalidRecipe, "Choose a valid recipe and machine.", reference);
                     continue;
                 }
-                var activity = machine.Speed / recipe.Duration;
+                var activity = machine.SpeedFor(recipe) / recipe.Duration;
                 var capacity = plan.Settings.Mode == PlanMode.CapacityDriven
                     ? (double)recipeNode.MachineCount * activity : (double?)null;
                 if (!double.IsFinite(activity) || activity <= 0 || capacity is { } value && !double.IsFinite(value)) {

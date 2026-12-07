@@ -64,6 +64,66 @@ public sealed class GameDefinitionParserTests {
             GameDefinitionParser.Parse(Definition(extra: ""","requiredFeatures":["overclocking"]""")));
     }
 
+    private const string FamilyFeature = ""","requiredFeatures":["machineFamilySpeeds"]""";
+
+    private static string FamilyRecipe(string families) =>
+        $$"""[{"id":"r","name":"R","families":{{families}},"machineIds":["smelter"],"duration":2,"inputs":[{"itemId":"ore","amount":1}],"outputs":[{"itemId":"ingot","amount":1}]}]""";
+
+    private static string FamilyMachine(string familySpeeds) =>
+        $$"""[{"id":"smelter","name":"Smelter","speed":2,"familySpeeds":{{familySpeeds}}}]""";
+
+    [Fact]
+    public void ResolvesMachineSpeedFromTheRecipeFamily() {
+        var definition = GameDefinitionParser.Parse(Definition(
+            machines: FamilyMachine("""{"advanced":1.5}"""), recipes: FamilyRecipe("""["advanced"]"""), extra: FamilyFeature));
+
+        Assert.Equal(1.5, definition.Machines[0].SpeedFor(definition.Recipes[0]));
+    }
+
+    [Fact]
+    public void FallsBackToMachineSpeedWhenNoFamilyMatches() {
+        var recipes = """
+            [{"id":"r","name":"R","families":["advanced"],"machineIds":["smelter"],"duration":2,"inputs":[{"itemId":"ore","amount":1}],"outputs":[{"itemId":"ingot","amount":1}]},
+            {"id":"q","name":"Q","machineIds":["smelter"],"duration":2,"inputs":[{"itemId":"ore","amount":1}],"outputs":[{"itemId":"ingot","amount":1}]}]
+            """;
+        var definition = GameDefinitionParser.Parse(Definition(
+            machines: FamilyMachine("""{"advanced":1.5}"""), recipes: recipes, extra: FamilyFeature));
+
+        Assert.Equal(2, definition.Machines[0].SpeedFor(definition.Recipes[1]));
+    }
+
+    [Fact]
+    public void RejectsFamiliesWithoutRequiredFeature() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(
+            machines: FamilyMachine("""{"advanced":1.5}"""), recipes: FamilyRecipe("""["advanced"]"""))));
+    }
+
+    [Fact]
+    public void RejectsSeveralFamiliesAtDifferentSpeedsOnOneMachine() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(
+            machines: FamilyMachine("""{"a":1.5,"b":3}"""), recipes: FamilyRecipe("""["a","b"]"""), extra: FamilyFeature)));
+    }
+
+    [Fact]
+    public void AcceptsSeveralFamiliesAtTheSameSpeedOnOneMachine() {
+        var definition = GameDefinitionParser.Parse(Definition(
+            machines: FamilyMachine("""{"a":1.5,"b":1.5}"""), recipes: FamilyRecipe("""["a","b"]"""), extra: FamilyFeature));
+
+        Assert.Equal(1.5, definition.Machines[0].SpeedFor(definition.Recipes[0]));
+    }
+
+    [Fact]
+    public void RejectsMachineFamilyNoRecipeUses() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(
+            machines: FamilyMachine("""{"unused":1.5}"""), extra: FamilyFeature)));
+    }
+
+    [Fact]
+    public void RejectsNonPositiveFamilySpeed() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(
+            machines: FamilyMachine("""{"advanced":0}"""), recipes: FamilyRecipe("""["advanced"]"""), extra: FamilyFeature)));
+    }
+
     private const string ChanceFeature = ""","requiredFeatures":["outputChance"]""";
 
     private static string Recipe(string input, string output) =>
