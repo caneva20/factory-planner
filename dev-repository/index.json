@@ -76,6 +76,48 @@
       ]
     },
     {
+      "id": "probability-game",
+      "name": "Probability game",
+      "versions": [
+        {
+          "id": "1-0",
+          "name": "1.0",
+          "variants": [
+            {
+              "id": "base",
+              "name": "Base",
+              "definition": {
+                "url": "probability-game/1-0/base.json",
+                "revision": 1,
+                "sha256": "0af5a25e5f087526da2fd9ea51d8065544bd9efc1b790d5c1d6230ca96f6a787"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loop-game",
+      "name": "Loop game",
+      "versions": [
+        {
+          "id": "1-0",
+          "name": "1.0",
+          "variants": [
+            {
+              "id": "base",
+              "name": "Base",
+              "definition": {
+                "url": "loop-game/1-0/base.json",
+                "revision": 1,
+                "sha256": "b828f0f2c902843e692d9199a621cd4734a7db5adc46c328b9637c2b2cea7649"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "factorio",
       "name": "Factorio",
       "versions": [

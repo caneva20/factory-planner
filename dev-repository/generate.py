@@ -68,8 +68,11 @@ def png(path: Path, size: int, color: tuple, shape: str) -> None:
     )
 
 
-def ingredient(item: str, amount: float) -> dict:
-    return {"itemId": item, "amount": amount}
+def ingredient(item: str, amount: float, chance: float | None = None) -> dict:
+    entry = {"itemId": item, "amount": amount}
+    if chance is not None:
+        entry["chance"] = chance
+    return entry
 
 
 def recipe(id: str, name: str, machines: list, duration: float, inputs: list, outputs: list, icon: str | None = None) -> dict:
@@ -160,6 +163,53 @@ TINY, TINY_BADGES = with_badges(TINY, {"plank": "#c29a62"})
 TINY_SVG = {"wood.svg": blob("#7a5230", "#a5784a"), **TINY_BADGES}
 TINY_PNG = {"plank.png": ((0xc2, 0x9a, 0x62), "square")}
 
+PALETTE = [("#8a6f5a", "#b79a82"), ("#4f8fd9", "#2c5f9e"), ("#59b36a", "#2f7a41"), ("#d9a14f", "#9e7230"),
+           ("#8e5fd1", "#5d3a94"), ("#d9534f", "#9e2f2c")]
+
+
+def generated(items: list, machines: list, recipes: list, features: list | None = None) -> tuple:
+    """Returns a definition body and its SVG icons, with one generated icon per item and machine."""
+    ids = [entry[0] for entry in items + machines]
+    svgs = {f"{id}.svg": blob(*PALETTE[index % len(PALETTE)]) for index, id in enumerate(ids)}
+    content = {
+        "items": [{"id": id, "name": name, "icon": f"icons/{id}.svg"} for id, name in items],
+        "machines": [{"id": id, "name": name, "speed": speed, "icon": f"icons/{id}.svg"} for id, name, speed in machines],
+        "recipes": recipes,
+    }
+    if features:
+        content = {"requiredFeatures": features, **content}
+    return content, svgs
+
+
+# Output chances need the outputChance feature. Chance is the third value of an output.
+PROBABILITY, PROBABILITY_SVG = generated(
+    [("ore", "Ore"), ("dust", "Dust"), ("gem", "Gem"), ("ingot", "Ingot"), ("shard", "Shard")],
+    [("crusher", "Crusher", 1), ("smelter", "Smelter", 1)],
+    [
+        recipe("crush-ore", "Crush Ore", ["crusher"], 2, [("ore", 1)], [("dust", 1), ("gem", 1, 0.25)]),
+        recipe("lucky-smelt", "Lucky Smelt", ["smelter"], 2, [("ore", 1)], [("ingot", 1, 0.5)]),
+        recipe("grind-dust", "Grind Dust", ["crusher"], 1, [("dust", 2)], [("shard", 1, 0.1), ("dust", 1, 0.5)]),
+        recipe("sure-smelt", "Sure Smelt", ["smelter"], 2, [("dust", 1)], [("ingot", 1, 1)]),
+    ],
+    ["outputChance"],
+)
+
+# Cycles: catalyst is consumed and returned, scrap returns as ore, and seed grows itself.
+LOOPS, LOOPS_SVG = generated(
+    [("ore", "Ore"), ("ingot", "Ingot"), ("part", "Part"), ("scrap", "Scrap"), ("catalyst", "Catalyst"),
+     ("seed", "Seed"), ("grain", "Grain")],
+    [("smelter", "Smelter", 1), ("press", "Press", 1), ("recycler", "Recycler", 1), ("planter", "Planter", 1)],
+    [
+        recipe("smelt", "Smelt", ["smelter"], 2, [("ore", 1)], [("ingot", 1)]),
+        recipe("catalyzed-smelt", "Catalyzed Smelt", ["smelter"], 2, [("ore", 2), ("catalyst", 1)],
+               [("ingot", 3), ("catalyst", 1)]),
+        recipe("press-part", "Press Part", ["press"], 2, [("ingot", 1)], [("part", 1), ("scrap", 1)]),
+        recipe("recycle-scrap", "Recycle Scrap", ["recycler"], 2, [("scrap", 2)], [("ore", 1)]),
+        recipe("regrow", "Regrow", ["planter"], 4, [("seed", 1)], [("seed", 2)]),
+        recipe("harvest", "Harvest", ["planter"], 4, [("seed", 1)], [("grain", 3)]),
+    ],
+)
+
 MINERS = ["miner-mk1", "miner-mk2", "miner-mk3"]
 
 # Extractors are machines with input-less recipes: tier is machine speed, purity is one recipe per level.
@@ -196,6 +246,8 @@ GAMES = [
      [("vanilla", "Vanilla", DEMO_VANILLA, 3), ("simple", "Simple", DEMO_SIMPLE, 1)], DEMO_SVG, DEMO_PNG),
     ("tiny-game", "Tiny game", "1-0", "1.0", [("base", "Base", TINY, 2)], TINY_SVG, TINY_PNG),
     ("mining-game", "Mining game", "1-0", "1.0", [("base", "Base", MINING, 1)], MINING_SVG, {}),
+    ("probability-game", "Probability game", "1-0", "1.0", [("base", "Base", PROBABILITY, 1)], PROBABILITY_SVG, {}),
+    ("loop-game", "Loop game", "1-0", "1.0", [("base", "Base", LOOPS, 1)], LOOPS_SVG, {}),
     # Content None: the committed file is kept as is and only indexed. It has no icons.
     ("factorio", "Factorio", "2-1", "2.1", [("vanilla", "Vanilla", None, None)], {}, {}),
 ]

@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": {
+    "id": "loop-game",
+    "version": "1-0",
+    "variant": "base"
+  },
+  "rateUnit": "minute",
+  "items": [
+    {
+      "id": "ore",
+      "name": "Ore",
+      "icon": "icons/ore.svg"
+    },
+    {
+      "id": "ingot",
+      "name": "Ingot",
+      "icon": "icons/ingot.svg"
+    },
+    {
+      "id": "part",
+      "name": "Part",
+      "icon": "icons/part.svg"
+    },
+    {
+      "id": "scrap",
+      "name": "Scrap",
+      "icon": "icons/scrap.svg"
+    },
+    {
+      "id": "catalyst",
+      "name": "Catalyst",
+      "icon": "icons/catalyst.svg"
+    },
+    {
+      "id": "seed",
+      "name": "Seed",
+      "icon": "icons/seed.svg"
+    },
+    {
+      "id": "grain",
+      "name": "Grain",
+      "icon": "icons/grain.svg"
+    }
+  ],
+  "machines": [
+    {
+      "id": "smelter",
+      "name": "Smelter",
+      "speed": 1,
+      "icon": "icons/smelter.svg"
+    },
+    {
+      "id": "press",
+      "name": "Press",
+      "speed": 1,
+      "icon": "icons/press.svg"
+    },
+    {
+      "id": "recycler",
+      "name": "Recycler",
+      "speed": 1,
+      "icon": "icons/recycler.svg"
+    },
+    {
+      "id": "planter",
+      "name": "Planter",
+      "speed": 1,
+      "icon": "icons/planter.svg"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "smelt",
+      "name": "Smelt",
+      "machineIds": [
+        "smelter"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "ore",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "catalyzed-smelt",
+      "name": "Catalyzed Smelt",
+      "machineIds": [
+        "smelter"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "ore",
+          "amount": 2
+        },
+        {
+          "itemId": "catalyst",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ingot",
+          "amount": 3
+        },
+        {
+          "itemId": "catalyst",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "press-part",
+      "name": "Press Part",
+      "machineIds": [
+        "press"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "ingot",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "part",
+          "amount": 1
+        },
+        {
+          "itemId": "scrap",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "recycle-scrap",
+      "name": "Recycle Scrap",
+      "machineIds": [
+        "recycler"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "scrap",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ore",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "regrow",
+      "name": "Regrow",
+      "machineIds": [
+        "planter"
+      ],
+      "duration": 4,
+      "inputs": [
+        {
+          "itemId": "seed",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "seed",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "harvest",
+      "name": "Harvest",
+      "machineIds": [
+        "planter"
+      ],
+      "duration": 4,
+      "inputs": [
+        {
+          "itemId": "seed",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "grain",
+          "amount": 3
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": {
+    "id": "probability-game",
+    "version": "1-0",
+    "variant": "base"
+  },
+  "rateUnit": "minute",
+  "requiredFeatures": [
+    "outputChance"
+  ],
+  "items": [
+    {
+      "id": "ore",
+      "name": "Ore",
+      "icon": "icons/ore.svg"
+    },
+    {
+      "id": "dust",
+      "name": "Dust",
+      "icon": "icons/dust.svg"
+    },
+    {
+      "id": "gem",
+      "name": "Gem",
+      "icon": "icons/gem.svg"
+    },
+    {
+      "id": "ingot",
+      "name": "Ingot",
+      "icon": "icons/ingot.svg"
+    },
+    {
+      "id": "shard",
+      "name": "Shard",
+      "icon": "icons/shard.svg"
+    }
+  ],
+  "machines": [
+    {
+      "id": "crusher",
+      "name": "Crusher",
+      "speed": 1,
+      "icon": "icons/crusher.svg"
+    },
+    {
+      "id": "smelter",
+      "name": "Smelter",
+      "speed": 1,
+      "icon": "icons/smelter.svg"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "crush-ore",
+      "name": "Crush Ore",
+      "machineIds": [
+        "crusher"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "ore",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "dust",
+          "amount": 1
+        },
+        {
+          "itemId": "gem",
+          "amount": 1,
+          "chance": 0.25
+        }
+      ]
+    },
+    {
+      "id": "lucky-smelt",
+      "name": "Lucky Smelt",
+      "machineIds": [
+        "smelter"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "ore",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ingot",
+          "amount": 1,
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "id": "grind-dust",
+      "name": "Grind Dust",
+      "machineIds": [
+        "crusher"
+      ],
+      "duration": 1,
+      "inputs": [
+        {
+          "itemId": "dust",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "shard",
+          "amount": 1,
+          "chance": 0.1
+        },
+        {
+          "itemId": "dust",
+          "amount": 1,
+          "chance": 0.5
+        }
+      ]
+    },
+    {
+      "id": "sure-smelt",
+      "name": "Sure Smelt",
+      "machineIds": [
+        "smelter"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "dust",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "ingot",
+          "amount": 1,
+          "chance": 1
+        }
+      ]
+    }
+  ]
+}
