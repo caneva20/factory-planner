@@ -99,8 +99,7 @@ public sealed class EndpointsWindow : PreviewWindow {
             var isUnlimited = supply && unlimited.IsChecked == true;
             rate.IsEnabled = !isUnlimited;
             rate.DisplayText = isUnlimited ? "∞" : null;
-            var configuredRate = isUnlimited ? "Unlimited" : $"{rate.Value:0.###} / min";
-            edit.Content = supply ? $"Limit: {configuredRate}" : $"Goal: {configuredRate}";
+            edit.Content = isUnlimited ? "Unlimited" : $"{rate.Value:0.###} / min";
         }
         unlimited.IsCheckedChanged += (_, _) => UpdateReadout();
         rate.PropertyChanged += (_, change) => {
