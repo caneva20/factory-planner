@@ -257,7 +257,7 @@ public sealed class PlanCalculationSnapshotFactory {
             Array.AsReadOnly(_definition.Items.Select(item => new Item(item.Id, item.Name)).ToArray()),
             Array.AsReadOnly(_definition.Recipes.Select(recipe => new Recipe(recipe.Id, recipe.Name,
                 Array.AsReadOnly(recipe.Inputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()),
-                Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()))).ToArray()),
+                Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount * stack.Chance)).ToArray()))).ToArray()),
             groups, connections, supplies, products, surplus);
         var objective = settings.Objective switch {
             PlanningObjective.MinimizeExternalSupply => SolveObjective.MeetTargetsMinimizeExternalSupply,

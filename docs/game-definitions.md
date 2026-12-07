@@ -90,6 +90,7 @@ One file per game, version, and variant. Data only, no scripts.
 - `rateUnit` is the unit the app shows rates in: `second`, `minute`, or `hour`.
 - `duration` is the time of one craft, in seconds.
 - `inputs` and `outputs` are amounts per craft. `outputs` needs at least one entry.
+- `outputs[].chance` is the probability that the output drops on a craft, greater than 0 and at most 1. It defaults to 1. `amount` is the quantity when it drops. A file that uses `chance` must list `outputChance` in `requiredFeatures`.
 - `machines[].speed` multiplies crafting speed. It defaults to 1.
 - `icon` is optional on items, machines, and recipes.
 
@@ -102,7 +103,7 @@ activity rate per machine = machine speed / recipe duration   (crafts per second
 machine count             = activity / activity rate per machine
 ```
 
-Recipe amounts are passed through unchanged. The app converts crafts per second to `rateUnit` only for display.
+Input amounts are passed through unchanged. Output amounts are passed as `amount × chance`, the long-run average per craft. The app converts crafts per second to `rateUnit` only for display.
 
 ## Icons
 

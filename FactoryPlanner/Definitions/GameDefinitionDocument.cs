@@ -51,4 +51,5 @@ public sealed record DefinitionRecipeDocument {
 public sealed record DefinitionStackDocument {
     public required string ItemId { get; init; }
     public required double Amount { get; init; }
+    public double Chance { get; init; } = 1;
 }

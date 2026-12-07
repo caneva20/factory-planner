@@ -3,8 +3,10 @@ using System.Text.RegularExpressions;
 namespace FactoryPlanner.Definitions;
 
 internal static partial class DefinitionRules {
-    /// <summary>Optional features this app understands. Schema v1 defines none.</summary>
-    private static readonly HashSet<string> SupportedFeatures = [];
+    public const string OutputChanceFeature = "outputChance";
+
+    /// <summary>Optional features this app understands.</summary>
+    private static readonly HashSet<string> SupportedFeatures = [OutputChanceFeature];
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
     private static partial Regex SlugPattern();
@@ -60,6 +62,12 @@ internal static partial class DefinitionRules {
     public static void RequirePositive(double value, string what) {
         if (!double.IsFinite(value) || value <= 0) {
             throw new InvalidDataException($"{what} must be a positive number.");
+        }
+    }
+
+    public static void RequireChance(double value, string what) {
+        if (!double.IsFinite(value) || value <= 0 || value > 1) {
+            throw new InvalidDataException($"{what} must be greater than 0 and at most 1.");
         }
     }
 

@@ -97,6 +97,22 @@ public sealed class FactoryGraphCalculationTests {
     }
 
     [Fact]
+    public void CapturePassesExpectedOutputAmount() {
+        var (plan, _, _, _) = CreatePlan();
+        var definition = CreateDefinition();
+        definition = definition with {
+            Recipes = [definition.Recipes[0] with {
+                Outputs = [new DefinitionStackDocument { ItemId = "plate", Amount = 2, Chance = 0.25 }]
+            }]
+        };
+
+        var snapshot = new PlanCalculationSnapshotFactory(definition).Capture(plan);
+
+        var request = Assert.IsType<SolveRequest>(Assert.Single(snapshot.Lines).Request);
+        Assert.Equal(0.5, Assert.Single(Assert.Single(request.Graph.Recipes).Outputs).Amount);
+    }
+
+    [Fact]
     public void CaptureUsesPerSecondActivityAndStableIdentities() {
         var (plan, recipe, supply, target) = CreatePlan();
 

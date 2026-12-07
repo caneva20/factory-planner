@@ -30,7 +30,8 @@ public static class GameDefinitionParser {
         ValidateRecipes(
             document.Recipes,
             document.Items.Select(item => item.Id).ToHashSet(),
-            document.Machines.Select(machine => machine.Id).ToHashSet()
+            document.Machines.Select(machine => machine.Id).ToHashSet(),
+            document.RequiredFeatures.Contains(DefinitionRules.OutputChanceFeature)
         );
     }
 
@@ -58,7 +59,8 @@ public static class GameDefinitionParser {
     private static void ValidateRecipes(
         IReadOnlyList<DefinitionRecipeDocument> recipes,
         HashSet<string> itemIds,
-        HashSet<string> machineIds
+        HashSet<string> machineIds,
+        bool usesChanceFeature
     ) {
         DefinitionRules.RequireUnique(recipes.Select(recipe => recipe.Id), "recipe");
 
@@ -86,15 +88,17 @@ public static class GameDefinitionParser {
                 throw new InvalidDataException($"{what} must produce at least one output.");
             }
 
-            ValidateStacks(recipe.Inputs, itemIds, $"{what} input");
-            ValidateStacks(recipe.Outputs, itemIds, $"{what} output");
+            ValidateStacks(recipe.Inputs, itemIds, $"{what} input", allowChance: false, usesChanceFeature);
+            ValidateStacks(recipe.Outputs, itemIds, $"{what} output", allowChance: true, usesChanceFeature);
         }
     }
 
     private static void ValidateStacks(
         IReadOnlyList<DefinitionStackDocument> stacks,
         HashSet<string> itemIds,
-        string what
+        string what,
+        bool allowChance,
+        bool usesChanceFeature
     ) {
         foreach (var stack in stacks) {
             if (!itemIds.Contains(stack.ItemId)) {
@@ -102,6 +106,21 @@ public static class GameDefinitionParser {
             }
 
             DefinitionRules.RequirePositive(stack.Amount, $"{what} amount for '{stack.ItemId}'");
+            DefinitionRules.RequireChance(stack.Chance, $"{what} chance for '{stack.ItemId}'");
+
+            if (stack.Chance == 1) {
+                continue;
+            }
+
+            if (!allowChance) {
+                throw new InvalidDataException($"{what} '{stack.ItemId}' cannot have a chance.");
+            }
+
+            if (!usesChanceFeature) {
+                throw new InvalidDataException(
+                    $"{what} '{stack.ItemId}' has a chance but the definition does not require '{DefinitionRules.OutputChanceFeature}'."
+                );
+            }
         }
     }
 

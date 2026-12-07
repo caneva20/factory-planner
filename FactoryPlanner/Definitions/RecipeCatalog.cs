@@ -34,7 +34,7 @@ public sealed class RecipeCatalog {
         var recipe = _recipes[choice.RecipeId];
         RecipeIngredient Ingredient(DefinitionStackDocument stack) {
             var item = _items[stack.ItemId];
-            return new RecipeIngredient(item.Name, item.Icon, stack.Amount);
+            return new RecipeIngredient(item.Name, item.Icon, stack.Amount, stack.Chance);
         }
 
         return new RecipePreview(recipe.Duration / choice.MachineSpeed, recipe.Inputs.Select(Ingredient).ToArray(),
@@ -222,7 +222,7 @@ public sealed class RecipeCatalog {
     }
 }
 
-public sealed record RecipeIngredient(string Name, string? Icon, double Amount);
+public sealed record RecipeIngredient(string Name, string? Icon, double Amount, double Chance = 1);
 
 public sealed record RecipePreview(
     double DurationSeconds,
