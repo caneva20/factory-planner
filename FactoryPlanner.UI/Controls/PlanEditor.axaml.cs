@@ -409,6 +409,7 @@ public partial class PlanEditor : UserControl, IDisposable {
             Node = node,
             OnRecipeRequested = () => EditNode(node),
             OnMachineRequested = () => ShowMachineMenu((RecipeNode)node),
+            OnSetupRequested = () => ShowMachineSetup((RecipeNode)node),
             OnPortPositionUpdated = (port, position) => UpdatePortPosition(node, port, position),
             OnActivated = modifiers => ActivateNode(node, modifiers),
             OnDragged = (view, position) => {
@@ -426,6 +427,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         };
 
         view.CanChangeMachine = node is RecipeNode recipeNode && _recipes.CanChangeMachine(recipeNode);
+        UpdateMachineSetup(node, view);
         AddCanvasChild(view);
         _nodeViews.Add(node, view);
         // Until a result arrives the view only needs the mode to show the right count control.
@@ -542,6 +544,7 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
 
         view.CanChangeMachine = node is RecipeNode recipeNode && _recipes.CanChangeMachine(recipeNode);
+        UpdateMachineSetup(node, view);
         view.Rebuild();
 
         // A rebuilt node can shift in size and re-anchor its ports, so its wire geometry and the

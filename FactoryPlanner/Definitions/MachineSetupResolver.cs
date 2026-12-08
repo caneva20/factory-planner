@@ -113,6 +113,29 @@ public sealed class MachineSetupResolver(GameDefinitionDocument definition) {
         return (conformedClock, conformed);
     }
 
+    /// <returns>What the machine lets the player set for the recipe, or <c>null</c> when it has no clock and no module slots.</returns>
+    public MachineSetupOptions? Options(DefinitionMachineDocument machine, DefinitionRecipeDocument recipe, string categoryName) {
+        if (machine.Clock is null && machine.ModuleSlots is null) return null;
+
+        var scale = machine.ModuleSlots?.EffectScale ?? 1;
+        var modules = machine.ModuleSlots is { } slots
+            ? definition.Modules
+                .Where(module => !Forbids(module, slots.ForbiddenEffects) && !Forbids(module, recipe.ForbiddenEffects))
+                .Select(module => new MachineModuleOption(module.Id, module.Name, module.Icon,
+                    new MachineEffects(module.Effects.Speed * scale, module.Effects.Productivity * scale)))
+                .ToArray()
+            : [];
+        var clockItem = machine.Clock?.UnlockItem is { } unlock
+            ? definition.Items.FirstOrDefault(item => item.Id == unlock.ItemId)
+            : null;
+        return new MachineSetupOptions(categoryName, machine.Clock, clockItem, machine.ModuleSlots?.Count ?? 0, modules, definition.EffectLimits);
+    }
+
+    public static bool SameSetup(decimal clock, IReadOnlyDictionary<string, int> modules, decimal otherClock, IReadOnlyDictionary<string, int> otherModules) =>
+        clock == otherClock
+        && modules.Count == otherModules.Count
+        && modules.All(pair => otherModules.TryGetValue(pair.Key, out var count) && count == pair.Value);
+
     private static bool IsClockValid(DefinitionMachineDocument machine, decimal clock) =>
         machine.Clock is { } range ? (double)clock >= range.Min && (double)clock <= range.Max : clock == 1;
 

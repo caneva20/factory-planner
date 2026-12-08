@@ -120,6 +120,30 @@ public sealed class RecipeCatalog {
         return removed;
     }
 
+    /// <summary>Moves the node to another machine for its recipe, keeping the clock and modules the new machine accepts.</summary>
+    public void ChangeMachine(RecipeNode node, string machineId) {
+        node.MachineId = machineId;
+        if (ConformSetup(node, node.Clock, node.Modules) is { } setup) (node.Clock, node.Modules) = setup;
+        Resolve(node);
+    }
+
+    /// <returns>What the node's machine lets the player set, or <c>null</c> when it has nothing to set or cannot run the recipe.</returns>
+    public MachineSetupOptions? SetupOptions(RecipeNode node) =>
+        _machines.TryGetValue(node.MachineId, out var machine) && _recipes.TryGetValue(node.RecipeId, out var recipe)
+        && _categories.TryGetValue(node.MachineId, out var category) && recipe.MachineIds.Contains(machine.Id)
+            ? _setups.Options(machine, recipe, category.Name)
+            : null;
+
+    /// <returns>The clock and modules cut down to what the node's machine accepts, or <c>null</c> when it cannot run the recipe.</returns>
+    public (decimal Clock, Dictionary<string, int> Modules)? ConformSetup(RecipeNode node, decimal clock, IReadOnlyDictionary<string, int> modules) =>
+        _machines.TryGetValue(node.MachineId, out var machine) && _recipes.TryGetValue(node.RecipeId, out var recipe)
+        && recipe.MachineIds.Contains(machine.Id)
+            ? _setups.Conform(machine, recipe, clock, modules)
+            : null;
+
+    public bool SameCategory(RecipeNode first, RecipeNode second) =>
+        _categories.TryGetValue(first.MachineId, out var category) && _categories.TryGetValue(second.MachineId, out var other) && category.Id == other.Id;
+
     public void Resolve(Plan plan) {
         foreach (var node in plan.Nodes) {
             Resolve(node);

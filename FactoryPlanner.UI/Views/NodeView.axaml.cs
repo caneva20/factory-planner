@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Markup.Xaml.Templates;
 using Avalonia.Input;
@@ -160,6 +161,7 @@ public partial class NodeView : UserControl {
         InitializeComponent();
 
         MachineChip.PointerPressed += OnMachineChipPressed;
+        SetupButton.Click += (_, _) => OnSetupRequested?.Invoke();
         BoundaryItemButton.Click += (_, _) => OnRecipeRequested?.Invoke();
         BoundaryRateButton.Click += (_, _) => ShowBoundaryRateEditor();
         MachineSlot.KeyDown += (_, e) => {
@@ -186,6 +188,38 @@ public partial class NodeView : UserControl {
         if (!CanChangeMachine || !e.GetCurrentPoint(MachineChip).Properties.IsLeftButtonPressed) return;
         e.Handled = true;
         OnMachineRequested?.Invoke();
+    }
+
+    public Action? OnSetupRequested { get; set; }
+    internal Control SetupAnchor => SetupButton;
+
+    /// <summary>Shows what the machine setup changes, or hides the setup button when the machine has no setup to edit.</summary>
+    public void SetMachineSetup(IReadOnlyList<MachineEffectItem>? effects) {
+        SetupButton.IsVisible = effects is not null;
+        if (effects is null) return;
+
+        var description = string.Join(" · ", effects.Select(effect => effect.Description));
+        Avalonia.Automation.AutomationProperties.SetName(SetupButton, effects.Count == 0 ? "Machine setup" : $"Machine setup: {description}");
+        ToolTip.SetTip(SetupButton, effects.Count == 0 ? "Machine setup" : $"Machine setup\n{description}");
+
+        AppIcon Icon(AppIconName name) {
+            var icon = new AppIcon { Icon = name, Width = 13, Height = 13, VerticalAlignment = VerticalAlignment.Center };
+            icon.Bind(ForegroundProperty, new DynamicResourceExtension("NodeTextBrush"));
+            return icon;
+        }
+
+        if (effects.Count == 0) {
+            SetupButton.Content = Icon(AppIconName.FactorySettings);
+            return;
+        }
+
+        var strip = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        foreach (var effect in effects) {
+            var value = new AppText { Role = AppTextRole.Caption, Text = effect.Value, VerticalAlignment = VerticalAlignment.Center };
+            value.Bind(ForegroundProperty, new DynamicResourceExtension("NodeTextBrush"));
+            strip.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Icon(effect.Icon), value } });
+        }
+        SetupButton.Content = strip;
     }
 
     public static readonly StyledProperty<FactoryPlanner.Definitions.RateUnit> RateUnitProperty =

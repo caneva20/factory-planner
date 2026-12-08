@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using FactoryPlanner.Definitions;
 using FactoryPlanner.Sessions;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -84,16 +85,20 @@ internal sealed class DefinitionUpdateWorkflow(WorkspaceApplication workspaceApp
         var changes = update.Changes;
         var removesPlanContent = changes.Machines.Removed > 0 || changes.Recipes.Removed > 0 || changes.Modules.Removed > 0;
 
+        var facts = new List<ConfirmationFact> {
+            new("Revision", $"{update.CurrentRevision} → {update.Target.Source.Revision}"),
+            CountFact("Items", changes.Items),
+            CountFact("Machines", changes.Machines),
+            CountFact("Recipes", changes.Recipes)
+        };
+        if (!changes.Modules.IsEmpty) facts.Add(CountFact("Modules", changes.Modules));
+        if (changes.EffectLimitsChanged) facts.Add(new ConfirmationFact("Effect limits", "Changed"));
+
         return new ConfirmationDetail {
-            Facts = [
-                new ConfirmationFact("Revision", $"{update.CurrentRevision} → {update.Target.Source.Revision}"),
-                CountFact("Items", changes.Items),
-                CountFact("Machines", changes.Machines),
-                CountFact("Recipes", changes.Recipes)
-            ],
+            Facts = facts,
             Note = (changes.IsEmpty, removesPlanContent) switch {
                 (true, _) => "Only metadata or icons changed.",
-                (_, true) => "Check your plans after updating. Plans that use removed machines or recipes need attention.",
+                (_, true) => "Check your plans after updating. Plans that use removed machines, recipes, or modules need attention.",
                 _ => "The factory's definition and icons are replaced."
             },
             IsCaution = removesPlanContent

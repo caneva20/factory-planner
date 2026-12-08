@@ -66,6 +66,9 @@
                                    Foreground="{DynamicResource NodeMutedBrush}"
                                    TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
+                    <controls:AppButton x:Name="SetupButton" Grid.ColumnSpan="2" Variant="Ghost" Size="Compact"
+                                        HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,8,6"
+                                        IsVisible="False" />
                 </Grid>
                 <Border x:Name="NodeFooter" Classes="node-footer" Grid.Row="2"
                         BorderBrush="{DynamicResource NodeSeparatorBrush}" BorderThickness="0,1,0,0">
