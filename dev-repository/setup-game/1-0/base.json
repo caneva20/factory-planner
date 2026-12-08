@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": {
+    "id": "setup-game",
+    "version": "1-0",
+    "variant": "base"
+  },
+  "rateUnit": "minute",
+  "requiredFeatures": [
+    "machineClock",
+    "machineModules"
+  ],
+  "items": [
+    {
+      "id": "iron-ore",
+      "name": "Iron Ore",
+      "icon": "icons/iron-ore.svg"
+    },
+    {
+      "id": "iron-ingot",
+      "name": "Iron Ingot",
+      "icon": "icons/iron-ingot.svg"
+    },
+    {
+      "id": "gear",
+      "name": "Gear",
+      "icon": "icons/gear.svg"
+    },
+    {
+      "id": "cable",
+      "name": "Cable",
+      "icon": "icons/cable.svg"
+    },
+    {
+      "id": "power-shard",
+      "name": "Power Shard",
+      "icon": "icons/power-shard.svg"
+    }
+  ],
+  "machines": [
+    {
+      "id": "smelter",
+      "name": "Smelter",
+      "speed": 1,
+      "icon": "icons/smelter.svg",
+      "clock": {
+        "min": 0.01,
+        "max": 2.5,
+        "unlockItem": {
+          "itemId": "power-shard",
+          "step": 0.5
+        }
+      },
+      "moduleSlots": {
+        "count": 1,
+        "forbiddenEffects": [
+          "speed"
+        ]
+      }
+    },
+    {
+      "id": "foundry",
+      "name": "Foundry",
+      "speed": 2,
+      "icon": "icons/foundry.svg",
+      "clock": {
+        "min": 0.01,
+        "max": 2.5,
+        "unlockItem": {
+          "itemId": "power-shard",
+          "step": 0.5
+        }
+      },
+      "moduleSlots": {
+        "count": 2,
+        "effectScale": 0.5,
+        "forbiddenEffects": [
+          "speed"
+        ]
+      }
+    },
+    {
+      "id": "assembler-1",
+      "name": "Assembler 1",
+      "speed": 0.75,
+      "icon": "icons/assembler-1.svg",
+      "moduleSlots": {
+        "count": 2
+      }
+    },
+    {
+      "id": "assembler-2",
+      "name": "Assembler 2",
+      "speed": 1.25,
+      "icon": "icons/assembler-2.svg",
+      "moduleSlots": {
+        "count": 4
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "smelt-iron",
+      "name": "Smelt Iron",
+      "machineIds": [
+        "smelter",
+        "foundry"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "iron-ore",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "iron-ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "make-gear",
+      "name": "Make Gear",
+      "machineIds": [
+        "assembler-1",
+        "assembler-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "iron-ingot",
+          "amount": 2
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "gear",
+          "amount": 1
+        }
+      ],
+      "forbiddenEffects": [
+        "productivity"
+      ]
+    },
+    {
+      "id": "make-cable",
+      "name": "Make Cable",
+      "machineIds": [
+        "assembler-1",
+        "assembler-2"
+      ],
+      "duration": 0.5,
+      "inputs": [
+        {
+          "itemId": "iron-ingot",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "cable",
+          "amount": 2
+        }
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "somersloop",
+      "name": "Somersloop",
+      "icon": "icons/somersloop.svg",
+      "effects": {
+        "productivity": 1
+      }
+    },
+    {
+      "id": "speed-module",
+      "name": "Speed Module",
+      "icon": "icons/speed-module.svg",
+      "effects": {
+        "speed": 0.2
+      }
+    },
+    {
+      "id": "productivity-module",
+      "name": "Productivity Module",
+      "icon": "icons/productivity-module.svg",
+      "effects": {
+        "speed": -0.05,
+        "productivity": 0.04
+      }
+    }
+  ],
+  "effectLimits": {
+    "minSpeed": 0.2,
+    "maxProductivity": 3
+  }
+}

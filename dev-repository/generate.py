@@ -210,6 +210,38 @@ LOOPS, LOOPS_SVG = generated(
     ],
 )
 
+# Machine setup: foundries and smelters have a clock and slots, assemblers have slots only.
+SHARDS = {"itemId": "power-shard", "step": 0.5}
+SETUP, SETUP_SVG = generated(
+    [("iron-ore", "Iron Ore"), ("iron-ingot", "Iron Ingot"), ("gear", "Gear"), ("cable", "Cable"), ("power-shard", "Power Shard")],
+    [("smelter", "Smelter", 1), ("foundry", "Foundry", 2), ("assembler-1", "Assembler 1", 0.75), ("assembler-2", "Assembler 2", 1.25)],
+    [
+        recipe("smelt-iron", "Smelt Iron", ["smelter", "foundry"], 2, [("iron-ore", 1)], [("iron-ingot", 1)]),
+        recipe("make-gear", "Make Gear", ["assembler-1", "assembler-2"], 0.5, [("iron-ingot", 2)], [("gear", 1)]),
+        recipe("make-cable", "Make Cable", ["assembler-1", "assembler-2"], 0.5, [("iron-ingot", 1)], [("cable", 2)]),
+    ],
+    ["machineClock", "machineModules"],
+)
+for machine in SETUP["machines"]:
+    if machine["id"] in ("smelter", "foundry"):
+        machine["clock"] = {"min": 0.01, "max": 2.5, "unlockItem": SHARDS}
+        machine["moduleSlots"] = ({"count": 1, "forbiddenEffects": ["speed"]} if machine["id"] == "smelter"
+                                  else {"count": 2, "effectScale": 0.5, "forbiddenEffects": ["speed"]})
+    else:
+        machine["moduleSlots"] = {"count": 2 if machine["id"] == "assembler-1" else 4}
+for entry in SETUP["recipes"]:
+    if entry["id"] == "make-gear":
+        entry["forbiddenEffects"] = ["productivity"]
+SETUP_SVG.update({"somersloop.svg": blob(*PALETTE[3]), "speed-module.svg": blob(*PALETTE[1]),
+                  "productivity-module.svg": blob(*PALETTE[2])})
+SETUP["modules"] = [
+    {"id": "somersloop", "name": "Somersloop", "icon": "icons/somersloop.svg", "effects": {"productivity": 1}},
+    {"id": "speed-module", "name": "Speed Module", "icon": "icons/speed-module.svg", "effects": {"speed": 0.2}},
+    {"id": "productivity-module", "name": "Productivity Module", "icon": "icons/productivity-module.svg",
+     "effects": {"speed": -0.05, "productivity": 0.04}},
+]
+SETUP["effectLimits"] = {"minSpeed": 0.2, "maxProductivity": 3}
+
 MINERS = ["miner-mk1", "miner-mk2", "miner-mk3"]
 
 # Extractors are machines with input-less recipes: tier is machine speed, purity is one recipe per level.
@@ -248,6 +280,7 @@ GAMES = [
     ("mining-game", "Mining game", "1-0", "1.0", [("base", "Base", MINING, 1)], MINING_SVG, {}),
     ("probability-game", "Probability game", "1-0", "1.0", [("base", "Base", PROBABILITY, 1)], PROBABILITY_SVG, {}),
     ("loop-game", "Loop game", "1-0", "1.0", [("base", "Base", LOOPS, 1)], LOOPS_SVG, {}),
+    ("setup-game", "Setup game", "1-0", "1.0", [("base", "Base", SETUP, 1)], SETUP_SVG, {}),
     # Content None: the committed file is kept as is and only indexed. It has no icons.
     ("factorio", "Factorio", "2-1", "2.1", [("vanilla", "Vanilla", None, None)], {}, {}),
 ]

@@ -118,6 +118,27 @@
       ]
     },
     {
+      "id": "setup-game",
+      "name": "Setup game",
+      "versions": [
+        {
+          "id": "1-0",
+          "name": "1.0",
+          "variants": [
+            {
+              "id": "base",
+              "name": "Base",
+              "definition": {
+                "url": "setup-game/1-0/base.json",
+                "revision": 1,
+                "sha256": "acc62025df226a5840201dd2c71604a2d7322d97d85216cf7084f89227f88d4a"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "factorio",
       "name": "Factorio",
       "versions": [
