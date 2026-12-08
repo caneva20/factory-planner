@@ -26,8 +26,9 @@ public sealed partial class NodeComponent : UserControl {
 
     public NodeComponent() : this(false) { }
 
-    internal NodeComponent(bool isRecipeStudy) {
+    internal NodeComponent(bool isRecipeStudy, Func<IBrush, Button>? createSetupButton = null) {
         _isRecipeStudy = isRecipeStudy;
+        _createSetupButton = createSetupButton;
         ClipToBounds = false;
         HorizontalAlignment = HorizontalAlignment.Center;
         VerticalAlignment = VerticalAlignment.Center;

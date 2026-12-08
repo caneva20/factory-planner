@@ -10,6 +10,7 @@ namespace FactoryPlanner.GraphitePreview;
 
 public sealed partial class NodeComponent {
     private readonly bool _isRecipeStudy;
+    private readonly Func<IBrush, Button>? _createSetupButton;
 
     private Control BuildRecipeStudyBody() {
         var body = new Grid {
@@ -24,6 +25,15 @@ public sealed partial class NodeComponent {
         var machine = StudyBand(BuildStudyMachineRow(), "HeaderBrush", new Thickness(0, 1, 0, 0));
         Grid.SetRow(machine, 2);
         body.Children.Add(machine);
+
+        if (_createSetupButton is not null) {
+            var button = _createSetupButton(Brush("TextBrush"));
+            button.HorizontalAlignment = HorizontalAlignment.Right;
+            button.VerticalAlignment = VerticalAlignment.Bottom;
+            button.Margin = new Thickness(0, 0, 8, 8);
+            Grid.SetRow(button, 1);
+            body.Children.Add(button);
+        }
 
         var rate = Label("", 26, "TextBrush");
         rate.FontWeight = FontWeight.SemiBold;

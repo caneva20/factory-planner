@@ -11,6 +11,7 @@ public sealed partial class PreviewApp : Application {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop) {
             var args = Environment.GetCommandLineArgs();
             desktop.MainWindow = args.Contains("--endpoints") ? new EndpointsWindow()
+                : args.Contains("--machine-setup") ? new MachineSetupWindow()
                 : args.Contains("--recipe-study") ? new RecipeStudyWindow()
                 : args.Contains("--nodes") ? new NodesWindow() : new ControlsWindow();
         }
