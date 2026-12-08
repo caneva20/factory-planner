@@ -7,14 +7,22 @@ public readonly record struct ChangeCount(int Added, int Removed, int Changed) {
 }
 
 /// <summary>What differs between two revisions of a definition, counted by id.</summary>
-public sealed record DefinitionChanges(ChangeCount Items, ChangeCount Machines, ChangeCount Recipes) {
-    public bool IsEmpty => Items.IsEmpty && Machines.IsEmpty && Recipes.IsEmpty;
+public sealed record DefinitionChanges(
+    ChangeCount Items,
+    ChangeCount Machines,
+    ChangeCount Recipes,
+    ChangeCount Modules,
+    bool EffectLimitsChanged
+) {
+    public bool IsEmpty => Items.IsEmpty && Machines.IsEmpty && Recipes.IsEmpty && Modules.IsEmpty && !EffectLimitsChanged;
 
     public static DefinitionChanges Between(GameDefinitionDocument current, GameDefinitionDocument updated) {
         return new DefinitionChanges(
             Count(current.Items, updated.Items, item => item.Id, (left, right) => left == right),
             Count(current.Machines, updated.Machines, machine => machine.Id, MachinesEqual),
-            Count(current.Recipes, updated.Recipes, recipe => recipe.Id, RecipesEqual)
+            Count(current.Recipes, updated.Recipes, recipe => recipe.Id, RecipesEqual),
+            Count(current.Modules, updated.Modules, module => module.Id, (left, right) => left == right),
+            current.EffectLimits != updated.EffectLimits
         );
     }
 
@@ -39,7 +47,17 @@ public sealed record DefinitionChanges(ChangeCount Items, ChangeCount Machines, 
                && left.Icon == right.Icon
                && left.Speed == right.Speed
                && left.FamilySpeeds.Count == right.FamilySpeeds.Count
-               && left.FamilySpeeds.All(pair => right.FamilySpeeds.TryGetValue(pair.Key, out var speed) && speed == pair.Value);
+               && left.FamilySpeeds.All(pair => right.FamilySpeeds.TryGetValue(pair.Key, out var speed) && speed == pair.Value)
+               && left.Clock == right.Clock
+               && ModuleSlotsEqual(left.ModuleSlots, right.ModuleSlots);
+    }
+
+    private static bool ModuleSlotsEqual(DefinitionModuleSlotsDocument? left, DefinitionModuleSlotsDocument? right) {
+        return left is null || right is null
+            ? left is null && right is null
+            : left.Count == right.Count
+              && left.EffectScale == right.EffectScale
+              && left.ForbiddenEffects.SequenceEqual(right.ForbiddenEffects);
     }
 
     private static bool RecipesEqual(DefinitionRecipeDocument left, DefinitionRecipeDocument right) {
@@ -47,6 +65,7 @@ public sealed record DefinitionChanges(ChangeCount Items, ChangeCount Machines, 
                && left.Icon == right.Icon
                && left.Duration == right.Duration
                && left.Families.SequenceEqual(right.Families)
+               && left.ForbiddenEffects.SequenceEqual(right.ForbiddenEffects)
                && left.MachineIds.SequenceEqual(right.MachineIds)
                && left.Inputs.SequenceEqual(right.Inputs)
                && left.Outputs.SequenceEqual(right.Outputs);

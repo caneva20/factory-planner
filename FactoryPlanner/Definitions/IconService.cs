@@ -27,6 +27,7 @@ public sealed class IconService(IContentReader reader) {
     private static IEnumerable<string> Locations(GameDefinitionDocument definition) {
         return definition.Items.Select(item => item.Icon)
             .Concat(definition.Machines.Select(machine => machine.Icon))
+            .Concat(definition.Modules.Select(module => module.Icon))
             .Concat(definition.Recipes.Select(recipe => recipe.Icon))
             .OfType<string>()
             .Distinct();

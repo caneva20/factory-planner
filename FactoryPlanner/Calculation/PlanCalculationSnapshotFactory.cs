@@ -14,18 +14,21 @@ public sealed class PlanCalculationSnapshotFactory {
     private readonly FrozenDictionary<string, DefinitionRecipeDocument> _recipes;
     private readonly FrozenDictionary<string, DefinitionMachineDocument> _machines;
     private readonly FrozenSet<string> _items;
+    private readonly MachineSetupResolver _setups;
 
     public PlanCalculationSnapshotFactory(GameDefinitionDocument definition) {
         _definition = definition;
         _recipes = definition.Recipes.ToFrozenDictionary(recipe => recipe.Id);
         _machines = definition.Machines.ToFrozenDictionary(machine => machine.Id);
         _items = definition.Items.Select(item => item.Id).ToFrozenSet();
+        _setups = new MachineSetupResolver(definition);
     }
 
     public PlanCalculationSnapshot Capture(Plan plan) {
         var diagnostics = new List<SolveDiagnostic>();
         var elements = new Dictionary<GraphElementReference, PlanElementReference>();
         var groups = new List<MachineGroup>();
+        var variants = new Dictionary<string, Recipe>();
         var connections = new List<ItemConnection>();
         var supplies = new List<Supply>();
         var products = new List<ProductOutlet>();
@@ -87,14 +90,19 @@ public sealed class PlanCalculationSnapshotFactory {
                     Error(PlanDiagnosticCodes.InvalidRecipe, "Choose a valid recipe and machine.", reference);
                     continue;
                 }
-                var activity = machine.SpeedFor(recipe) / recipe.Duration;
+                if (!_setups.TryResolve(machine, recipe, recipeNode.Clock, recipeNode.Modules, out var problem, out var setup)) {
+                    Error(PlanDiagnosticCodes.InvalidMachineSetup, problem, reference);
+                    continue;
+                }
+                var activity = setup.ActivityRate;
                 var capacity = plan.Settings.Mode == PlanMode.CapacityDriven
                     ? (double)recipeNode.MachineCount * activity : (double?)null;
                 if (!double.IsFinite(activity) || activity <= 0 || capacity is { } value && !double.IsFinite(value)) {
                     Error(PlanDiagnosticCodes.InvalidRecipe, "Recipe activity must be finite and positive.", reference);
                     continue;
                 }
-                groups.Add(new MachineGroup(node.Id, recipe.Id, activity, ActivityCapacity: capacity));
+                var recipeId = setup.OutputMultiplier == 1 ? recipe.Id : AddVariant(variants, node.Id, recipe, setup.OutputMultiplier);
+                groups.Add(new MachineGroup(node.Id, recipeId, activity, ActivityCapacity: capacity));
                 AddPorts(node, node.InputPorts, recipe.Inputs.Select(stack => stack.ItemId).ToArray(), false, reference);
                 AddPorts(node, node.OutputPorts, recipe.Outputs.Select(stack => stack.ItemId).ToArray(), true, reference);
             } else {
@@ -234,7 +242,7 @@ public sealed class PlanCalculationSnapshotFactory {
             }
             SolveRequest? request = null;
             if (!planBlocked && !HasError(lineDiagnostics[line]) && groupsInLine.Length > 0) {
-                request = CreateRequest(plan.Settings, groupsInLine, lineConnections[line].ToArray(),
+                request = CreateRequest(plan.Settings, groupsInLine, variants, lineConnections[line].ToArray(),
                     lineSupplies[line].ToArray(), lineProducts[line].ToArray(), lineSurplus[line].ToArray(),
                     lineTargets[line].ToArray());
             }
@@ -250,14 +258,26 @@ public sealed class PlanCalculationSnapshotFactory {
     private static bool HasError(IEnumerable<SolveDiagnostic> diagnostics) =>
         diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
+    /// <summary>Registers a copy of the recipe for one node, with every output scaled by the multiplier.</summary>
+    private static string AddVariant(Dictionary<string, Recipe> variants, Guid nodeId, DefinitionRecipeDocument recipe, double multiplier) {
+        var id = $"{recipe.Id}@{nodeId:N}";
+        variants[id] = new Recipe(id, recipe.Name,
+            Array.AsReadOnly(recipe.Inputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()),
+            Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount * stack.Chance * multiplier)).ToArray()));
+
+        return id;
+    }
+
     private SolveRequest CreateRequest(PlanSettings settings, IReadOnlyList<MachineGroup> groups,
+        IReadOnlyDictionary<string, Recipe> variants,
         IReadOnlyList<ItemConnection> connections, IReadOnlyList<Supply> supplies, IReadOnlyList<ProductOutlet> products,
         IReadOnlyList<SurplusOutlet> surplus, IReadOnlyList<Target> targets) {
         var graph = new FactoryGraphDefinition(
             Array.AsReadOnly(_definition.Items.Select(item => new Item(item.Id, item.Name)).ToArray()),
             Array.AsReadOnly(_definition.Recipes.Select(recipe => new Recipe(recipe.Id, recipe.Name,
                 Array.AsReadOnly(recipe.Inputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()),
-                Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount * stack.Chance)).ToArray()))).ToArray()),
+                Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount * stack.Chance)).ToArray())))
+                .Concat(groups.Select(group => variants.GetValueOrDefault(group.RecipeId)).OfType<Recipe>()).ToArray()),
             groups, connections, supplies, products, surplus);
         var objective = settings.Objective switch {
             PlanningObjective.MinimizeExternalSupply => SolveObjective.MeetTargetsMinimizeExternalSupply,

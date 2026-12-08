@@ -117,6 +117,35 @@ public sealed class RecipeCatalogTests {
     }
 
     [Fact]
+    public void ChangingTheMachineConformsClockAndModulesToIt() {
+        var catalog = new RecipeCatalog(GameDefinitionParser.Parse("""
+            {"schemaVersion":1,"revision":1,"game":{"id":"g","version":"1","variant":"v"},"rateUnit":"minute",
+            "requiredFeatures":["machineClock","machineModules"],
+            "items":[{"id":"ore","name":"Ore"},{"id":"ingot","name":"Ingot"}],
+            "modules":[{"id":"speed","name":"Speed","effects":{"speed":0.5}}],
+            "machines":[
+              {"id":"smelter","name":"Smelter","clock":{"min":0.5,"max":2.5},"moduleSlots":{"count":2}},
+              {"id":"foundry","name":"Foundry","clock":{"min":0.5,"max":1.5},"moduleSlots":{"count":1}},
+              {"id":"basic","name":"Basic"}],
+            "recipes":[{"id":"smelt","name":"Smelt","machineIds":["smelter","foundry","basic"],"duration":2,
+              "inputs":[{"itemId":"ore","amount":1}],"outputs":[{"itemId":"ingot","amount":1}]}]}
+            """));
+        var node = catalog.CreateNode(catalog.Choices[0], default);
+        node.Clock = 2.5m;
+        node.Modules = new Dictionary<string, int> { ["speed"] = 2 };
+
+        catalog.ChangeRecipe(node, catalog.Choices[1]);
+
+        Assert.Equal(1.5m, node.Clock);
+        Assert.Equal(new Dictionary<string, int> { ["speed"] = 1 }, node.Modules);
+
+        catalog.ChangeRecipe(node, catalog.Choices[2]);
+
+        Assert.Equal(1m, node.Clock);
+        Assert.Empty(node.Modules);
+    }
+
+    [Fact]
     public void ChangingToTheSameItemsKeepsEveryPort() {
         var node = Catalog.CreateNode(Catalog.Choices[0], default);
         var input = node.InputPorts[0];

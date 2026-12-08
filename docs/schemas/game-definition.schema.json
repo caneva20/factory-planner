@@ -34,6 +34,26 @@
         }
       }
     },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "effects"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "name": { "type": "string", "minLength": 1 },
+          "icon": { "$ref": "#/$defs/location" },
+          "effects": { "$ref": "#/$defs/effects" }
+        }
+      }
+    },
+    "effectLimits": {
+      "type": "object",
+      "properties": {
+        "minSpeed": { "type": "number", "minimum": 0 },
+        "maxProductivity": { "type": "number", "minimum": 0 }
+      }
+    },
     "machines": {
       "type": "array",
       "items": {
@@ -48,6 +68,31 @@
             "type": "object",
             "propertyNames": { "$ref": "#/$defs/slug" },
             "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "clock": {
+            "type": "object",
+            "required": ["min", "max"],
+            "properties": {
+              "min": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+              "max": { "type": "number", "minimum": 1 },
+              "unlockItem": {
+                "type": "object",
+                "required": ["itemId", "step"],
+                "properties": {
+                  "itemId": { "$ref": "#/$defs/slug" },
+                  "step": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            }
+          },
+          "moduleSlots": {
+            "type": "object",
+            "required": ["count"],
+            "properties": {
+              "count": { "type": "integer", "minimum": 1 },
+              "effectScale": { "type": "number", "exclusiveMinimum": 0, "default": 1 },
+              "forbiddenEffects": { "$ref": "#/$defs/effectList" }
+            }
           }
         }
       }
@@ -66,6 +111,7 @@
             "uniqueItems": true,
             "items": { "$ref": "#/$defs/slug" }
           },
+          "forbiddenEffects": { "$ref": "#/$defs/effectList" },
           "machineIds": {
             "type": "array",
             "minItems": 1,
@@ -83,6 +129,18 @@
     "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
     "versionId": { "type": "string", "pattern": "^[a-z0-9]+([.-][a-z0-9]+)*$" },
     "location": { "type": "string", "minLength": 1 },
+    "effects": {
+      "type": "object",
+      "properties": {
+        "speed": { "type": "number" },
+        "productivity": { "type": "number" }
+      }
+    },
+    "effectList": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["speed", "productivity"] }
+    },
     "stack": {
       "type": "object",
       "required": ["itemId", "amount"],

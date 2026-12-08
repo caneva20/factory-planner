@@ -119,11 +119,14 @@ public sealed class NodeDefinitionCommand : IUndoableCommand {
         }
 
         private static Action RestoreRecipe(RecipeNode recipe) {
-            var (machineId, recipeId) = (recipe.MachineId, recipe.RecipeId);
+            var (machineId, recipeId, clock) = (recipe.MachineId, recipe.RecipeId, recipe.Clock);
+            var modules = new Dictionary<string, int>(recipe.Modules);
 
             return () => {
                 recipe.MachineId = machineId;
                 recipe.RecipeId = recipeId;
+                recipe.Clock = clock;
+                recipe.Modules = new Dictionary<string, int>(modules);
             };
         }
 

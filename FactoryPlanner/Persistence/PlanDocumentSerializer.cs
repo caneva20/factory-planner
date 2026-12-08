@@ -21,9 +21,7 @@ public static class PlanDocumentSerializer {
             || !version.TryGetInt32(out var schemaVersion)) {
             throw new JsonException("A plan schema version must be an integer.");
         }
-        if (schemaVersion != PlanDocument.CurrentSchemaVersion) {
-            throw new NotSupportedException($"Plan schema version '{schemaVersion}' is not supported.");
-        }
+        RequireSupportedVersion(schemaVersion);
 
         return FromDocument(JsonSerialization.Deserialize<PlanDocument>(json));
     }
@@ -160,9 +158,7 @@ public static class PlanDocumentSerializer {
     }
 
     public static Plan FromDocument(PlanDocument document) {
-        if (document.SchemaVersion != PlanDocument.CurrentSchemaVersion) {
-            throw new NotSupportedException($"Plan schema version '{document.SchemaVersion}' is not supported.");
-        }
+        RequireSupportedVersion(document.SchemaVersion);
 
         if (document.Id == Guid.Empty) {
             throw new InvalidDataException("A plan identity is required.");
@@ -293,6 +289,12 @@ public static class PlanDocumentSerializer {
         }
     }
 
+    private static void RequireSupportedVersion(int schemaVersion) {
+        if (schemaVersion is < PlanDocument.MinimumSchemaVersion or > PlanDocument.CurrentSchemaVersion) {
+            throw new NotSupportedException($"Plan schema version '{schemaVersion}' is not supported.");
+        }
+    }
+
     private static string RequireText(string value, string message) {
         return value.AsSpan().Trim().Length > 0
             ? value
@@ -313,9 +315,12 @@ public static class PlanDocumentSerializer {
                 RequireText(recipe.MachineId, "A machine identity is required.");
                 RequireText(recipe.RecipeId, "A recipe identity is required.");
                 RequireMachineCount(recipe.MachineCount);
+                RequireClock(recipe.Clock);
+                RequireModules(recipe.Modules);
                 return new RecipeNodeDocument {
                     Id = node.Id, Position = position,
-                    MachineId = recipe.MachineId, RecipeId = recipe.RecipeId, MachineCount = recipe.MachineCount
+                    MachineId = recipe.MachineId, RecipeId = recipe.RecipeId, MachineCount = recipe.MachineCount,
+                    Clock = recipe.Clock, Modules = new Dictionary<string, int>(recipe.Modules)
                 };
             case SupplyNode supply:
                 RequireRate(supply.MaximumRate);
@@ -337,10 +342,14 @@ public static class PlanDocumentSerializer {
         switch (document) {
             case RecipeNodeDocument recipe:
                 RequireMachineCount(recipe.MachineCount);
+                RequireClock(recipe.Clock);
+                RequireModules(recipe.Modules);
                 return new RecipeNode(recipe.Id,
                     RequireText(recipe.MachineId, "A machine identity is required."),
                     RequireText(recipe.RecipeId, "A recipe identity is required."), position) {
-                    MachineCount = recipe.MachineCount
+                    MachineCount = recipe.MachineCount,
+                    Clock = recipe.Clock,
+                    Modules = new Dictionary<string, int>(recipe.Modules)
                 };
             case SupplyNodeDocument supply:
                 RequireRate(supply.MaximumRate);
@@ -371,6 +380,22 @@ public static class PlanDocumentSerializer {
     private static void RequireMachineCount(decimal machineCount) {
         if (machineCount <= 0) {
             throw new InvalidDataException("A machine count must be greater than zero.");
+        }
+    }
+
+    private static void RequireClock(decimal clock) {
+        if (clock <= 0) {
+            throw new InvalidDataException("A clock must be greater than zero.");
+        }
+    }
+
+    private static void RequireModules(IReadOnlyDictionary<string, int> modules) {
+        foreach (var (moduleId, count) in modules) {
+            RequireText(moduleId, "A module identity is required.");
+
+            if (count <= 0) {
+                throw new InvalidDataException("A module count must be greater than zero.");
+            }
         }
     }
 

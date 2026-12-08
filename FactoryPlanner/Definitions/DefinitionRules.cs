@@ -5,9 +5,11 @@ namespace FactoryPlanner.Definitions;
 internal static partial class DefinitionRules {
     public const string OutputChanceFeature = "outputChance";
     public const string FamilySpeedsFeature = "machineFamilySpeeds";
+    public const string ClockFeature = "machineClock";
+    public const string ModulesFeature = "machineModules";
 
     /// <summary>Optional features this app understands.</summary>
-    private static readonly HashSet<string> SupportedFeatures = [OutputChanceFeature, FamilySpeedsFeature];
+    private static readonly HashSet<string> SupportedFeatures = [OutputChanceFeature, FamilySpeedsFeature, ClockFeature, ModulesFeature];
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
     private static partial Regex SlugPattern();
@@ -63,6 +65,18 @@ internal static partial class DefinitionRules {
     public static void RequirePositive(double value, string what) {
         if (!double.IsFinite(value) || value <= 0) {
             throw new InvalidDataException($"{what} must be a positive number.");
+        }
+    }
+
+    public static void RequireFinite(double value, string what) {
+        if (!double.IsFinite(value)) {
+            throw new InvalidDataException($"{what} must be a finite number.");
+        }
+    }
+
+    public static void RequireNonNegative(double value, string what) {
+        if (!double.IsFinite(value) || value < 0) {
+            throw new InvalidDataException($"{what} must be zero or a positive number.");
         }
     }
 

@@ -4,7 +4,8 @@ using System.Text.Json.Serialization;
 namespace FactoryPlanner.Persistence;
 
 public sealed record PlanDocument {
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
+    public const int MinimumSchemaVersion = 3;
 
     public required int SchemaVersion { get; init; }
     public required Guid Id { get; init; }
@@ -40,6 +41,8 @@ public sealed record RecipeNodeDocument : NodeDocument {
     public required string MachineId { get; init; }
     public required string RecipeId { get; init; }
     public decimal MachineCount { get; init; } = 1;
+    public decimal Clock { get; init; } = 1;
+    public IReadOnlyDictionary<string, int> Modules { get; init; } = new Dictionary<string, int>();
 }
 
 public sealed record SupplyNodeDocument : NodeDocument {

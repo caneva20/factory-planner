@@ -94,8 +94,44 @@ One file per game, version, and variant. Data only, no scripts.
 - `machines[].speed` multiplies crafting speed. It defaults to 1.
 - `recipes[].families` lists the recipe families a recipe belongs to. `machines[].familySpeeds` maps a family to the speed that machine crafts it at. A machine crafts a recipe at the speed of the recipe family it lists, and at `speed` when it lists none. A file that uses either field must list `machineFamilySpeeds` in `requiredFeatures`.
 - A family in `familySpeeds` must be used by some recipe. A machine must not list several families of one recipe at different speeds.
-- `icon` is optional on items, machines, and recipes.
+- `icon` is optional on items, machines, modules, and recipes.
 - `inputs` may be empty. A recipe with no inputs is a source, so a plan produces the item without a supply node.
+### Machine modifications
+
+A plan can set a clock and fill module slots on each recipe node. The settings apply to every machine of the node.
+
+- `machines[].clock` is a speed multiplier the plan chooses between `min` and `max`. The range must include 1, which is the default. `unlockItem` names the item a machine needs for each `step` of clock above 1, so a clock of 2.2 with `step` 0.5 needs 3 of that item per machine. A file that uses `clock` must list `machineClock` in `requiredFeatures`.
+- `modules[]` lists items that go into machine slots. `effects.speed` and `effects.productivity` are fractions added to the base: 0.2 is +20%. Speed may be negative. An omitted effect is 0.
+- `machines[].moduleSlots.count` is the number of slots. A machine without `moduleSlots` takes no modules. `effectScale` multiplies the effects of each module in the machine and defaults to 1. `forbiddenEffects` lists effects the slots reject: a module with a non-zero value for one of them cannot go in these slots.
+- `recipes[].forbiddenEffects` lists effects the recipe rejects, in the same way.
+- `effectLimits.minSpeed` is the lowest speed multiplier modules can bring a machine to, and `effectLimits.maxProductivity` is the highest total productivity bonus. Both are optional.
+- A file that uses `modules`, `moduleSlots`, `effectLimits`, or `forbiddenEffects` must list `machineModules` in `requiredFeatures`.
+
+Effects add up across a machine's modules, each scaled by `effectScale`:
+
+```
+speed multiplier        = clock × max(minSpeed, 1 + Σ speed)
+productivity multiplier = 1 + min(maxProductivity, max(0, Σ productivity))
+```
+
+Speed multiplies the crafts per second of the machine. Productivity multiplies outputs and leaves inputs unchanged.
+
+Satisfactory: a Somersloop adds +100% productivity in a one-slot machine. In a machine with `n` slots, `effectScale` is `1 / n`, so filling every slot adds +100%.
+```json
+"items": [{ "id": "power-shard", "name": "Power Shard" }],
+"modules": [{ "id": "somersloop", "name": "Somersloop", "effects": { "productivity": 1 } }],
+"machines": [
+  {
+    "id": "assembler",
+    "name": "Assembler",
+    "clock": { "min": 0.01, "max": 2.5, "unlockItem": { "itemId": "power-shard", "step": 0.5 } },
+    "moduleSlots": { "count": 2, "effectScale": 0.5 }
+  }
+]
+```
+
+Factorio: a speed module has `effects.speed` 0.2. A productivity module has a positive `productivity` and a negative `speed`. Recipes that do not accept productivity list it in `forbiddenEffects`. `effectLimits` is `{ "minSpeed": 0.2, "maxProductivity": 3 }`. See `docs/schemas/fixtures/valid/definition-modules.json`.
+
 ### Resource extraction
 An extractor is a machine whose recipes have `inputs: []`. Model its variables as follows:
 - **Tier:** one machine per tier, with `speed` as the rate multiplier.
@@ -146,7 +182,7 @@ An icon is an SVG or PNG file of at most 64 KiB. The app downloads icons with th
 - Loaders ignore unknown optional fields.
 - `requiredFeatures` lists features a file needs. A loader that does not know every listed feature refuses the file and tells the user to update the app.
 - A breaking change bumps `schemaVersion`.
-- Entries are objects, so fields such as overclocking, modules, or power can be added later without breaking old files.
+- Entries are objects, so fields such as power can be added later without breaking old files.
 
 ## Semantic rules
 
@@ -158,6 +194,8 @@ The schema cannot express these. The app and the definitions CI must enforce the
 4. `game` matches the index entry.
 5. `sha256` and `revision` in the index match the file.
 6. Relative locations stay inside the repository root. They never contain `..` segments that leave it.
+7. A clock range includes 1, and `unlockItem.itemId` exists in `items`.
+8. `moduleSlots.count` is at least 1, and `effectScale` is positive.
 
 ## Fixtures
 

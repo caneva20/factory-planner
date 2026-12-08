@@ -34,6 +34,78 @@ public static class GameDefinitionParser {
             document.RequiredFeatures.Contains(DefinitionRules.OutputChanceFeature)
         );
         ValidateFamilySpeeds(document);
+        ValidateModifications(document);
+    }
+
+    private static void ValidateModifications(GameDefinitionDocument document) {
+        var usesClock = document.RequiredFeatures.Contains(DefinitionRules.ClockFeature);
+        var usesModules = document.RequiredFeatures.Contains(DefinitionRules.ModulesFeature);
+        var itemIds = document.Items.Select(item => item.Id).ToHashSet();
+
+        if (!usesClock && document.Machines.Any(machine => machine.Clock is not null)) {
+            throw new InvalidDataException($"Machine clocks require the '{DefinitionRules.ClockFeature}' feature.");
+        }
+
+        if (!usesModules && (document.Modules.Count > 0
+                             || document.EffectLimits != new DefinitionEffectLimitsDocument()
+                             || document.Machines.Any(machine => machine.ModuleSlots is not null)
+                             || document.Recipes.Any(recipe => recipe.ForbiddenEffects.Count > 0))) {
+            throw new InvalidDataException(
+                $"Modules, module slots, effect limits, and forbidden effects require the '{DefinitionRules.ModulesFeature}' feature."
+            );
+        }
+
+        DefinitionRules.RequireUnique(document.Modules.Select(module => module.Id), "module");
+
+        foreach (var module in document.Modules) {
+            var what = $"Module '{module.Id}'";
+
+            DefinitionRules.RequireSlug(module.Id, "Module id");
+            DefinitionRules.RequireText(module.Name, $"{what} name");
+            DefinitionRules.RequireFinite(module.Effects.Speed, $"{what} speed effect");
+            DefinitionRules.RequireFinite(module.Effects.Productivity, $"{what} productivity effect");
+            RequireIconText(module.Icon, $"{what} icon");
+        }
+
+        DefinitionRules.RequireNonNegative(document.EffectLimits.MinSpeed, "Effect limit minimum speed");
+
+        if (document.EffectLimits.MaxProductivity is { } maxProductivity) {
+            DefinitionRules.RequireNonNegative(maxProductivity, "Effect limit maximum productivity");
+        }
+
+        foreach (var machine in document.Machines) {
+            var what = $"Machine '{machine.Id}'";
+
+            if (machine.Clock is { } clock) {
+                DefinitionRules.RequirePositive(clock.Min, $"{what} clock minimum");
+                DefinitionRules.RequirePositive(clock.Max, $"{what} clock maximum");
+
+                if (clock.Min > 1 || clock.Max < 1) {
+                    throw new InvalidDataException($"{what} clock range must include 1.");
+                }
+
+                if (clock.UnlockItem is { } unlock) {
+                    DefinitionRules.RequirePositive(unlock.Step, $"{what} clock unlock step");
+
+                    if (!itemIds.Contains(unlock.ItemId)) {
+                        throw new InvalidDataException($"{what} clock unlock references unknown item '{unlock.ItemId}'.");
+                    }
+                }
+            }
+
+            if (machine.ModuleSlots is { } slots) {
+                if (slots.Count < 1) {
+                    throw new InvalidDataException($"{what} module slot count must be at least 1.");
+                }
+
+                DefinitionRules.RequirePositive(slots.EffectScale, $"{what} module effect scale");
+                DefinitionRules.RequireUnique(slots.ForbiddenEffects.Select(effect => effect.ToString()), $"{what} forbidden effect");
+            }
+        }
+
+        foreach (var recipe in document.Recipes) {
+            DefinitionRules.RequireUnique(recipe.ForbiddenEffects.Select(effect => effect.ToString()), $"Recipe '{recipe.Id}' forbidden effect");
+        }
     }
 
     private static void ValidateFamilySpeeds(GameDefinitionDocument document) {

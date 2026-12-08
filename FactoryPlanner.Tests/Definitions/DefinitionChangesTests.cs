@@ -47,4 +47,44 @@ public sealed class DefinitionChangesTests {
 
         Assert.Equal(new ChangeCount(0, 0, 1), DefinitionChanges.Between(current, updated).Recipes);
     }
+
+    private static GameDefinitionDocument ModifiedDocument(string machine, string extra) =>
+        GameDefinitionParser.Parse($$"""
+            {"schemaVersion":1,"revision":1,"game":{"id":"g","version":"1","variant":"v"},"rateUnit":"minute",
+            "requiredFeatures":["machineClock","machineModules"],
+            "items":[{{Ore}},{{Plate}}],"machines":[{{machine}}],"recipes":[{{Recipe(2)}}]{{extra}}}
+            """);
+
+    [Theory]
+    [InlineData("""{"id":"smelter","name":"Smelter","clock":{"min":0.5,"max":2}}""")]
+    [InlineData("""{"id":"smelter","name":"Smelter","moduleSlots":{"count":2}}""")]
+    public void DetectsChangedMachineClockAndSlots(string changed) {
+        var current = ModifiedDocument(Smelter, "");
+        var updated = ModifiedDocument(changed, "");
+
+        Assert.Equal(new ChangeCount(0, 0, 1), DefinitionChanges.Between(current, updated).Machines);
+    }
+
+    [Fact]
+    public void DetectsChangedModuleSlotDetails() {
+        var current = ModifiedDocument("""{"id":"smelter","name":"Smelter","moduleSlots":{"count":2,"forbiddenEffects":["speed"]}}""", "");
+        var updated = ModifiedDocument("""{"id":"smelter","name":"Smelter","moduleSlots":{"count":2}}""", "");
+
+        Assert.Equal(new ChangeCount(0, 0, 1), DefinitionChanges.Between(current, updated).Machines);
+    }
+
+    [Fact]
+    public void CountsModulesAndEffectLimits() {
+        var current = ModifiedDocument(Smelter, ""","modules":[{"id":"a","name":"A","effects":{"speed":0.1}}]""");
+        var updated = ModifiedDocument(
+            Smelter,
+            ""","modules":[{"id":"a","name":"A","effects":{"speed":0.2}},{"id":"b","name":"B","effects":{}}],"effectLimits":{"minSpeed":0.2}"""
+        );
+
+        var changes = DefinitionChanges.Between(current, updated);
+
+        Assert.Equal(new ChangeCount(1, 0, 1), changes.Modules);
+        Assert.True(changes.EffectLimitsChanged);
+        Assert.False(changes.IsEmpty);
+    }
 }

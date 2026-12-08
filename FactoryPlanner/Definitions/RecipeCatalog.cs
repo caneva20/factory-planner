@@ -20,6 +20,7 @@ public sealed class RecipeCatalog {
     private readonly Dictionary<string, DefinitionItemDocument> _items;
     private readonly Dictionary<string, DefinitionMachineDocument> _machines;
     private readonly Dictionary<string, DefinitionRecipeDocument> _recipes;
+    private readonly MachineSetupResolver _setups;
 
     private readonly Dictionary<string, MachineCategory> _categories;
 
@@ -46,6 +47,7 @@ public sealed class RecipeCatalog {
         RateUnit = definition.RateUnit;
         _items = definition.Items.ToDictionary(item => item.Id);
         _machines = definition.Machines.ToDictionary(machine => machine.Id);
+        _setups = new MachineSetupResolver(definition);
         _recipes = definition.Recipes.ToDictionary(recipe => recipe.Id);
         MachineCategories = MachineCategory.Derive(definition.Machines, definition.Recipes);
         _categories = MachineCategories.SelectMany(group => group.Machines.Select(machine => (machine.Id, group)))
@@ -110,6 +112,7 @@ public sealed class RecipeCatalog {
 
         node.MachineId = choice.MachineId;
         node.RecipeId = choice.RecipeId;
+        (node.Clock, node.Modules) = _setups.Conform(_machines[choice.MachineId], recipe, node.Clock, node.Modules);
         Reconcile(node.InputPorts, recipe.Inputs, () => new InputPort(""), removed);
         Reconcile(node.OutputPorts, recipe.Outputs, () => new OutputPort(""), removed);
         Resolve(node);

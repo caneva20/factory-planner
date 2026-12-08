@@ -217,4 +217,89 @@ public sealed class GameDefinitionParserTests {
         Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(
             Definition(recipes: """[{"id":"r","name":"R","machineIds":["smelter"],"duration":1,"inputs":[{"itemId":"ore","amount":0}],"outputs":[{"itemId":"ingot","amount":1}]}]""")));
     }
+
+    private const string ClockFeature = ""","requiredFeatures":["machineClock"]""";
+    private const string ModulesFeature = ""","requiredFeatures":["machineModules"]""";
+
+    private static string ClockMachine(string clock) =>
+        $$"""[{"id":"smelter","name":"Smelter","clock":{{clock}}}]""";
+
+    private static string SlotsMachine(string slots) =>
+        $$"""[{"id":"smelter","name":"Smelter","moduleSlots":{{slots}}}]""";
+
+    [Fact]
+    public void ParsesClockAndSlotsFixture() {
+        var definition = GameDefinitionParser.Parse(Fixture("valid/definition-clock-and-slots.json"));
+
+        Assert.Equal(2.5, definition.Machines[0].Clock!.Max);
+        Assert.Equal("power-shard", definition.Machines[0].Clock!.UnlockItem!.ItemId);
+        Assert.Equal(0.5, definition.Machines[1].ModuleSlots!.EffectScale);
+        Assert.Equal(1, definition.Machines[0].ModuleSlots!.EffectScale);
+    }
+
+    [Fact]
+    public void ParsesModulesFixture() {
+        var definition = GameDefinitionParser.Parse(Fixture("valid/definition-modules.json"));
+
+        Assert.Equal(-0.05, definition.Modules[1].Effects.Speed);
+        Assert.Equal(0.04, definition.Modules[1].Effects.Productivity);
+        Assert.Equal(0.2, definition.EffectLimits.MinSpeed);
+        Assert.Equal(3, definition.EffectLimits.MaxProductivity);
+        Assert.Equal([ModuleEffect.Productivity], definition.Recipes[1].ForbiddenEffects);
+    }
+
+    [Theory]
+    [InlineData("""{"min":0.01,"max":2.5}""")]
+    [InlineData("""{"min":1,"max":1}""")]
+    public void AcceptsClockRangesThatIncludeOne(string clock) {
+        var definition = GameDefinitionParser.Parse(Definition(machines: ClockMachine(clock), extra: ClockFeature));
+
+        Assert.NotNull(definition.Machines[0].Clock);
+    }
+
+    [Theory]
+    [InlineData("""{"min":0,"max":2}""")]
+    [InlineData("""{"min":1.5,"max":2}""")]
+    [InlineData("""{"min":0.5,"max":0.9}""")]
+    [InlineData("""{"min":0.5,"max":2,"unlockItem":{"itemId":"ore","step":0}}""")]
+    [InlineData("""{"min":0.5,"max":2,"unlockItem":{"itemId":"missing","step":0.5}}""")]
+    public void RejectsInvalidClock(string clock) {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(machines: ClockMachine(clock), extra: ClockFeature)));
+    }
+
+    [Fact]
+    public void RejectsClockWithoutRequiredFeature() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(machines: ClockMachine("""{"min":0.5,"max":2}"""))));
+    }
+
+    [Theory]
+    [InlineData("""{"count":0}""")]
+    [InlineData("""{"count":1,"effectScale":0}""")]
+    [InlineData("""{"count":1,"forbiddenEffects":["speed","speed"]}""")]
+    public void RejectsInvalidModuleSlots(string slots) {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(machines: SlotsMachine(slots), extra: ModulesFeature)));
+    }
+
+    [Fact]
+    public void RejectsModulesWithoutRequiredFeature() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(machines: SlotsMachine("""{"count":1}"""))));
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(
+            Definition(extra: ""","modules":[{"id":"m","name":"M","effects":{"speed":0.1}}]""")));
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(
+            Definition(extra: ""","effectLimits":{"minSpeed":0.2}""")));
+    }
+
+    [Fact]
+    public void RejectsDuplicateModuleIds() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(
+            extra: ""","requiredFeatures":["machineModules"],"modules":[{"id":"m","name":"M","effects":{}},{"id":"m","name":"N","effects":{}}]""")));
+    }
+
+    [Theory]
+    [InlineData("""{"minSpeed":-1}""")]
+    [InlineData("""{"maxProductivity":-1}""")]
+    public void RejectsInvalidEffectLimits(string limits) {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(
+            extra: $$""","requiredFeatures":["machineModules"],"effectLimits":{{limits}}""")));
+    }
 }

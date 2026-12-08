@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": { "id": "sample", "version": "1-0", "variant": "modules" },
+  "rateUnit": "second",
+  "requiredFeatures": ["machineModules"],
+  "items": [
+    { "id": "iron-plate", "name": "Iron Plate" },
+    { "id": "copper-plate", "name": "Copper Plate" },
+    { "id": "copper-cable", "name": "Copper Cable" },
+    { "id": "gear", "name": "Iron Gear Wheel" }
+  ],
+  "modules": [
+    { "id": "speed-module", "name": "Speed Module", "effects": { "speed": 0.2 } },
+    { "id": "productivity-module", "name": "Productivity Module", "effects": { "speed": -0.05, "productivity": 0.04 } }
+  ],
+  "effectLimits": { "minSpeed": 0.2, "maxProductivity": 3 },
+  "machines": [
+    { "id": "assembler", "name": "Assembling Machine", "speed": 0.75, "moduleSlots": { "count": 2 } },
+    { "id": "furnace", "name": "Furnace", "speed": 2 }
+  ],
+  "recipes": [
+    {
+      "id": "copper-cable",
+      "name": "Copper Cable",
+      "machineIds": ["assembler"],
+      "duration": 0.5,
+      "inputs": [{ "itemId": "copper-plate", "amount": 1 }],
+      "outputs": [{ "itemId": "copper-cable", "amount": 2 }]
+    },
+    {
+      "id": "gear",
+      "name": "Iron Gear Wheel",
+      "forbiddenEffects": ["productivity"],
+      "machineIds": ["assembler"],
+      "duration": 0.5,
+      "inputs": [{ "itemId": "iron-plate", "amount": 2 }],
+      "outputs": [{ "itemId": "gear", "amount": 1 }]
+    }
+  ]
+}

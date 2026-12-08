@@ -318,6 +318,65 @@ public sealed class PlanDocumentSerializerTests {
     }
 
     [Fact]
+    public void ClockAndModulesRoundTrip() {
+        var plan = CreatePlan();
+        var recipe = plan.Nodes.OfType<RecipeNode>().First();
+        recipe.Clock = 1.25m;
+        recipe.Modules = new Dictionary<string, int> { ["speed-module"] = 2, ["sloop"] = 1 };
+
+        var restored = PlanDocumentSerializer.Deserialize(PlanDocumentSerializer.Serialize(plan));
+        var restoredRecipe = restored.Nodes.OfType<RecipeNode>().First();
+
+        Assert.Equal(1.25m, restoredRecipe.Clock);
+        Assert.Equal(recipe.Modules, restoredRecipe.Modules);
+        Assert.NotSame(recipe.Modules, restoredRecipe.Modules);
+    }
+
+    [Fact]
+    public void Version3DocumentsLoadWithDefaultClockAndNoModules() {
+        var json = JsonNode.Parse(PlanDocumentSerializer.Serialize(CreatePlan()))!;
+        json["schemaVersion"] = 3;
+        foreach (var node in json["nodes"]!.AsArray().Select(node => node!.AsObject())) {
+            node.Remove("clock");
+            node.Remove("modules");
+        }
+
+        var restored = PlanDocumentSerializer.Deserialize(json.ToJsonString());
+
+        Assert.All(restored.Nodes.OfType<RecipeNode>(), node => {
+            Assert.Equal(1m, node.Clock);
+            Assert.Empty(node.Modules);
+        });
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void NonPositiveClocksAreRejected(int clock) {
+        var plan = CreatePlan();
+        plan.Nodes.OfType<RecipeNode>().First().Clock = clock;
+
+        Assert.Throws<InvalidDataException>(() => PlanDocumentSerializer.ToDocument(plan));
+    }
+
+    [Fact]
+    public void NonPositiveModuleCountsAreRejected() {
+        var plan = CreatePlan();
+        plan.Nodes.OfType<RecipeNode>().First().Modules = new Dictionary<string, int> { ["speed-module"] = 0 };
+
+        Assert.Throws<InvalidDataException>(() => PlanDocumentSerializer.ToDocument(plan));
+    }
+
+    [Fact]
+    public void SchemaVersionsBelowTheMinimumAreRejected() {
+        var document = PlanDocumentSerializer.ToDocument(CreatePlan()) with {
+            SchemaVersion = PlanDocument.MinimumSchemaVersion - 1
+        };
+
+        Assert.Throws<NotSupportedException>(() => PlanDocumentSerializer.FromDocument(document));
+    }
+
+    [Fact]
     public void UnsupportedSchemaVersionsAreRejected() {
         var document = PlanDocumentSerializer.ToDocument(CreatePlan()) with {
             SchemaVersion = PlanDocument.CurrentSchemaVersion + 1

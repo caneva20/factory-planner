@@ -6,6 +6,7 @@ public static class PlanDiagnosticCodes {
     public const string InvalidSettings = "planner.invalid-settings";
     public const string InvalidIdentity = "planner.invalid-identity";
     public const string InvalidRecipe = "planner.invalid-recipe";
+    public const string InvalidMachineSetup = "planner.invalid-machine-setup";
     public const string InvalidBoundary = "planner.invalid-boundary";
     public const string InvalidConnection = "planner.invalid-connection";
     public const string DisconnectedBoundary = "planner.disconnected-boundary";

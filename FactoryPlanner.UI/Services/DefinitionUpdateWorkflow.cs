@@ -82,7 +82,7 @@ internal sealed class DefinitionUpdateWorkflow(WorkspaceApplication workspaceApp
 
     private static ConfirmationDetail Describe(DefinitionUpdate update) {
         var changes = update.Changes;
-        var removesPlanContent = changes.Machines.Removed > 0 || changes.Recipes.Removed > 0;
+        var removesPlanContent = changes.Machines.Removed > 0 || changes.Recipes.Removed > 0 || changes.Modules.Removed > 0;
 
         return new ConfirmationDetail {
             Facts = [
