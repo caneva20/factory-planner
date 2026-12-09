@@ -569,7 +569,7 @@ public sealed class CanvasEditingTests {
         editor.FitToContent();
         AppHarness.Settle();
         var boundaryView = NodeViews(app).Single(view => ReferenceEquals(view.Node, boundary));
-        app.Click(boundaryView.MachineSlot);
+        app.Click(boundaryView.BoundaryItemButton);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
         SetRate(app, edit, 120);
 
@@ -985,7 +985,7 @@ public sealed class CanvasEditingTests {
         var editor = app.Window.GetVisualDescendants().OfType<PlanEditor>().Single();
         editor.FitToContent();
         AppHarness.Settle();
-        app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).MachineSlot);
+        app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).BoundaryItemButton);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
         if (connected) {
             Assert.False(edit.Model.CanChooseItem);
@@ -1050,7 +1050,7 @@ public sealed class CanvasEditingTests {
         var editor = app.Window.GetVisualDescendants().OfType<PlanEditor>().Single();
         editor.FitToContent();
         AppHarness.Settle();
-        app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).MachineSlot);
+        app.Click(NodeViews(app).Single(view => ReferenceEquals(view.Node, node)).BoundaryItemButton);
         var edit = Assert.IsType<BoundaryEditorDialog>(app.Dialog);
         if (cancel) app.Find<ListBox>("ItemInput", edit).SelectedItem = edit.Model.Items.First(item => item.Id != originalItem);
         SetRate(app, edit, 120);
