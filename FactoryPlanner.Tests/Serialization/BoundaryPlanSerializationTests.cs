@@ -128,7 +128,7 @@ public sealed class BoundaryPlanSerializationTests {
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
-    [InlineData(4)]
+    [InlineData(5)]
     public void OtherSchemasAreRejectedBeforeReadingNodes(int version) {
         Assert.Throws<NotSupportedException>(() => PlanDocumentSerializer.Deserialize($"{{\"schemaVersion\":{version}}}"));
     }
