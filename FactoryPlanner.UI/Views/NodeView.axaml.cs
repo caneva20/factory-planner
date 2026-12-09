@@ -161,7 +161,6 @@ public partial class NodeView : UserControl {
         InitializeComponent();
 
         MachineChip.PointerPressed += OnMachineChipPressed;
-        SetupButton.Click += (_, _) => OnSetupRequested?.Invoke();
         BoundaryItemButton.Click += (_, _) => OnRecipeRequested?.Invoke();
         BoundaryRateButton.Click += (_, _) => ShowBoundaryRateEditor();
         MachineSlot.KeyDown += (_, e) => {
@@ -191,16 +190,22 @@ public partial class NodeView : UserControl {
     }
 
     public Action? OnSetupRequested { get; set; }
-    internal Control SetupAnchor => SetupButton;
+    private AppButton? _setupButton;
+    internal Control SetupAnchor => _setupButton!;
 
     /// <summary>Shows what the machine setup changes, or hides the setup button when the machine has no setup to edit.</summary>
     public void SetMachineSetup(IReadOnlyList<MachineEffectItem>? effects) {
-        SetupButton.IsVisible = effects is not null;
-        if (effects is null) return;
+        if (effects is null) {
+            if (_setupButton != null) _setupButton.IsVisible = false;
+            return;
+        }
+
+        var button = _setupButton ??= CreateSetupButton();
+        button.IsVisible = true;
 
         var description = string.Join(" · ", effects.Select(effect => effect.Description));
-        Avalonia.Automation.AutomationProperties.SetName(SetupButton, effects.Count == 0 ? "Machine setup" : $"Machine setup: {description}");
-        ToolTip.SetTip(SetupButton, effects.Count == 0 ? "Machine setup" : $"Machine setup\n{description}");
+        Avalonia.Automation.AutomationProperties.SetName(button, effects.Count == 0 ? "Machine setup" : $"Machine setup: {description}");
+        ToolTip.SetTip(button, effects.Count == 0 ? "Machine setup" : $"Machine setup\n{description}");
 
         AppIcon Icon(AppIconName name) {
             var icon = new AppIcon { Icon = name, Width = 13, Height = 13, VerticalAlignment = VerticalAlignment.Center };
@@ -209,7 +214,7 @@ public partial class NodeView : UserControl {
         }
 
         if (effects.Count == 0) {
-            SetupButton.Content = Icon(AppIconName.FactorySettings);
+            button.Content = Icon(AppIconName.FactorySettings);
             return;
         }
 
@@ -219,7 +224,20 @@ public partial class NodeView : UserControl {
             value.Bind(ForegroundProperty, new DynamicResourceExtension("NodeTextBrush"));
             strip.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { Icon(effect.Icon), value } });
         }
-        SetupButton.Content = strip;
+        button.Content = strip;
+    }
+
+    // Built on first use so nodes without a machine setup carry no extra control.
+    private AppButton CreateSetupButton() {
+        var button = new AppButton {
+            Name = "SetupButton", Variant = AppButtonVariant.Ghost, Size = AppButtonSize.Compact,
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 8, 6)
+        };
+        Grid.SetColumnSpan(button, 2);
+        button.Click += (_, _) => OnSetupRequested?.Invoke();
+        TileHost.Children.Add(button);
+        return button;
     }
 
     public static readonly StyledProperty<FactoryPlanner.Definitions.RateUnit> RateUnitProperty =

@@ -10,6 +10,9 @@ using System.Linq;
 namespace FactoryPlanner.UI.Controls;
 
 public partial class PlanEditor {
+    /// <summary>The editor in the open machine setup flyout, which lives in a popup outside the editor's tree.</summary>
+    internal MachineSetupEditor? OpenMachineSetupEditor { get; private set; }
+
     private void UpdateMachineSetup(Node node, NodeView view) {
         view.SetMachineSetup(node is RecipeNode recipe && _recipes.SetupOptions(recipe) is { } options
             ? MachineEffectText.Describe(options.EffectsOf(recipe.Modules), options.Clock is null ? null : recipe.Clock).ToList()
@@ -44,7 +47,11 @@ public partial class PlanEditor {
             SetSetup(SetupTargets(node));
             flyout.Hide();
         };
-        flyout.Closed += (_, _) => CommitEdit();
+        flyout.Closed += (_, _) => {
+            CommitEdit();
+            OpenMachineSetupEditor = null;
+        };
+        OpenMachineSetupEditor = editor;
         editor.CanApplyToAll = SetupTargets(node).Count > 0;
         flyout.ShowAt(view.SetupAnchor);
     }
