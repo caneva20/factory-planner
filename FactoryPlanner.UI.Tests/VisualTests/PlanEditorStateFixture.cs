@@ -33,7 +33,7 @@ internal sealed class PlanEditorStateFixture : IDisposable {
     public Window Window { get; private set; } = null!;
 
     private PlanEditorStateFixture(double width, double height, ThemeVariant theme,
-        ConnectionStyle connectionStyle, bool waypoint) {
+        ConnectionStyle connectionStyle, bool waypoint, bool machineSetup) {
         _originalTheme = Application.Current?.RequestedThemeVariant ?? ThemeVariant.Default;
         var settingsDirectory = Path.Combine(_root, "settings");
         var workspaceDirectory = Path.Combine(_root, "workspace");
@@ -47,7 +47,9 @@ internal sealed class PlanEditorStateFixture : IDisposable {
         };
         View = new WorkspaceView();
         View.Configure(Settings);
-        Session = PlanEditorTestGraph.CreateWorkspace(workspaceDirectory);
+        Session = machineSetup
+            ? PlanEditorTestGraph.CreateMachineSetupWorkspace(workspaceDirectory)
+            : PlanEditorTestGraph.CreateWorkspace(workspaceDirectory);
         if (waypoint) {
             Session.SelectedPlan!.Plan.Connections[0].Waypoints.Add(new Position(475, 350));
         }
@@ -63,8 +65,8 @@ internal sealed class PlanEditorStateFixture : IDisposable {
     }
 
     public static PlanEditorStateFixture Open(double width, double height, ThemeVariant theme,
-        ConnectionStyle connectionStyle = ConnectionStyle.Orthogonal, bool waypoint = false) =>
-        new(width, height, theme, connectionStyle, waypoint);
+        ConnectionStyle connectionStyle = ConnectionStyle.Orthogonal, bool waypoint = false, bool machineSetup = false) =>
+        new(width, height, theme, connectionStyle, waypoint, machineSetup);
 
     public void EnableCalculation(PlanCalculationFeedback feedback) =>
         Editor.EnableCalculation(new PlanCalculationStubService(feedback));

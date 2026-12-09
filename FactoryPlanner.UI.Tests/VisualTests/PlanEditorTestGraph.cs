@@ -42,6 +42,52 @@ internal static class PlanEditorTestGraph {
         ]}
         """;
 
+    /// <summary>Smelter and foundry have a clock and slots, the assembler has slots only.</summary>
+    public const string MachineSetupDefinition = """
+        {"schemaVersion":1,"revision":1,"game":{"id":"sample-game","version":"1.0","variant":"standard"},"rateUnit":"minute",
+        "requiredFeatures":["machineClock","machineModules"],
+        "items":[{"id":"iron-ore","name":"Iron ore"},{"id":"iron-ingot","name":"Iron ingot"},{"id":"gear","name":"Gear"},
+                 {"id":"power-shard","name":"Power Shard"}],
+        "modules":[{"id":"somersloop","name":"Somersloop","effects":{"productivity":1}},
+                   {"id":"speed-module","name":"Speed module","effects":{"speed":0.2}}],
+        "machines":[
+          {"id":"smelter","name":"Smelter","clock":{"min":0.01,"max":2.5,"unlockItem":{"itemId":"power-shard","step":0.5}},
+           "moduleSlots":{"count":1}},
+          {"id":"foundry","name":"Foundry","speed":2,"clock":{"min":0.01,"max":2.5,"unlockItem":{"itemId":"power-shard","step":0.5}},
+           "moduleSlots":{"count":2,"effectScale":0.5}},
+          {"id":"assembler","name":"Assembler","moduleSlots":{"count":2}}],
+        "recipes":[
+          {"id":"smelt-iron","name":"Smelt iron","machineIds":["smelter","foundry"],"duration":2,
+           "inputs":[{"itemId":"iron-ore","amount":1}],"outputs":[{"itemId":"iron-ingot","amount":1}]},
+          {"id":"make-gear","name":"Make gear","machineIds":["assembler"],"duration":2,
+           "inputs":[{"itemId":"iron-ingot","amount":1}],"outputs":[{"itemId":"gear","amount":1}]}
+        ]}
+        """;
+
+    public static WorkspaceSession CreateMachineSetupWorkspace(string path) {
+        var workspace = new FactoryWorkspace(Guid.Parse("10000000-0000-0000-0000-000000000000"), "Setup Workspace", FactoryGame);
+        var repository = new WorkspaceRepository(path);
+        repository.SaveTestManifest(workspace, null, [], TestDefinitions.FromJson(FactoryGame, MachineSetupDefinition));
+
+        var session = WorkspaceSession.Open(repository);
+        var recipes = session.Recipes;
+        var nextNodeId = 1;
+        RecipeNode Create(string machineId, string recipeId, Position position) {
+            var node = new RecipeNode(Guid.Parse($"20000000-0000-0000-0000-{nextNodeId++:D12}"), machineId, recipeId, position);
+            recipes.ChangeRecipe(node, recipes.Choices.Single(choice => choice.MachineId == machineId && choice.RecipeId == recipeId));
+            return node;
+        }
+
+        var boosted = Create("smelter", "smelt-iron", new Position(50, 75));
+        (boosted.Clock, boosted.Modules) = (1.5m, new Dictionary<string, int> { ["somersloop"] = 1 });
+        var plain = Create("smelter", "smelt-iron", new Position(575, 75));
+        var foundry = Create("foundry", "smelt-iron", new Position(1100, 75));
+        var assembler = Create("assembler", "make-gear", new Position(50, 425));
+        assembler.Modules = new Dictionary<string, int> { ["speed-module"] = 2 };
+        session.CreateDraft("Setup line").Plan.Nodes.AddRange([boosted, plain, foundry, assembler]);
+        return session;
+    }
+
     public static WorkspaceSession CreateWorkspace(string path) {
         var workspace = new FactoryWorkspace(
             Guid.Parse("10000000-0000-0000-0000-000000000000"),
