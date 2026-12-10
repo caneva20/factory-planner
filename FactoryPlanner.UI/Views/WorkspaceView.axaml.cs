@@ -361,6 +361,7 @@ public partial class WorkspaceView : UserControl {
     private void OnCalculationFeedbackChanged(PlanCalculationFeedback? feedback) {
         _calculationFeedback = feedback;
         Sidebar.SetCalculationFeedback(feedback);
+        ShowPlanPower(feedback);
         ShowPlanNotices(feedback);
     }
 
@@ -453,8 +454,38 @@ public partial class WorkspaceView : UserControl {
         }
         PlanNotices.Content = $"{notices.Length} plan {(notices.Length == 1 ? "issue" : "issues")}";
         PlanNotices.IsVisible = notices.Length > 0;
-        CalculationStatusBar.IsVisible = notices.Length > 0;
+        CalculationStatusBar.IsVisible = notices.Length > 0 || PlanPowerTotals.IsVisible;
         ShowCurrentPlanNotice();
+    }
+
+    private void ShowPlanPower(PlanCalculationFeedback? feedback) {
+        PlanPowerTotals.Children.Clear();
+        PlanPowerTotals.ColumnDefinitions = [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Auto), new ColumnDefinition(GridLength.Auto)];
+        var totals = feedback != null && _boundPlanSession is { } session
+            ? PlanPower.Summarize(session.Plan, feedback.PortRates) : [];
+        PlanPowerTotals.IsVisible = totals.Count > 0;
+        if (totals.Count == 0) return;
+
+        PlanPowerTotals.RowDefinitions = new RowDefinitions(string.Join(",", Enumerable.Repeat("Auto", totals.Count + 1)));
+        AddPowerCell(0, 0, "Plan power", AppTextRole.Heading, AppTextTone.Default);
+        AddPowerCell(0, 1, "Drawn from outside", AppTextRole.Caption, AppTextTone.Muted);
+        AddPowerCell(0, 2, "Sent outside", AppTextRole.Caption, AppTextTone.Muted);
+        for (var i = 0; i < totals.Count; i++) {
+            var total = totals[i];
+            AddPowerCell(i + 1, 0, total.Name, AppTextRole.Body, AppTextTone.Default);
+            AddPowerCell(i + 1, 1, PlanPower.Format(total.DrawnFromOutside, total.Unit), AppTextRole.Body, AppTextTone.Default);
+            AddPowerCell(i + 1, 2, PlanPower.Format(total.SentOutside, total.Unit), AppTextRole.Body, AppTextTone.Default);
+        }
+    }
+
+    private void AddPowerCell(int row, int column, string text, AppTextRole role, AppTextTone tone) {
+        var cell = new AppText {
+            Text = text, Role = role, Tone = tone, VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = column > 0 ? HorizontalAlignment.Right : HorizontalAlignment.Left
+        };
+        Grid.SetRow(cell, row);
+        Grid.SetColumn(cell, column);
+        PlanPowerTotals.Children.Add(cell);
     }
 
     private void ShowCurrentPlanNotice() {

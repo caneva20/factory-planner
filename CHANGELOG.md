@@ -6,6 +6,7 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ### Added
 
+- Power. Game definitions can declare power items, machine power draw, and generator recipes. Machines get a compact power port below the node header, and the plan shows the power it draws from and sends outside. Unconnected power ports need no wiring.
 - Machine setup. Set a clock speed and modules per recipe node, such as Power Shards and Somersloops in Satisfactory or speed and productivity modules in Factorio, and apply the setup to every node of a machine type. Game definitions describe clocks, modules, and effect limits.
 - Resource extraction. Game definitions can describe extractors as machines with input-less recipes, so plans produce raw resources without a supply.
 - One machine can craft several recipe families at different speeds. Game definitions can set a speed per family.

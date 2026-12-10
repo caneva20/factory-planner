@@ -16,6 +16,7 @@ namespace FactoryPlanner.UI.Views;
 
 public partial class NodePortView : UserControl {
     private PortSide _side;
+    private bool _isPower;
     private IDisposable? _diagnosticBrushBinding;
     internal IReadOnlyList<PlanDiagnostic> Diagnostics { get; private set; } = [];
     internal event Action? DiagnosticsChanged;
@@ -30,8 +31,7 @@ public partial class NodePortView : UserControl {
         set {
             SetValue(ProductNameProperty, value);
             ProductText.Text = value;
-            ToolTip.SetTip(this, value);
-            Avalonia.Automation.AutomationProperties.SetName(this, value);
+            UpdateToolTip();
         }
     }
 
@@ -64,7 +64,30 @@ public partial class NodePortView : UserControl {
                 };
             }
             ValueText.IsVisible = !string.IsNullOrWhiteSpace(value);
+            UpdateToolTip();
         }
+    }
+
+    /// <summary>Shows the port as an icon and rate on a recessed tab, half height beside a horizontal node. Set before <see cref="Side" />.</summary>
+    public bool IsPower
+    {
+        get => _isPower;
+        set
+        {
+            _isPower = value;
+            Classes.Set("power", value);
+            ProductText.IsVisible = !value;
+            ProductIcon.Width = ProductIcon.Height = value ? 14 : 28;
+            PortMeta.Spacing = value ? 4 : 6;
+            ValueText.FontSize = value ? 12 : 13;
+            UpdateToolTip();
+        }
+    }
+
+    private void UpdateToolTip() {
+        var tip = _isPower && !string.IsNullOrWhiteSpace(ValueLabel) ? $"{ProductName}: {ValueLabel}" : ProductName;
+        ToolTip.SetTip(this, tip);
+        Avalonia.Automation.AutomationProperties.SetName(this, tip);
     }
 
     public static readonly StyledProperty<bool> IsInputProperty =
@@ -214,8 +237,9 @@ public partial class NodePortView : UserControl {
     private void ApplySide(PortSide side) {
         _side = side;
         var vertical = side is PortSide.Top or PortSide.Bottom;
-        Width = vertical ? NodeLayout.VerticalPortWidth : NodeLayout.HorizontalPortWidth;
-        Height = vertical ? NodeLayout.VerticalPortHeight : NodeLayout.HorizontalPortHeight;
+        var compact = _isPower && !vertical;
+        Width = vertical ? NodeLayout.VerticalPortWidth : compact ? NodeLayout.PowerPortWidth : NodeLayout.HorizontalPortWidth;
+        Height = vertical ? NodeLayout.VerticalPortHeight : compact ? NodeLayout.PowerPortHeight : NodeLayout.HorizontalPortHeight;
         Outline.Data = CreateOutline(side);
         Socket.HorizontalAlignment = side switch {
             PortSide.Left => HorizontalAlignment.Left,
@@ -236,7 +260,7 @@ public partial class NodePortView : UserControl {
             _ => new Thickness(8, 25, 8, 0)
         };
         Socket.Width = vertical ? 20 : 10;
-        Socket.Height = vertical ? 10 : 20;
+        Socket.Height = vertical ? 10 : compact ? 16 : 20;
         var outward = side.Outward();
         Socket.RenderTransform = new TranslateTransform(outward.X * 5, outward.Y * 5);
         // Keep the marker clear of the 25px section covered by the node body.

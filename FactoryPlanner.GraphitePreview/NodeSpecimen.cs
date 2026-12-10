@@ -1,10 +1,13 @@
+using Avalonia.Media;
+
 namespace FactoryPlanner.GraphitePreview;
 
 public enum NodeFlow { LeftToRight, RightToLeft, TopToBottom, BottomToTop }
 
 public sealed record NodePortSpecimen {
     public required string Name { get; init; }
-    public required string Artwork { get; init; }
+    public string? Artwork { get; init; }
+    public Geometry? CompactIcon { get; init; }
     public required string Rate { get; init; }
     public required string Color { get; init; }
 }

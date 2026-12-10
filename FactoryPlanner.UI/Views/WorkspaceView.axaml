@@ -37,31 +37,35 @@
         <Border x:Name="CalculationStatusBar" Grid.Column="1" Grid.Row="2" IsVisible="False" Padding="12,6"
                 Background="{DynamicResource WorkspaceSidebarBrush}"
                 BorderBrush="{DynamicResource GraphiteRuleBrush}" BorderThickness="0,1,0,0">
-            <Button x:Name="PlanNotices" HorizontalAlignment="Right" IsVisible="False" MinHeight="28" Padding="8,4"
-                    AutomationProperties.Name="Open plan diagnostics">
-                <Button.Flyout>
-                    <Flyout Placement="TopEdgeAlignedRight">
-                        <Grid Width="340" RowDefinitions="Auto,*,Auto" RowSpacing="12">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Plan diagnostics" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
-                                <controls:IconButton Grid.Column="1" Label="Close plan diagnostics" Click="OnClosePlanNotices" Icon="Close" IconSize="10" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+                <Grid x:Name="PlanPowerTotals" ColumnSpacing="24" RowSpacing="2" IsVisible="False"
+                      HorizontalAlignment="Left" AutomationProperties.Name="Plan power" />
+                <Button x:Name="PlanNotices" Grid.Column="1" HorizontalAlignment="Right" IsVisible="False" MinHeight="28" Padding="8,4"
+                        AutomationProperties.Name="Open plan diagnostics">
+                    <Button.Flyout>
+                        <Flyout Placement="TopEdgeAlignedRight">
+                            <Grid Width="340" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Plan diagnostics" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <controls:IconButton Grid.Column="1" Label="Close plan diagnostics" Click="OnClosePlanNotices" Icon="Close" IconSize="10" />
+                                </Grid>
+                                <ScrollViewer Grid.Row="1" MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Spacing="12">
+                                        <ContentControl x:Name="PlanDiagnosticDetail" />
+                                        <controls:AppButton x:Name="CalculationSettingsIssue" Variant="Secondary" Size="Compact" IsVisible="False" HorizontalAlignment="Left"
+                                                Content="Review plan settings" Click="OnReviewPlanSettings" />
+                                    </StackPanel>
+                                </ScrollViewer>
+                                <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                    <controls:AppButton x:Name="PreviousPlanNotice" Variant="Secondary" Size="Compact" Content="Previous" Click="OnPreviousPlanNotice" />
+                                    <TextBlock x:Name="PlanNoticePosition" Grid.Column="1" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                    <controls:AppButton x:Name="NextPlanNotice" Variant="Secondary" Size="Compact" Grid.Column="2" Content="Next" Click="OnNextPlanNotice" />
+                                </Grid>
                             </Grid>
-                            <ScrollViewer Grid.Row="1" MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
-                                <StackPanel Spacing="12">
-                                    <ContentControl x:Name="PlanDiagnosticDetail" />
-                                    <controls:AppButton x:Name="CalculationSettingsIssue" Variant="Secondary" Size="Compact" IsVisible="False" HorizontalAlignment="Left"
-                                            Content="Review plan settings" Click="OnReviewPlanSettings" />
-                                </StackPanel>
-                            </ScrollViewer>
-                            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                <controls:AppButton x:Name="PreviousPlanNotice" Variant="Secondary" Size="Compact" Content="Previous" Click="OnPreviousPlanNotice" />
-                                <TextBlock x:Name="PlanNoticePosition" Grid.Column="1" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Center" />
-                                <controls:AppButton x:Name="NextPlanNotice" Variant="Secondary" Size="Compact" Grid.Column="2" Content="Next" Click="OnNextPlanNotice" />
-                            </Grid>
-                        </Grid>
-                    </Flyout>
-                </Button.Flyout>
-            </Button>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </Grid>
         </Border>
         <controls:WorkspaceSidebar x:Name="Sidebar" Grid.RowSpan="3" HorizontalAlignment="Left" />
     </Grid>

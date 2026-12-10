@@ -42,6 +42,8 @@ The navigation buttons open these galleries:
   flyout to click a preset, drag the slider, or type a rate. Press Enter to confirm
   and close the flyout. Turn off Unlimited to set a supply limit.
   Supply and goal ports show the sample flow. Click a port to highlight its connection.
+- Power (`--power`), with recessed, item-tinted ports pinned below the node
+  header and plan totals for unconnected power.
 
 Marked sliders snap while dragging. Numeric entry accepts values between marks.
 

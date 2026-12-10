@@ -9,6 +9,9 @@ public abstract class NodePort : IPort {
     public string? ValueLabel { get; set; }
     public string? ItemId { get; set; }
 
+    /// <summary>The unit of the port's item when it is a power item, otherwise <c>null</c>. Set when the node is resolved.</summary>
+    public string? PowerUnit { get; set; }
+
     protected NodePort(string name) : this(Guid.NewGuid(), name) {
     }
 

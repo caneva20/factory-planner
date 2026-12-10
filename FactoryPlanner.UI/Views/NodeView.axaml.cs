@@ -503,6 +503,7 @@ public partial class NodeView : UserControl {
                 ProductName = port.Name,
                 ItemBrush = CreatePortBrush(port),
                 IconId = EditorIconLibrary.ForEntity(FactoryPlanner.IconPacks.IconEntityKind.Item, (port as NodePort)?.ItemId, port.IconId),
+                IsPower = Node is RecipeNode && port is NodePort { PowerUnit: not null },
                 ValueLabel = GetPortRateLabel(port),
                 IsInput = isInput,
                 IsConnected = _connectedPorts.Contains(port),
@@ -534,6 +535,7 @@ public partial class NodeView : UserControl {
     private string? GetPortRateLabel(IPort port) {
         if (!string.IsNullOrWhiteSpace(port.ValueLabel)) return port.ValueLabel;
         if (port is not NodePort { Id: var id } || !_portRates.TryGetValue(id, out var rate)) return null;
+        if (port is NodePort { PowerUnit: { } unit }) return PlanPower.Format(rate, unit);
         var (multiplier, suffix) = GetRateScale();
         return $"{rate * multiplier:0.###}{suffix}";
     }

@@ -60,15 +60,30 @@ public sealed partial class NodeComponent : UserControl {
         Content = canvas;
 
         void AddPorts(IReadOnlyList<NodePortSpecimen> ports, bool leading) {
-            for (var i = 0; i < ports.Count; i++) {
-                var pitch = vertical ? 100 : 75;
-                var size = vertical ? 75 : 50;
-                var span = vertical ? bodyBounds.Width : bodyBounds.Height;
-                var start = Math.Floor(((span - (ports.Count - 1) * pitch - size) / 2) / 25 + .5) * 25;
+            var pinned = vertical ? [] : ports.Where(port => port.CompactIcon is not null).ToArray();
+            for (var i = 0; i < pinned.Length; i++) {
+                tabs.Add((pinned[i], new Rect(leading ? -75 : bodyBounds.Width, 25 + i * 25, 75, 25), leading));
+            }
+
+            var regular = pinned.Length == 0 ? ports : ports.Where(port => port.CompactIcon is null).ToArray();
+            var top = pinned.Length == 0 ? 0 : 25 + pinned.Length * 25;
+            var size = vertical ? 75 : 50;
+            var span = vertical ? bodyBounds.Width : bodyBounds.Height;
+            var pitch = vertical ? 100 : 75;
+            if (top > 0 && regular.Count > 1 && top + (regular.Count - 1) * pitch + size > span) {
+                pitch = size;
+            }
+
+            var centered = Math.Floor(((span - (regular.Count - 1) * pitch - size) / 2) / 25 + .5) * 25;
+            var start = pinned.Length == 0 ? centered : Math.Max(top, centered);
+            for (var i = 0; i < regular.Count; i++) {
                 var rect = vertical
                     ? new Rect(start + i * pitch, leading ? -75 : bodyBounds.Height, 75, 75)
                     : new Rect(leading ? -100 : bodyBounds.Width, start + i * pitch, 100, 50);
-                tabs.Add((ports[i], rect, leading));
+                if (vertical && regular[i].CompactIcon is not null) {
+                    rect = new Rect(rect.X, leading ? -rect.Height / 2 : rect.Y, rect.Width, rect.Height / 2);
+                }
+                tabs.Add((regular[i], rect, leading));
             }
         }
     }
@@ -98,12 +113,13 @@ public sealed partial class NodeComponent : UserControl {
         recipe.LineHeight = 18;
         recipe.FontWeight = FontWeight.SemiBold;
         var products = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(0, 4, 0, 0) };
-        foreach (var port in Specimen.Outputs.Take(3)) products.Children.Add(Image(port.Artwork, 24));
-        if (Specimen.Outputs.Count > 3) products.Children.Add(Label($"+{Specimen.Outputs.Count - 3}", 11, "MutedBrush"));
+        var materialOutputs = Specimen.Outputs.Where(port => port.CompactIcon is null).ToArray();
+        foreach (var port in materialOutputs.Take(3)) products.Children.Add(Image(port.Artwork, 24));
+        if (materialOutputs.Length > 3) products.Children.Add(Label($"+{materialOutputs.Length - 3}", 11, "MutedBrush"));
         var details = new StackPanel { Spacing = 3, VerticalAlignment = VerticalAlignment.Center };
         details.Children.Add(recipe);
         details.Children.Add(Label(Specimen.Rate, 11, "MutedBrush"));
-        details.Children.Add(products);
+        if (products.Children.Count > 0) details.Children.Add(products);
         Grid.SetColumn(details, 2);
         hero.Children.Add(details);
 
@@ -127,7 +143,9 @@ public sealed partial class NodeComponent : UserControl {
     }
 
     private Control BuildPort(NodePortSpecimen port, bool vertical, bool leading) {
-        var tab = _isRecipeStudy && !vertical ? StudyPortContent(port) : PortContent(port, vertical);
+        var tab = port.CompactIcon is { } icon
+            ? PowerPortContent(port, icon)
+            : _isRecipeStudy && !vertical ? StudyPortContent(port) : PortContent(port, vertical);
         var content = new Grid { Background = Brush("HousingBrush"), Children = { tab } };
         var edge = IsSelected ? 2 : 1;
         var thickness = vertical
@@ -206,8 +224,9 @@ public sealed partial class NodeComponent : UserControl {
     private static IBrush Brush(string key) => Application.Current is { } app && app.FindResource(app.ActualThemeVariant, "Graphite" + key) is IBrush brush
         ? brush : throw new InvalidOperationException($"Missing preview brush {key}.");
 
-    internal static Image Image(string artwork, double size) {
-        if (!Artwork.TryGetValue(artwork, out var bitmap)) {
+    internal static Image Image(string? artwork, double size) {
+        Bitmap? bitmap = null;
+        if (artwork is not null && !Artwork.TryGetValue(artwork, out bitmap)) {
             using var stream = AssetLoader.Open(new Uri($"avares://FactoryPlanner.GraphitePreview/Assets/Nodes/{artwork}.png"));
             bitmap = new Bitmap(stream);
             Artwork.Add(artwork, bitmap);

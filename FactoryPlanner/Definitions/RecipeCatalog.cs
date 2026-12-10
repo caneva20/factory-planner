@@ -183,8 +183,11 @@ public sealed class RecipeCatalog {
             port.ItemId = item.Id;
             port.Name = item.Name;
             port.IconId = item.Icon;
+            port.PowerUnit = PowerUnitOf(item);
         }
     }
+
+    private static string? PowerUnitOf(DefinitionItemDocument item) => item.Kind == ItemKind.Power ? item.Unit : null;
 
     private void ResolveRecipe(RecipeNode node) {
         node.Label = node.RecipeId;
@@ -256,6 +259,7 @@ public sealed class RecipeCatalog {
             port.ItemId = item.Id;
             port.Name = item.Name;
             port.IconId = item.Icon;
+            port.PowerUnit = PowerUnitOf(item);
         }
     }
 }

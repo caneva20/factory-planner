@@ -21,6 +21,7 @@ public abstract class PreviewWindow : Window {
                 Navigation("Recipe node", () => new RecipeStudyWindow()),
                 Navigation("Machine setup", () => new MachineSetupWindow()),
                 Navigation("Endpoints", () => new EndpointsWindow()),
+                Navigation("Power", () => new PowerWindow()),
                 Navigation("Containers & lists", () => new ContainersWindow()),
                 Navigation("Dialogs & overlays", () => new DialogsWindow())));
         header.Margin = new Thickness(24, 20, 24, 8);
