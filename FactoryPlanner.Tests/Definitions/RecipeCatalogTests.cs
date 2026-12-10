@@ -182,4 +182,32 @@ public sealed class RecipeCatalogTests {
 
         Assert.Throws<NotSupportedException>(() => PlanDocumentSerializer.FromDocument(document));
     }
+
+    private static readonly RecipeCatalog PowerCatalog = new(GameDefinitionParser.Parse("""
+        {"schemaVersion":1,"revision":1,"game":{"id":"g","version":"1","variant":"v"},"rateUnit":"minute","requiredFeatures":["power"],
+        "items":[{"id":"ore","name":"Ore"},{"id":"ingot","name":"Ingot"},{"id":"watts","name":"Watts","kind":"power","unit":"W"}],
+        "machines":[{"id":"electric","name":"Electric","power":{"itemId":"watts","rate":5}},{"id":"plain","name":"Plain"}],
+        "recipes":[{"id":"smelt","name":"Smelt","machineIds":["electric","plain"],"duration":2,
+           "inputs":[{"itemId":"ore","amount":1}],"outputs":[{"itemId":"ingot","amount":1}]}]}
+        """));
+
+    [Fact]
+    public void ANodeOfAPoweredMachineHasAPowerInputAfterTheRecipeInputs() {
+        var node = PowerCatalog.CreateNode(PowerCatalog.Choices.Single(choice => choice.MachineId == "electric"), default);
+
+        Assert.Equal(["ore", "watts"], node.InputPorts.Cast<NodePort>().Select(port => port.ItemId));
+        Assert.Null(node.Error);
+    }
+
+    [Fact]
+    public void ChangingToAMachineWithoutPowerRemovesThePowerPort() {
+        var node = PowerCatalog.CreateNode(PowerCatalog.Choices.Single(choice => choice.MachineId == "electric"), default);
+        var power = node.InputPorts[1];
+
+        var removed = PowerCatalog.ChangeMachine(node, "plain");
+
+        Assert.Same(power, Assert.Single(removed));
+        Assert.Single(node.InputPorts);
+        Assert.Null(node.Error);
+    }
 }

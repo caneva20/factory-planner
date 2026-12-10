@@ -30,7 +30,9 @@
         "properties": {
           "id": { "$ref": "#/$defs/slug" },
           "name": { "type": "string", "minLength": 1 },
-          "icon": { "$ref": "#/$defs/location" }
+          "icon": { "$ref": "#/$defs/location" },
+          "kind": { "enum": ["item", "power"], "default": "item" },
+          "unit": { "type": "string", "minLength": 1 }
         }
       }
     },
@@ -85,6 +87,16 @@
               }
             }
           },
+          "power": {
+            "type": "object",
+            "required": ["itemId", "rate"],
+            "properties": {
+              "itemId": { "$ref": "#/$defs/slug" },
+              "rate": { "type": "number", "exclusiveMinimum": 0 },
+              "clockExponent": { "type": "number", "minimum": 0, "default": 1 },
+              "productivityExponent": { "type": "number", "minimum": 0, "default": 0 }
+            }
+          },
           "moduleSlots": {
             "type": "object",
             "required": ["count"],
@@ -112,6 +124,11 @@
             "items": { "$ref": "#/$defs/slug" }
           },
           "forbiddenEffects": { "$ref": "#/$defs/effectList" },
+          "power": {
+            "type": "object",
+            "required": ["rate"],
+            "properties": { "rate": { "type": "number", "exclusiveMinimum": 0 } }
+          },
           "machineIds": {
             "type": "array",
             "minItems": 1,

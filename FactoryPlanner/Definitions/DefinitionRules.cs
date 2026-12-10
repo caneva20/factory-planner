@@ -7,9 +7,10 @@ internal static partial class DefinitionRules {
     public const string FamilySpeedsFeature = "machineFamilySpeeds";
     public const string ClockFeature = "machineClock";
     public const string ModulesFeature = "machineModules";
+    public const string PowerFeature = "power";
 
     /// <summary>Optional features this app understands.</summary>
-    private static readonly HashSet<string> SupportedFeatures = [OutputChanceFeature, FamilySpeedsFeature, ClockFeature, ModulesFeature];
+    private static readonly HashSet<string> SupportedFeatures = [OutputChanceFeature, FamilySpeedsFeature, ClockFeature, ModulesFeature, PowerFeature];
 
     [GeneratedRegex("^[a-z0-9]+(-[a-z0-9]+)*$")]
     private static partial Regex SlugPattern();

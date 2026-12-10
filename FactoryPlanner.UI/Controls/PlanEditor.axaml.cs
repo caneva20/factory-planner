@@ -513,21 +513,8 @@ public partial class PlanEditor : UserControl, IDisposable {
 
         if (recipeNode.RecipeId == choice.RecipeId && recipeNode.MachineId == choice.MachineId) return;
 
-        NodeDefinitionCommand.Record(History, _nodeService, _nodeConnectionService, _recipes, recipeNode, () => {
-            var removedPorts = _recipes.ChangeRecipe(recipeNode, choice).ToHashSet();
-
-            foreach (var port in removedPorts) {
-                _portPositions.Remove(port);
-            }
-
-            var staleConnections = _nodeConnectionService.Connections
-                .Where(connection => removedPorts.Contains(connection.InputPort) || removedPorts.Contains(connection.OutputPort))
-                .ToList();
-
-            foreach (var connection in staleConnections) {
-                _nodeConnectionService.RemoveConnection(connection);
-            }
-        });
+        NodeDefinitionCommand.Record(History, _nodeService, _nodeConnectionService, _recipes, recipeNode,
+            () => DropRemovedPorts(_recipes.ChangeRecipe(recipeNode, choice)));
 
         RefreshNodeView(node);
 
@@ -536,6 +523,22 @@ public partial class PlanEditor : UserControl, IDisposable {
         }
 
         MarkDirty();
+    }
+
+    private void DropRemovedPorts(IReadOnlyList<IPort> removed) {
+        var removedPorts = removed.ToHashSet();
+
+        foreach (var port in removedPorts) {
+            _portPositions.Remove(port);
+        }
+
+        var staleConnections = _nodeConnectionService.Connections
+            .Where(connection => removedPorts.Contains(connection.InputPort) || removedPorts.Contains(connection.OutputPort))
+            .ToList();
+
+        foreach (var connection in staleConnections) {
+            _nodeConnectionService.RemoveConnection(connection);
+        }
     }
 
     private void RefreshNodeView(Node node) {

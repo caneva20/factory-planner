@@ -2,7 +2,7 @@
 
 Local test definitions. Add `index.json` as a repository in the app (a local path works).
 
-`python3 dev-repository/generate.py` regenerates `demo-game`, `tiny-game`, `mining-game`, `probability-game`, `loop-game` and `setup-game`, then rewrites `index.json` with the revision and SHA-256 of every definition. Bump a definition's revision when its content changes.
+`python3 dev-repository/generate.py` regenerates `demo-game`, `tiny-game`, `mining-game`, `probability-game`, `loop-game`, `setup-game` and `power-game`, then rewrites `index.json` with the revision and SHA-256 of every definition. Bump a definition's revision when its content changes.
 
 ## Mining game
 `mining-game/1-0/base.json` has resource extraction: Mk.1 to Mk.3 miners with impure, normal and pure iron ore recipes that have no inputs, plus a smelter.
@@ -12,6 +12,8 @@ Local test definitions. Add `index.json` as a repository in the app (a local pat
 `loop-game/1-0/base.json` tests cycles: a catalyst that a recipe consumes and returns, ore to ingot to scrap and back to ore, and a seed that regrows itself.
 ## Setup game
 `setup-game/1-0/base.json` tests machine setup. Smelter (1 slot) and Foundry (2 half-effect slots) have a clock from 1% to 250% with a Power Shard per 50% above 100%, and accept only the Somersloop. Assembler 1 and 2 have 2 and 4 slots, no clock, and accept speed and productivity modules. Make Gear forbids productivity.
+## Power game
+`power-game/1-0/base.json` tests power. Electricity is a power item in watts. The smelter draws 4 kW with a clock exponent of 1.321928 and a productivity exponent of 2, and a Somersloop adds productivity. The coal generator burns coal and water into electricity.
 ## Factorio
 
 `factorio/2-1/vanilla.json` is a hand-maintained early-game slice: science packs 1 and 2, basic oil, and what they need. `generate.py` only indexes it.

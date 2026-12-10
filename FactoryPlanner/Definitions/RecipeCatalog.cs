@@ -65,7 +65,7 @@ public sealed class RecipeCatalog {
                     recipe.Id,
                     recipe.Name,
                     recipe.Icon,
-                    recipe.Inputs.Select(stack => stack.ItemId).ToArray(),
+                    machine.InputItemIdsFor(recipe),
                     recipe.Outputs.Select(stack => stack.ItemId).ToArray()
                 );
             }))
@@ -113,18 +113,26 @@ public sealed class RecipeCatalog {
         node.MachineId = choice.MachineId;
         node.RecipeId = choice.RecipeId;
         (node.Clock, node.Modules) = _setups.Conform(_machines[choice.MachineId], recipe, node.Clock, node.Modules);
-        Reconcile(node.InputPorts, recipe.Inputs, () => new InputPort(""), removed);
-        Reconcile(node.OutputPorts, recipe.Outputs, () => new OutputPort(""), removed);
+        Reconcile(node.InputPorts, _machines[choice.MachineId].InputItemIdsFor(recipe), () => new InputPort(""), removed);
+        Reconcile(node.OutputPorts, recipe.Outputs.Select(stack => stack.ItemId).ToArray(), () => new OutputPort(""), removed);
         Resolve(node);
 
         return removed;
     }
 
     /// <summary>Moves the node to another machine for its recipe, keeping the clock and modules the new machine accepts.</summary>
-    public void ChangeMachine(RecipeNode node, string machineId) {
+    /// <returns>The input ports that no longer exist because the new machine has a different power item.</returns>
+    public IReadOnlyList<IPort> ChangeMachine(RecipeNode node, string machineId) {
+        var removed = new List<IPort>();
+
         node.MachineId = machineId;
         if (ConformSetup(node, node.Clock, node.Modules) is { } setup) (node.Clock, node.Modules) = setup;
+        if (_recipes.TryGetValue(node.RecipeId, out var recipe) && _machines.TryGetValue(machineId, out var machine)) {
+            Reconcile(node.InputPorts, machine.InputItemIdsFor(recipe), () => new InputPort(""), removed);
+        }
         Resolve(node);
+
+        return removed;
     }
 
     /// <returns>What the node's machine lets the player set, or <c>null</c> when it has nothing to set or cannot run the recipe.</returns>
@@ -204,26 +212,28 @@ public sealed class RecipeCatalog {
             return;
         }
 
-        if (node.InputPorts.Count != recipe.Inputs.Count || node.OutputPorts.Count != recipe.Outputs.Count) {
+        var inputItemIds = machine.InputItemIdsFor(recipe);
+
+        if (node.InputPorts.Count != inputItemIds.Count || node.OutputPorts.Count != recipe.Outputs.Count) {
             node.Error = $"{recipe.Name} no longer matches this node's ports.";
             return;
         }
 
-        ResolvePorts(node.InputPorts.Cast<NodePort>(), recipe.Inputs);
-        ResolvePorts(node.OutputPorts.Cast<NodePort>(), recipe.Outputs);
+        ResolvePorts(node.InputPorts.Cast<NodePort>(), inputItemIds);
+        ResolvePorts(node.OutputPorts.Cast<NodePort>(), recipe.Outputs.Select(stack => stack.ItemId).ToArray());
     }
 
     private static void Reconcile<TPort>(
         List<TPort> ports,
-        IReadOnlyList<DefinitionStackDocument> stacks,
+        IReadOnlyList<string> itemIds,
         Func<TPort> create,
         List<IPort> removed
     ) where TPort : class, IPort {
         var unused = ports.ToList();
         var result = new List<TPort>();
 
-        foreach (var stack in stacks) {
-            var match = unused.FirstOrDefault(port => port is NodePort { ItemId: { } itemId } && itemId == stack.ItemId);
+        foreach (var wanted in itemIds) {
+            var match = unused.FirstOrDefault(port => port is NodePort { ItemId: { } itemId } && itemId == wanted);
 
             if (match == null) {
                 result.Add(create());
@@ -239,9 +249,9 @@ public sealed class RecipeCatalog {
         ports.AddRange(result);
     }
 
-    private void ResolvePorts(IEnumerable<NodePort> ports, IReadOnlyList<DefinitionStackDocument> stacks) {
-        foreach (var (port, stack) in ports.Zip(stacks)) {
-            var item = _items[stack.ItemId];
+    private void ResolvePorts(IEnumerable<NodePort> ports, IReadOnlyList<string> itemIds) {
+        foreach (var (port, itemId) in ports.Zip(itemIds)) {
+            var item = _items[itemId];
 
             port.ItemId = item.Id;
             port.Name = item.Name;

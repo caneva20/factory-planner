@@ -35,6 +35,63 @@ public static class GameDefinitionParser {
         );
         ValidateFamilySpeeds(document);
         ValidateModifications(document);
+        ValidatePower(document);
+    }
+
+    private static void ValidatePower(GameDefinitionDocument document) {
+        var items = document.Items.ToDictionary(item => item.Id);
+        var machines = document.Machines.ToDictionary(machine => machine.Id);
+        var usesPower = document.RequiredFeatures.Contains(DefinitionRules.PowerFeature);
+
+        if (!usesPower && (document.Items.Any(item => item.Kind != ItemKind.Item || item.Unit is not null)
+                           || document.Machines.Any(machine => machine.Power is not null)
+                           || document.Recipes.Any(recipe => recipe.Power is not null))) {
+            throw new InvalidDataException($"Power items, machine power, and recipe power require the '{DefinitionRules.PowerFeature}' feature.");
+        }
+
+        foreach (var item in document.Items) {
+            var what = $"Item '{item.Id}'";
+
+            if (item.Kind == ItemKind.Power) {
+                DefinitionRules.RequireText(item.Unit ?? "", $"{what} unit");
+            } else if (item.Unit is not null) {
+                throw new InvalidDataException($"{what} has a unit but is not a power item.");
+            }
+        }
+
+        foreach (var machine in document.Machines) {
+            if (machine.Power is not { } power) {
+                continue;
+            }
+
+            var what = $"Machine '{machine.Id}' power";
+
+            if (!items.TryGetValue(power.ItemId, out var item) || item.Kind != ItemKind.Power) {
+                throw new InvalidDataException($"{what} references '{power.ItemId}', which is not a power item.");
+            }
+
+            DefinitionRules.RequirePositive(power.Rate, $"{what} rate");
+            DefinitionRules.RequireNonNegative(power.ClockExponent, $"{what} clock exponent");
+            DefinitionRules.RequireNonNegative(power.ProductivityExponent, $"{what} productivity exponent");
+        }
+
+        foreach (var recipe in document.Recipes) {
+            var what = $"Recipe '{recipe.Id}'";
+
+            if (recipe.Power is { } recipePower) {
+                DefinitionRules.RequirePositive(recipePower.Rate, $"{what} power rate");
+            }
+
+            foreach (var machine in recipe.MachineIds.Select(id => machines[id])) {
+                if (recipe.Power is not null && machine.Power is null) {
+                    throw new InvalidDataException($"{what} has a power rate but machine '{machine.Id}' has no power.");
+                }
+
+                if (machine.Power is { } power && recipe.Inputs.Any(stack => stack.ItemId == power.ItemId)) {
+                    throw new InvalidDataException($"{what} lists the power item of machine '{machine.Id}' as an input.");
+                }
+            }
+        }
     }
 
     private static void ValidateModifications(GameDefinitionDocument document) {

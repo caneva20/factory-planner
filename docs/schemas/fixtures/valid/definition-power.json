@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": { "id": "sample", "version": "1-0", "variant": "power" },
+  "rateUnit": "minute",
+  "requiredFeatures": ["machineClock", "machineModules", "power"],
+  "items": [
+    { "id": "electricity", "name": "Electricity", "kind": "power", "unit": "W" },
+    { "id": "coal", "name": "Coal" },
+    { "id": "water", "name": "Water" },
+    { "id": "iron-ore", "name": "Iron Ore" },
+    { "id": "iron-ingot", "name": "Iron Ingot" },
+    { "id": "power-shard", "name": "Power Shard" }
+  ],
+  "modules": [{ "id": "somersloop", "name": "Somersloop", "effects": { "productivity": 1 } }],
+  "machines": [
+    {
+      "id": "smelter",
+      "name": "Smelter",
+      "clock": { "min": 0.01, "max": 2.5, "unlockItem": { "itemId": "power-shard", "step": 0.5 } },
+      "moduleSlots": { "count": 1 },
+      "power": { "itemId": "electricity", "rate": 4000, "clockExponent": 1.321928, "productivityExponent": 2 }
+    },
+    { "id": "coal-generator", "name": "Coal Generator" }
+  ],
+  "recipes": [
+    {
+      "id": "iron-ingot",
+      "name": "Iron Ingot",
+      "machineIds": ["smelter"],
+      "duration": 2,
+      "inputs": [{ "itemId": "iron-ore", "amount": 1 }],
+      "outputs": [{ "itemId": "iron-ingot", "amount": 1 }]
+    },
+    {
+      "id": "coal-power",
+      "name": "Coal Power",
+      "machineIds": ["coal-generator"],
+      "duration": 4,
+      "inputs": [{ "itemId": "coal", "amount": 1 }, { "itemId": "water", "amount": 3 }],
+      "outputs": [{ "itemId": "electricity", "amount": 300000 }]
+    }
+  ]
+}

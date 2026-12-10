@@ -156,6 +156,33 @@ Satisfactory miners with `rateUnit` `minute` (see `docs/schemas/fixtures/valid/d
 ```
 A Mk.1 miner on a pure node yields 2 per second, 120 per minute. A Mk.2 miner yields 240 per minute.
 
+### Power
+
+Power is an item with `kind` `power`. A definition may declare several, such as electricity and mechanical power. A file that uses power must list `power` in `requiredFeatures`.
+
+- `items[].unit` is required on a power item, such as `W`. Amounts of a power item are energy per craft, in the unit times seconds. Rates show per second with an SI prefix, whatever `rateUnit` says.
+- `machines[].power` makes a machine draw a power item while it works. `itemId` names a power item and `rate` is the draw of one machine at clock 1 with no modules.
+- The node gets an input port for the power item after the recipe inputs. A recipe must not list that item as an input.
+- `recipes[].power.rate` replaces the machine's `rate` for that recipe. Every machine that runs the recipe must declare `power`.
+- Power per machine: `rate × clock^clockExponent × productivityMultiplier^productivityExponent`. `clockExponent` defaults to 1 and `productivityExponent` to 0. Both must be zero or more.
+- Generators and converters are ordinary recipes with power outputs or inputs. Byproducts are ordinary outputs.
+- An unconnected power input draws from outside the plan and shows no missing-supply warning. Connected power ports behave like any other item, so a plan can wire generators to machines or set a power target.
+
+Satisfactory: a smelter draws 4 kW at clock 1, and a coal generator turns 1 coal and 3 water into 300 kJ every 4 seconds, 75 kW. See `docs/schemas/fixtures/valid/definition-power.json`.
+```json
+"items": [{ "id": "electricity", "name": "Electricity", "kind": "power", "unit": "W" }],
+"machines": [
+  { "id": "smelter", "name": "Smelter",
+    "power": { "itemId": "electricity", "rate": 4000, "clockExponent": 1.321928, "productivityExponent": 2 } },
+  { "id": "coal-generator", "name": "Coal Generator" }
+],
+"recipes": [{
+  "id": "burn-coal", "name": "Burn Coal", "machineIds": ["coal-generator"], "duration": 4,
+  "inputs": [{ "itemId": "coal", "amount": 1 }, { "itemId": "water", "amount": 3 }],
+  "outputs": [{ "itemId": "electricity", "amount": 300000 }]
+}]
+```
+
 ### Conversion to processor values
 
 The processor takes recipe amounts per activity unit and an activity rate per machine. For a recipe run on a machine:
@@ -165,7 +192,7 @@ activity rate per machine = machine speed for the recipe / recipe duration   (cr
 machine count             = activity / activity rate per machine
 ```
 
-Input amounts are passed through unchanged. Output amounts are passed as `amount × chance`, the long-run average per craft. The app converts crafts per second to `rateUnit` only for display.
+Input amounts are passed through unchanged, except the power input: its amount is the machine's power per machine divided by the activity rate per machine. Output amounts are passed as `amount × chance`, the long-run average per craft. The app converts crafts per second to `rateUnit` only for display.
 
 ## Icons
 
@@ -182,7 +209,7 @@ An icon is an SVG or PNG file of at most 64 KiB. The app downloads icons with th
 - Loaders ignore unknown optional fields.
 - `requiredFeatures` lists features a file needs. A loader that does not know every listed feature refuses the file and tells the user to update the app.
 - A breaking change bumps `schemaVersion`.
-- Entries are objects, so fields such as power can be added later without breaking old files.
+- Entries are objects, so new fields can be added later without breaking old files.
 
 ## Semantic rules
 
@@ -196,6 +223,9 @@ The schema cannot express these. The app and the definitions CI must enforce the
 6. Relative locations stay inside the repository root. They never contain `..` segments that leave it.
 7. A clock range includes 1, and `unlockItem.itemId` exists in `items`.
 8. `moduleSlots.count` is at least 1, and `effectScale` is positive.
+9. `machines[].power.itemId` names an item of kind `power`, and `rate` is positive.
+10. A power item has a `unit`, and other items have none.
+11. A recipe with `power` runs only on machines that declare `power`, and does not list a machine's power item as an input.
 
 ## Fixtures
 

@@ -242,6 +242,26 @@ SETUP["modules"] = [
 ]
 SETUP["effectLimits"] = {"minSpeed": 0.2, "maxProductivity": 3}
 
+# Power is an item of kind power. Machines draw it through `power`, and generators are recipes that output it.
+POWER, POWER_SVG = generated(
+    [("iron-ore", "Iron Ore"), ("iron-ingot", "Iron Ingot"), ("coal", "Coal"), ("water", "Water"), ("electricity", "Electricity")],
+    [("smelter", "Smelter", 1), ("coal-generator", "Coal Generator", 1)],
+    [
+        recipe("smelt-iron", "Smelt Iron", ["smelter"], 2, [("iron-ore", 1)], [("iron-ingot", 1)]),
+        recipe("burn-coal", "Burn Coal", ["coal-generator"], 4, [("coal", 1), ("water", 3)], [("electricity", 300000)]),
+    ],
+    ["machineClock", "machineModules", "power"],
+)
+for item in POWER["items"]:
+    if item["id"] == "electricity":
+        item.update({"kind": "power", "unit": "W"})
+for machine in POWER["machines"]:
+    if machine["id"] == "smelter":
+        machine["clock"] = {"min": 0.01, "max": 2.5}
+        machine["moduleSlots"] = {"count": 1}
+        machine["power"] = {"itemId": "electricity", "rate": 4000, "clockExponent": 1.321928, "productivityExponent": 2}
+POWER["modules"] = [{"id": "somersloop", "name": "Somersloop", "effects": {"productivity": 1}}]
+
 MINERS = ["miner-mk1", "miner-mk2", "miner-mk3"]
 
 # Extractors are machines with input-less recipes: tier is machine speed, purity is one recipe per level.
@@ -281,6 +301,7 @@ GAMES = [
     ("probability-game", "Probability game", "1-0", "1.0", [("base", "Base", PROBABILITY, 1)], PROBABILITY_SVG, {}),
     ("loop-game", "Loop game", "1-0", "1.0", [("base", "Base", LOOPS, 1)], LOOPS_SVG, {}),
     ("setup-game", "Setup game", "1-0", "1.0", [("base", "Base", SETUP, 1)], SETUP_SVG, {}),
+    ("power-game", "Power game", "1-0", "1.0", [("base", "Base", POWER, 1)], POWER_SVG, {}),
     # Content None: the committed file is kept as is and only indexed. It has no icons.
     ("factorio", "Factorio", "2-1", "2.1", [("vanilla", "Vanilla", None, None)], {}, {}),
 ]

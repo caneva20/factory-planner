@@ -139,6 +139,27 @@
       ]
     },
     {
+      "id": "power-game",
+      "name": "Power game",
+      "versions": [
+        {
+          "id": "1-0",
+          "name": "1.0",
+          "variants": [
+            {
+              "id": "base",
+              "name": "Base",
+              "definition": {
+                "url": "power-game/1-0/base.json",
+                "revision": 1,
+                "sha256": "4c30fef159a842b098e1f52e82bd8f0aef1012ab8616fec5beeeda2e6098877e"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "factorio",
       "name": "Factorio",
       "versions": [

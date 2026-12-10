@@ -14,6 +14,7 @@ public sealed class PlanCalculationSnapshotFactory {
     private readonly FrozenDictionary<string, DefinitionRecipeDocument> _recipes;
     private readonly FrozenDictionary<string, DefinitionMachineDocument> _machines;
     private readonly FrozenSet<string> _items;
+    private readonly FrozenSet<string> _powerItems;
     private readonly MachineSetupResolver _setups;
 
     public PlanCalculationSnapshotFactory(GameDefinitionDocument definition) {
@@ -21,6 +22,7 @@ public sealed class PlanCalculationSnapshotFactory {
         _recipes = definition.Recipes.ToFrozenDictionary(recipe => recipe.Id);
         _machines = definition.Machines.ToFrozenDictionary(machine => machine.Id);
         _items = definition.Items.Select(item => item.Id).ToFrozenSet();
+        _powerItems = definition.Items.Where(item => item.Kind == ItemKind.Power).Select(item => item.Id).ToFrozenSet();
         _setups = new MachineSetupResolver(definition);
     }
 
@@ -84,7 +86,7 @@ public sealed class PlanCalculationSnapshotFactory {
                 if (!_recipes.TryGetValue(recipeNode.RecipeId, out var recipe)
                     || !_machines.TryGetValue(recipeNode.MachineId, out var machine)
                     || !recipe.MachineIds.Contains(machine.Id)
-                    || recipeNode.InputPorts.Count != recipe.Inputs.Count
+                    || recipeNode.InputPorts.Count != machine.InputItemIdsFor(recipe).Count
                     || recipeNode.OutputPorts.Count != recipe.Outputs.Count
                     || recipeNode.MachineCount <= 0) {
                     Error(PlanDiagnosticCodes.InvalidRecipe, "Choose a valid recipe and machine.", reference);
@@ -101,9 +103,10 @@ public sealed class PlanCalculationSnapshotFactory {
                     Error(PlanDiagnosticCodes.InvalidRecipe, "Recipe activity must be finite and positive.", reference);
                     continue;
                 }
-                var recipeId = setup.OutputMultiplier == 1 ? recipe.Id : AddVariant(variants, node.Id, recipe, setup.OutputMultiplier);
+                var recipeId = setup.OutputMultiplier == 1 && machine.Power is null
+                    ? recipe.Id : AddVariant(variants, node.Id, recipe, machine, setup);
                 groups.Add(new MachineGroup(node.Id, recipeId, activity, ActivityCapacity: capacity));
-                AddPorts(node, node.InputPorts, recipe.Inputs.Select(stack => stack.ItemId).ToArray(), false, reference);
+                AddPorts(node, node.InputPorts, machine.InputItemIdsFor(recipe), false, reference);
                 AddPorts(node, node.OutputPorts, recipe.Outputs.Select(stack => stack.ItemId).ToArray(), true, reference);
             } else {
                 var itemId = node switch { SupplyNode supply => supply.ItemId, TargetNode target => target.ItemId, _ => "" };
@@ -203,8 +206,10 @@ public sealed class PlanCalculationSnapshotFactory {
                     var reference = new GraphElementReference(GraphElementKind.Supply, endpoint.PortId);
                     elements[reference] = element;
                     supplies.Add(new Supply(endpoint.PortId, [endpoint.NodeId], endpoint.ItemId, IsFallback: true));
-                    diagnostics.Add(new SolveDiagnostic(PlanDiagnosticCodes.MissingSupply, DiagnosticSeverity.Warning,
-                        "No supply connected. Using unlimited supply.", [reference]));
+                    if (!_powerItems.Contains(endpoint.ItemId)) {
+                        diagnostics.Add(new SolveDiagnostic(PlanDiagnosticCodes.MissingSupply, DiagnosticSeverity.Warning,
+                            "No supply connected. Using unlimited supply.", [reference]));
+                    }
                 }
             }
         }
@@ -258,12 +263,15 @@ public sealed class PlanCalculationSnapshotFactory {
     private static bool HasError(IEnumerable<SolveDiagnostic> diagnostics) =>
         diagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
-    /// <summary>Registers a copy of the recipe for one node, with every output scaled by the multiplier.</summary>
-    private static string AddVariant(Dictionary<string, Recipe> variants, Guid nodeId, DefinitionRecipeDocument recipe, double multiplier) {
+    /// <summary>Registers a copy of the recipe for one node, with every output scaled by the setup's multiplier
+    /// and the machine's power as an extra input of the energy one craft uses.</summary>
+    private static string AddVariant(Dictionary<string, Recipe> variants, Guid nodeId, DefinitionRecipeDocument recipe,
+        DefinitionMachineDocument machine, MachineSetup setup) {
         var id = $"{recipe.Id}@{nodeId:N}";
-        variants[id] = new Recipe(id, recipe.Name,
-            Array.AsReadOnly(recipe.Inputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount)).ToArray()),
-            Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount * stack.Chance * multiplier)).ToArray()));
+        var inputs = recipe.Inputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount))
+            .Concat(machine.Power is { } power ? [new RecipeItem(power.ItemId, setup.PowerRate / setup.ActivityRate)] : []);
+        variants[id] = new Recipe(id, recipe.Name, Array.AsReadOnly(inputs.ToArray()),
+            Array.AsReadOnly(recipe.Outputs.Select(stack => new RecipeItem(stack.ItemId, stack.Amount * stack.Chance * setup.OutputMultiplier)).ToArray()));
 
         return id;
     }

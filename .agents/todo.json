@@ -8,7 +8,8 @@
     "meanings": {
       "P0": "urgent work",
       "P1": "important work",
-      "P2": "normal work"
+      "P2": "normal work",
+      "P3": "low-priority work"
     },
     "newTodo": "default",
     "default": "P2",

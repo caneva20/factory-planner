@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "game": {
+    "id": "power-game",
+    "version": "1-0",
+    "variant": "base"
+  },
+  "rateUnit": "minute",
+  "requiredFeatures": [
+    "machineClock",
+    "machineModules",
+    "power"
+  ],
+  "items": [
+    {
+      "id": "iron-ore",
+      "name": "Iron Ore",
+      "icon": "icons/iron-ore.svg"
+    },
+    {
+      "id": "iron-ingot",
+      "name": "Iron Ingot",
+      "icon": "icons/iron-ingot.svg"
+    },
+    {
+      "id": "coal",
+      "name": "Coal",
+      "icon": "icons/coal.svg"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "icon": "icons/water.svg"
+    },
+    {
+      "id": "electricity",
+      "name": "Electricity",
+      "icon": "icons/electricity.svg",
+      "kind": "power",
+      "unit": "W"
+    }
+  ],
+  "machines": [
+    {
+      "id": "smelter",
+      "name": "Smelter",
+      "speed": 1,
+      "icon": "icons/smelter.svg",
+      "clock": {
+        "min": 0.01,
+        "max": 2.5
+      },
+      "moduleSlots": {
+        "count": 1
+      },
+      "power": {
+        "itemId": "electricity",
+        "rate": 4000,
+        "clockExponent": 1.321928,
+        "productivityExponent": 2
+      }
+    },
+    {
+      "id": "coal-generator",
+      "name": "Coal Generator",
+      "speed": 1,
+      "icon": "icons/coal-generator.svg"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "smelt-iron",
+      "name": "Smelt Iron",
+      "machineIds": [
+        "smelter"
+      ],
+      "duration": 2,
+      "inputs": [
+        {
+          "itemId": "iron-ore",
+          "amount": 1
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "iron-ingot",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "burn-coal",
+      "name": "Burn Coal",
+      "machineIds": [
+        "coal-generator"
+      ],
+      "duration": 4,
+      "inputs": [
+        {
+          "itemId": "coal",
+          "amount": 1
+        },
+        {
+          "itemId": "water",
+          "amount": 3
+        }
+      ],
+      "outputs": [
+        {
+          "itemId": "electricity",
+          "amount": 300000
+        }
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "somersloop",
+      "name": "Somersloop",
+      "effects": {
+        "productivity": 1
+      }
+    }
+  ]
+}

@@ -46,7 +46,7 @@ public partial class PlanEditor {
         using (History.BeginBatch()) {
             foreach (var node in changed) {
                 NodeDefinitionCommand.Record(History, _nodeService, _nodeConnectionService, _recipes, node,
-                    () => _recipes.ChangeMachine(node, machineId));
+                    () => DropRemovedPorts(_recipes.ChangeMachine(node, machineId)));
             }
         }
 

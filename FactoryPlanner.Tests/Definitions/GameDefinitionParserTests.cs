@@ -302,4 +302,68 @@ public sealed class GameDefinitionParserTests {
         Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(
             extra: $$""","requiredFeatures":["machineModules"],"effectLimits":{{limits}}""")));
     }
+
+    private const string PowerItems = """[{"id":"ore","name":"Ore"},{"id":"ingot","name":"Ingot"},{"id":"watts","name":"Watts","kind":"power","unit":"W"}]""";
+    private const string PowerFeature = ""","requiredFeatures":["power"]""";
+
+    private static string PowerMachine(string power) =>
+        $$"""[{"id":"smelter","name":"Smelter","power":{{power}}}]""";
+
+    [Fact]
+    public void ParsesPowerFixture() {
+        var definition = GameDefinitionParser.Parse(Fixture("valid/definition-power.json"));
+
+        Assert.Equal(ItemKind.Power, definition.Items[0].Kind);
+        Assert.Equal("W", definition.Items[0].Unit);
+        Assert.Equal(1.321928, definition.Machines[0].Power!.ClockExponent);
+        Assert.Equal(2, definition.Machines[0].Power!.ProductivityExponent);
+    }
+
+    [Fact]
+    public void PowerExponentsDefaultToLinearClockAndNoProductivity() {
+        var definition = GameDefinitionParser.Parse(Definition(items: PowerItems,
+            machines: PowerMachine("""{"itemId":"watts","rate":5}"""), extra: PowerFeature));
+
+        Assert.Equal(1, definition.Machines[0].Power!.ClockExponent);
+        Assert.Equal(0, definition.Machines[0].Power!.ProductivityExponent);
+    }
+
+    [Fact]
+    public void RejectsMachinePowerOnAnItemThatIsNotPower() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Fixture("invalid/definition-power-unknown-item.json")));
+    }
+
+    [Theory]
+    [InlineData("""{"itemId":"watts","rate":0}""")]
+    [InlineData("""{"itemId":"watts","rate":5,"clockExponent":-1}""")]
+    [InlineData("""{"itemId":"watts","rate":5,"productivityExponent":-1}""")]
+    [InlineData("""{"itemId":"missing","rate":5}""")]
+    public void RejectsInvalidMachinePower(string power) {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(items: PowerItems, machines: PowerMachine(power), extra: PowerFeature)));
+    }
+
+    [Fact]
+    public void RejectsPowerWithoutRequiredFeature() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(items: PowerItems)));
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(machines: PowerMachine("""{"itemId":"ore","rate":5}"""))));
+    }
+
+    [Fact]
+    public void RejectsAPowerItemWithoutAUnit() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(
+            items: """[{"id":"ore","name":"Ore"},{"id":"ingot","name":"Ingot"},{"id":"watts","name":"Watts","kind":"power"}]""", extra: PowerFeature)));
+    }
+
+    [Fact]
+    public void RejectsARecipePowerRateOnAMachineWithoutPower() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(items: PowerItems, extra: PowerFeature,
+            recipes: """[{"id":"r","name":"R","machineIds":["smelter"],"duration":2,"power":{"rate":3},"inputs":[{"itemId":"ore","amount":1}],"outputs":[{"itemId":"ingot","amount":1}]}]""")));
+    }
+
+    [Fact]
+    public void RejectsARecipeThatTakesTheMachinePowerItemAsInput() {
+        Assert.Throws<InvalidDataException>(() => GameDefinitionParser.Parse(Definition(items: PowerItems,
+            machines: PowerMachine("""{"itemId":"watts","rate":5}"""), extra: PowerFeature,
+            recipes: """[{"id":"r","name":"R","machineIds":["smelter"],"duration":2,"inputs":[{"itemId":"watts","amount":1}],"outputs":[{"itemId":"ingot","amount":1}]}]""")));
+    }
 }

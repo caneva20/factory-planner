@@ -4,7 +4,8 @@ namespace FactoryPlanner.Definitions;
 
 /// <param name="ActivityRate">The crafts per second one machine completes.</param>
 /// <param name="OutputMultiplier">The factor applied to every recipe output.</param>
-public readonly record struct MachineSetup(double ActivityRate, double OutputMultiplier);
+/// <param name="PowerRate">The power one working machine draws, or 0 when the machine has no power.</param>
+public readonly record struct MachineSetup(double ActivityRate, double OutputMultiplier, double PowerRate = 0);
 
 /// <summary>Turns a node's clock and modules into the speed and output multiplier of one machine.</summary>
 public sealed class MachineSetupResolver(GameDefinitionDocument definition) {
@@ -66,9 +67,14 @@ public sealed class MachineSetupResolver(GameDefinitionDocument definition) {
         var limits = definition.EffectLimits;
         var speedMultiplier = (double)clock * Math.Max(limits.MinSpeed, 1 + speed);
         var outputMultiplier = 1 + Math.Min(limits.MaxProductivity ?? double.PositiveInfinity, Math.Max(0, productivity));
-        var resolved = new MachineSetup(machine.SpeedFor(recipe) * speedMultiplier / recipe.Duration, outputMultiplier);
+        var powerRate = machine.Power is { } power
+            ? (recipe.Power?.Rate ?? power.Rate) * Math.Pow((double)clock, power.ClockExponent)
+              * Math.Pow(outputMultiplier, power.ProductivityExponent)
+            : 0;
+        var resolved = new MachineSetup(machine.SpeedFor(recipe) * speedMultiplier / recipe.Duration, outputMultiplier, powerRate);
 
-        if (!double.IsFinite(resolved.ActivityRate) || resolved.ActivityRate <= 0 || !double.IsFinite(resolved.OutputMultiplier)) {
+        if (!double.IsFinite(resolved.ActivityRate) || resolved.ActivityRate <= 0 || !double.IsFinite(resolved.OutputMultiplier)
+            || !double.IsFinite(resolved.PowerRate)) {
             problem = "The clock and modules leave the machine with no usable speed.";
 
             return false;
