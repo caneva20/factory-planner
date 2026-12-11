@@ -4,6 +4,8 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 ### Added
 
 - Power. Game definitions can declare power items, machine power draw, and generator recipes. Machines get a compact power port below the node header. Unconnected power ports need no wiring.
@@ -48,6 +50,7 @@ First public release. Expect missing features and breaking changes to file forma
 - Dark and light themes.
 - Windows (`.msi`) and Linux (`.AppImage`, `.tar.gz`) builds.
 
-[Unreleased]: https://github.com/caneva20/factory-planner/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/caneva20/factory-planner/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/caneva20/factory-planner/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/caneva20/factory-planner/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/caneva20/factory-planner/releases/tag/v0.1.0
