@@ -74,6 +74,7 @@ public partial class NodePortView : UserControl {
         get => _isPower;
         set
         {
+            if (value == _isPower) return;
             _isPower = value;
             Classes.Set("power", value);
             ProductText.IsVisible = !value;

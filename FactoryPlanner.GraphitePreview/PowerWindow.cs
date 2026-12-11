@@ -37,39 +37,7 @@ public sealed class PowerWindow : PreviewWindow {
 
         var stage = Specimens.Surface("Canvas", "Rule");
         stage.BorderThickness = new Thickness(1);
-        stage.Child = new StackPanel { Children = { nodes, PlanPower() } };
+        stage.Child = nodes;
         return stage;
-    }
-
-    private static Border PlanPower() {
-        var totals = new Grid {
-            ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"),
-            RowDefinitions = new RowDefinitions("Auto,Auto,Auto"),
-            ColumnSpacing = 24, RowSpacing = 6
-        };
-        AddCell(0, 0, "Plan power", "heading");
-        AddCell(0, 1, "Drawn from outside", "muted");
-        AddCell(0, 2, "Sent outside", "muted");
-        AddCell(1, 0, ElectricityDraw.Name);
-        AddCell(1, 1, ElectricityDraw.Rate);
-        AddCell(1, 2, ElectricitySent.Rate);
-        AddCell(2, 0, ShaftDraw.Name);
-        AddCell(2, 1, ShaftDraw.Rate);
-        AddCell(2, 2, "0 W");
-
-        var bar = Specimens.Surface("Housing", "Rule");
-        bar.BorderThickness = new Thickness(0, 1, 0, 0);
-        bar.Padding = new Thickness(12, 8);
-        bar.Child = totals;
-        return bar;
-
-        void AddCell(int row, int column, string text, string style = "") {
-            var cell = Specimens.Text(text, style);
-            cell.VerticalAlignment = VerticalAlignment.Center;
-            if (column > 0) cell.HorizontalAlignment = HorizontalAlignment.Right;
-            Grid.SetRow(cell, row);
-            Grid.SetColumn(cell, column);
-            totals.Children.Add(cell);
-        }
     }
 }
