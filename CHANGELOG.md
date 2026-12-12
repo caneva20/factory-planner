@@ -4,6 +4,10 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Added
+
+- Satisfactory extractor in the extractor catalog. It exports recipes, machines, power and icons from the installed game.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added
